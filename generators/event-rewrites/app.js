@@ -158,8 +158,12 @@
         for (const filter of consumedFilters(outcome)) parts.push(materialsText({ ...filter, quantity: { min: filter.quantity } }));
         if (req.enchantment) parts.push(enchantmentText(req.enchantment));
         if (outcome?.useBed) parts.push({ short: "lit disponible", full: "lit disponible : aucun lit (maison, logis, chambre d'auberge) utilisé depuis 24 h" });
+        if (req.introVariant) {
+            parts.push({ short: `trace « ${req.introVariant} »`,
+                full: `seulement quand l'intro affiche la variante « ${req.introVariant} » : le joueur a eu la dernière fois l'issue qui la laisse` });
+        }
         for (const key of Object.keys(req)) {
-            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment"].includes(key)) {
+            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant"].includes(key)) {
                 parts.push({ short: `${key} : ${JSON.stringify(req[key])}` });
             }
         }
@@ -280,7 +284,7 @@
     const profileInputs = { level: "pLevel", karma: "pKarma", attack: "pAttack", defense: "pDefense", speed: "pSpeed", health: "pHealth",
         cookingLevel: "pCooking", weaponLevel: "pWeaponLevel", armorLevel: "pArmorLevel", money: "pMoney", energyPercent: "pEnergy" };
     const profile = { on: false, level: 50, karma: 0, attack: 200, defense: 200, speed: 200, health: 500, classId: "0", petId: "",
-        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
+        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
     try {
         Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"));
     } catch {
@@ -309,6 +313,7 @@
         if (req.badges && !req.badges.some((b) => (profile.badges || []).includes(b))) fails.push("badge");
         if (req.campaignCurrentMissionId !== undefined) fails.push("mission de campagne");
         if (outcome?.useBed && !profile.bedAvailable) fails.push("lit en recharge");
+        if (req.introVariant && !profile.hasTrace) fails.push("sans la trace");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
@@ -350,6 +355,7 @@
         $("pArmorEnchant").value = profile.armorEnchant;
         $("pMaterials").value = profile.hasMaterials ? "1" : "0";
         $("pBed").value = profile.bedAvailable ? "1" : "0";
+        $("pTrace").value = profile.hasTrace ? "1" : "0";
         $("pWeaponTag").innerHTML = "<option value=\"\">Autre</option>" + Object.entries(WEAPON_TAGS)
             .map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
         $("pWeaponTag").value = profile.weaponTag || "";
@@ -375,6 +381,7 @@
             profile.armorEnchant = $("pArmorEnchant").value;
             profile.hasMaterials = $("pMaterials").value === "1";
             profile.bedAvailable = $("pBed").value === "1";
+            profile.hasTrace = $("pTrace").value === "1";
             profile.weaponTag = $("pWeaponTag").value;
             profile.badges = [...$("pBadges").selectedOptions].map((option) => option.value);
             sync();
