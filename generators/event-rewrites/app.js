@@ -162,8 +162,12 @@
             parts.push({ short: `trace « ${req.introVariant} »`,
                 full: `seulement quand l'intro affiche la variante « ${req.introVariant} » : le joueur a eu la dernière fois l'issue qui la laisse` });
         }
+        for (const trace of req.traces || []) {
+            parts.push({ short: `trace « ${trace.introVariant} » de l'event ${trace.eventId}`,
+                full: `seulement quand le joueur porte la trace « ${trace.introVariant} » de l'event ${trace.eventId} : une issue de cet event la lui a laissée, et aucune ne l'a retirée depuis` });
+        }
         for (const key of Object.keys(req)) {
-            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants"].includes(key)) {
+            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants", "traces", "excludedTraces"].includes(key)) {
                 parts.push({ short: `${key} : ${JSON.stringify(req[key])}` });
             }
         }
@@ -174,6 +178,10 @@
         if (req.excludedIntroVariants) {
             const names = req.excludedIntroVariants.map((variant) => `« ${variant} »`);
             parts.push({ short: `sauf trace ${names.join(", ")}`, full: `masquée quand l'intro affiche la variante ${names.join(" ou ")}`, except: true });
+        }
+        if (req.excludedTraces) {
+            const names = req.excludedTraces.map((trace) => `« ${trace.introVariant} » de l'event ${trace.eventId}`);
+            parts.push({ short: `sauf trace ${names.join(", ")}`, full: `masquée quand le joueur porte la trace ${names.join(" ou ")}`, except: true });
         }
         if (outcome?.condition) {
             parts.push({ short: outcome.condition.canAcceptPet ? "peut accueillir un familier" : `condition : ${JSON.stringify(outcome.condition)}` });
@@ -291,7 +299,7 @@
     const profileInputs = { level: "pLevel", karma: "pKarma", attack: "pAttack", defense: "pDefense", speed: "pSpeed", health: "pHealth",
         cookingLevel: "pCooking", weaponLevel: "pWeaponLevel", armorLevel: "pArmorLevel", money: "pMoney", energyPercent: "pEnergy" };
     const profile = { on: false, level: 50, karma: 0, attack: 200, defense: 200, speed: 200, health: 500, classId: "0", petId: "",
-        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
+        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, hasOtherTraces: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
     try {
         Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"));
     } catch {
@@ -322,6 +330,8 @@
         if (outcome?.useBed && !profile.bedAvailable) fails.push("lit en recharge");
         if (req.introVariant && !profile.hasTrace) fails.push("sans la trace");
         if (req.excludedIntroVariants && profile.hasTrace) fails.push("avec la trace");
+        if (req.traces && !profile.hasOtherTraces) fails.push("sans la trace d'un autre event");
+        if (req.excludedTraces && profile.hasOtherTraces) fails.push("avec la trace d'un autre event");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
@@ -364,6 +374,7 @@
         $("pMaterials").value = profile.hasMaterials ? "1" : "0";
         $("pBed").value = profile.bedAvailable ? "1" : "0";
         $("pTrace").value = profile.hasTrace ? "1" : "0";
+        $("pOtherTraces").value = profile.hasOtherTraces ? "1" : "0";
         $("pWeaponTag").innerHTML = "<option value=\"\">Autre</option>" + Object.entries(WEAPON_TAGS)
             .map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
         $("pWeaponTag").value = profile.weaponTag || "";
@@ -390,6 +401,7 @@
             profile.hasMaterials = $("pMaterials").value === "1";
             profile.bedAvailable = $("pBed").value === "1";
             profile.hasTrace = $("pTrace").value === "1";
+            profile.hasOtherTraces = $("pOtherTraces").value === "1";
             profile.weaponTag = $("pWeaponTag").value;
             profile.badges = [...$("pBadges").selectedOptions].map((option) => option.value);
             sync();
@@ -597,6 +609,19 @@
         return { sources, removers };
     }
 
+    // The outcomes of the loaded events that read this trace of the event (traces, excludedTraces), grouped by event
+    function traceReaders(e, key) {
+        const readers = [];
+        for (const other of EVENTS) {
+            const outcomes = Object.entries(other.rewrite?.data?.possibilities || {}).flatMap(([name, possibility]) => Object.entries(possibility.outcomes || {})
+                .filter(([, outcome]) => [...outcome.requirements?.traces || [], ...outcome.requirements?.excludedTraces || []]
+                    .some((trace) => String(trace.eventId) === String(e.id) && trace.introVariant === key))
+                .map(([id]) => `${name === "end" ? "sans réponse" : name} #${id}`));
+            if (outcomes.length) readers.push(`l'event ${other.id} (${outcomes.join(", ")})`);
+        }
+        return readers;
+    }
+
     // An intro variant, shown the next time the player gets the event after one of the outcomes that leave it
     function renderIntroVariant(e, key, { sources, removers }) {
         const before = e.original?.introVariants?.[key];
@@ -609,7 +634,9 @@
         const removed = removers[key]?.length
             ? `<span class="muted small">· retirée par ${esc(removers[key].join(", "))}</span>`
             : "<span class=\"bad small\">· aucune issue ne la retire : elle resterait toujours</span>";
-        return `<h3 class="p-title variant-title" title="les prochaines fois que le joueur tombe sur l'event, cette intro remplace la sienne, jusqu'à ce qu'une issue retire la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left} ${removed}</h3>
+        const readers = traceReaders(e, key);
+        const read = readers.length ? ` <span class="muted small">· lue par ${esc(readers.join(", "))}</span>` : "";
+        return `<h3 class="p-title variant-title" title="les prochaines fois que le joueur tombe sur l'event, cette intro remplace la sienne, jusqu'à ce qu'une issue retire la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left} ${removed}${read}</h3>
             <div class="pair ${single ? "single" : ""}">
                 <div class="side-head">Avant${before === undefined ? "" : ` <span class="muted small">${before.length} car.</span>`}</div>
                 ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${badge ? ` ${badge}` : ""}</div>`}
