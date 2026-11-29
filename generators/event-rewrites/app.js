@@ -254,7 +254,9 @@
         }
         if (o.nextEvent !== undefined) items.push({ text: `➡️ event ${o.nextEvent}` });
         if (o.introVariant) items.push({ text: `🔁 trace : intro « ${o.introVariant} »`, cls: "trace",
-            title: "la prochaine fois que le joueur tombe sur cet event, cette variante remplace l'intro ; l'issue suivante efface la trace" });
+            title: "les prochaines fois que le joueur tombe sur cet event, cette variante remplace l'intro, jusqu'à ce qu'une issue retire la trace" });
+        if (o.removeIntroVariant) items.push({ text: `🧹 retire la trace « ${o.requirements?.introVariant ?? "?"} »`, cls: "trace",
+            title: "l'issue raconte comment la trace disparaît : la visite suivante retrouve l'intro normale" });
         if (o.mapTypesDestination) items.push({ text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
         if (o.mapTypesExcludeDestination) items.push({ text: `🚫 pas vers : ${o.mapTypesExcludeDestination.map(mapType).join(", ")}` });
         if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
@@ -270,7 +272,8 @@
         }
         const known = new Set(["requirements", "condition", "oneshot", "health", "money", "lostTime", "effect", "karma", "randomItem", "energy", "gems", "tokens",
             "bonusExperience", "bonusPoints", "randomPet", "givePet", "nextEvent", "mapTypesDestination", "mapTypesExcludeDestination", "mapLink",
-            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "fight", "useBed", "petLove", "introVariant"]);
+            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "fight", "useBed", "petLove", "introVariant",
+            "removeIntroVariant"]);
         for (const key of Object.keys(o)) {
             if (!known.has(key)) items.push({ text: `${key} : ${JSON.stringify(o[key])}`, cls: "bad", title: "champ inconnu" });
         }
@@ -580,19 +583,22 @@
         return fold(`📍 ${esc(e.place)}`, esc(sub), body, { cls: "context" });
     }
 
-    // The outcomes that leave each intro variant, as "choice #id"
+    // The outcomes that leave and that remove each intro variant, as "choice #id"
     function introVariantSources(possibilities) {
         const sources = {};
+        const removers = {};
         for (const [name, possibility] of Object.entries(possibilities || {})) {
             for (const [id, outcome] of Object.entries(possibility.outcomes || {})) {
-                if (outcome.introVariant) (sources[outcome.introVariant] ||= []).push(`${name === "end" ? "sans réponse" : name} #${id}`);
+                const label = `${name === "end" ? "sans réponse" : name} #${id}`;
+                if (outcome.introVariant) (sources[outcome.introVariant] ||= []).push(label);
+                if (outcome.removeIntroVariant && outcome.requirements?.introVariant) (removers[outcome.requirements.introVariant] ||= []).push(label);
             }
         }
-        return sources;
+        return { sources, removers };
     }
 
     // An intro variant, shown the next time the player gets the event after one of the outcomes that leave it
-    function renderIntroVariant(e, key, sources) {
+    function renderIntroVariant(e, key, { sources, removers }) {
         const before = e.original?.introVariants?.[key];
         const after = e.rewrite?.introVariants?.[key];
         const single = !e.rewrite;
@@ -600,7 +606,10 @@
         const left = sources[key]?.length
             ? `<span class="muted small">laissée par ${esc(sources[key].join(", "))}</span>`
             : "<span class=\"bad small\">aucune issue ne la laisse</span>";
-        return `<h3 class="p-title variant-title" title="la prochaine fois que le joueur tombe sur l'event, cette intro remplace la sienne ; l'issue suivante efface la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left}</h3>
+        const removed = removers[key]?.length
+            ? `<span class="muted small">· retirée par ${esc(removers[key].join(", "))}</span>`
+            : "<span class=\"bad small\">· aucune issue ne la retire : elle resterait toujours</span>";
+        return `<h3 class="p-title variant-title" title="les prochaines fois que le joueur tombe sur l'event, cette intro remplace la sienne, jusqu'à ce qu'une issue retire la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left} ${removed}</h3>
             <div class="pair ${single ? "single" : ""}">
                 <div class="side-head">Avant${before === undefined ? "" : ` <span class="muted small">${before.length} car.</span>`}</div>
                 ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${badge ? ` ${badge}` : ""}</div>`}
@@ -613,8 +622,9 @@
         const before = e.original?.text || "";
         const after = e.rewrite?.text;
         const single = !e.rewrite;
-        const sources = introVariantSources(e.rewrite?.data?.possibilities);
-        const variants = [...new Set([...Object.keys(e.original?.introVariants || {}), ...Object.keys(e.rewrite?.introVariants || {}), ...Object.keys(sources)])];
+        const variantOutcomes = introVariantSources(e.rewrite?.data?.possibilities);
+        const variants = [...new Set([...Object.keys(e.original?.introVariants || {}), ...Object.keys(e.rewrite?.introVariants || {}),
+            ...Object.keys(variantOutcomes.sources)])];
         return `<section class="block">
             <h2>Introduction</h2>
             <div class="pair ${single ? "single" : ""}">
@@ -623,7 +633,7 @@
                 <div class="cell" data-side="Avant"><p class="prose">${formatText(before)}</p></div>
                 ${single ? "" : `<div class="cell" data-side="Après"><p class="prose">${after ? formatText(after) : "<span class=\"bad\">introduction manquante</span>"}</p></div>`}
             </div>
-            ${variants.map((key) => renderIntroVariant(e, key, sources)).join("")}</section>`;
+            ${variants.map((key) => renderIntroVariant(e, key, variantOutcomes)).join("")}</section>`;
     }
 
     function outcomeCell(side, id, text, mech, opts = {}) {
