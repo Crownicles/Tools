@@ -154,6 +154,9 @@ window.EventRewritesGithub = (() => {
         return { date: mark.date, changed: !data || mark.fingerprint !== eventFingerprint(lang ?? null, data) };
     }
 
+    // Names of the map attributes an event can be tied to instead of a map (Lib/src/constants/MapConstants.ts)
+    const ATTRIBUTE_PLACES = { continent1: "le continent", pve_island_entry: "le ponton de l'île des combats" };
+
     async function loadComparison({ base, head, all = false, onProgress = () => {} }) {
         onProgress("Recherche du point de divergence…");
         const fork = await mergeBase(base, head);
@@ -228,7 +231,7 @@ window.EventRewritesGithub = (() => {
                 diff: diffs[id],
                 model: null,
                 mapId: mapId ?? null,
-                place: location?.name || (mapId !== undefined ? `carte ${mapId}` : attributes.length ? `lieux ${attributes.join(", ")}` : "?"),
+                place: location?.name || (mapId !== undefined ? `carte ${mapId}` : attributes.length ? attributes.map((attribute) => ATTRIBUTE_PLACES[attribute] || `lieux ${attribute}`).join(", ") : triggers.length ? "n'importe quelle carte" : "suite d'un autre event"),
                 placeType: null,
                 placeDescription: location?.description || "",
                 neighbours: mapId !== undefined ? null : [],
@@ -236,6 +239,7 @@ window.EventRewritesGithub = (() => {
                 city: mapId !== undefined ? cityByMap[mapId] || null : null,
                 canonBlock: null,
                 triggers,
+                triggersBefore: baseRes?.triggers || [],
                 original: baseRes
                     ? { text: original.text || "", introVariants: original.introVariants || {}, possibilities: original.possibilities || {} }
                     : { text: "", introVariants: {}, possibilities: {} },

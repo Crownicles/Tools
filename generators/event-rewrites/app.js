@@ -467,12 +467,82 @@
         return n && (n < lo || n > hi) ? `<span class="len-warn" title="cible ${lo} à ${hi} caractères">${n} car.</span>` : "";
     }
 
+    // --- appearance conditions of an event (its triggers, Core/src/data/events/BigEventTrigger.ts) ---
+
+    const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+    const MAP_ATTRIBUTES = { continent1: "sur le continent", pve_island_entry: "au ponton de l'île des combats (PvE)" };
+    const ONCE_PER = { day: "une fois par jour", week: "une fois par semaine", month: "une fois par mois", year: "une fois par an" };
+    const dayName = (day) => (day === 1 ? "1er" : String(day));
+    const bounds = (range, unit = "") => (range.from === range.to ? `${range.from}${unit}` : `${range.from ?? "…"}${unit} à ${range.to ?? "…"}${unit}`);
+
+    // The date window of a trigger: each part (month, day, hour…) is checked on its own by the game
+    function dateText(date) {
+        const parts = [];
+        const { month, day } = date;
+        if (month && day && month.from === month.to) {
+            parts.push(day.from === day.to ? `le ${dayName(day.from)} ${MONTHS[month.from - 1]}` : `du ${dayName(day.from)} au ${dayName(day.to)} ${MONTHS[month.from - 1]}`);
+        } else {
+            if (month) parts.push(month.from === month.to ? `en ${MONTHS[month.from - 1]}` : `de ${MONTHS[month.from - 1]} à ${MONTHS[month.to - 1]}`);
+            if (day) parts.push(`les jours ${bounds(day)} du mois`);
+        }
+        if (date.year) parts.push(`en ${bounds(date.year)}`);
+        if (date.hour) parts.push(`entre ${bounds(date.hour, " h")}`);
+        if (date.minute) parts.push(`minutes ${bounds(date.minute)}`);
+        if (date.second) parts.push(`secondes ${bounds(date.second)}`);
+        if (date.dayOfTheWeek) parts.push("jour de la semaine (ignoré par le jeu)");
+        return parts.join(", ");
+    }
+
+    // One trigger in words: the place, the date window, the level and how often
+    function triggerLabel(t, placeName) {
+        const parts = [];
+        if (t.mapId !== undefined) parts.push(`sur ${placeName(t.mapId) || `la carte ${t.mapId}`}`);
+        for (const attribute of t.mapAttributes || []) parts.push(MAP_ATTRIBUTES[attribute] || `lieux « ${attribute} »`);
+        if (t.mapId === undefined && !(t.mapAttributes || []).length) parts.push("sur n'importe quelle carte");
+        if (t.date) parts.push(dateText(t.date));
+        // The game requires a level strictly above the trigger's one
+        if (t.level) parts.push(`à partir du niveau ${t.level + 1}`);
+        if (t.oncePer) parts.push(ONCE_PER[t.oncePer] || `une fois par ${t.oncePer}`);
+        return parts.join(", ");
+    }
+
+    // The outcomes of the loaded events that force this one next (nextEvent), grouped by event
+    function nextEventSources(e) {
+        const sources = [];
+        for (const other of EVENTS) {
+            const outcomes = Object.entries(other.rewrite?.data?.possibilities || {}).flatMap(([name, possibility]) => Object.entries(possibility.outcomes || {})
+                .filter(([, outcome]) => String(outcome.nextEvent) === String(e.id))
+                .map(([id]) => `${name === "end" ? "sans réponse" : name} #${id}`));
+            if (outcomes.length) sources.push(`l'event ${other.id} (${outcomes.join(", ")})`);
+        }
+        return sources;
+    }
+
+    // When and where the event appears: its triggers (any of them), and the outcomes that force it next
+    function appearanceText(e) {
+        const placeName = (mapId) => (mapId === e.mapId ? e.place : DATA.locations?.[mapId]?.name);
+        const triggers = (e.triggers || []).map((t) => triggerLabel(t, placeName));
+        const sources = nextEventSources(e);
+        const parts = [];
+        if (triggers.length) parts.push(triggers.join(" ; ou "));
+        if (sources.length) parts.push(`juste après ${sources.join(", ")}`);
+        if (!triggers.length && !sources.length) parts.push("jamais au hasard : seulement juste après l'issue d'un autre event qui le force (nextEvent)");
+        return parts.join(" ; ou ");
+    }
+
+    function renderAppearance(e) {
+        const changed = e.diff === "modified" && stableJson(e.triggersBefore || []) !== stableJson(e.triggers || []);
+        const before = changed ? (e.triggersBefore || []).map((t) => triggerLabel(t, (mapId) => DATA.locations?.[mapId]?.name)).join(" ; ou ") : "";
+        return `<p class="appear" title="${esc(JSON.stringify(e.triggers || []))}">🗓️ Apparaît ${esc(appearanceText(e))}${changed
+            ? ` <span class="badge changed" title="${esc(`avant : ${before || "aucun déclencheur"}`)}">déclencheurs modifiés</span>` : ""}</p>`;
+    }
+
     function renderContext(e) {
         const n = (group, id) => (NAMES[group] || {})[id] || id;
         const neighbours = e.neighbours === null ? "<li class=\"muted\">chargement…</li>" : (e.neighbours || []).map((x) =>
             `<li><b>${esc(x.name)}</b> <span class="muted">${esc(x.type ? mapType(x.type) : "?")} · ${fmtMin(x.minutes)}</span></li>`).join("");
         const placeName = (mapId) => (mapId === e.mapId ? e.place : (e.neighbours || []).find((x) => x.mapId === mapId)?.name);
-        const triggerText = (t) => Object.entries(t).map(([k, v]) => k === "mapId" ? `carte ${v}${placeName(v) ? ` (${placeName(v)})` : ""}` : `${k} : ${JSON.stringify(v)}`).join(" · ");
+        const triggerText = (t) => triggerLabel(t, (mapId) => placeName(mapId) || DATA.locations?.[mapId]?.name);
         const triggers = (e.triggers || []).map(triggerText);
 
         let city = "";
@@ -506,7 +576,7 @@
             ${e.canonBlock ? fold("📖 Canon du lieu", "tout ce que le jeu en dit", `<div class="md">${markdown(e.canonBlock)}</div>`) : ""}`;
         const sub = [e.placeType ? mapType(e.placeType).toLowerCase() : "", e.isCity && e.placeType !== "ci" ? "ville du jeu" : "",
             e.neighbours === null ? "" : plural((e.neighbours || []).length, "voisin"),
-            triggers.length === 1 ? `déclenché sur ${triggers[0]}` : plural(triggers.length, "déclencheur")].filter(Boolean).join(" · ");
+            triggers.length === 1 ? `déclenché ${triggers[0]}` : plural(triggers.length, "déclencheur")].filter(Boolean).join(" · ");
         return fold(`📍 ${esc(e.place)}`, esc(sub), body, { cls: "context" });
     }
 
@@ -679,6 +749,7 @@
                 <h1>Event ${esc(e.id)} · ${esc(e.place)}${reviewMark(e)}</h1>
                 <p class="muted"><span class="dot ${st.cls}"></span>${esc(st.text)} · ${esc(head)} · ${esc(origin)}</p>
             </div>
+            ${renderAppearance(e)}
             ${banner}
             ${renderContext(e)}
             ${renderIntro(e)}
