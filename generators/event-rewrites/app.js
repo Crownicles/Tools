@@ -163,13 +163,17 @@
                 full: `seulement quand l'intro affiche la variante « ${req.introVariant} » : le joueur a eu la dernière fois l'issue qui la laisse` });
         }
         for (const key of Object.keys(req)) {
-            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant"].includes(key)) {
+            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants"].includes(key)) {
                 parts.push({ short: `${key} : ${JSON.stringify(req[key])}` });
             }
         }
         if (req.excludedPetTypeIds) {
             const names = req.excludedPetTypeIds.map(petName);
             parts.push({ short: `sauf familier : ${shortList(names)}`, full: `masquée pour un familier de la même espèce : ${names.join(", ")}`, except: true });
+        }
+        if (req.excludedIntroVariants) {
+            const names = req.excludedIntroVariants.map((variant) => `« ${variant} »`);
+            parts.push({ short: `sauf trace ${names.join(", ")}`, full: `masquée quand l'intro affiche la variante ${names.join(" ou ")}`, except: true });
         }
         if (outcome?.condition) {
             parts.push({ short: outcome.condition.canAcceptPet ? "peut accueillir un familier" : `condition : ${JSON.stringify(outcome.condition)}` });
@@ -314,6 +318,7 @@
         if (req.campaignCurrentMissionId !== undefined) fails.push("mission de campagne");
         if (outcome?.useBed && !profile.bedAvailable) fails.push("lit en recharge");
         if (req.introVariant && !profile.hasTrace) fails.push("sans la trace");
+        if (req.excludedIntroVariants && profile.hasTrace) fails.push("avec la trace");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
