@@ -488,6 +488,11 @@ pre {
     vertical-align: middle;
 }
 
+.variant-title {
+    margin-top: 18px;
+    font-size: 1rem;
+}
+
 .badge {
     display: inline-block;
     font-size: 0.7rem;
@@ -668,6 +673,11 @@ pre {
 .c.fightchip {
     color: #fbbf24;
     outline: 1px solid #fbbf2480;
+}
+
+.c.trace {
+    color: #c084fc;
+    outline: 1px solid #c084fc80;
 }
 
 .c.bad {

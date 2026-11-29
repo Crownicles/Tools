@@ -236,10 +236,13 @@ window.EventRewritesGithub = (() => {
                 city: mapId !== undefined ? cityByMap[mapId] || null : null,
                 canonBlock: null,
                 triggers,
-                original: baseRes ? { text: original.text || "", possibilities: original.possibilities || {} } : { text: "", possibilities: {} },
+                original: baseRes
+                    ? { text: original.text || "", introVariants: original.introVariants || {}, possibilities: original.possibilities || {} }
+                    : { text: "", introVariants: {}, possibilities: {} },
                 outcomeData: Object.fromEntries(Object.entries(baseRes?.possibilities || {}).map(([name, p]) => [name, p.outcomes || {}])),
                 rewrite: headRes ? {
                     text: headLang[id]?.text || "",
+                    introVariants: headLang[id]?.introVariants || {},
                     possibilities: headLang[id]?.possibilities || {},
                     data: headRes,
                     icons: icons[id] || {},

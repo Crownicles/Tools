@@ -227,6 +227,7 @@
         }
         if (o.useBed) items.push({ text: "🛏️ dort dans un lit", title: "lance la recharge de 24 h partagée par tous les lits : maison, logis et chambres d'auberge" });
         if (o.karma) items.push({ text: `⚖️ karma ${signed(o.karma)}`, cls: pn(o.karma) });
+        if (o.petLove) items.push({ text: `${o.petLove > 0 ? "💕" : "😿"} amour du familier ${signed(o.petLove)}`, cls: pn(o.petLove), title: "points d'amour du familier du joueur" });
         if (o.randomItem) {
             const details = [];
             if (o.randomItem.rarity) details.push(rangeText("rareté", o.randomItem.rarity));
@@ -244,6 +245,8 @@
             items.push({ text: `🐾 familier : ${typeof id === "object" ? "?" : petName(id)}`, cls: "pos", title: JSON.stringify(o.givePet) });
         }
         if (o.nextEvent !== undefined) items.push({ text: `➡️ event ${o.nextEvent}` });
+        if (o.introVariant) items.push({ text: `🔁 trace : intro « ${o.introVariant} »`, cls: "trace",
+            title: "la prochaine fois que le joueur tombe sur cet event, cette variante remplace l'intro ; l'issue suivante efface la trace" });
         if (o.mapTypesDestination) items.push({ text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
         if (o.mapTypesExcludeDestination) items.push({ text: `🚫 pas vers : ${o.mapTypesExcludeDestination.map(mapType).join(", ")}` });
         if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
@@ -259,7 +262,7 @@
         }
         const known = new Set(["requirements", "condition", "oneshot", "health", "money", "lostTime", "effect", "karma", "randomItem", "energy", "gems", "tokens",
             "bonusExperience", "bonusPoints", "randomPet", "givePet", "nextEvent", "mapTypesDestination", "mapTypesExcludeDestination", "mapLink",
-            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "fight", "useBed"]);
+            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "fight", "useBed", "petLove", "introVariant"]);
         for (const key of Object.keys(o)) {
             if (!known.has(key)) items.push({ text: `${key} : ${JSON.stringify(o[key])}`, cls: "bad", title: "champ inconnu" });
         }
@@ -495,10 +498,41 @@
         return fold(`📍 ${esc(e.place)}`, esc(sub), body, { cls: "context" });
     }
 
+    // The outcomes that leave each intro variant, as "choice #id"
+    function introVariantSources(possibilities) {
+        const sources = {};
+        for (const [name, possibility] of Object.entries(possibilities || {})) {
+            for (const [id, outcome] of Object.entries(possibility.outcomes || {})) {
+                if (outcome.introVariant) (sources[outcome.introVariant] ||= []).push(`${name === "end" ? "sans réponse" : name} #${id}`);
+            }
+        }
+        return sources;
+    }
+
+    // An intro variant, shown the next time the player gets the event after one of the outcomes that leave it
+    function renderIntroVariant(e, key, sources) {
+        const before = e.original?.introVariants?.[key];
+        const after = e.rewrite?.introVariants?.[key];
+        const single = !e.rewrite;
+        const badge = before === undefined ? "<span class=\"badge\">nouvelle</span>" : after !== before ? "<span class=\"badge changed\">modifiée</span>" : "";
+        const left = sources[key]?.length
+            ? `<span class="muted small">laissée par ${esc(sources[key].join(", "))}</span>`
+            : "<span class=\"bad small\">aucune issue ne la laisse</span>";
+        return `<h3 class="p-title variant-title" title="la prochaine fois que le joueur tombe sur l'event, cette intro remplace la sienne ; l'issue suivante efface la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left}</h3>
+            <div class="pair ${single ? "single" : ""}">
+                <div class="side-head">Avant${before === undefined ? "" : ` <span class="muted small">${before.length} car.</span>`}</div>
+                ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${badge ? ` ${badge}` : ""}</div>`}
+                <div class="cell" data-side="Avant">${before === undefined ? "<span class=\"muted\">n'existait pas</span>" : `<p class="prose">${formatText(before)}</p>`}</div>
+                ${single ? "" : `<div class="cell" data-side="Après">${after === undefined ? "<span class=\"bad\">texte manquant</span>" : `<p class="prose">${formatText(after)}</p>`}</div>`}
+            </div>`;
+    }
+
     function renderIntro(e) {
         const before = e.original?.text || "";
         const after = e.rewrite?.text;
         const single = !e.rewrite;
+        const sources = introVariantSources(e.rewrite?.data?.possibilities);
+        const variants = [...new Set([...Object.keys(e.original?.introVariants || {}), ...Object.keys(e.rewrite?.introVariants || {}), ...Object.keys(sources)])];
         return `<section class="block">
             <h2>Introduction</h2>
             <div class="pair ${single ? "single" : ""}">
@@ -506,7 +540,8 @@
                 ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${before && after !== before ? " <span class=\"badge changed\">modifiée</span>" : ""}</div>`}
                 <div class="cell" data-side="Avant"><p class="prose">${formatText(before)}</p></div>
                 ${single ? "" : `<div class="cell" data-side="Après"><p class="prose">${after ? formatText(after) : "<span class=\"bad\">introduction manquante</span>"}</p></div>`}
-            </div></section>`;
+            </div>
+            ${variants.map((key) => renderIntroVariant(e, key, sources)).join("")}</section>`;
     }
 
     function outcomeCell(side, id, text, mech, opts = {}) {
