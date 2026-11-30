@@ -1277,7 +1277,7 @@ window.LORE_PROPOSAL = {
    ],
    "id": "iles-brisees",
    "name": "Les Îles Brisées",
-   "description": "Fragments du territoire célestrin arrachés à la côte par la Brisure ; ils restent au large, derrière la brume. Chaque semaine, le Colosse de l'un d'eux s'éveille.",
+   "description": "Fragments du territoire célestrin arrachés à la côte par la Brisure ; ils restent au large, derrière la brume, qui en cache encore d'autres. Chaque semaine, le Colosse de l'un d'eux s'éveille.",
    "category": "place"
   },
   {

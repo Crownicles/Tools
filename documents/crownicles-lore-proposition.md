@@ -90,7 +90,7 @@ Le contenu « jetable » est réduit à des fragments courts et réutilisables (
 
 ## 2. Le cœur du monde
 
-La **Contrée** est un royaume bâti sur les ruines des **Célestrins**, une civilisation disparue qui maîtrisait la **Résonance** : l'art de faire vibrer la matière pour en tirer de l'énergie. En voulant enchaîner les **Colosses**, des créatures primordiales, les Célestrins ont provoqué **la Brisure**. Trois pans de leur territoire ont été arrachés à la côte : ce sont les **Îles Brisées**, loin au large, derrière la brume et les récifs. Elles ne bougent pas. Les Colosses y dorment d'un sommeil agité.
+La **Contrée** est un royaume bâti sur les ruines des **Célestrins**, une civilisation disparue qui maîtrisait la **Résonance** : l'art de faire vibrer la matière pour en tirer de l'énergie. En voulant enchaîner les **Colosses**, des créatures primordiales, les Célestrins ont provoqué **la Brisure**. Des pans entiers de leur territoire ont été arrachés à la côte : ce sont les **Îles Brisées**, loin au large, derrière la brume et les récifs. Elles ne bougent pas, et la brume en cache encore que personne n'a abordées. Les Colosses y dorment d'un sommeil agité.
 
 Après la Guerre des Héritiers, qui a rasé **Ville Forte**, la reine **Ermengarde** a scellé la **Charte de la Chronique** : la couronne ne se transmet plus par le sang mais par les **hauts faits**, consignés dans la **Grande Chronique**. Le champion désigné, l'**Élu**, épouse l'héritier ou l'héritière de la lignée de la Charte.
 
@@ -113,7 +113,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 |---|---|---|
 | Avant l'Histoire | Les Colosses façonnent mers et montagnes ; le Léviathan « sommeille depuis l'aube des temps » | Descriptions des boss |
 | Âge célestrin (≈ 1 500 ans) | Célestrum, la capitale au sommet du mont. Les Portes, le Canal Lavique, la Cave des murmures. Les premiers dresseurs forgent le Talisman d'Ancrage. Les scribes célestrins tiennent des **registres résonants**, dont le Grand Livre. | Mont Célestrum, Portes sacrées, Canal Lavique, Gardien céleste, Liane céleste |
-| La Brisure (≈ 1 200 ans) | La tentative d'enchaîner les Colosses échoue. Trois pans du territoire, arrachés à la côte, deviennent les Îles Brisées, et un village célestrin gèle en une nuit. | Village dévasté, Village en ruines |
+| La Brisure (≈ 1 200 ans) | La tentative d'enchaîner les Colosses échoue. Des pans du territoire, arrachés à la côte, deviennent les Îles Brisées, et un village célestrin gèle en une nuit. | Village dévasté, Village en ruines |
 | Temps des Rois-Guerriers | Des seigneurs de guerre se partagent les restes ; leurs tombeaux parsèment le désert | Vallée des Rois, La Dune |
 | Guerre des Héritiers (≈ 300 ans) | Trois branches d'une dynastie s'entretuent ; Ville Forte est rasée | Ville Forte, Grande Rue |
 | La Charte (≈ 290 ans) | Ermengarde retrouve la Couronne, fonde Hautecouronne et écrit le premier volume. Pour reconstruire, elle emprunte à **Barnabé Liard**, prêteur légendaire. | — |
@@ -167,7 +167,7 @@ Les six villes (Boug-Coton, Ville Forte, Village Coco, Claire de Ville, Mergagna
 
 ### Les Îles Brisées
 
-Les trois îles ne bougent pas : elles sont loin au large, derrière la brume et les récifs laissés par la Brisure. Seul le passeur de la Couronne, le capitaine Morgat, connaît la route, et il ne traverse que vers l'île dont le Colosse s'éveille cette semaine. Pas d'île qui dérive, qui se rapproche, qui tombe ou qui s'écrase.
+Les îles ne bougent pas : elles sont loin au large, derrière la brume et les récifs laissés par la Brisure. Seul le passeur de la Couronne, le capitaine Morgat, connaît la route, et il ne traverse que vers l'île dont le Colosse s'éveille cette semaine. **Leur nombre reste ouvert** : on en connaît trois, mais la brume en cache d'autres, et le passeur découvre parfois la route d'une nouvelle île (le jeu en ajoutera). Un texte ne dit jamais qu'il n'y a que trois îles. Pas d'île qui dérive, qui se rapproche, qui tombe ou qui s'écrase.
 
 | Île | Nom proposé | Ce qu'elle était | Colosse (rendormi chaque semaine) | Échos et gardiens |
 |---|---|---|---|---|
