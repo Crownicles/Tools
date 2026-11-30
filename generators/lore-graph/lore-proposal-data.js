@@ -356,8 +356,8 @@ window.LORE_PROPOSAL = {
    "id": "melisende",
    "name": "La princesse Mélisende",
    "category": "royalty",
-   "role": "Héritière de la lignée de la Charte",
-   "description": "Refuse chaque champion de saison (Concours perpétuel) ; incognito, elle est la jeune femme guide qui accueille les aventuriers.",
+   "role": "Fille du roi",
+   "description": "Sa main n'est l'enjeu de rien : la Charte donne la Couronne au champion du Concours. Incognito, elle est la jeune femme guide qui accueille les aventuriers, et s'entraîne avec Rowan pour tenter un jour le Concours.",
    "named": true
   },
   {
@@ -373,7 +373,7 @@ window.LORE_PROPOSAL = {
    "name": "La reine Aliénor",
    "category": "royalty",
    "role": "Héritière du 6e Élu",
-   "description": "Veut que sa fille ait un vrai choix ; soupçonne le Trésorier.",
+   "description": "S'ennuie à la cour ; soupçonne le Trésorier.",
    "named": true
   },
   {

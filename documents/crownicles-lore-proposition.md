@@ -63,7 +63,7 @@ Ainsi, la contradiction entre deux tirages devient de la caractérisation.
 Pas de « comme la dernière fois », pas de « désormais », pas de mort définitive d'un personnage récurrent. Les seules informations sûres sont les faits stables du lore.
 
 ### R5 · Une échelle humaine dans le pool répétable
-Un event qu'on revoit chaque semaine ne peut pas contenir d'adoubement par le roi ni de sauvetage personnel de la princesse. Les grandes choses arrivent au monde, pas au joueur. Le joueur aide, les institutions concluent : « la Garde royale embarque le suspect ».
+Un event qu'on revoit chaque semaine ne peut pas contenir d'adoubement par le roi, ni de couronne remise au joueur. Il n'y a pas non plus de quête de la princesse ni de sa main : le Concours n'a pas pour prix un mariage. Les grandes choses arrivent au monde, pas au joueur. Le joueur aide, les institutions concluent : « la Garde royale embarque le suspect ».
 
 ### R6 · Le monde bouge par les données, pas par l'écriture
 Ce qui change réellement (le top de la semaine, l'île de la semaine, le cours de l'argent du roi, la bénédiction active, la saison) est **injecté dans des textes stables**. Le monde paraît vivant sans qu'on écrive de nouveau texte (section 10).
@@ -71,7 +71,7 @@ Ce qui change réellement (le top de la semaine, l'île de la semaine, le cours 
 ### R7 · Les boucles sont dans le lore
 - **Une île par semaine.** Les îles ne bougent pas : chaque semaine, le Colosse de l'une d'elles s'éveille à moitié, et la Couronne y fait traverser les aventuriers pour le rendormir.
 - **Les Colosses ne meurent pas.** On les repousse, on les rendort. L'Archiviste compte des victoires, pas des morts. Il faut donc corriger « fait taire à jamais le Léviathan ».
-- **Le Concours est perpétuel.** Chaque saison, un champion est désigné, et la princesse le refuse (section 2).
+- **Le Concours est perpétuel.** Chaque saison, un champion est désigné et entre au Tableau d'Honneur, mais le roi garde la Couronne (section 2).
 - **Les marchands itinérants reviennent** parce que c'est leur tournée.
 - **Les Échos se rejouent en boucle,** par définition.
 - **Le Grand Livre se remplit tout seul** (section 8.1).
@@ -92,14 +92,14 @@ Le contenu « jetable » est réduit à des fragments courts et réutilisables (
 
 La **Contrée** est un royaume bâti sur les ruines des **Célestrins**, une civilisation disparue qui maîtrisait la **Résonance** : l'art de faire vibrer la matière pour en tirer de l'énergie. En voulant enchaîner les **Colosses**, des créatures primordiales, les Célestrins ont provoqué **la Brisure**. Des pans entiers de leur territoire ont été arrachés à la côte : ce sont les **Îles Brisées**, loin au large, derrière la brume et les récifs. Elles ne bougent pas, et la brume en cache encore que personne n'a abordées. Les Colosses y dorment d'un sommeil agité.
 
-Après la Guerre des Héritiers, qui a rasé **Ville Forte**, la reine **Ermengarde** a scellé la **Charte de la Chronique** : la couronne ne se transmet plus par le sang mais par les **hauts faits**, consignés dans la **Grande Chronique**. Le champion désigné, l'**Élu**, épouse l'héritier ou l'héritière de la lignée de la Charte.
+Après la Guerre des Héritiers, qui a rasé **Ville Forte**, la reine **Ermengarde** a scellé la **Charte de la Chronique** : la couronne ne se transmet plus par le sang mais par les **hauts faits**, consignés dans la **Grande Chronique**. Le champion désigné, l'**Élu**, reçoit la Couronne quand le roi la quitte. Le prix du Concours est la Couronne, pas un mariage.
 
 Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Tant qu'un porteur fort la tient, les Colosses dorment. Ermengarde n'a pas inventé le Concours par idéal, mais parce qu'il fallait toujours trouver le plus fort.
 
 ### La situation permanente (le « tableau » du jeu)
 
 - **Le roi Aubéric** vieillit. La Couronne lui pèse et, du coup, chaque semaine, le Colosse de l'une des îles s'éveille à moitié, et les monstres y pullulent. Le roi finance une traversée par semaine vers cette île et paie les aventuriers pour rendormir le Colosse.
-- **Le Concours est ouvert, et il ne se ferme jamais.** À chaque fin de saison, la Chronique désigne un champion. **La princesse Mélisende le refuse,** comme elle a refusé tous les précédents : elle veut un égal, pas un vainqueur. Le roi soupire, le Bureau du Concours ouvre un nouveau volume, et tout recommence. C'est la justification de la remise à zéro des saisons, et un running gag sans fin pour les events (« la princesse a encore refusé le champion de la saison ! »).
+- **Le Concours est ouvert, et il ne se ferme jamais.** À chaque fin de saison, la Chronique désigne un champion, qui entre au **Tableau d'Honneur**. Mais Aubéric ne quitte pas la Couronne : il annonce chaque année qu'il la remettra à la fin de la saison suivante, puis il trouve une raison de la garder encore. Le Bureau du Concours ouvre un nouveau volume, et tout recommence. C'est la justification de la remise à zéro des saisons, et un running gag sans fin pour les events (« le roi a encore reporté son départ ! »). Il n'y a ni princesse à conquérir ni main à gagner.
 - **La Main Grise** complote sans jamais réussir ni être démantelée : un tunnel ici, une rumeur là, une embuscade ailleurs.
 - **Les seigneurs se querellent,** les marchands tournent, les nains se disputent, les Colosses s'éveillent.
 
@@ -117,7 +117,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 | Temps des Rois-Guerriers | Des seigneurs de guerre se partagent les restes ; leurs tombeaux parsèment le désert | Vallée des Rois, La Dune |
 | Guerre des Héritiers (≈ 300 ans) | Trois branches d'une dynastie s'entretuent ; Ville Forte est rasée | Ville Forte, Grande Rue |
 | La Charte (≈ 290 ans) | Ermengarde retrouve la Couronne, fonde Hautecouronne et écrit le premier volume. Pour reconstruire, elle emprunte à **Barnabé Liard**, prêteur légendaire. | — |
-| Les Élus | Sept Élus se succèdent. Il y a 40 ans, Aubéric, simple aventurier, remporte le septième Concours avec son compagnon Rowan et épouse l'héritière Aliénor. Mélisende naît. | Sir Rowan, la reine |
+| Les Élus | Sept Élus se succèdent. Il y a 40 ans, Aubéric, simple aventurier, remporte le septième Concours avec son compagnon Rowan et reçoit la Couronne. Il épouse ensuite Aliénor, la fille du sixième Élu, et Mélisende naît. | Sir Rowan, la reine |
 | Il y a quelques années | Le dernier Liard (même nom, même métier, de père en fils) disparaît. Son Grand Livre se perd. | — |
 | **Le présent** | Le tableau de la section 2. Il n'avance pas. | Tout le jeu |
 
@@ -181,7 +181,7 @@ Les îles ne bougent pas : elles sont loin au large, derrière la brume et les r
 
 | Faction | Ce qu'elle veut | Pourquoi elle n'y arrive jamais | Ce que ça produit en jeu, à l'infini |
 |---|---|---|---|
-| **La Couronne** (Aubéric, Aliénor, Mélisende, la cour) | Un successeur digne | Mélisende refuse chaque champion | Le Concours perpétuel, les missives royales, les traversées financées |
+| **La Couronne** (Aubéric, Aliénor, Mélisende, la cour) | Un successeur digne | Le roi reporte sans cesse son départ | Le Concours perpétuel, les missives royales, les traversées financées |
 | **La Chancellerie** (Bureau du Concours, AGC, SAFAC, SPAC, Banque) | Tout enregistrer | Tout change trop vite | Paperasse comique, licences, jetons de route, recouvrement officiel |
 | **La Main Grise** | Une couronne héréditaire et un roi fantoche (le Chevalier sans Blason) | Trop de gens la gênent, à commencer par les aventuriers | Embuscades, rumeurs, tunnels, faux témoins ; elle veut **le Grand Livre** (section 8.1) |
 | **Le Parti des Lignées** (Duc Benatis, seigneur voisin de Boug-Coton, nobles de la Vallée) | Abolir la Charte | Divisé, endetté | Querelles de seigneurs, duels, dettes nobles |
@@ -216,10 +216,10 @@ Chaque fiche suit le même format :
 - **Au Grand Livre :** la Couronne doit encore à la maison Liard une partie de l'emprunt d'Ermengarde. Le royaume est techniquement endetté, et c'est un secret d'État.
 
 **La princesse *Mélisende***
-- **Situation :** héritière de la lignée de la Charte. Personne ne connaît son visage. Elle refuse chaque champion.
+- **Situation :** la fille du roi. La Charte ne lui donne aucun droit à la Couronne : elle devra la gagner comme tout le monde. Personne ne connaît son visage.
 - **Variations :** les rumeurs sur elle se contredisent, et c'est voulu.
-- **Immuable :** elle n'est jamais conquise.
-- **Révélation :** **c'est la jeune femme guide** qui accueille les nouveaux aventuriers. Elle observe tout le monde, et donc vous.
+- **Immuable :** sa main n'est l'enjeu de rien, et aucun champion ne l'épouse.
+- **Révélation :** **c'est la jeune femme guide** qui accueille les nouveaux aventuriers. Elle observe tout le monde, et donc vous. Avec Sir Rowan, son maître d'armes secret, elle s'entraîne pour tenter un jour le Concours.
 
 **La reine *Aliénor***
 - **Situation :** elle s'ennuie à la cour, comme le montre l'hallucination de Pérotin.
@@ -512,7 +512,7 @@ Ces variables systémiques peuvent être injectées dans des textes stables, san
 | Donnée | Qui la commente |
 |---|---|
 | L'île de la semaine et le Colosse actif | Le capitaine Morgat, les Annonciateurs, l'Archiviste |
-| Le top de la semaine, le champion de la saison | Les rumeurs d'auberge, la guide (« on dit que *X* plaît beaucoup à la princesse… »), le refus de fin de saison |
+| Le top de la semaine, le champion de la saison | Les rumeurs d'auberge, la guide (« on dit que *X* a ses chances au Concours… »), le départ du roi, encore reporté en fin de saison |
 | Le cours de l'argent du roi | Le Trésorier, les courtiers, les débiteurs (« avec ce cours, je ne peux pas payer ! ») |
 | La bénédiction active, la cagnotte | L'Oracle, les passants |
 | La guilde du joueur, son domaine | Le Notaire de guilde, l'Intendant, les débiteurs qui craignent les guildes |
@@ -527,7 +527,7 @@ Ces variables systémiques peuvent être injectées dans des textes stables, san
 | Mécanique | Explication dans le monde |
 |---|---|
 | Score, classement, top de la semaine | Le renom consigné dans la Chronique ; un feuillet paraît chaque semaine |
-| Saisons et remise à zéro | Un volume de la Chronique par saison ; la princesse refuse le champion et un nouveau volume s'ouvre |
+| Saisons et remise à zéro | Un volume de la Chronique par saison ; le champion entre au Tableau d'Honneur, le roi garde la Couronne, et un nouveau volume s'ouvre |
 | Ligues | Les rangs de l'Arène royale |
 | Défi du roi et gardes du roi | Les gardes éprouvent les candidats |
 | Guildes | Des compagnies sous charte de l'AGC |
@@ -620,6 +620,21 @@ Comparer chaque event au lieu où il se déclenche (annexe A) fait ressortir ces
 | 43 | Grand Axe | « Faisant route vers l'Est » | La destination suivante n'est pas encore choisie | Corrigé par la branche du karma |
 
 ---
+
+### 13.6 La quête de la princesse et de sa main
+
+Le prix du Concours est la Couronne, pas la main de la princesse (section 2). Ces textes du jeu présentent encore le Concours comme une course au mariage, et sont à reprendre :
+
+| Clé | Le texte dit | Proposition |
+|---|---|---|
+| `events:61.text` (accueil) | « Le roi est à la recherche d'un noble chevalier pour marier sa fille » | Le roi cherche son successeur : le Concours désigne celui qui recevra la Couronne |
+| `smallEvents:goToPVEIsland.stories.2`, `interactOtherPlayers.top10.2`, `interactOtherPlayers.beginner.0`, `botFacts.stories.0`, `winHealth.stories.10` | Les aventuriers « concurrents pour la main de la princesse », la « quête pour la princesse » | Les candidats au Concours, la course à la Couronne |
+| `smallEvents:advanceTime.stories.2`, `doNothing.stories.9` | Courir après le carrosse de la princesse, la princesse « se rapproche » | La Couronne, le Concours ou le roi |
+| `smallEvents:staffMember.members` (Nysvaa, Thero1st, Ines, Izuku, Royal, nwcubeok) | Des prétendants à la main de la princesse | D'anciens candidats du Concours (section 7.6) |
+| `advices:advices.207` | « vos rivaux dans la quête pour la princesse » | « vos rivaux dans la course à la Couronne » |
+| `events:37`, `events:62`, `events:72`, `events:77`, `events:87` | Épouser la princesse, gagner son cœur ou sa main | À reprendre à leur réécriture |
+
+Les events réécrits sur la branche des conditions ne parlent plus de la main de la princesse : la princesse peut y apparaître (un carrosse, une rumeur, une hallucination), jamais comme un trophée.
 
 ## 14. Guide de style et checklist
 
