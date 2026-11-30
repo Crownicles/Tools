@@ -93,7 +93,7 @@ window.LORE_PROPOSAL = {
    "name": "Clotaire",
    "category": "npc",
    "role": "Archiviste des îles",
-   "description": "Consigne les combats contre les Colosses ; donne l'alerte sur l'accélération des affleurements.",
+   "description": "Consigne les combats contre les Colosses ; donne l'alerte quand ils s'éveillent plus souvent.",
    "named": true
   },
   {
@@ -279,7 +279,7 @@ window.LORE_PROPOSAL = {
    "name": "La Couronne",
    "category": "legend",
    "role": "Artefact célestrin",
-   "description": "Tient les Îles Errantes à distance tant que son porteur est fort. Origine du Concours.",
+   "description": "Tient les Colosses endormis tant que son porteur est fort. Origine du Concours.",
    "named": true
   },
   {
@@ -590,7 +590,7 @@ window.LORE_PROPOSAL = {
    "name": "Le Léviathan",
    "category": "monster",
    "role": "Plus ancien Colosse",
-   "description": "Son sommeil maintient l'Île des Marées à flot.",
+   "description": "Il dort sous l'Île des Marées et se réveille à moitié la semaine de son île.",
    "named": true
   },
   {
@@ -694,7 +694,7 @@ window.LORE_PROPOSAL = {
    "name": "Les Annonciateurs",
    "category": "faction",
    "role": "Colporteurs de fin du monde",
-   "description": "Prédisent la chute des îles et vendent des amulettes.",
+   "description": "Prédisent qu'un Colosse se réveillera pour de bon et traversera la mer, et vendent des amulettes.",
    "named": true
   },
   {
@@ -1275,9 +1275,9 @@ window.LORE_PROPOSAL = {
    "sources": [
     "documents/crownicles-lore-proposition.md"
    ],
-   "id": "iles-errantes",
-   "name": "Les Îles Errantes",
-   "description": "Fragments du territoire célestrin arrachés par la Brisure ; affleurent chaque semaine.",
+   "id": "iles-brisees",
+   "name": "Les Îles Brisées",
+   "description": "Fragments du territoire célestrin arrachés à la côte par la Brisure ; ils restent au large, derrière la brume. Chaque semaine, le Colosse de l'un d'eux s'éveille.",
    "category": "place"
   },
   {
@@ -1427,9 +1427,9 @@ window.LORE_PROPOSAL = {
   },
   {
    "from": "couronne",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "rules",
-   "label": "tient les îles à distance",
+   "label": "tient leurs Colosses endormis",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
@@ -1854,21 +1854,21 @@ window.LORE_PROPOSAL = {
   },
   {
    "from": "clotaire",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "knows",
-   "label": "note l'accélération",
+   "label": "compte les réveils des Colosses",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
    "from": "annonciateurs",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "other",
-   "label": "prédisent leur chute",
+   "label": "prédisent le réveil d'un Colosse",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
    "from": "morgat",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "trades",
    "label": "traversée hebdomadaire",
    "source": "documents/crownicles-lore-proposition.md"
@@ -1931,21 +1931,21 @@ window.LORE_PROPOSAL = {
   },
   {
    "from": "braise",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "located",
    "label": "fait partie de",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
    "from": "givre",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "located",
    "label": "fait partie de",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
    "from": "ile-des-marees",
-   "to": "iles-errantes",
+   "to": "iles-brisees",
    "type": "located",
    "label": "fait partie de",
    "source": "documents/crownicles-lore-proposition.md"

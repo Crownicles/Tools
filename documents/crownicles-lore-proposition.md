@@ -66,10 +66,10 @@ Pas de « comme la dernière fois », pas de « désormais », pas de mort défi
 Un event qu'on revoit chaque semaine ne peut pas contenir d'adoubement par le roi ni de sauvetage personnel de la princesse. Les grandes choses arrivent au monde, pas au joueur. Le joueur aide, les institutions concluent : « la Garde royale embarque le suspect ».
 
 ### R6 · Le monde bouge par les données, pas par l'écriture
-Ce qui change réellement (le top de la semaine, l'île qui affleure, le cours de l'argent du roi, la bénédiction active, la saison) est **injecté dans des textes stables**. Le monde paraît vivant sans qu'on écrive de nouveau texte (section 10).
+Ce qui change réellement (le top de la semaine, l'île de la semaine, le cours de l'argent du roi, la bénédiction active, la saison) est **injecté dans des textes stables**. Le monde paraît vivant sans qu'on écrive de nouveau texte (section 10).
 
 ### R7 · Les boucles sont dans le lore
-- **Les îles affleurent chaque semaine** parce qu'elles dérivent au rythme des marées.
+- **Une île par semaine.** Les îles ne bougent pas : chaque semaine, le Colosse de l'une d'elles s'éveille à moitié, et la Couronne y fait traverser les aventuriers pour le rendormir.
 - **Les Colosses ne meurent pas.** On les repousse, on les rendort. L'Archiviste compte des victoires, pas des morts. Il faut donc corriger « fait taire à jamais le Léviathan ».
 - **Le Concours est perpétuel.** Chaque saison, un champion est désigné, et la princesse le refuse (section 2).
 - **Les marchands itinérants reviennent** parce que c'est leur tournée.
@@ -90,18 +90,18 @@ Le contenu « jetable » est réduit à des fragments courts et réutilisables (
 
 ## 2. Le cœur du monde
 
-La **Contrée** est un royaume bâti sur les ruines des **Célestrins**, une civilisation disparue qui maîtrisait la **Résonance** : l'art de faire vibrer la matière pour en tirer de l'énergie. En voulant enchaîner les **Colosses**, des créatures primordiales, les Célestrins ont provoqué **la Brisure**. Des pans de leur territoire ont été arrachés et dérivent depuis dans la brume sous le nom d'**Îles Errantes**. Les Colosses y dorment d'un sommeil agité.
+La **Contrée** est un royaume bâti sur les ruines des **Célestrins**, une civilisation disparue qui maîtrisait la **Résonance** : l'art de faire vibrer la matière pour en tirer de l'énergie. En voulant enchaîner les **Colosses**, des créatures primordiales, les Célestrins ont provoqué **la Brisure**. Trois pans de leur territoire ont été arrachés à la côte : ce sont les **Îles Brisées**, loin au large, derrière la brume et les récifs. Elles ne bougent pas. Les Colosses y dorment d'un sommeil agité.
 
 Après la Guerre des Héritiers, qui a rasé **Ville Forte**, la reine **Ermengarde** a scellé la **Charte de la Chronique** : la couronne ne se transmet plus par le sang mais par les **hauts faits**, consignés dans la **Grande Chronique**. Le champion désigné, l'**Élu**, épouse l'héritier ou l'héritière de la lignée de la Charte.
 
-Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Tant qu'un porteur fort la tient, les îles restent au large. Ermengarde n'a pas inventé le Concours par idéal, mais parce qu'il fallait toujours trouver le plus fort.
+Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Tant qu'un porteur fort la tient, les Colosses dorment. Ermengarde n'a pas inventé le Concours par idéal, mais parce qu'il fallait toujours trouver le plus fort.
 
 ### La situation permanente (le « tableau » du jeu)
 
-- **Le roi Aubéric** vieillit. La Couronne lui pèse et, du coup, les îles affleurent chaque semaine près des côtes et y déversent leurs monstres. Le roi finance les traversées et paie les aventuriers pour repousser les Colosses.
+- **Le roi Aubéric** vieillit. La Couronne lui pèse et, du coup, chaque semaine, le Colosse de l'une des îles s'éveille à moitié, et les monstres y pullulent. Le roi finance une traversée par semaine vers cette île et paie les aventuriers pour rendormir le Colosse.
 - **Le Concours est ouvert, et il ne se ferme jamais.** À chaque fin de saison, la Chronique désigne un champion. **La princesse Mélisende le refuse,** comme elle a refusé tous les précédents : elle veut un égal, pas un vainqueur. Le roi soupire, le Bureau du Concours ouvre un nouveau volume, et tout recommence. C'est la justification de la remise à zéro des saisons, et un running gag sans fin pour les events (« la princesse a encore refusé le champion de la saison ! »).
 - **La Main Grise** complote sans jamais réussir ni être démantelée : un tunnel ici, une rumeur là, une embuscade ailleurs.
-- **Les seigneurs se querellent,** les marchands tournent, les nains se disputent, les îles reviennent.
+- **Les seigneurs se querellent,** les marchands tournent, les nains se disputent, les Colosses s'éveillent.
 
 > C'est le sens du titre : **Crown-icles**, les chroniques de la couronne, dont chaque saison est un volume.
 
@@ -113,7 +113,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 |---|---|---|
 | Avant l'Histoire | Les Colosses façonnent mers et montagnes ; le Léviathan « sommeille depuis l'aube des temps » | Descriptions des boss |
 | Âge célestrin (≈ 1 500 ans) | Célestrum, la capitale au sommet du mont. Les Portes, le Canal Lavique, la Cave des murmures. Les premiers dresseurs forgent le Talisman d'Ancrage. Les scribes célestrins tiennent des **registres résonants**, dont le Grand Livre. | Mont Célestrum, Portes sacrées, Canal Lavique, Gardien céleste, Liane céleste |
-| La Brisure (≈ 1 200 ans) | La tentative d'enchaîner les Colosses échoue. Trois pans du territoire deviennent les Îles Errantes, et un village célestrin gèle en une nuit. | Village dévasté, Village en ruines |
+| La Brisure (≈ 1 200 ans) | La tentative d'enchaîner les Colosses échoue. Trois pans du territoire, arrachés à la côte, deviennent les Îles Brisées, et un village célestrin gèle en une nuit. | Village dévasté, Village en ruines |
 | Temps des Rois-Guerriers | Des seigneurs de guerre se partagent les restes ; leurs tombeaux parsèment le désert | Vallée des Rois, La Dune |
 | Guerre des Héritiers (≈ 300 ans) | Trois branches d'une dynastie s'entretuent ; Ville Forte est rasée | Ville Forte, Grande Rue |
 | La Charte (≈ 290 ans) | Ermengarde retrouve la Couronne, fonde Hautecouronne et écrit le premier volume. Pour reconstruire, elle emprunte à **Barnabé Liard**, prêteur légendaire. | — |
@@ -165,13 +165,15 @@ Les six villes (Boug-Coton, Ville Forte, Village Coco, Claire de Ville, Mergagna
 5. **Le ton suit la ville.** Claire de Ville est calme et respectueuse de l'ordre. Mergagnan est paisible. Ville Forte est une ruine d'une dizaine de maisons. Boug-Coton est un village paisible avec une auberge de luxe. Village Coco est l'oasis convoitée des nobles, la ville où un logis coûte le plus cher.
 6. **Garder le joueur en ville seulement si c'est cohérent.** Une issue garde le joueur en ville (`forceStayInCity`) s'il y reste naturellement. S'il fuit les gardes ou se fait chasser, il reçoit le choix normal entre rester et repartir.
 
-### Les Îles Errantes
+### Les Îles Brisées
+
+Les trois îles ne bougent pas : elles sont loin au large, derrière la brume et les récifs laissés par la Brisure. Seul le passeur de la Couronne, le capitaine Morgat, connaît la route, et il ne traverse que vers l'île dont le Colosse s'éveille cette semaine. Pas d'île qui dérive, qui se rapproche, qui tombe ou qui s'écrase.
 
 | Île | Nom proposé | Ce qu'elle était | Colosse (rendormi chaque semaine) | Échos et gardiens |
 |---|---|---|---|---|
 | Volcanique (1000-1005) | **Braise** | Les forges célestrines, le Canal Lavique | Titan de magma | Mutant Vaseux (raté de laboratoire), Golem de pierre |
 | Glacée (1100-1107) | **Givre** | La cité-jardin gelée en une nuit | Seigneur et Reine des glaces (et leur œuf) | Yuki-Onna (Écho de dame Neigeline), Gardien des Portes |
-| Maritime (1200-1206) | **Île des Marées** | Port et observatoires | Léviathan (dont le sommeil tient l'île à flot), Kraken | Capitaine Crow (Écho), Esprit des mers, Sirène |
+| Maritime (1200-1206) | **Île des Marées** | Port et observatoires | Léviathan (qui dort sous l'île), Kraken | Capitaine Crow (Écho), Esprit des mers, Sirène |
 
 ---
 
@@ -188,7 +190,7 @@ Les six villes (Boug-Coton, Ville Forte, Village Coco, Claire de Ville, Mergagna
 | **Les Gardiens des Pierres** (« l'Oracle ») | Comprendre les Pierres-Échos | Elles restent un mystère | Bénédictions collectives |
 | **La Foire des Roues** (marchands ambulants) | Vendre | Les escrocs ternissent la profession | Boutiques ambulantes, arnaques, recettes |
 | **La Compagnie du Fer-Rouge** (mercenaires) | Des contrats | Elle sert le plus offrant | Recrutement pour les îles, champions loués, gros bras de débiteurs |
-| **Les Annonciateurs** | Prouver que les îles vont s'écraser | Les îles repartent chaque semaine | Prédictions, amulettes anti-îles ; ils remplacent les prêcheurs |
+| **Les Annonciateurs** | Prouver qu'un Colosse va se réveiller pour de bon et traverser la mer | Chaque semaine, les aventuriers le rendorment | Prédictions, amulettes contre les Colosses ; ils remplacent les prêcheurs |
 | **Brigands et pirates** | Dépouiller | Il y a toujours plus fort | Embuscades et fêtes douteuses |
 
 La **Main Grise** remplace la secte démoniaque. Ses membres se réunissent en robes noires dans le sous-sol d'une grange de Boug-Coton (event 63), qui rejoint les caves secrètes creusées sous l'Auberge du Seigneur. Ils entretiennent eux-mêmes la **rumeur de sacrifices à un démon** pour éloigner les curieux. Elle est financée par le Parti des Lignées et dirigée, selon la révélation (section 9), par le **Trésorier royal**. Price en est l'homme de main.
@@ -210,7 +212,7 @@ Chaque fiche suit le même format :
 - **Situation :** il vieillit et la Couronne lui pèse. Il organise le Concours, défile, envoie ses missives.
 - **Variations :** bienveillant, épuisé ou impatient selon le moment.
 - **Immuable :** il règne et ne meurt pas.
-- **Révélation :** il était un simple aventurier, comme vous ; ses mains tremblent quand les îles affleurent.
+- **Révélation :** il était un simple aventurier, comme vous ; ses mains tremblent chaque fois qu'un Colosse s'éveille.
 - **Au Grand Livre :** la Couronne doit encore à la maison Liard une partie de l'emprunt d'Ermengarde. Le royaume est techniquement endetté, et c'est un secret d'État.
 
 **La princesse *Mélisende***
@@ -285,7 +287,7 @@ Chaque fiche suit le même format :
 - **Les seigneurs de Boug-Coton** se disputent l'Auberge du Seigneur et empruntent pour payer des champions.
 - **Théobald et Mylène,** l'oncle et la nièce. Théobald garde une graine célestrine ; Mylène, une recette de famille.
 - **Donia,** une Fae, ou peut-être pas. Elle paie ses dettes en visions.
-- **Le capitaine Morgat,** passeur hebdomadaire vers les îles. **Au Grand Livre :** il est le transporteur de toutes les cargaisons à escorter.
+- **Le capitaine Morgat,** passeur de la Couronne : chaque semaine, il fait traverser les aventuriers vers l'île dont le Colosse s'éveille. **Au Grand Livre :** il est le transporteur de toutes les cargaisons à escorter.
 - **Le pirate au tricorne,** petit-fils de Capitaine Crow, qui cherche son trésor.
 - **Maurice,** le crabe noir géant. Il ne doit rien, c'est un crabe.
 
@@ -295,7 +297,7 @@ On ne les tue jamais : on les repousse ou on les rendort (R7).
 
 | Créature | Situation permanente |
 |---|---|
-| Léviathan | Son sommeil tient l'Île des Marées à flot ; chaque semaine, il se réveille à moitié. |
+| Léviathan | Il dort sous l'Île des Marées ; la semaine de son île, il se réveille à moitié, et l'île tremble. |
 | Titan de magma | Le reste de la tentative célestrine d'enchaîner le volcan ; il se reforme dans le Canal Lavique. |
 | Seigneur et Reine des glaces | Un couple de dragons qui couve un œuf qui n'éclot jamais. |
 | Yuki-Onna | L'Écho de dame Neigeline, qui rejoue sa dernière nuit. |
@@ -495,8 +497,8 @@ Les révélations sont la seule partie « jetable », donc on les garde courtes.
 | Le Chevalier sans Blason | Il est l'héritier de l'ancienne dynastie | Il galope toujours sur les routes |
 | Le Trésorier | Il dirige la Main Grise (preuves dans le Livre) | Personne ne vous croit ; il vous sourit |
 | M-B | Mathilde Brise-Fer, son carnet chez Gorim | Le sommet reste inaccessible |
-| Les îles | Ce sont des fragments célestrins | Elles reviennent chaque semaine |
-| La Couronne | Elle tient les îles à distance | Le roi vieillit, les îles reviennent |
+| Les îles | Ce sont des fragments célestrins arrachés à la côte | Elles restent au large ; chaque semaine, le Colosse de l'une d'elles s'éveille |
+| La Couronne | Elle tient les Colosses endormis | Le roi vieillit, les Colosses s'éveillent |
 | La page de la Couronne | La Couronne doit encore de l'argent à la maison Liard | On ne la recouvre jamais |
 
 > Le joueur qui a tout vu ne joue pas dans un autre monde : il joue dans **le même monde, mais en voyant la trame**.
@@ -529,7 +531,7 @@ Ces variables systémiques peuvent être injectées dans des textes stables, san
 | Ligues | Les rangs de l'Arène royale |
 | Défi du roi et gardes du roi | Les gardes éprouvent les candidats |
 | Guildes | Des compagnies sous charte de l'AGC |
-| Îles hebdomadaires | Les affleurements des Îles Errantes, avec une traversée financée par la Couronne |
+| Îles hebdomadaires | La traversée financée par la Couronne vers l'île dont le Colosse s'éveille cette semaine ; les îles, elles, ne bougent pas |
 | Boss qui reviennent | Les Colosses ne meurent pas : on les rendort |
 | Archiviste et classement des boss | Le registre des victoires sur les Colosses |
 | Bénédictions | Les Pierres-Échos amplifient les offrandes collectives |
@@ -573,7 +575,7 @@ Le tout est réutilisable indéfiniment.
 | `events:43.possibilities.shelter.text` | « S'abriter dans une église Kyutiste. » | « S'abriter dans un relais de la Garde. » |
 | `events:43.possibilities.shelter.outcomes.0` à `.3` | Église, prêtre jovial, Askeriel, l'« Ode aux Trois », Y'ahnor | Un relais de la Garde des routes : soupe, veillée de contes, « ces bêtes viennent des îles ». Y'ahnor devient « une bête des îles ». |
 | `events:26.text` | Une pendaison pour « propos contraires aux valeurs de l'Église » | Une pendaison pour « propos séditieux contre la Charte », ordonnée par un seigneur du Parti des Lignées |
-| `events:28` | Des hommes « prêchant la parole des dieux » | Les Annonciateurs (« les îles vont s'écraser ! ») |
+| `events:28` | Des hommes « prêchant la parole des dieux » | Les Annonciateurs (« un Colosse va se réveiller ! ») |
 | `events:63` (`helpThem.outcomes.2/3`, `faceThem.outcomes.2`, `warnEveryone.outcomes.1`) | Une secte qui sacrifie à un démon ; des « hérétiques » | La Main Grise et sa rumeur de démon ; un témoin à faire taire |
 | `smallEvents:staffMember.members.Draft` | « ancien dieu créateur du monde » | « l'Architecte, cartographe légendaire… » |
 | `smallEvents:staffMember.members.Kyusaki` | « premier Grand prêtre du Kyutisme » | « fondateur de la Voie du Souffle… » |
@@ -879,7 +881,7 @@ Chaque lot est une petite PR livrable seule. Les lots 0, 1 et 5 ne dépendent de
 3. La **commission** : de l'argent seulement, ou aussi une monnaie propre au Livre (« sceaux de recouvrement ») à dépenser chez Anselme ?
 4. Les **dettes entre joueurs** : peut-on un jour voir le nom d'un autre joueur dans le Livre, par exemple quand un joueur s'endette en ville ?
 5. Faut-il garder le mot **« bénédiction »** ?
-6. Les noms **Hautecouronne** et **Île des Marées** te conviennent-ils ?
+6. Les noms **Hautecouronne**, **Île des Marées** et **Îles Brisées** (les îles ne bougent pas : elles ne sont plus « errantes ») te conviennent-ils ?
 7. Quelles **autres lignes infinies** prioriser après le Livre (Courrier, Échos, Fragments) ?
 8. Les **réglages de l'horizon fuyant** : des cahiers de 4 pages avec 2 cahiers d'avance (`1/8 → 4/12`), ou un rythme plus lent (cahiers de 8, `1/16`) ?
 9. Les **events en fenêtre** (`maxStepsDone`) : faut-il les réserver strictement aux révélations, ou en autoriser quelques autres ?
