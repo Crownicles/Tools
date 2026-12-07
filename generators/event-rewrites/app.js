@@ -32,7 +32,7 @@
         whiteWolf: ["🐺", "loup blanc"], crocodile: ["🐊", "crocodile"] };
     // Fallback labels of the pet tags, read from the petTags block of Lang/fr/models.json when it exists
     const PET_TAGS = { flying: "vole", keenNose: "a du flair", mount: "peut vous porter", heavy: "très lourd", intimidating: "impressionnant",
-        aquatic: "à l'aise dans l'eau", nocturnal: "voit dans le noir", fire: "maîtrise le feu", climber: "grimpe aux arbres", grazer: "broute l'herbe" };
+        aquatic: "à l'aise dans l'eau", nocturnal: "voit dans le noir", fire: "maîtrise le feu", climber: "grimpe aux arbres", grazer: "broute l'herbe", diver: "plonge sous l'eau" };
     const WEAPON_TAGS = { blunt: "arme lourde", fire: "arme de feu", ranged: "arme à distance", metallic: "arme en métal", holy: "arme sacrée" };
     // Badges an event outcome may depend on (EVENT_OUTCOME_BADGES in Lib/src/types/Badge.ts)
     const BADGES = { animal_lover: "ami des animaux", expert_expediteur: "expéditeur expert", legendary_pet: "familier légendaire",
