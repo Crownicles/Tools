@@ -1078,6 +1078,7 @@ Big events possibles sur tous ces lieux (déclencheur `mapAttributes: continent1
   - 7 : « Parmi les ruines de Ville Forte, vous découvrez une maison encore debout. »
   - 26 : « En arrivant dans un village, vous remarquez un regroupement de personnes. »
   - 47 : « Vous êtes tellement épuisé que vous avez du mal à marcher. »
+  - 92 : « À Ville Forte, vous poussez la porte de la Chope Sanglante » : deux vieux chasseurs se disputent la tête de troll du comptoir, et la querelle tourne à la bagarre (nouvel event).
 - **Rattachés dans le graphe :** Gorim le Brise-Fer, La Chope Sanglante, Le Forgeron, Le Marchand de matériaux
 
 #### Grand Axe · `11`
