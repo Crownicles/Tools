@@ -267,7 +267,10 @@
             title: "les prochaines fois que le joueur tombe sur cet event, cette variante remplace l'intro, jusqu'à ce qu'une issue retire la trace" });
         if (o.removeIntroVariant) items.push({ text: `🧹 retire la trace « ${o.requirements?.introVariant ?? "?"} »`, cls: "trace",
             title: "l'issue raconte comment la trace disparaît : la visite suivante retrouve l'intro normale" });
-        if (o.mapTypesDestination) items.push({ text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
+        if (o.mapTypesDestination) items.push(o.avoidPreviousMap
+            ? { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}, jamais d'où il vient`,
+                title: "le lieu d'où vient le joueur est retiré des destinations ; l'issue est cachée au joueur qui vient de sa seule destination" }
+            : { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
         if (o.mapTypesExcludeDestination) items.push({ text: `🚫 pas vers : ${o.mapTypesExcludeDestination.map(mapType).join(", ")}` });
         if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
         for (const filter of consumedFilters(o)) items.push({ text: `🧺 −${filter.quantity} ${materialLabel(filter)}`, cls: "neg", title: "matériaux consommés" });
@@ -282,7 +285,7 @@
         }
         const known = new Set(["requirements", "condition", "oneshot", "health", "money", "lostTime", "effect", "karma", "randomItem", "energy", "gems", "tokens",
             "bonusExperience", "bonusPoints", "randomPet", "givePet", "nextEvent", "mapTypesDestination", "mapTypesExcludeDestination", "mapLink",
-            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "fight", "useBed", "petLove", "introVariant",
+            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "avoidPreviousMap", "fight", "useBed", "petLove", "introVariant",
             "removeIntroVariant"]);
         for (const key of Object.keys(o)) {
             if (!known.has(key)) items.push({ text: `${key} : ${JSON.stringify(o[key])}`, cls: "bad", title: "champ inconnu" });
@@ -301,7 +304,7 @@
     const profileInputs = { level: "pLevel", karma: "pKarma", attack: "pAttack", defense: "pDefense", speed: "pSpeed", health: "pHealth",
         cookingLevel: "pCooking", weaponLevel: "pWeaponLevel", armorLevel: "pArmorLevel", money: "pMoney", energyPercent: "pEnergy" };
     const profile = { on: false, level: 50, karma: 0, attack: 200, defense: 200, speed: 200, health: 500, classId: "0", petId: "",
-        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, hasOtherTraces: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
+        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, hasOtherTraces: false, fromDestination: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
     try {
         Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"));
     } catch {
@@ -335,6 +338,7 @@
         if (req.excludedIntroVariants && profile.hasTrace) fails.push("avec la trace");
         if (req.traces && !profile.hasOtherTraces) fails.push("sans la trace d'un autre event");
         if (req.excludedTraces && profile.hasOtherTraces) fails.push("avec la trace d'un autre event");
+        if (outcome?.avoidPreviousMap && profile.fromDestination) fails.push("vient de sa destination");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
@@ -378,6 +382,7 @@
         $("pBed").value = profile.bedAvailable ? "1" : "0";
         $("pTrace").value = profile.hasTrace ? "1" : "0";
         $("pOtherTraces").value = profile.hasOtherTraces ? "1" : "0";
+        $("pArrival").value = profile.fromDestination ? "1" : "0";
         $("pWeaponTag").innerHTML = "<option value=\"\">Autre</option>" + Object.entries(WEAPON_TAGS)
             .map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
         $("pWeaponTag").value = profile.weaponTag || "";
@@ -405,6 +410,7 @@
             profile.bedAvailable = $("pBed").value === "1";
             profile.hasTrace = $("pTrace").value === "1";
             profile.hasOtherTraces = $("pOtherTraces").value === "1";
+            profile.fromDestination = $("pArrival").value === "1";
             profile.weaponTag = $("pWeaponTag").value;
             profile.badges = [...$("pBadges").selectedOptions].map((option) => option.value);
             sync();
