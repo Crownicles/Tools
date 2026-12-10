@@ -1224,6 +1224,7 @@ Big events possibles sur tous ces lieux (déclencheur `mapAttributes: continent1
   - 41 : « Alors que vous continuez votre chemin, vous arrivez à une ville. »
   - 68 : « En arrivant à Claire de Ville, votre regard est attiré par un bâtiment dont l'entrée est encadrée par deux statues de hiboux en pierre. »
   - 72 : « Alors que vous arrivez aux abords de Claire de Ville, vous découvrez que bon nombre de ses habitants se sont déplacés à l'extérieur des grandes murailles : un tournoi… »
+  - 93 : « Sur la grand-place de Claire de Ville, face à la Bourse, un jeune barde accorde son luth » : il met en chanson les exploits du joueur, vrais ou enjolivés, et la foule les compare à ce qu'elle sait de lui (nouvel event).
 - **Rattachés dans le graphe :** Comte de la région voisine, La bibliothécaire de Claire de Ville, La Halte des Braves, Le Forgeron, Le Vétérinaire, Le vétérinaire de la cour, Les Courtiers de la Bourse, Les frères Grimm, Lucya, Yseldia, Yvain
 
 #### Route Grimpante · `24`
