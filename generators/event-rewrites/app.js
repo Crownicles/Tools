@@ -145,6 +145,8 @@
             const names = req.petTags.map(petTagName);
             parts.push({ short: `familier : ${shortList(names)}`, full: `familier : ${names.join(" ou ")}` });
         }
+        if (req.hasPet === false) parts.push({ short: "sans familier", full: "seulement pour un joueur qui n'a aucun familier, même parti en expédition" });
+        if (req.hasPet === true) parts.push({ short: "avec un familier", full: "seulement pour un joueur qui a un familier, même parti en expédition" });
         if (req.weaponTags) {
             const names = req.weaponTags.map((t) => WEAPON_TAGS[t] || t);
             parts.push({ short: shortList(names), full: `arme équipée : ${names.join(" ou ")}` });
@@ -167,7 +169,7 @@
                 full: `seulement quand le joueur porte la trace « ${trace.introVariant} » de l'event ${trace.eventId} : une issue de cet event la lui a laissée, et aucune ne l'a retirée depuis` });
         }
         for (const key of Object.keys(req)) {
-            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants", "traces", "excludedTraces"].includes(key)) {
+            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants", "traces", "excludedTraces", "hasPet"].includes(key)) {
                 parts.push({ short: `${key} : ${JSON.stringify(req[key])}` });
             }
         }
@@ -324,6 +326,7 @@
             if (!pet || (r.min != null && pet.rarity < r.min) || (r.max != null && pet.rarity > r.max)) fails.push(rangeText(RANGES.petRarity, r));
         }
         if (req.petTags && !(pet?.tags || []).some((t) => req.petTags.includes(t))) fails.push("familier");
+        if (req.hasPet !== undefined && Boolean(pet) !== req.hasPet) fails.push(req.hasPet ? "familier" : "a déjà un familier");
         if (req.weaponTags && !req.weaponTags.includes(profile.weaponTag)) fails.push("arme");
         if (req.badges && !req.badges.some((b) => (profile.badges || []).includes(b))) fails.push("badge");
         if (req.campaignCurrentMissionId !== undefined) fails.push("mission de campagne");

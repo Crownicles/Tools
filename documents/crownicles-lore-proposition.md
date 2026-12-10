@@ -1147,6 +1147,7 @@ Big events possibles sur tous ces lieux (déclencheur `mapAttributes: continent1
 - **Big events qui s'y déclenchent :**
   - 30 : « Vous apercevez un château au loin, vous décidez de vous en approcher par l'entrée principale. »
   - 55 : « Sans doute à cause de la rude tempête d'hier, un arbre est tombé sur le petit sentier de forêt où vous marchez. »
+  - 94 : « Sur le Chemin aux Loups, le sentier longe la Vacarme au pied d'un talus planté de hêtres » : la meute des tanières encercle le joueur et le pousse vers la berge ; emporté par le courant, il dérive vers le Lac Mirage, où la Vacarme se jette, et un joueur sans familier peut recueillir un louveteau resté coincé sous les racines (nouvel event).
 
 #### Village Coco · `17`
 
