@@ -259,8 +259,10 @@
         if (o.bonusPoints) items.push({ text: `🏆 ${signed(o.bonusPoints)} points`, cls: pn(o.bonusPoints) });
         if (o.randomPet) items.push({ text: `🐾 familier au hasard${o.randomPet.rarity ? ` (${rangeText("rareté", o.randomPet.rarity)})` : ""}`, cls: "pos" });
         if (o.givePet) {
-            const id = o.givePet.typeId ?? o.givePet.petTypeId ?? o.givePet.id ?? o.givePet;
-            items.push({ text: `🐾 familier : ${typeof id === "object" ? "?" : petName(id)}`, cls: "pos", title: JSON.stringify(o.givePet) });
+            // The game gives one of the listed pets, drawn at random
+            const ids = Array.isArray(o.givePet.petIds) ? o.givePet.petIds : [];
+            items.push({ text: `🐾 familier : ${ids.length ? ids.map(petName).join(" ou ") : "?"}`, cls: ids.length ? "pos" : "bad",
+                title: ids.length > 1 ? "un de ces familiers, tiré au hasard" : JSON.stringify(o.givePet) });
         }
         if (o.nextEvent !== undefined) items.push({ text: `➡️ event ${o.nextEvent}` });
         if (o.introVariant) items.push({ text: `🔁 trace : intro « ${o.introVariant} »`, cls: "trace",
