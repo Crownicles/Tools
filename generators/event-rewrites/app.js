@@ -275,6 +275,7 @@
         if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
         for (const filter of consumedFilters(o)) items.push({ text: `🧺 −${filter.quantity} ${materialLabel(filter)}`, cls: "neg", title: "matériaux consommés" });
         if (o.goBackToPreviousMap) items.push({ text: "↩️ demi-tour", title: "retour vers le lieu d'où vient le joueur ; sinon, la destination indiquée" });
+        if (o.timeGain) items.push({ text: `⏩ +${fmtMin(o.timeGain)} de trajet`, cls: "pos", title: "temps gagné sur le trajet que l'issue lance, raconté au premier report de ce trajet" });
         if (o.giveMaterials) items.push({ text: `🧺 +${o.giveMaterials.quantity} ${materialLabel(o.giveMaterials)}`, cls: "pos", title: "matériau donné (un seul, au hasard parmi ceux qui passent les filtres)" });
         if (o.forceStayInCity) items.push({ text: "🏙️ reste en ville" });
         if (o.forceLeaveCity) items.push({ text: "🚪 quitte la ville" });
@@ -285,7 +286,7 @@
         }
         const known = new Set(["requirements", "condition", "oneshot", "health", "money", "lostTime", "effect", "karma", "randomItem", "energy", "gems", "tokens",
             "bonusExperience", "bonusPoints", "randomPet", "givePet", "nextEvent", "mapTypesDestination", "mapTypesExcludeDestination", "mapLink",
-            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "avoidPreviousMap", "fight", "useBed", "petLove", "introVariant",
+            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "avoidPreviousMap", "timeGain", "fight", "useBed", "petLove", "introVariant",
             "removeIntroVariant"]);
         for (const key of Object.keys(o)) {
             if (!known.has(key)) items.push({ text: `${key} : ${JSON.stringify(o[key])}`, cls: "bad", title: "champ inconnu" });
@@ -697,6 +698,16 @@
             <p class="prose" title="${(text || "").length} caractères">${text ? formatText(text) : "<span class=\"bad\">texte manquant</span>"}</p>
             ${renderConsequences(mech)}
             ${renderFight(mech?.fight, opts.fightTexts)}
+            ${renderTimeGain(mech?.timeGain, opts.timeGainText)}
+        </div>`;
+    }
+
+    // The small event told at the first report of the trip the outcome starts, before the time gained
+    function renderTimeGain(minutes, text) {
+        if (!minutes) return "";
+        return `<div class="fight">
+            <p class="prose" title="${(text || "").length} caractères"><b>⏩ Au premier report du trajet</b> — ${text ? formatText(text) : "<span class=\"bad\">texte manquant</span>"}
+            <span class="muted">Vous avez gagné <b>${esc(fmtMin(minutes))}</b> sur votre trajet.</span></p>
         </div>`;
     }
 
@@ -756,7 +767,7 @@
                 cells.push(exists
                     ? outcomeCell("Après", id, rw?.outcomes?.[id], rwData[id], {
                         profile: profile.on, possibleCount, showAlways: true, checkLength: true,
-                        icon: endIcons[id], added, changed, fightTexts: rw?.fights?.[id],
+                        icon: endIcons[id], added, changed, fightTexts: rw?.fights?.[id], timeGainText: rw?.timeGains?.[id],
                     })
                     : outcomeCell("Après", id));
             }
