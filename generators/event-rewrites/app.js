@@ -268,8 +268,8 @@
         if (o.removeIntroVariant) items.push({ text: `🧹 retire la trace « ${o.requirements?.introVariant ?? "?"} »`, cls: "trace",
             title: "l'issue raconte comment la trace disparaît : la visite suivante retrouve l'intro normale" });
         if (o.mapTypesDestination) items.push(o.avoidPreviousMap
-            ? { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}, jamais d'où il vient`,
-                title: "le lieu d'où vient le joueur est retiré des destinations ; l'issue est cachée au joueur qui vient de sa seule destination" }
+            ? { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}, sauf d'où il vient`,
+                title: "le lieu d'où vient le joueur est retiré des destinations ; quand c'était la seule, l'issue n'apparaît pas pour lui" }
             : { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
         if (o.mapTypesExcludeDestination) items.push({ text: `🚫 pas vers : ${o.mapTypesExcludeDestination.map(mapType).join(", ")}` });
         if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
@@ -312,7 +312,14 @@
         // ignore a corrupted saved profile
     }
 
-    function failedConditions(outcome) {
+    // The neighbour an outcome avoiding the previous map hides itself from: its only destination, if it has a single one
+    function hiddenArrival(outcome, neighbours) {
+        if (!outcome?.avoidPreviousMap || !Array.isArray(neighbours)) return null;
+        const destinations = neighbours.filter((x) => (outcome.mapTypesDestination || []).includes(x.type));
+        return destinations.length === 1 ? destinations[0] : null;
+    }
+
+    function failedConditions(outcome, neighbours) {
         const req = outcome?.requirements || {};
         const fails = [];
         for (const key of STATS) {
@@ -339,7 +346,7 @@
         if (req.excludedIntroVariants && profile.hasTrace) fails.push("avec la trace");
         if (req.traces && !profile.hasOtherTraces) fails.push("sans la trace d'un autre event");
         if (req.excludedTraces && profile.hasOtherTraces) fails.push("avec la trace d'un autre event");
-        if (outcome?.avoidPreviousMap && profile.fromDestination) fails.push("vient de sa destination");
+        if (profile.fromDestination && hiddenArrival(outcome, neighbours)) fails.push("vient de sa seule destination");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
@@ -677,7 +684,7 @@
         if (text === undefined && mech === undefined) return `<div class="cell empty" data-side="${side}"></div>`;
         const parts = conditionParts(mech);
         const conds = parts.filter((p) => !p.except), excepts = parts.filter((p) => p.except);
-        const fails = opts.profile ? failedConditions(mech) : [];
+        const fails = opts.profile ? failedConditions(mech, opts.neighbours) : [];
         const impossible = fails.length > 0;
         const meta = [`<span class="oid">#${esc(id)}</span>`];
         if (opts.icon) meta.push(`<span class="o-icon">${esc(opts.icon)}</span>`);
@@ -690,6 +697,8 @@
             meta.push("<span class=\"always\">toujours possible</span>");
         }
         for (const p of excepts) meta.push(`<span class="except" title="${esc(p.full || p.short)}">${esc(p.short)}</span>`);
+        const hidden = hiddenArrival(mech, opts.neighbours);
+        if (hidden) meta.push(`<span class="except" title="${esc(`l'issue n'apparaît pas pour un joueur qui arrive de ${hidden.name} : c'est sa seule destination, et elle ne le renvoie jamais d'où il vient`)}">${esc(`sauf s'il vient de ${hidden.name}`)}</span>`);
         if (impossible) meta.push("<span class=\"impossible-tag\">impossible pour ce profil</span>");
         else if (opts.profile && opts.possibleCount) meta.push(`<span class="chance" title="tirage uniforme parmi les issues possibles">🎲 1 sur ${opts.possibleCount}</span>`);
         if (opts.checkLength) meta.push(lengthWarning(text, "outcome"));
@@ -740,7 +749,7 @@
 
         const origIds = byNumKey(orig?.outcomes);
         const rwIds = byNumKey({ ...(rw?.outcomes || {}), ...rwData });
-        const possibleCount = rwIds.filter((id) => failedConditions(rwData[id]).length === 0).length;
+        const possibleCount = rwIds.filter((id) => failedConditions(rwData[id], e.neighbours).length === 0).length;
         const conditional = rwIds.filter((id) => isConditional(rwData[id])).length;
         const endIcons = isEnd && icons.end && typeof icons.end === "object" ? icons.end : {};
 
@@ -767,7 +776,7 @@
                 cells.push(exists
                     ? outcomeCell("Après", id, rw?.outcomes?.[id], rwData[id], {
                         profile: profile.on, possibleCount, showAlways: true, checkLength: true,
-                        icon: endIcons[id], added, changed, fightTexts: rw?.fights?.[id], timeGainText: rw?.timeGains?.[id],
+                        icon: endIcons[id], added, changed, fightTexts: rw?.fights?.[id], timeGainText: rw?.timeGains?.[id], neighbours: e.neighbours,
                     })
                     : outcomeCell("Après", id));
             }
