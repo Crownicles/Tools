@@ -55,7 +55,7 @@ Une quête peut apprendre au joueur que la guide du château est la princesse, q
 Les events actuels ont déjà des issues aléatoires : Price vous escorte ou vous vole, le chevalier noir vous offre de l'eau ou vous renverse, la sorcière réussit ou rate sa potion. Le lore doit faire de cette variance une **personnalité** :
 - Price est un agent double, tiraillé ;
 - le Chevalier sans Blason est un héritier déchiré ;
-- la Vieille Margot est une alchimiste brisée.
+- la sorcière est maladroite, tout simplement.
 
 Ainsi, la contradiction entre deux tirages devient de la caractérisation.
 
@@ -100,7 +100,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 
 - **Le roi Aubéric** vieillit. La Couronne lui pèse et, du coup, chaque semaine, le Colosse de l'une des îles s'éveille à moitié, et les monstres y pullulent. Le roi finance une traversée par semaine vers cette île et paie les aventuriers pour rendormir le Colosse.
 - **Le Concours est ouvert, et il ne se ferme jamais.** À chaque fin de saison, la Chronique désigne un champion, qui entre au **Tableau d'Honneur**. Mais Aubéric ne quitte pas la Couronne : il annonce chaque année qu'il la remettra à la fin de la saison suivante, puis il trouve une raison de la garder encore. Le Bureau du Concours ouvre un nouveau volume, et tout recommence. C'est la justification de la remise à zéro des saisons, et un running gag sans fin pour les events (« le roi a encore reporté son départ ! »). Il n'y a ni princesse à conquérir ni main à gagner.
-- **La Main Grise** complote sans jamais réussir ni être démantelée : un tunnel ici, une rumeur là, une embuscade ailleurs.
+- **La Main Grise** complote sans jamais réussir ni être démantelée : un tunnel ici, une rumeur là, une embuscade ailleurs. Elle ne tire pas pour autant les ficelles de chaque scène : un personnage mineur garde sa taille, et la plupart des ennuis du royaume ont des causes ordinaires.
 - **Les seigneurs se querellent,** les marchands tournent, les nains se disputent, les Colosses s'éveillent.
 
 > C'est le sens du titre : **Crown-icles**, les chroniques de la couronne, dont chaque saison est un volume.
@@ -126,7 +126,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 ## 4. Le merveilleux sans dieux : la Résonance
 
 - **Elle s'appuie sur la matière.** Cristaux, métaux et pierre célestrine vibrent et stockent de l'énergie. Les matériaux du jeu sont plus ou moins résonants.
-- **Elle s'apprend.** Enchanteurs (Mernil), alchimistes (Gruffo, Margot), mages, forgerons : ce sont des artisans, pas des prêtres.
+- **Elle s'apprend.** Enchanteurs (Mernil), alchimistes (Gruffo), sorcières, mages, forgerons : ce sont des artisans, pas des prêtres.
 - **Elle laisse des Échos.** Une émotion très forte, dans un lieu très résonant, s'imprime et **se rejoue en boucle**. C'est l'explication des fantômes, et de la boucle elle-même : Capitaine Crow, Yuki-Onna, la Maison hantée et le Sentier brumeux. Le peuple parle d'« âmes damnées » ; c'est la référence religieuse légère.
 - **Elle est collective.** Les **Pierres-Échos** amplifient ce qu'on y dépose. Quand assez de voyageurs y fondent leur or, la pierre libère une onde qui profite à tous. Le peuple appelle cela une « bénédiction » et la gardienne « l'Oracle ».
 - **Elle écrit.** Les registres célestrins sont liés par résonance aux engagements qu'ils consignent. Une promesse de payer, prononcée devant témoins, peut s'inscrire seule sur leurs pages. Le Grand Livre en est le dernier exemplaire connu.
@@ -183,7 +183,7 @@ Les îles ne bougent pas : elles sont loin au large, derrière la brume et les r
 |---|---|---|---|
 | **La Couronne** (Aubéric, Aliénor, Mélisende, la cour) | Un successeur digne | Le roi reporte sans cesse son départ | Le Concours perpétuel, les missives royales, les traversées financées |
 | **La Chancellerie** (Bureau du Concours, AGC, SAFAC, SPAC, Banque) | Tout enregistrer | Tout change trop vite | Paperasse comique, licences, jetons de route, recouvrement officiel |
-| **La Main Grise** | Une couronne héréditaire et un roi fantoche (le Chevalier sans Blason) | Trop de gens la gênent, à commencer par les aventuriers | Embuscades, rumeurs, tunnels, faux témoins ; elle veut **le Grand Livre** (section 8.1) |
+| **La Main Grise** | Une couronne héréditaire et un roi fantoche (le Chevalier sans Blason) | Trop de gens la gênent, à commencer par les aventuriers | Embuscades, rumeurs, tunnels ; elle veut **le Grand Livre** (section 8.1) |
 | **Le Parti des Lignées** (Duc Benatis, seigneur voisin de Boug-Coton, nobles de la Vallée) | Abolir la Charte | Divisé, endetté | Querelles de seigneurs, duels, dettes nobles |
 | **Les Nains du Célestrum** | Protéger les bêtes (Talvar), ou s'en protéger (Moltiar) | Ils sont frères | Petits events avec Talvar et Moltiar |
 | **Le Clan des Liants** (Velanna) | Que le lien maître-bête ne serve jamais à enchaîner | Le Talisman de Clonage existe | Expéditions, conseils |
@@ -267,8 +267,8 @@ Chaque fiche suit le même format :
 - **Périssien.** C'est le maître de Pérotin (la musique) et de Gruffo (l'alchimie). Il a légué à Pérotin une mandoline célestrine qui fait vivre les chansons. **Situation :** il est caché sous le capuchon du conteur de la cité de porcelaine.
 - **Pérotin.** Ménestrel génial, fantasque et séditieux. Ses drogues sont une béquille, parce qu'il ne maîtrise pas la mandoline. **Au Grand Livre :** il doit de l'argent dans chaque auberge et paie en chansons, parfois en hallucinations.
 - **Gruffo.** Alchimiste des marais, au grand cœur, jaloux de Pérotin. **Au Grand Livre :** il doit ses ingrédients, et paie en potions expérimentales.
-- **La Vieille Margot.** La sorcière muette, une ancienne alchimiste du royaume, chassée après la mort d'un enfant qu'elle tentait de soigner. **Variations :** ses potions réussissent ou ratent (R3). **Révélation :** des faux témoins de la Main Grise l'ont accusée.
-- **Hilda.** Guérisseuse des routes et ancienne apprentie de Margot.
+- **La sorcière.** Une vieille femme muette et maladroite, qui erre à travers le royaume avec son chaudron et dont la maladresse lui a valu des ennuis avec quelques nobles (small event witch). Elle n'a pas de nom, pas de passé tragique et aucun rôle dans un complot : c'est une sorcière qui galère. **Variations :** ses potions réussissent ou ratent (R3).
+- **Hilda.** Guérisseuse des routes.
 - **Parziter.** Érudit terrorisé. Ses visions sont des souvenirs de la Brisure, captés par un fragment de Pierre-Écho. Il vit avec son chat Minou.
 - **Mernil.** Enchanteur vaniteux, qui tire ses enchantements d'éclats célestrins achetés à Gorim, à crédit. **Au Grand Livre :** c'est un débiteur chronique, qui paie toujours avec retard et toujours avec arrogance.
 - **Dame Ermesinde.** La bibliothécaire de Claire de Ville, qui garde le premier volume de la Chronique.
@@ -491,7 +491,6 @@ Les révélations sont la seule partie « jetable », donc on les garde courtes.
 | La guide | La guide du château est Mélisende | La guide continue d'accueillir |
 | Les deux frères nains | Moltiar et la bête, Talvar et le pardon | Moltiar grogne toujours |
 | Le maître et ses deux élèves | Périssien, la mandoline célestrine | Pérotin drogue toujours ses auditeurs |
-| Le procès de Margot | Les faux témoins de la Main Grise | Margot rate toujours ses potions |
 | La grange de Boug-Coton | Pas de démon, juste la Main Grise | Les villageois y croient toujours |
 | L'homme de main | Price est un agent double | Price vous escorte, ou vous vole |
 | Le Chevalier sans Blason | Il est l'héritier de l'ancienne dynastie | Il galope toujours sur les routes |

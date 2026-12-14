@@ -217,7 +217,7 @@ window.LORE_PROPOSAL = {
    "name": "Hilda la guérisseuse",
    "category": "npc",
    "role": "Guérisseuse des routes",
-   "description": "Ancienne apprentie de Margot, témoigne pour elle.",
+   "description": "Soigne les voyageurs au bord des routes.",
    "named": true
   },
   {
@@ -431,12 +431,12 @@ window.LORE_PROPOSAL = {
    "sources": [
     "documents/crownicles-lore-proposition.md"
    ],
-   "id": "margot",
-   "name": "La Vieille Margot",
+   "id": "sorciere",
+   "name": "La sorcière",
    "category": "npc",
-   "role": "Sorcière muette",
-   "description": "Ancienne alchimiste du royaume, chassée après la mort d'un enfant ; accusée à tort.",
-   "named": true
+   "role": "Sorcière maladroite",
+   "description": "Vieille femme muette qui rate ses potions et s'attire les foudres de quelques nobles. Sans nom ni passé tragique.",
+   "named": false
   },
   {
    "aliases": [
@@ -956,20 +956,6 @@ window.LORE_PROPOSAL = {
    "category": "npc",
    "role": "Ménestrel célèbre",
    "description": "Chansons séditieuses contre le Parti des Lignées ; héraut possible de Mélisende.",
-   "named": true
-  },
-  {
-   "aliases": [],
-   "locations": [],
-   "quotes": [],
-   "sources": [
-    "documents/crownicles-lore-proposition.md"
-   ],
-   "id": "seigneur-accusateur",
-   "name": "Seigneur au fils malade",
-   "category": "royalty",
-   "role": "Accusateur de Margot",
-   "description": "Manipulé par de faux témoins de la Main Grise.",
    "named": true
   },
   {
@@ -1619,27 +1605,6 @@ window.LORE_PROPOSAL = {
    "to": "ermengarde",
    "type": "other",
    "label": "garde le 1er volume de sa Chronique",
-   "source": "documents/crownicles-lore-proposition.md"
-  },
-  {
-   "from": "main-grise",
-   "to": "margot",
-   "type": "enemy",
-   "label": "faux témoins",
-   "source": "documents/crownicles-lore-proposition.md"
-  },
-  {
-   "from": "seigneur-accusateur",
-   "to": "margot",
-   "type": "enemy",
-   "label": "l'accuse",
-   "source": "documents/crownicles-lore-proposition.md"
-  },
-  {
-   "from": "hilda",
-   "to": "margot",
-   "type": "mentor",
-   "label": "ancienne apprentie",
    "source": "documents/crownicles-lore-proposition.md"
   },
   {
