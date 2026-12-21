@@ -137,23 +137,6 @@ window.EventRewritesGithub = (() => {
      * Loads both branches and returns { mode: "github", base, head, events, names, classes, ... }.
      * Only events whose texts or mechanics differ are kept, unless `all` is set.
      */
-    // FNV-1a hash (32 bits) of the texts and mechanics of an event, the same as review.mjs of the write-event-texts skill
-    function eventFingerprint(lang, data) {
-        const text = stableJson({ lang, data });
-        let hash = 0x811c9dc5;
-        for (let i = 0; i < text.length; i++) {
-            hash ^= text.charCodeAt(i);
-            hash = Math.imul(hash, 0x01000193) >>> 0;
-        }
-        return hash.toString(16).padStart(8, "0");
-    }
-
-    // The owner's review of an event (reviewed.json): its date, and whether the event changed since
-    function reviewOf(mark, lang, data) {
-        if (!mark) return null;
-        return { date: mark.date, changed: !data || mark.fingerprint !== eventFingerprint(lang ?? null, data) };
-    }
-
     // Names of the map attributes an event can be tied to instead of a map (Lib/src/constants/MapConstants.ts)
     const ATTRIBUTE_PLACES = { continent1: "le continent", pve_island_entry: "le ponton de l'île des combats" };
 
@@ -254,7 +237,7 @@ window.EventRewritesGithub = (() => {
                 } : null,
                 rewriteError: null,
                 validation: null,
-                review: reviewOf(reviewed?.[id], headLang[id], headRes),
+                review: reviewed?.[id] ?? null,
             };
         });
 

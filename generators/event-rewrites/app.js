@@ -464,13 +464,11 @@
             : `${s.orig} → ${s.after} issues · ${pct(s.conditional, s.after)} % cond.${s.fights ? ` · ⚔️ ${s.fights}` : ""}`;
     }
 
-    // ✅ an event the owner reviewed and validated, ⚠️ when it changed since (write-event-texts skill, reviewed.json)
+    // ✅ an event the owner reviewed and validated (write-event-texts skill, reviewed.json)
     function reviewMark(e) {
         if (!e.review) return "";
         const date = new Date(e.review.date).toLocaleDateString("fr-FR");
-        return e.review.changed
-            ? ` <span class="review changed" title="Relu et validé le ${esc(date)}, modifié depuis : à relire">⚠️ à relire</span>`
-            : ` <span class="review" title="Relu et validé le ${esc(date)}">✅ relu</span>`;
+        return ` <span class="review" title="Relu et validé le ${esc(date)}">✅ relu</span>`;
     }
 
     function renderList(current) {
