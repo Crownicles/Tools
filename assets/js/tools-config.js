@@ -27,7 +27,7 @@ const toolsConfig = [
         category: 'Simulation',
         tags: ['Familiers', 'Probabilité', 'Mathématiques'],
         icon: '📊',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'item-explorer',
@@ -57,7 +57,7 @@ const toolsConfig = [
         category: 'Visualisation',
         tags: ['campaign', 'GitHub', 'visualisation', 'missions'],
         icon: '🏰',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'expedition-risk-visualizer',
@@ -157,7 +157,7 @@ const toolsConfig = [
         category: 'Visualisation',
         tags: ['Événements', 'GitHub', 'Édition', 'patch', 'Visualisation'],
         icon: '📜',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'events-balance',
@@ -167,7 +167,7 @@ const toolsConfig = [
         category: 'Développement',
         tags: ['Équilibrage', 'Événements', 'GitHub', 'Statistiques', 'Routes'],
         icon: '⚖️',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'map-graph',
@@ -217,7 +217,7 @@ const toolsConfig = [
         category: 'Visualisation',
         tags: ['Cuisine', 'Recettes', 'Slots', 'Potions', 'Matériaux'],
         icon: '🍳',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'cooking-slot-explorer',
@@ -227,17 +227,17 @@ const toolsConfig = [
         category: 'Développement',
         tags: ['Cuisine', 'Slots', 'Équilibrage', 'Rotation', 'Simulation'],
         icon: '🔥',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'king-guard-visualizer',
         title: 'Visualiseur des Gardes du roi',
-        description: 'Rejoue la génération des gardes du roi de /fight : niveau, classe, équipement, familier, stats finales, distributions et constantes éditables.',
+        description: 'Rejoue l\'ancienne génération aléatoire des gardes du roi de /fight (remplacée en jeu par une bibliothèque de gardes) : niveau, classe, équipement, familier, stats finales, distributions et constantes éditables.',
         path: 'generators/king-guard-visualizer.html',
         category: 'Simulation',
         tags: ['Combat', 'Gardes', 'Équilibrage', 'Familiers', 'Équipement', 'Simulation'],
         icon: '💂',
-        status: 'active'
+        status: 'obsolete'
     },
     {
         id: 'material-explorer',
@@ -247,7 +247,7 @@ const toolsConfig = [
         category: 'Visualisation',
         tags: ['Matériaux', 'Upgrades', 'Recettes', 'Comparaison', 'Analyse'],
         icon: '⚒️',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'city-explorer',
@@ -267,7 +267,7 @@ const toolsConfig = [
         category: 'Développement',
         tags: ['Carte', 'Éditeur', 'PR', 'GitHub', 'Coords'],
         icon: '🗺️',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'material-loot-balance',
@@ -277,7 +277,7 @@ const toolsConfig = [
         category: 'Développement',
         tags: ['Matériaux', 'Loot', 'Upgrades', 'Équilibrage', 'Probabilités'],
         icon: '🎁',
-        status: 'active'
+        status: 'legacy'
     },
     {
         id: 'lore-graph',
