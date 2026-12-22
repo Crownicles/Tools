@@ -129,6 +129,7 @@ Ce que presque personne ne sait : la **Couronne** est un artefact célestrin. Ta
 - **Elle s'apprend.** Enchanteurs (Mernil), alchimistes (Gruffo), sorcières, mages, forgerons : ce sont des artisans, pas des prêtres.
 - **Elle laisse des Échos.** Une émotion très forte, dans un lieu très résonant, s'imprime et **se rejoue en boucle**. C'est l'explication des fantômes, et de la boucle elle-même : Capitaine Crow, Yuki-Onna, la Maison hantée et le Sentier brumeux. Le peuple parle d'« âmes damnées » ; c'est la référence religieuse légère.
 - **Elle est collective.** Les **Pierres-Échos** amplifient ce qu'on y dépose. Quand assez de voyageurs y fondent leur or, la pierre libère une onde qui profite à tous. Le peuple appelle cela une « bénédiction » et la gardienne « l'Oracle ».
+- **Elle répond au ciel.** Quand un astre frôle la terre de plus près que la Lune, les Pierres-Échos vibrent : les offrandes y pèsent double, et l'astre y ajoute sa part. Les nuits d'aurore, le ciel entier vibre, et les bêtes qui passent la nuit dessous en gardent parfois les couleurs : on les dit **irisées**, et elles sont plus sûres d'elles en expédition. Ni présage ni miracle : c'est la matière qui vibre.
 - **Elle écrit.** Les registres célestrins sont liés par résonance aux engagements qu'ils consignent. Une promesse de payer, prononcée devant témoins, peut s'inscrire seule sur leurs pages. Le Grand Livre en est le dernier exemplaire connu.
 - **Le folklore reste léger.** Les « esprits anciens » ou « esprits de la nature » qu'on remercie après une bonne expédition, la pièce posée au pied d'une pierre levée : on ne tranche jamais.
 
@@ -269,6 +270,7 @@ Chaque fiche suit le même format :
 - **Gruffo.** Alchimiste des marais, au grand cœur, jaloux de Pérotin. **Au Grand Livre :** il doit ses ingrédients, et paie en potions expérimentales.
 - **La sorcière.** Une vieille femme muette et maladroite, qui erre à travers le royaume avec son chaudron et dont la maladresse lui a valu des ennuis avec quelques nobles (small event witch). Elle n'a pas de nom, pas de passé tragique et aucun rôle dans un complot : c'est une sorcière qui galère. **Variations :** ses potions réussissent ou ratent (R3).
 - **Hilda.** Guérisseuse des routes.
+- **Ambroise Longue-Vue.** Astronome itinérant, qui déchiffre d'anciennes cartes du ciel célestrines venues des observatoires de l'Île des Marées. Il observe et calcule, il ne prédit pas le destin. Il offre une petite lunette aux voyageurs qu'il rencontre, et tient avec leur aide son **Carnet du ciel**. Il n'est pas un oracle : l'Oracle reste la gardienne des Pierres-Échos. **Variations :** le ciel change chaque jour, et les nuages le lui cachent parfois.
 - **Parziter.** Érudit terrorisé. Ses visions sont des souvenirs de la Brisure, captés par un fragment de Pierre-Écho. Il vit avec son chat Minou.
 - **Mernil.** Enchanteur vaniteux, qui tire ses enchantements d'éclats célestrins achetés à Gorim, à crédit. **Au Grand Livre :** c'est un débiteur chronique, qui paie toujours avec retard et toujours avec arrogance.
 - **Dame Ermesinde.** La bibliothécaire de Claire de Ville, qui garde le premier volume de la Chronique.
