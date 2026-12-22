@@ -150,6 +150,7 @@
     </div>
 </div>
 
+<script src="../assets/js/github-branches.js"></script>
 <script>
 const OWNER = "Crownicles";
 const REPO = "Crownicles";
@@ -214,10 +215,7 @@ class EventsBalanceApp {
     // ---------------- loading ----------------
     async loadBranches() {
         try {
-            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/branches?per_page=100`);
-            this.trackRate(res);
-            const branches = await res.json();
-            if (!Array.isArray(branches)) return;
+            const branches = await fetchAllBranches(OWNER, REPO, res => this.trackRate(res));
             const sel = document.getElementById("branch-select");
             sel.innerHTML = branches.map(b =>
                 `<option value="${b.name}" ${b.name === "develop" ? "selected" : ""}>${b.name}</option>`

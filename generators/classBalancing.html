@@ -390,6 +390,7 @@
         </div>
     </div>
 
+    <script src="../assets/js/github-branches.js"></script>
     <script>
         // GitHub API configuration
         const GITHUB_API_BASE = 'https://api.github.com';
@@ -449,13 +450,7 @@
 
         async function loadAvailableBranches() {
             try {
-                const response = await fetch(`${GITHUB_API_BASE}/repos/${REPO_OWNER}/${REPO_NAME}/branches`);
-                if (!response.ok) {
-                    console.warn('Failed to load branches, using default options');
-                    return;
-                }
-                
-                const branches = await response.json();
+                const branches = await fetchAllBranches(REPO_OWNER, REPO_NAME);
                 availableBranches = branches.map(branch => branch.name);
                 
                 const branchSelect = document.getElementById('branchSelect');

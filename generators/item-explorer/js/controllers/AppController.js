@@ -29,11 +29,7 @@ class AppController {
 
     async loadBranches() {
         try {
-            const response = await fetch('https://api.github.com/repos/Crownicles/Crownicles/branches');
-            if (response.ok) {
-                const branches = await response.json();
-                this.populateBranchSelect(branches);
-            }
+            this.populateBranchSelect(await fetchAllBranches());
         } catch (error) {
             console.warn('Impossible de charger les branches:', error);
             // Garder les branches par défaut si erreur

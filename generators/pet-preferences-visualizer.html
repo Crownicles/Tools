@@ -346,6 +346,7 @@
         </div>
     </div>
 
+    <script src="../assets/js/github-branches.js"></script>
     <script>
         const PET_NAMES = {
             1: "🐶 Chien", 2: "🐩 Caniche", 20: "🦊 Renard", 28: "🐺 Loup",
@@ -387,10 +388,7 @@
         async function loadBranches() {
             const branchSelect = document.getElementById('branchSelect');
             try {
-                const response = await fetch('https://api.github.com/repos/Crownicles/Crownicles/branches?per_page=100');
-                if (!response.ok) throw new Error('Impossible de charger les branches');
-                
-                const branches = await response.json();
+                const branches = await fetchAllBranches();
                 availableBranches = branches.map(b => b.name).sort((a, b) => {
                     // Prioritize common branches
                     const priority = ['develop', 'master', 'main'];
