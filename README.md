@@ -27,6 +27,7 @@ Ce repo présente différents outils pour travailler sur Crownicles
  - [Crownicles Campaign Visualizer](https://crownicles.github.io/Tools/generators/campaign-visualizer.html) - Visualiseur et analyse de Core/resources/campaign.json (charge depuis GitHub ou fichier local; support des traductions FR)
 - [Classes](https://crownicles.github.io/Tools/generators/classBalancing.html) - Permet de visualiser des équilibrages de changement de stats de classes
 - [Tournament Results Explorer](https://crownicles.github.io/Tools/generators/tournament-results-explorer.html) - Outil d'analyse des résultats de tournois (CSV). Affiche winrates, matrices de matchups, top performers pour les familiers et les classes.
+- [Musiques et sons](https://crownicles.github.io/Tools/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l'application, et les sons de l'interface, chargés depuis GitHub
 
 ## Autres liens
 

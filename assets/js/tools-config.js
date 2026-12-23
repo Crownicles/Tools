@@ -298,5 +298,15 @@ const toolsConfig = [
         tags: ['Events', 'Lore', 'Écriture', 'Karma', 'Comparaison', 'Branches'],
         icon: '✍️',
         status: 'active'
+    },
+    {
+        id: 'music-player',
+        title: 'Musiques et sons',
+        description: 'Écoute les musiques de chaque lieu, enchaînées comme dans l\'application, et les sons de l\'interface, chargés depuis GitHub.',
+        path: 'generators/music-player.html',
+        category: 'Visualisation',
+        tags: ['Musique', 'Sons', 'Application', 'Écoute'],
+        icon: '🎵',
+        status: 'active'
     }
 ];

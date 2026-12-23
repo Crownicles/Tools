@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crownicles — Musiques et sons</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+<style>
+:root{--ink:#0B0B0C;--muted:#6E6E73;--paper:#fff;--wash:#F4F4F5;--line:#E6E6E8;--gold:#C8963C;--red:#BE3E39}
+@media(prefers-color-scheme:dark){:root{--ink:#F2F2F3;--muted:#A1A1A8;--paper:#1C1C20;--wash:#101012;--line:#2E2E34;--gold:#DDAE55;--red:#E8716C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 20px 48px;display:grid;gap:12px}
+h1{font-size:26px;margin:0}
+h2{font-size:18px;margin:0}
+h3{font-size:18px;margin:20px 0 0}
+p{color:var(--muted);margin:2px 0 0;font-size:14px}
+.intro{margin:0 0 8px;font-size:15px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.marks,.sounds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sounds{margin-top:0}
+button{border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:progress}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.marks button{min-width:44px;font-variant-numeric:tabular-nums}
+.play{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:116px;flex-shrink:0}
+.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#status{color:var(--red);font-size:14px}
+#status:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Musiques et sons de Crownicles</h1>
+<p class="intro">Les musiques s'enchaînent comme dans l'application : les passages sont tirés au hasard, et chacun commence sous le dernier accord du précédent. Les numéros permettent d'aller directement à un passage.</p>
+<div id="status" role="alert"></div>
+<div id="pieces" style="display:grid;gap:12px"></div>
+<h3>Sons</h3>
+<div class="card sounds" id="sounds"></div>
+<p id="source"></p>
+</main>
+<script>
+"use strict";
+const REPOSITORY = "https://raw.githubusercontent.com/Crownicles/Crownicles";
+
+// La première branche qui contient les musiques est utilisée ; ?branch=… en impose une.
+const BRANCHES = [new URLSearchParams(location.search).get("branch"), "develop", "feat/mobile-app-revival"].filter(Boolean);
+const PIECES = [
+	["road", "La route du roi", "Chemins et plaines"],
+	["city", "Jour de marché", "Villes et villages"],
+	["forest", "Sous les arbres", "Forêts, maison hantée, sentier brumeux"],
+	["water", "Au fil de l'eau", "Plages, lacs et rivières"],
+	["mountain", "Les cimes", "Montagne et vallée des Rois"],
+	["castle", "La salle du trône", "Portes du château et salle de réception"],
+	["island", "L'île", "Les îles des boss"],
+	["fight", "Croisons le fer", "Combats"]
+];
+const SOUNDS = [
+	["tab", "Onglet"], ["press", "Bouton"], ["refusal", "Refus"], ["success", "Réussite"],
+	["celebration", "Célébration"], ["defeat", "Défaite"], ["blow", "Coup"], ["heavyBlow", "Gros coup"]
+];
+
+// Ce que le dernier accord continue de sonner après la fin d'un passage, et la marge pour préparer le suivant, en secondes.
+const RINGING = 3.6;
+const AHEAD = 1;
+const FADE = 0.5;
+
+const status = document.getElementById("status");
+let context = null;
+let folder = null;
+let blocks = {};
+let playing = null;
+let asked = 0;
+const buffers = new Map();
+
+function audio() {
+	context ??= new AudioContext();
+	return context.resume().then(() => context);
+}
+
+function load(file) {
+	if (!buffers.has(file)) {
+		const loading = audio().then(async ctx => {
+			const answer = await fetch(`${folder}/${file}`);
+			if (!answer.ok) {
+				throw new Error(`${file} : erreur ${answer.status}`);
+			}
+			return ctx.decodeAudioData(await answer.arrayBuffer());
+		});
+		loading.catch(() => buffers.delete(file));
+		buffers.set(file, loading);
+	}
+	return buffers.get(file);
+}
+
+const pick = choices => choices[Math.floor(Math.random() * choices.length)];
+const cardOf = piece => document.getElementById(piece);
+
+function show(piece, block) {
+	const button = cardOf(piece).querySelector(".play");
+	button.textContent = block === null ? "Écouter" : "Arrêter";
+	cardOf(piece).querySelectorAll("[data-block]").forEach((mark, index) => mark.classList.toggle("on", index === block));
+}
+
+function stop() {
+	asked++;
+	if (!playing) {
+		return;
+	}
+	const { piece, gain, sources, timers } = playing;
+	playing = null;
+	timers.forEach(clearTimeout);
+	gain.gain.setValueAtTime(gain.gain.value, context.currentTime);
+	gain.gain.linearRampToValueAtTime(0, context.currentTime + FADE);
+	sources.forEach(source => source.stop(context.currentTime + FADE));
+	show(piece, null);
+}
+
+// Les passages sont tirés comme des cartes : tous sont entendus avant qu'un ne revienne, jamais deux fois de suite le même.
+function draw(session, last) {
+	if (session.deck.length === 0) {
+		session.deck = blocks[session.piece].map((_, index) => index);
+	}
+	const drawn = pick(session.deck.filter(index => index !== last));
+	session.deck = session.deck.filter(index => index !== drawn);
+	return drawn;
+}
+
+function turn(session, block, at) {
+	const { start, end } = blocks[session.piece][block];
+	const source = context.createBufferSource();
+	source.buffer = session.buffer;
+	source.connect(session.gain);
+	source.start(at, start, end - start + RINGING);
+	session.sources.push(source);
+	source.onended = () => {
+		session.sources = session.sources.filter(other => other !== source);
+	};
+	const next = at + end - start;
+	session.timers = [
+		setTimeout(() => show(session.piece, block), Math.max(at - context.currentTime, 0) * 1000),
+		setTimeout(() => turn(session, draw(session, block), Math.max(next, context.currentTime)), (next - context.currentTime - AHEAD) * 1000)
+	];
+}
+
+async function start(piece, block) {
+	stop();
+	const request = asked;
+	const button = cardOf(piece).querySelector(".play");
+	button.disabled = true;
+	button.textContent = "Chargement…";
+	status.textContent = "";
+	try {
+		const buffer = await load(`music/${piece}.m4a`);
+		if (request !== asked) {
+			show(piece, null);
+			return;
+		}
+		const gain = context.createGain();
+		gain.connect(context.destination);
+		playing = { piece, buffer, gain, sources: [], timers: [], deck: [] };
+		const first = block ?? pick(blocks[piece].flatMap((candidate, index) => candidate.opening ? [index] : []));
+		playing.deck = blocks[piece].map((_, index) => index).filter(index => index !== first);
+		show(piece, first);
+		turn(playing, first, context.currentTime + 0.05);
+	}
+	catch (error) {
+		show(piece, null);
+		status.textContent = `Impossible de lire cette musique (${error.message}).`;
+	}
+	finally {
+		button.disabled = false;
+	}
+}
+
+async function playSound(sound) {
+	status.textContent = "";
+	try {
+		const buffer = await load(`${sound}.wav`);
+		const source = context.createBufferSource();
+		source.buffer = buffer;
+		source.connect(context.destination);
+		source.start();
+	}
+	catch (error) {
+		status.textContent = `Impossible de lire ce son (${error.message}).`;
+	}
+}
+
+function button(label, className, act) {
+	const element = document.createElement("button");
+	element.type = "button";
+	element.textContent = label;
+	element.className = className;
+	element.addEventListener("click", act);
+	return element;
+}
+
+function drawPiece([piece, name, place]) {
+	const card = document.createElement("section");
+	card.className = "card";
+	card.id = piece;
+	card.innerHTML = `<div class="row"><div><h2>${name}</h2><p>${place}</p></div></div><div class="marks"></div>`;
+	const play = button("Écouter", "play", () => playing?.piece === piece ? stop() : start(piece));
+	card.querySelector(".row").append(play);
+	blocks[piece].forEach((_, index) => {
+		const mark = button(String(index + 1), "", () => start(piece, index));
+		mark.dataset.block = index;
+		mark.setAttribute("aria-label", `${name}, passage ${index + 1}`);
+		card.querySelector(".marks").append(mark);
+	});
+	document.getElementById("pieces").append(card);
+}
+
+async function findMusic() {
+	for (const branch of BRANCHES) {
+		const candidate = `${REPOSITORY}/${branch}/App/assets/audio`;
+		const answer = await fetch(`${candidate}/music/blocks.json`);
+		if (answer.ok) {
+			folder = candidate;
+			blocks = await answer.json();
+			document.getElementById("source").textContent = `Chargées depuis la branche ${branch} du dépôt Crownicles.`;
+			return;
+		}
+	}
+	throw new Error("aucune branche ne contient les musiques");
+}
+
+findMusic()
+	.then(() => {
+		PIECES.filter(([piece]) => blocks[piece]).forEach(drawPiece);
+		document.getElementById("sounds").append(...SOUNDS.map(([sound, label]) => button(label, "", () => playSound(sound))));
+	})
+	.catch(error => {
+		status.textContent = `Les musiques n'ont pas pu être chargées (${error.message}).`;
+	});
+</script>
+</body>
+</html>
