@@ -21,7 +21,7 @@ const isOld = tool => tool.status !== "active";
 const groupOf = tool => isOld(tool) ? OLD : tool.category;
 
 /** Sans accents ni majuscules : « equilibrage » trouve « Équilibrage ». */
-const plain = text => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const plain = text => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/’/g, "'").toLowerCase();
 
 function create(tag, className, text) {
 	const element = document.createElement(tag);

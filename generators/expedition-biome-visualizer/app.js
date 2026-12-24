@@ -1,521 +1,643 @@
-const REPOS = {crownicles: "Crownicles/Crownicles", tools: "Crownicles/Tools"};
-const PATHS = {
-	locations: "Core/resources/mapLocations",
-	links: "Core/resources/mapLinks",
-	events: "Core/resources/events",
-	biomes: "Core/resources/biomes",
-	models: "Lang/fr/models.json",
-	coords: "generators/map-builder/mapCoords",
-	coordsManifest: "generators/map-builder/mapCoords/_manifest.json"
-};
-const DEFAULTS = {crowniclesRef: "develop", toolsRef: "master"};
-const NON_GEOGRAPHIC_TYPES = new Set(["continent", "pveExit"]);
-const TUTORIAL_LOCATION_TYPES = new Set(["castleEntrance", "castleThrone"]);
-const COLORS = ["#6fa85f", "#3f91b3", "#2f7d52", "#d19a32", "#8a8f98", "#748c3a", "#ae6250", "#76558e", "#c45d83", "#547a9b", "#a57b45", "#4f8d7b"];
-const repositoryIndexCache = new Map();
-const state = {
-	locations: [], links: [], events: [], pages: [], zones: [], names: {}, typeNames: {}, biomeLoot: new Map(),
-	activeZoneId: null, activePageId: null, selectedId: null, eventFilter: "all", showLabels: false, showDirections: true,
-	crowniclesRef: DEFAULTS.crowniclesRef, crowniclesCommit: DEFAULTS.crowniclesRef, toolsRef: DEFAULTS.toolsRef
-};
-const $ = id => document.getElementById(id);
+"use strict";
 
-function escapeHtml(value) {
-	return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-}
-
-function setStatus(message, tone = "") {
-	$("status").textContent = message;
-	$("status").className = `status ${tone}`.trim();
-}
-
-async function request(url, label) {
-	const response = await fetch(url, {cache: "force-cache"});
-	if (!response.ok) throw new Error(`${label} : ${response.status} ${response.statusText}`);
-	return response;
-}
-
-async function fetchJson(url, label) { return (await request(url, label)).json(); }
-async function fetchText(url, label) { return (await request(url, label)).text(); }
-
-function cdnUrl(repo, path, ref) {
-	return `https://cdn.jsdelivr.net/gh/${repo}@${encodeURIComponent(ref)}/${path}`;
-}
-
-async function fetchFile(repo, path, ref, text = false) {
-	const url = cdnUrl(repo, path, ref);
-	return text ? fetchText(url, path) : fetchJson(url, path);
-}
-
-/**
- * jsDelivr caches branch names for several days, so a freshly pushed file can stay invisible.
- * Resolve the branch to its current commit through the GitHub API and fetch that immutable commit instead.
- * Falls back to the given reference when the API is unreachable (e.g. unauthenticated rate limit).
+/*
+ * Les biomes viennent de Core/resources/mapLocations, leurs matériaux de Core/resources/biomes.
+ * Les positions sur les cartes sont celles du créateur de cartes, à côté de cet outil.
  */
-async function resolveCommitRef(repo, ref) {
-	if (/^[0-9a-f]{40}$/i.test(ref)) return ref;
-	try {
-		const response = await fetch(`https://api.github.com/repos/${repo}/commits/${encodeURIComponent(ref)}`, {
-			cache: "no-store",
-			headers: {Accept: "application/vnd.github.sha"}
-		});
-		const sha = response.ok ? (await response.text()).trim() : "";
-		return /^[0-9a-f]{40}$/i.test(sha) ? sha : ref;
+const { escape } = Tools;
+const $ = id => document.getElementById(id);
+const COORDINATES = "../map-builder/mapCoords";
+
+/** Les couleurs sont propres à l'outil ; les emojis sont ceux du jeu (Lib/src/CrowniclesIcons.ts, expedition.locations). */
+const BIOMES = {
+	plains: { icon: "🌾", color: "#D9C65B" },
+	forest: { icon: "🌲", color: "#8CC084" },
+	coast: { icon: "🌊", color: "#8CC3E8" },
+	mountain: { icon: "⛰️", color: "#B4B9C4" },
+	desert: { icon: "🏜️", color: "#F0B56C" },
+	swamp: { icon: "🌿", color: "#A3A860" },
+	ruins: { icon: "🏛️", color: "#D99C86" },
+	cave: { icon: "🕳️", color: "#B79AD6" }
+};
+const UNKNOWN_BIOME = { icon: "❔", color: "#E8716C" };
+
+/** Lib/src/CrowniclesIcons.ts, mapTypes. */
+const TYPE_ICONS = {
+	abyss: "🕳️", be: "🏖️", castleEntrance: "🏰", castleThrone: "🪑", cavern: "🌊", ci: "🏘️", continent: "🗺️", creek: "🌅",
+	crystalCavern: "💎", de: "🏜️", fo: "🌳", iceBeach: "🌨️", la: "🚣‍♂️", mine: "🪨", mo: "⛰️", pl: "🌺", pveExit: "⛴️", ri: "🏞️",
+	ro: "🛣️", ruins: "🏚️", tundra: "🌲", vi: "🛖", volcano: "🌋", icePeak: "🏔️", blessedDoors: "⛩️", undergroundLake: "💧",
+	dragonsNest: "🪹", mistyPath: "🌫️", hauntedHouse: "👻"
+};
+
+/** Les types que le jeu laisse sans nom, parce que le nom du lieu suffit. */
+const TYPE_NAMES = {
+	abyss: "Abysse", castleEntrance: "Entrée du château", castleThrone: "Salle du trône", cavern: "Caverne", creek: "Crique",
+	blessedDoors: "Portes sacrées", dragonsNest: "Nid de dragon", mistyPath: "Sentier brumeux", hauntedHouse: "Maison hantée"
+};
+
+/** Des points de passage du bateau, pas de vrais lieux : ils ne sont sur aucune carte. */
+const PASSAGE_TYPES = ["continent", "pveExit"];
+
+/** Core/src/core/expeditions/ExpeditionService.ts : une expédition lointaine tire un lieu parmi ceux-là. */
+const CONTINENT = "continent1";
+
+/** Core/src/core/maps/MapCache.ts : les trajets d'où aucune expédition ne part (« début > fin »). */
+const LINKS_WITHOUT_EXPEDITION = [
+	"main_continent>pve_island_entry", "pve_island_entry>pve_island", "pve_island>pve_island",
+	"pve_island>pve_exit", "pve_exit>continent1", "haunted>haunted"
+];
+
+const RARITIES = { 1: "Communs", 2: "Peu communs", 3: "Rares" };
+
+/** Tout ce qui a été lu de la branche ; events reste à null tant que les événements arrivent. */
+let game = null;
+let loading = 0;
+
+/** focus : { kind: "biome" | "place" | "event", id }, ou null pour la vue d'ensemble. */
+const view = { zone: null, page: null, tab: "biomes", focus: null };
+
+const byName = (a, b) => a.name.localeCompare(b.name, "fr");
+const unique = values => [...new Set(values)];
+const lieux = count => `${count} lieu${count > 1 ? "x" : ""}`;
+const biomeStyle = id => BIOMES[id] ?? UNKNOWN_BIOME;
+const biomeName = id => game.biomeNames[id] ?? id;
+const isPlaced = place => game.pages.some(page => page.nodes[place.id]);
+const biomeDot = id => `<span class="biome-dot" style="--biome:${biomeStyle(id).color}" aria-hidden="true">${biomeStyle(id).icon}</span>`;
+const placeLink = id => `<button type="button" class="link" data-place="${id}">${game.places.get(id).icon} ${escape(game.places.get(id).name)}</button>`;
+const placeLinks = ids => `<div class="links">${ids.map(placeLink).join("")}</div>`;
+
+/* ---------- Lecture du jeu ---------- */
+
+async function localJson(path) {
+	const response = await fetch(path);
+	if (!response.ok) {
+		throw new Error("Les positions des lieux sur les cartes n'ont pas pu être lues.");
 	}
-	catch (error) {
-		console.warn(`Résolution du commit impossible pour ${repo}@${ref}`, error);
-		return ref;
-	}
+	return response.json();
 }
 
-async function fetchRepositoryIndex(repo, ref) {
-	const cacheKey = `${repo}@${ref}`;
-	if (repositoryIndexCache.has(cacheKey)) return repositoryIndexCache.get(cacheKey);
-	const url = `https://data.jsdelivr.com/v1/package/gh/${repo}@${encodeURIComponent(ref)}/flat`;
-	const pendingIndex = fetchJson(url, cacheKey).then(payload => {
-		if (!Array.isArray(payload.files)) throw new Error(`Index indisponible pour ${cacheKey}`);
-		return payload.files.map(file => file.name.replace(/^\//, ""));
-	});
-	repositoryIndexCache.set(cacheKey, pendingIndex);
-	return pendingIndex;
+async function readPages() {
+	const files = await localJson(`${COORDINATES}/_manifest.json`);
+	return Promise.all(files.map(file => localJson(`${COORDINATES}/${file}`)));
 }
 
-function parseConcatenatedJson(source) {
-	const values = [];
-	let start = -1;
-	let depth = 0;
-	let inString = false;
-	let escaped = false;
-	for (let index = 0; index < source.length; index += 1) {
-		const character = source[index];
-		if (inString) {
-			if (escaped) escaped = false;
-			else if (character === "\\") escaped = true;
-			else if (character === '"') inString = false;
-			continue;
+/** Une zone rassemble les cartes d'une même île : dehors et dedans. */
+function buildZones(pages, places) {
+	const zones = new Map();
+	for (const page of pages) {
+		const id = page.idRange ? String(page.idRange.min) : page.mapPage;
+		const [name, part] = page.displayName.split(" - ");
+		const zone = zones.get(id) ?? { id, name, pages: [], attributes: [], range: page.idRange };
+		zone.pages.push({ ...page, part: part ?? name });
+		zone.attributes.push(...page.includeAttributes);
+		zones.set(id, zone);
+	}
+	for (const zone of zones.values()) {
+		zone.places = places.filter(place => zone.attributes.includes(place.attribute)
+			&& (!zone.range || (place.id >= zone.range.min && place.id <= zone.range.max)));
+	}
+	return [...zones.values()].sort((a, b) => (b.id === "main_continent") - (a.id === "main_continent") || byName(a, b));
+}
+
+async function readMap(branch) {
+	const [locations, links, biomes, models, commands, pages] = await Promise.all([
+		GameData.jsonFolder(branch, "Core/resources/mapLocations"),
+		GameData.jsonFolder(branch, "Core/resources/mapLinks"),
+		GameData.jsonFolder(branch, "Core/resources/biomes"),
+		GameData.json(branch, "Lang/fr/models.json"),
+		GameData.json(branch, "Lang/fr/commands.json"),
+		readPages()
+	]);
+	if (!locations.length) {
+		throw new Error(`Aucun lieu trouvé sur la branche ${branch}.`);
+	}
+
+	const all = new Map(locations.map(({ id, data }) => [Number(id), {
+		id: Number(id),
+		name: models.map_locations?.[id]?.name || `Lieu ${id}`,
+		description: models.map_locations?.[id]?.description ?? "",
+		type: data.type,
+		typeName: models.map_types?.[data.type]?.name || TYPE_NAMES[data.type] || data.type,
+		icon: TYPE_ICONS[data.type] ?? "📍",
+		attribute: data.attribute,
+		biomes: unique(data.biomes ?? []),
+		neighbours: [],
+		hasExpeditions: false
+	}]));
+	const routes = links.map(({ id, data }) => ({ id: Number(id), start: all.get(data.startMap), end: all.get(data.endMap) }))
+		.filter(route => route.start && route.end);
+	for (const { start, end } of routes) {
+		start.neighbours = unique([...start.neighbours, end.id]);
+		if (!LINKS_WITHOUT_EXPEDITION.includes(`${start.attribute}>${end.attribute}`)) {
+			start.hasExpeditions = end.hasExpeditions = true;
 		}
-		if (character === '"') {
-			inString = true;
-			continue;
-		}
-		if (character === "{" || character === "[") {
-			if (depth === 0) start = index;
-			depth += 1;
-		}
-		else if (character === "}" || character === "]") {
-			depth -= 1;
-			if (depth === 0 && start >= 0) {
-				values.push(JSON.parse(source.slice(start, index + 1)));
-				start = -1;
+	}
+
+	const names = commands.petExpedition?.mapLocationExpeditions ?? {};
+	for (const place of all.values()) {
+		// Comme i18next : le nom propre au biome, sinon celui du lieu.
+		place.expeditions = place.hasExpeditions
+			? place.biomes.map(biome => ({ biome, name: names[`${place.id}_${biome}`] ?? names[place.id] }))
+			: [];
+	}
+
+	const places = [...all.values()].filter(place => !PASSAGE_TYPES.includes(place.type)).sort(byName);
+	return {
+		places: all,
+		routes,
+		pages,
+		zones: buildZones(pages, places),
+		loot: new Map(biomes.map(({ id, data }) => [id, data.materialLoot ?? []])),
+		biomes: unique([...Object.keys(BIOMES).filter(id => biomes.some(biome => biome.id === id)), ...biomes.map(biome => biome.id), ...places.flatMap(place => place.biomes)]),
+		biomeNames: models.biomes ?? {},
+		materialNames: models.materials ?? {},
+		rarities: null,
+		events: null
+	};
+}
+
+/** Les événements qui choisissent la suite du voyage, une ligne par lieu et par façon de choisir. */
+function buildRedirects(event, texts, map) {
+	const records = new Map();
+	const fromAnywhere = event.data.triggers.some(trigger => !trigger.mapId && trigger.mapAttributes?.length);
+	const starts = unique(event.data.triggers.map(trigger => trigger.mapId)).filter(id => map.places.has(id));
+	for (const [possibility, { outcomes }] of Object.entries(event.data.possibilities)) {
+		for (const outcome of Object.values(outcomes)) {
+			const { mapLink, goBackToPreviousMap: back = false, mapTypesDestination: only, mapTypesExcludeDestination: except } = outcome;
+			if (!mapLink && !back && !only && !except) {
+				continue;
+			}
+			const matches = id => {
+				const { type } = map.places.get(id);
+				return (only || except) && (!only || only.includes(type)) && !except?.includes(type);
+			};
+			const forced = map.routes.find(route => route.id === mapLink)?.end.id;
+			for (const start of fromAnywhere ? [null, ...starts] : starts) {
+				let targets = start === null ? [] : map.places.get(start).neighbours.filter(matches);
+				if (mapLink) {
+					targets = forced === undefined ? [] : [forced];
+				}
+				const key = [start, back, except && start === null ? except : targets].join("|");
+				const record = records.get(key) ?? { event: Number(event.id), start, back: back && !mapLink, targets, choices: [], ruledOut: start === null && !mapLink ? except : null };
+				record.choices = unique([...record.choices, texts?.possibilities?.[possibility]?.text || null]);
+				records.set(key, record);
 			}
 		}
 	}
-	if (depth !== 0 || inString) throw new Error("Réponse JSON groupée incomplète");
-	return values;
+	return [...records.values()];
 }
 
-async function fetchCombinedFiles(repo, files, ref, label) {
-	const batches = [];
-	for (let index = 0; index < files.length; index += 30) batches.push(files.slice(index, index + 30));
-	const results = await Promise.all(batches.map(async (batch, index) => {
-		const paths = batch.map(path => `gh/${repo}@${encodeURIComponent(ref)}/${path}`).join(",");
-		const payload = parseConcatenatedJson(await fetchText(`https://cdn.jsdelivr.net/combine/${paths}`, `${label} ${index + 1}/${batches.length}`));
-		if (payload.length !== batch.length) throw new Error(`${label} : ${payload.length}/${batch.length} fichiers reçus`);
-		return payload;
-	}));
-	return results.flat();
+async function readEvents(branch, map) {
+	const [materials, events, texts] = await Promise.all([
+		GameData.jsonFolder(branch, "Core/resources/materials"),
+		GameData.jsonFolder(branch, "Core/resources/events"),
+		GameData.json(branch, "Lang/fr/events.json")
+	]);
+	return {
+		rarities: new Map(materials.map(({ id, data }) => [Number(id), data.rarity])),
+		events: events.map(event => ({ id: Number(event.id), text: texts[event.id]?.text ?? "", redirects: buildRedirects(event, texts[event.id], map) }))
+			.filter(event => event.redirects.length)
+	};
 }
 
-async function fetchNumberedDirectory(path, label) {
-	const prefix = `${path}/`;
-	const files = (await fetchRepositoryIndex(REPOS.crownicles, state.crowniclesCommit))
-		.filter(file => file.startsWith(prefix) && /^\d+\.json$/.test(file.slice(prefix.length)));
-	const payloads = await fetchCombinedFiles(REPOS.crownicles, files, state.crowniclesCommit, label);
-	return files.map((file, index) => ({id: Number.parseInt(file.slice(prefix.length), 10), data: payloads[index]}));
-}
+/* ---------- La carte ---------- */
 
-async function fetchBiomeEntries() {
-	const prefix = `${PATHS.biomes}/`;
-	const files = (await fetchRepositoryIndex(REPOS.crownicles, state.crowniclesCommit))
-		.filter(file => file.startsWith(prefix) && /^[^/]+\.json$/.test(file.slice(prefix.length)))
-		.sort();
-	if (!files.length) throw new Error("Aucun fichier de biome trouvé");
-	const payloads = await fetchCombinedFiles(REPOS.crownicles, files, state.crowniclesCommit, "Loot des biomes");
-	return files.map((file, index) => ({
-		biome: file.slice(prefix.length, -".json".length),
-		materialLoot: Array.isArray(payloads[index].materialLoot) ? payloads[index].materialLoot : []
-	}));
-}
+const zone = () => game.zones.find(candidate => candidate.id === view.zone);
+const page = () => zone().pages.find(candidate => candidate.mapPage === view.page);
 
-async function fetchCoordinateEntries() {
-	let filenames;
-	try {
-		filenames = location.hostname === "localhost" || location.hostname === "127.0.0.1"
-			? await fetchJson("../map-builder/mapCoords/_manifest.json", PATHS.coordsManifest)
-			: await fetchFile(REPOS.tools, PATHS.coordsManifest, state.toolsRef);
+/** Les lieux comptés dans la répartition : ceux du château du Roi ne sont jamais tirés pour une expédition lointaine. */
+const countedPlaces = () => zone().id === "main_continent" ? zone().places.filter(place => place.attribute === CONTINENT) : zone().places;
+
+/** Le point d'un lieu, dans l'unité de l'image : sur son rond, ou juste au-dessus de son nom quand la carte n'a pas de rond. */
+function position(map, id) {
+	const node = map.nodes[id];
+	if (!node) {
+		return null;
 	}
-	catch {
-		filenames = await fetchJson("../map-builder/mapCoords/_manifest.json", PATHS.coordsManifest);
+	const { anchor, size } = map.marker;
+	return anchor === "top-left"
+		? { x: node.x + size.width / 2, y: node.y + size.height - map.backgrounds.fr.width * 0.027 }
+		: node;
+}
+
+/** Les redirections que la carte doit dessiner. */
+function shownRedirects() {
+	const inZone = (game.events ?? []).flatMap(event => event.redirects).filter(redirect => redirect.start !== null && !redirect.back);
+	switch (view.focus?.kind) {
+		case "place": return inZone.filter(redirect => redirect.start === view.focus.id);
+		case "event": return inZone.filter(redirect => redirect.event === view.focus.id);
+		case "biome": return [];
+		default: return view.tab === "events" ? inZone : [];
 	}
-	if (!Array.isArray(filenames)) throw new Error(`${PATHS.coordsManifest} doit contenir une liste`);
-	const paths = filenames.map(name => `${PATHS.coords}/${name}`);
-	const payloads = await fetchCombinedFiles(REPOS.tools, paths, state.toolsRef, "Cartes");
-	return filenames.map((name, index) => ({name, data: payloads[index]}));
 }
 
-function normalizeModels(models) {
-	state.names = Object.fromEntries(Object.entries(models.map_locations || {}).map(([id, value]) => [id, typeof value === "string" ? value : value.name || `Lieu ${id}`]));
-	state.typeNames = Object.fromEntries(Object.entries(models.map_types || {}).map(([type, value]) => [type, typeof value === "string" ? value : value.name || type]));
-}
-
-function collectRules(value, path = [], output = []) {
-	if (!value || typeof value !== "object") return output;
-	if (Array.isArray(value.mapTypesDestination) || Array.isArray(value.mapTypesExcludeDestination)) {
-		output.push({path: path.join(" / "), include: value.mapTypesDestination || [], exclude: value.mapTypesExcludeDestination || []});
+/** Une flèche courbe, pour distinguer l'aller du retour. */
+function arrow(from, to, width) {
+	const length = Math.hypot(to.x - from.x, to.y - from.y);
+	const unit = width / 1000;
+	if (length < 30 * unit) {
+		return "";
 	}
-	Object.entries(value).forEach(([key, nested]) => collectRules(nested, [...path, key], output));
-	return output;
+	const bend = { x: (from.x + to.x) / 2 - (to.y - from.y) * 0.14, y: (from.y + to.y) / 2 + (to.x - from.x) * 0.14 };
+	const angle = Math.atan2(to.y - bend.y, to.x - bend.x);
+	const back = distance => ({ x: to.x - Math.cos(angle) * distance, y: to.y - Math.sin(angle) * distance });
+	const tip = back(17 * unit);
+	const base = back(30 * unit);
+	const side = { x: -Math.sin(angle) * 6 * unit, y: Math.cos(angle) * 6 * unit };
+	const line = `M${from.x} ${from.y}Q${bend.x} ${bend.y} ${base.x} ${base.y}`;
+	const head = `M${tip.x} ${tip.y}L${base.x + side.x} ${base.y + side.y}L${base.x - side.x} ${base.y - side.y}Z`;
+	return `<path class="arrows__halo" stroke-width="${5.5 * unit}" d="${line}"/><path class="arrows__halo" stroke-width="${3 * unit}" d="${head}"/>`
+		+ `<path class="arrows__line" stroke-width="${2.6 * unit}" d="${line}"/><path class="arrows__head" d="${head}"/>`;
 }
 
-function normalizeData(locationEntries, linkEntries, eventEntries, coordEntries) {
-	state.locations = locationEntries.map(entry => ({id: entry.id, ...entry.data}));
-	state.links = linkEntries.map(entry => ({id: entry.id, ...entry.data}));
-	state.events = eventEntries.map(entry => ({
-		id: entry.id,
-		triggers: (entry.data.triggers || []).map(trigger => trigger.mapId).filter(Number.isFinite),
-		rules: collectRules(entry.data.possibilities || {})
-	})).filter(event => event.triggers.length && event.rules.length);
-	state.pages = coordEntries.map(entry => ({...entry.data, sourceName: entry.name})).filter(page => page.mapPage);
-	state.zones = buildZones();
-}
-
-function buildZones() {
-	const grouped = new Map();
-	state.pages.forEach(page => {
-		const key = page.idRange ? `${page.idRange.min}-${page.idRange.max}` : page.mapPage;
-		const pages = grouped.get(key) || [];
-		pages.push(page);
-		grouped.set(key, pages);
-	});
-	return [...grouped.entries()].map(([id, pages]) => {
-		const baseNames = pages.map(page => (page.displayName || page.mapPage).replace(/\s+-\s+(Extérieur|Intérieur.*)$/i, ""));
-		return {
-			id, pages, idRange: pages.find(page => page.idRange)?.idRange || null,
-			attributes: [...new Set(pages.flatMap(page => page.includeAttributes || []))],
-			displayName: baseNames.every(name => name === baseNames[0]) ? baseNames[0] : pages[0].displayName,
-			expeditionActive: pages.some(page => page.mapPage === "main_continent")
-		};
-	}).sort((left, right) => left.expeditionActive ? -1 : right.expeditionActive ? 1 : left.displayName.localeCompare(right.displayName, "fr"));
-}
-
-function activeZone() { return state.zones.find(zone => zone.id === state.activeZoneId) || state.zones[0]; }
-function activePage() { return activeZone()?.pages.find(page => page.mapPage === state.activePageId) || activeZone()?.pages[0]; }
-function locationById(id) { return state.locations.find(location => location.id === id); }
-function locationName(value) { const id = typeof value === "object" ? value.id : value; return state.names[String(id)] || `Lieu ${id}`; }
-function mapTypeName(type) { return state.typeNames[type] || type || "Inconnu"; }
-function locationBiomes(location) {
-	if (Array.isArray(location.biomes)) return [...new Set(location.biomes.filter(biome => typeof biome === "string" && biome.length))];
-	return typeof location.expeditionType === "string" && location.expeditionType ? [location.expeditionType] : [];
-}
-function hasBiomeLoot(biome) { return (state.biomeLoot.get(biome)?.length || 0) > 0; }
-function biomeLootStatus(biome) {
-	if (!state.biomeLoot.has(biome)) return "Fichier absent";
-	return hasBiomeLoot(biome) ? `${state.biomeLoot.get(biome).length} matériaux` : "Loot vide";
-}
-
-function knownBiomes() {
-	return [...new Set([...state.biomeLoot.keys(), ...state.locations.flatMap(locationBiomes)])].sort();
-}
-
-function biomeColor(biome) { return COLORS[Math.max(0, knownBiomes().indexOf(biome)) % COLORS.length]; }
-function biomeLabel(biome) {
-	return {plains: "Plaines", coast: "Côte", forest: "Forêt", desert: "Désert", mountain: "Montagne", swamp: "Marais", ruins: "Ruines", cave: "Grotte"}[biome] || biome;
-}
-
-function matchesZone(location, zone = activeZone()) {
-	if (zone.idRange && (location.id < zone.idRange.min || location.id > zone.idRange.max)) return false;
-	return !zone.attributes.length || zone.attributes.includes(location.attribute);
-}
-function zoneLocations(zone = activeZone()) {
-	return zone ? state.locations.filter(location => matchesZone(location, zone) && !TUTORIAL_LOCATION_TYPES.has(location.type)) : [];
-}
-function analyzedLocations(zone = activeZone()) {
-	const locations = zoneLocations(zone).filter(location => !NON_GEOGRAPHIC_TYPES.has(location.type));
-	return zone?.expeditionActive ? locations.filter(location => location.attribute === "continent1") : locations;
-}
-function pageLocations(page = activePage()) {
-	const ids = new Set(Object.keys(page?.nodes || {}).map(Number));
-	return zoneLocations().filter(location => ids.has(location.id));
-}
-
-function pagePosition(page, id) {
-	const coord = page?.nodes?.[String(id)];
-	const background = page?.backgrounds?.fr || Object.values(page?.backgrounds || {})[0];
-	if (!coord || !background) return null;
-	const marker = page.marker || {};
-	const size = marker.size || {width: 0, height: 0};
-	const offset = marker.anchorOffset || {x: size.width / 2, y: size.height / 2};
-	const x = coord.x + (marker.anchor === "top-left" ? size.width / 2 : offset.x || 0);
-	const y = coord.y + (marker.anchor === "top-left" ? size.height : offset.y || 0);
-	const colocated = Object.entries(page.nodes || {}).filter(([, value]) => value.x === coord.x && value.y === coord.y).map(([key]) => Number(key)).sort((left, right) => left - right);
-	const index = colocated.indexOf(Number(id));
-	const angle = colocated.length > 1 ? index / colocated.length * Math.PI * 2 : 0;
-	const radius = colocated.length > 1 ? Math.min(background.width, background.height) * 0.012 : 0;
-	return {left: (x + Math.cos(angle) * radius) / background.width * 100, top: (y + Math.sin(angle) * radius) / background.height * 100};
-}
-
-function outgoingLinks(id) { return state.links.filter(link => link.startMap === id); }
-function candidates(rule, triggerId) {
-	return outgoingLinks(triggerId).filter(link => {
-		const destination = locationById(link.endMap);
-		if (!destination) return false;
-		return rule.include.length ? rule.include.includes(destination.type) : rule.exclude.length ? !rule.exclude.includes(destination.type) : false;
-	}).map(link => link.endMap);
-}
-
-function directionRecords() {
-	const ids = new Set(zoneLocations().map(location => location.id));
-	const records = [];
-	state.events.forEach(event => {
-		if (state.eventFilter !== "all" && String(event.id) !== state.eventFilter) return;
-		event.triggers.filter(id => ids.has(id)).forEach(triggerId => event.rules.forEach(rule => records.push({eventId: event.id, triggerId, rule, candidateIds: candidates(rule, triggerId)})));
-	});
-	const grouped = new Map();
-	records.forEach(record => {
-		const key = `${record.eventId}:${record.triggerId}:${record.rule.include.join(",")}:${record.rule.exclude.join(",")}`;
-		const existing = grouped.get(key);
-		if (existing) {
-			existing.candidateIds = [...new Set([...existing.candidateIds, ...record.candidateIds])];
-		}
-		else {
-			grouped.set(key, {...record, candidateIds: [...new Set(record.candidateIds)]});
-		}
-	});
-	return [...grouped.values()];
-}
-
-function selectZone(id) {
-	state.activeZoneId = id;
-	state.activePageId = activeZone()?.pages[0]?.mapPage || null;
-	state.selectedId = null;
-	state.eventFilter = "all";
-	renderAll();
-}
-
-function renderZoneTabs() {
-	$("zoneTabs").innerHTML = state.zones.map(zone => {
-		const locations = zoneLocations(zone);
-		const analyzed = analyzedLocations(zone);
-		const withoutBiomes = locations.filter(location => !locationBiomes(location).length).length;
-		return `<button class="zone-tab ${zone.id === state.activeZoneId ? "active" : ""}" data-zone="${escapeHtml(zone.id)}"><span>${escapeHtml(zone.displayName)}</span><small>${locations.length} affichés · ${analyzed.length} analysés${withoutBiomes ? ` · ${withoutBiomes} sans biome` : ""}</small></button>`;
+function drawArrows(map, redirects) {
+	const { width, height } = map.backgrounds.fr;
+	const pairs = new Map(redirects.flatMap(({ start, targets }) => targets.map(target => [`${start}-${target}`, [start, target]])));
+	$("arrows").setAttribute("viewBox", `0 0 ${width} ${height}`);
+	$("arrows").innerHTML = [...pairs.values()].map(([start, target]) => {
+		const from = position(map, start);
+		const to = position(map, target);
+		return from && to ? arrow(from, to, width) : "";
 	}).join("");
-	$("zoneTabs").querySelectorAll("[data-zone]").forEach(button => button.addEventListener("click", () => selectZone(button.dataset.zone)));
 }
 
-function renderPageTabs() {
-	const zone = activeZone();
-	$("pageTabs").hidden = zone.pages.length <= 1;
-	$("pageTabs").innerHTML = zone.pages.map(page => `<button class="page-tab ${page.mapPage === state.activePageId ? "active" : ""}" data-page="${page.mapPage}">${escapeHtml(page.displayName)}</button>`).join("");
-	$("pageTabs").querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
-		state.activePageId = button.dataset.page;
-		state.selectedId = null;
-		renderPageTabs(); renderMap(); renderInspector();
-	}));
+function showBackground(map) {
+	const { filename } = map.backgrounds.fr;
+	const image = $("mapImage");
+	if (image.dataset.file === filename) {
+		return;
+	}
+	// Les copies légères de la carte du monde : l'original du continent pèse 17 Mo. Une carte toute neuve n'y est pas encore.
+	const sources = [`../map-visualizer/cartes/${map.mapPage}.webp`, `../Ressources/${filename}`];
+	image.dataset.file = filename;
+	image.hidden = false;
+	image.alt = `Carte : ${map.displayName}`;
+	$("mapMissing").hidden = true;
+	image.onerror = () => {
+		const next = sources.shift();
+		if (next) {
+			image.src = next;
+			return;
+		}
+		image.hidden = true;
+		$("mapMissing").hidden = false;
+	};
+	image.src = sources.shift();
 }
 
-function renderSummary() {
-	const zone = activeZone();
-	const locations = zoneLocations();
-	const analyzed = analyzedLocations();
-	const biomes = new Set(analyzed.flatMap(locationBiomes));
-	const unplaced = locations.filter(location => !NON_GEOGRAPHIC_TYPES.has(location.type) && !zone.pages.some(page => page.nodes?.[String(location.id)]));
-	$("zoneTitle").textContent = zone.displayName;
-	$("zoneScope").textContent = zone.expeditionActive ? "Zone actuellement utilisée pour les expéditions" : "Zone hors sélection actuelle des expéditions · vérification prospective des biomes";
-	$("summaryStats").innerHTML = [
-		[locations.length, "lieux affichés"], [analyzed.length, "lieux analysés"], [biomes.size, "biomes couverts"],
-		[analyzed.filter(location => !locationBiomes(location).length).length, "lieux sans biome"],
-		[ [...biomes].filter(biome => !hasBiomeLoot(biome)).length, "biomes sans loot valide"],
-		[unplaced.length, "lieux non placés"]
-	].map(([value, label]) => `<article class="summary-stat"><span class="stat-value">${value}</span><span class="stat-label">${label}</span></article>`).join("");
-	$("mapTitle").textContent = activePage()?.displayName || zone.displayName;
+function isFaded(place, redirects) {
+	switch (view.focus?.kind) {
+		case "biome": return !place.biomes.includes(view.focus.id);
+		case "event": return !redirects.some(({ start, targets }) => start === place.id || targets.includes(place.id));
+		default: return false;
+	}
 }
 
 function renderMap() {
-	const page = activePage();
-	const image = $("mapImage");
-	const empty = $("mapEmpty");
-	const overlay = $("mapOverlay");
-	overlay.innerHTML = "";
-	overlay.classList.toggle("hide-labels", !state.showLabels);
-	const background = page?.backgrounds?.fr || Object.values(page?.backgrounds || {})[0];
-	if (background) {
-		$("mapShell").style.aspectRatio = `${background.width} / ${background.height}`;
-		image.src = `https://raw.githubusercontent.com/${REPOS.tools}/${encodeURIComponent(state.toolsRef)}/generators/Ressources/${background.filename}`;
-		image.hidden = false; empty.hidden = true;
-	} else {
-		image.hidden = true; empty.hidden = false; empty.textContent = "Aucun fond de carte configuré.";
+	const map = page();
+	const { width, height } = map.backgrounds.fr;
+	const redirects = shownRedirects();
+	const { places, pages } = zone();
+	$("mapTitle").textContent = zone().name;
+	$("pages").hidden = pages.length < 2;
+	$("pages").innerHTML = pages.map(({ mapPage, part }) =>
+		`<button type="button" class="tool-button tool-button--small${mapPage === map.mapPage ? "" : " tool-button--secondary"}" data-page="${mapPage}" aria-pressed="${mapPage === map.mapPage}">${escape(part)}</button>`).join("");
+	$("map").style.aspectRatio = `${width} / ${height}`;
+	showBackground(map);
+	drawArrows(map, redirects);
+
+	const placed = places.filter(place => map.nodes[place.id]);
+	$("markers").innerHTML = placed.map(place => {
+		const { x, y } = position(map, place.id);
+		// Les lieux du château sont au même point : on les met côte à côte, et leurs noms l'un sous l'autre.
+		const together = placed.filter(other => map.nodes[other.id].x === map.nodes[place.id].x && map.nodes[other.id].y === map.nodes[place.id].y);
+		const widths = together.map(other => 30 + 23 * (Math.max(1, other.biomes.length) - 1));
+		const before = widths.slice(0, together.indexOf(place)).reduce((sum, value) => sum + value, 0);
+		const shift = before + widths[together.indexOf(place)] / 2 - widths.reduce((sum, value) => sum + value, 0) / 2;
+		const chosen = view.focus?.kind === "place" && view.focus.id === place.id;
+		const biomes = place.biomes.length ? place.biomes : [null];
+		const edge = x < width * 0.12 ? " is-left" : x > width * 0.92 ? " is-right" : "";
+		return `<button type="button" class="marker${edge}${chosen ? " is-chosen" : ""}${isFaded(place, redirects) ? " is-faded" : ""}" data-place="${place.id}" aria-pressed="${chosen}"
+			aria-label="${escape(`${place.name} : ${place.biomes.map(biomeName).join(", ") || "aucun biome"}`)}"
+			style="left:${x / width * 100}%;top:${y / height * 100}%;--shift:${shift}px;--row:${together.indexOf(place)}">${biomes.map(biome =>
+				`<span class="marker__biome" style="--biome:${biomeStyle(biome).color}">${biomeStyle(biome).icon}</span>`).join("")}<span class="marker__name">${escape(place.name)}</span></button>`;
+	}).join("");
+
+	const unplaced = places.filter(place => !isPlaced(place));
+	$("unplaced").hidden = !unplaced.length;
+	$("unplaced").innerHTML = `<p>${unplaced.length > 1 ? "Ces lieux n'ont" : "Ce lieu n'a"} pas encore de position sur la carte :</p>${placeLinks(unplaced.map(place => place.id))}`;
+}
+
+/* ---------- Le volet ---------- */
+
+const backButton = `<button type="button" class="tool-button tool-button--secondary tool-button--small" data-back>← Retour</button>`;
+
+function biomesPanel() {
+	const places = countedPlaces();
+	const counts = game.biomes.map(id => ({ id, name: biomeName(id), count: places.filter(place => place.biomes.includes(id)).length }))
+		.sort((a, b) => b.count - a.count || byName(a, b));
+	const most = Math.max(1, ...counts.map(({ count }) => count));
+	const castle = zone().places.length - places.length;
+	return `<p class="quiet">Sur ${lieux(places.length)}. Un lieu qui mélange plusieurs biomes compte dans chacun.</p>
+		${counts.map(({ id, name, count }) => `<button type="button" class="biome-row" data-biome="${escape(id)}" style="--biome:${biomeStyle(id).color}">
+			${biomeDot(id)}<span>${escape(name)}</span>
+			<span class="quiet">${count ? `${lieux(count)} · ${Math.round(count / places.length * 100)} %` : "aucun lieu"}</span>
+			<span class="bar"><span style="width:${count / most * 100}%"></span></span></button>`).join("")}
+		${castle ? `<p class="quiet" style="margin-top:12px">Les ${castle} lieux du château du Roi ne sont pas comptés : une expédition lointaine n'y mène jamais.</p>` : ""}`;
+}
+
+/** Ce qui manque au butin d'un biome. Le jeu échoue s'il n'a pas de matériau de la rareté tirée (findMaterial.ts). */
+function lootProblem(biome) {
+	const loot = game.loot.get(biome);
+	if (!loot) {
+		return "aucun fichier de butin";
 	}
-	const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-	svg.setAttribute("class", "direction-layer"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none");
-	svg.innerHTML = '<defs><marker id="arrowHead" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7"></polygon></marker></defs>';
-	if (state.showDirections) renderDirections(svg, page);
-	overlay.appendChild(svg);
-	pageLocations(page).forEach(location => {
-		const position = pagePosition(page, location.id);
-		const biomes = locationBiomes(location);
-		const marker = document.createElement("button");
-		marker.type = "button"; marker.className = `map-marker ${state.selectedId === location.id ? "selected" : ""}`;
-		marker.style.left = `${position.left}%`; marker.style.top = `${position.top}%`;
-		marker.style.background = biomeBackground(biomes);
-		marker.title = `${locationName(location)} · ${biomes.length ? biomes.map(biomeLabel).join(" / ") : "Aucun biome déclaré"}`;
-		marker.innerHTML = `${location.id}<span class="marker-name">${escapeHtml(locationName(location))}</span>`;
-		marker.addEventListener("click", () => { state.selectedId = location.id; renderMap(); renderInspector(); });
-		overlay.appendChild(marker);
+	if (!loot.length) {
+		return "butin vide";
+	}
+	if (!game.rarities) {
+		return "";
+	}
+	const missing = Object.keys(RARITIES).filter(rarity => !loot.some(id => game.rarities.get(id) === Number(rarity)));
+	const unknown = loot.filter(id => !game.rarities.has(id));
+	return [
+		missing.length && `aucun matériau ${missing.map(rarity => ({ 1: "commun", 2: "peu commun", 3: "rare" })[rarity]).join(" ni ")}`,
+		unknown.length && `matériau inconnu : ${unknown.join(", ")}`
+	].filter(Boolean).join(", ");
+}
+
+function biomePanel(id) {
+	const places = zone().places.filter(place => place.biomes.includes(id));
+	const loot = game.loot.get(id) ?? [];
+	const problem = lootProblem(id);
+	const names = rarity => loot.filter(material => game.rarities.get(material) === Number(rarity))
+		.map(material => game.materialNames[material] ?? `Matériau ${material}`).sort((a, b) => a.localeCompare(b, "fr"));
+	return `${backButton}<h2>${biomeStyle(id).icon} ${escape(biomeName(id))}</h2>
+		${problem ? `<p><span class="tool-badge tool-badge--red">À corriger</span> ${escape(problem)}</p>` : ""}
+		<h3>Matériaux à y trouver</h3>
+		${game.rarities
+			? Object.entries(RARITIES).map(([rarity, label]) => `<p><span class="quiet">${label} :</span> ${escape(names(rarity).join(", ") || "aucun")}</p>`).join("")
+			: `<p class="quiet">Lecture en cours…</p>`}
+		<h3>Lieux de la zone (${places.length})</h3>
+		${places.length ? placeLinks(places.map(place => place.id)) : `<p class="quiet">Aucun lieu de cette zone n'a ce biome.</p>`}`;
+}
+
+/** « Entrer », « Payer » : les choix du joueur ; un choix sans texte est celui qui s'applique quand il ne répond pas. */
+const choicesText = choices => choices.map(choice => choice ? `« ${choice.replace(/\.$/, "")} »` : "sans réponse du joueur").join(", ");
+
+function redirectText({ back, targets, ruledOut, choices }, start) {
+	const origin = start === undefined ? "" : start === null ? `<strong>Partout sur le continent</strong><br>` : `<strong>${escape(game.places.get(start).name)}</strong><br>`;
+	let result;
+	if (back) {
+		result = `demi-tour vers le lieu d'où vient le joueur${targets.length ? ", ou s'il arrive d'une ville :" : ""}`;
+	}
+	else if (ruledOut) {
+		result = `un lieu voisin, sauf : ${ruledOut.map(type => [...game.places.values()].find(place => place.type === type)?.typeName ?? type).join(", ")}`;
+	}
+	else {
+		result = targets.length ? (targets.length > 1 ? "au hasard parmi :" : "vers :") : `<span class="tool-badge tool-badge--red">aucune destination possible</span>`;
+	}
+	return `<div class="redirect">${origin}${escape(choicesText(choices))}<br><span class="quiet">→ ${result}</span>${targets.length ? placeLinks(targets) : ""}</div>`;
+}
+
+const eventLink = id => `<button type="button" class="link" data-event="${id}">Événement ${id}</button>`;
+
+function placePanel(id) {
+	const place = game.places.get(id);
+	const all = (game.events ?? []).flatMap(event => event.redirects);
+	const outgoing = all.filter(redirect => redirect.start === id);
+	const incoming = unique(all.filter(redirect => redirect.targets.includes(id)).map(redirect => redirect.event));
+	const events = unique(outgoing.map(redirect => redirect.event));
+	const next = place.neighbours.filter(neighbour => !PASSAGE_TYPES.includes(game.places.get(neighbour).type));
+	return `${backButton}<h2>${place.icon} ${escape(place.name)}</h2>
+		<p class="quiet">${escape(place.typeName)} · lieu n° ${id}</p>
+		${place.description ? `<p>${escape(place.description)}</p>` : ""}
+		<h3>Biomes</h3>
+		${place.biomes.map(biome => {
+			const expedition = place.expeditions.find(candidate => candidate.biome === biome);
+			return `<div class="biome-line">${biomeDot(biome)}<div><button type="button" data-biome="${escape(biome)}">${escape(biomeName(biome))}</button>${expedition ? `<br>Expédition dans ${escape(expedition.name ?? "un lieu sans nom")}` : ""}</div></div>`;
+		}).join("") || `<p><span class="tool-badge tool-badge--red">Aucun biome</span></p>`}
+		${place.hasExpeditions ? "" : `<p class="quiet">Aucune expédition ne part d'ici.</p>`}
+		<h3>Où aller ensuite</h3>
+		${next.length ? placeLinks(next) : `<p class="quiet">Aucun autre lieu : le voyage s'arrête ici.</p>`}
+		<h3>Événements qui envoient ailleurs</h3>
+		${!game.events ? `<p class="quiet">Lecture en cours…</p>` : events.map(event =>
+			`<div class="links" style="margin-bottom:8px">${eventLink(event)}</div>${outgoing.filter(redirect => redirect.event === event).map(redirect => redirectText(redirect)).join("")}`).join("") || `<p class="quiet">Aucun.</p>`}
+		${incoming.length ? `<h3>Événements qui mènent ici</h3><div class="links">${incoming.map(eventLink).join("")}</div>` : ""}`;
+}
+
+function zoneEvents() {
+	const ids = new Set(zone().places.map(place => place.id));
+	return (game.events ?? []).filter(event => event.redirects.some(({ start, targets }) => ids.has(start) || (start === null && targets.some(id => ids.has(id)))));
+}
+
+function eventsPanel() {
+	if (!game.events) {
+		return `<p class="quiet">Lecture des événements…</p>`;
+	}
+	const events = zoneEvents();
+	return `<p class="quiet">Ces événements choisissent la suite du voyage à la place du joueur, donc les biomes qu'il traverse ensuite.</p>
+		${events.map(event => {
+			const starts = unique(event.redirects.map(redirect => redirect.start)).map(id => id === null ? "Partout sur le continent" : game.places.get(id).name);
+			return `<button type="button" class="event-row" data-event="${event.id}"><strong>${escape(starts.join(", "))}</strong><span class="quiet">Événement ${event.id}</span></button>`;
+		}).join("") || `<p>Aucun dans cette zone.</p>`}`;
+}
+
+function eventPanel(id) {
+	const event = game.events.find(candidate => candidate.id === id);
+	return `${backButton}<h2>Événement ${id}</h2>
+		<p class="quiet">${escape(event.text)}</p>
+		<h3>Où il envoie le joueur</h3>
+		${event.redirects.map(redirect => redirectText(redirect, redirect.start)).join("")}`;
+}
+
+function renderPanel() {
+	const { focus, tab } = view;
+	for (const button of $("views").children) {
+		button.classList.toggle("active", button.dataset.view === tab);
+		button.setAttribute("aria-pressed", button.dataset.view === tab);
+	}
+	const panels = { biome: biomePanel, place: placePanel, event: eventPanel };
+	$("panel").innerHTML = focus ? panels[focus.kind](focus.id) : tab === "events" ? eventsPanel() : biomesPanel();
+}
+
+/* ---------- La liste et les vérifications ---------- */
+
+const hasIssue = place => !place.biomes.length || place.biomes.some(lootProblem) || place.expeditions.some(expedition => !expedition.name);
+const searchable = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function renderPlaces() {
+	const words = searchable($("search").value).split(/\s+/).filter(Boolean);
+	const issues = zone().places.filter(hasIssue);
+	$("issuesField").hidden = !issues.length;
+	const source = issues.length && $("issuesOnly").checked ? issues : zone().places;
+	const rows = source.filter(place => {
+		const text = searchable([place.name, place.id, place.typeName, ...place.biomes.map(biomeName), ...place.expeditions.map(({ name }) => name)].join(" "));
+		return words.every(word => text.includes(word));
 	});
-	const biomes = [...new Set(zoneLocations().flatMap(locationBiomes))].sort();
-	$("mapLegend").innerHTML = biomes.map(biome => `<span class="legend-item" style="--biome-color:${biomeColor(biome)}"><span class="legend-swatch"></span>${escapeHtml(biomeLabel(biome))}</span>`).join("");
+	$("tableFrame").hidden = !rows.length;
+	$("noPlace").hidden = rows.length > 0;
+	$("places").innerHTML = rows.map(place => `<tr${view.focus?.kind === "place" && view.focus.id === place.id ? ` class="is-chosen"` : ""}>
+		<td><button type="button" class="place-name" data-place="${place.id}"><span class="place-icon" aria-hidden="true">${place.icon}</span>${escape(place.name)}</button></td>
+		<td>${escape(place.typeName)}</td>
+		<td>${place.biomes.map(biome => `<span class="tool-badge${lootProblem(biome) ? " tool-badge--red" : ""}"${lootProblem(biome) ? ` title="${escape(lootProblem(biome))}"` : ""}>${biomeStyle(biome).icon} ${escape(biomeName(biome))}</span>`).join("") || `<span class="tool-badge tool-badge--red">Aucun biome</span>`}</td>
+		<td>${place.expeditions.map(({ name }) => name ? escape(name[0].toUpperCase() + name.slice(1)) : `<span class="tool-badge tool-badge--red">Sans nom</span>`).join("<br>") || `<span class="quiet">Aucune</span>`}</td></tr>`).join("");
 }
 
-function biomeBackground(biomes) {
-	if (!biomes.length) return "#b83b2f";
-	if (biomes.length === 1) return biomeColor(biomes[0]);
-	const step = 100 / biomes.length;
-	const stops = biomes.map((biome, index) => `${biomeColor(biome)} ${index * step}% ${(index + 1) * step}%`);
-	return `linear-gradient(135deg, ${stops.join(", ")})`;
-}
-
-function renderDirections(svg, page) {
-	const drawn = new Set();
-	directionRecords().forEach(record => record.candidateIds.forEach(candidateId => {
-		const start = pagePosition(page, record.triggerId); const end = pagePosition(page, candidateId); const key = `${record.eventId}-${record.triggerId}-${candidateId}`;
-		if (!start || !end || drawn.has(key)) return;
-		drawn.add(key);
-		const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-		line.setAttribute("x1", start.left); line.setAttribute("y1", start.top); line.setAttribute("x2", end.left); line.setAttribute("y2", end.top);
-		line.setAttribute("class", "direction-line"); line.setAttribute("marker-end", "url(#arrowHead)");
-		const title = document.createElementNS("http://www.w3.org/2000/svg", "title"); title.textContent = `Event #${record.eventId} : ${locationName(record.triggerId)} → ${locationName(candidateId)}`;
-		line.appendChild(title); svg.appendChild(line);
-	}));
-}
-
-function renderInspector() {
-	const location = locationById(state.selectedId);
-	if (!location) {
-		$("selectionPanel").innerHTML = '<p class="eyebrow">Inspecteur</p><h2>Sélectionne un lieu</h2><p class="muted">Biomes déclarés, tables de loot et redirections forcées sur les lieux adjacents.</p>';
+function renderChecks() {
+	if (!game.events) {
+		$("checks").innerHTML = `<p class="check quiet">Lecture des événements et des matériaux…</p>`;
 		return;
 	}
-	const biomes = locationBiomes(location);
-	const outgoing = directionRecords().filter(record => record.triggerId === location.id); const incoming = directionRecords().filter(record => record.candidateIds.includes(location.id));
-	const lootDetails = biomes.length ? biomes.map(biome => `${escapeHtml(biomeLabel(biome))} : ${escapeHtml(biomeLootStatus(biome))}`).join("<br>") : "Aucun biome configuré";
-	$("selectionPanel").innerHTML = `<p class="eyebrow">Inspecteur</p><span class="selection-id">ID ${location.id}</span><h2>${escapeHtml(locationName(location))}</h2><dl>
-		<div class="detail-row"><dt>Map type</dt><dd>${escapeHtml(mapTypeName(location.type))} <code>${escapeHtml(location.type)}</code></dd></div>
-		<div class="detail-row"><dt>Biomes déclarés</dt><dd>${biomes.length ? biomes.map(biome => `<span class="badge biome" style="--biome-color:${biomeColor(biome)}">${escapeHtml(biomeLabel(biome))}</span>`).join(" ") : '<span class="warning-text">Aucun biome déclaré</span>'}</dd></div>
-		<div class="detail-row"><dt>Loot</dt><dd>${lootDetails}</dd></div></dl>
-		${directionDetails("Redirections sortantes", outgoing, location.id)}${directionDetails("Redirections entrantes possibles", incoming, location.id)}`;
+	const places = [...game.places.values()];
+	const offered = biome => game.routes.some(({ start, end }) => [start, end].every(place => place.attribute === CONTINENT && place.biomes.includes(biome)));
+	const checks = [
+		["Chaque lieu a au moins un biome", places.filter(place => !place.biomes.length).map(place => place.name)],
+		["Chaque biome a des matériaux de toutes les raretés", game.biomes.filter(lootProblem).map(id => `${biomeName(id)} : ${lootProblem(id)}`)],
+		["Chaque expédition a un nom français", places.flatMap(place => place.expeditions.filter(({ name }) => !name).map(({ biome }) => `${place.name}, ${biomeName(biome)}`))],
+		["Chaque biome existe dans deux lieux voisins du continent, pour y tourner en boucle", game.biomes.filter(id => !offered(id)).map(biomeName)],
+		["Chaque événement qui envoie ailleurs a une destination possible", game.events.flatMap(event => event.redirects)
+			.filter(({ back, targets, ruledOut }) => !back && !targets.length && !ruledOut)
+			.map(({ event, start, choices }) => `Événement ${event}, ${start === null ? "partout sur le continent" : game.places.get(start).name} : ${choicesText(choices)}`)],
+		["Chaque lieu a une position sur une carte", game.zones.flatMap(({ name, places: inZone }) => {
+			const missing = inZone.filter(place => !isPlaced(place));
+			return missing.length ? [`${name} : ${missing.map(place => place.name).join(", ")}`] : [];
+		})]
+	];
+	$("checks").innerHTML = checks.map(([label, problems]) => `<div class="check">
+		<span class="tool-badge tool-badge--${problems.length ? "red" : "green"}">${problems.length ? "À corriger" : "Correct"}</span>
+		<div><strong>${label}</strong>${problems.length ? `<ul>${problems.map(problem => `<li>${escape(problem)}</li>`).join("")}</ul>` : ""}</div></div>`).join("");
 }
 
-function directionDetails(title, records, currentId) {
-	if (!records.length) return `<section class="direction-detail"><h3>${title}</h3><p class="muted">Aucune.</p></section>`;
-	return `<section class="direction-detail"><h3>${title}</h3>${records.map(record => {
-		const others = record.triggerId === currentId ? record.candidateIds : [record.triggerId];
-		const filter = record.rule.include.length ? `types ${record.rule.include.join(", ")}` : `hors ${record.rule.exclude.join(", ")}`;
-		return `<p><strong>Event #${record.eventId}</strong> · ${escapeHtml(filter)}<br>${others.length ? others.map(locationName).map(escapeHtml).join(", ") : '<span class="warning-text">Aucune destination adjacente valide</span>'}</p>`;
-	}).join("")}</section>`;
+/* ---------- Navigation ---------- */
+
+function render() {
+	const { places } = zone();
+	const open = places.filter(place => place.hasExpeditions);
+	$("zone").value = view.zone;
+	$("zoneNote").textContent = {
+		[places.length]: "Des expéditions partent de tous ces lieux. Leurs biomes décident aussi des matériaux trouvés en route.",
+		0: "Aucune expédition ne part d'ici : les biomes ne décident que des matériaux trouvés en route."
+	}[open.length] ?? `Ici, les expéditions ne partent que de : ${open.map(place => place.name).join(", ")}.`;
+	renderMap();
+	renderPanel();
+	renderPlaces();
 }
 
-function countBiomes(locations) {
-	const counts = new Map();
-	locations.forEach(location => new Set(locationBiomes(location)).forEach(biome => counts.set(biome, (counts.get(biome) || 0) + 1)));
-	return counts;
+function openZone(id) {
+	view.zone = id;
+	view.page = zone().pages[0].mapPage;
+	view.focus = null;
 }
 
-function renderCoverage() {
-	const locations = analyzedLocations(); const counts = countBiomes(locations);
-	const biomes = [...new Set([...knownBiomes(), ...counts.keys()])].sort(); const max = Math.max(1, ...counts.values());
-	$("biomeDistribution").innerHTML = biomes.map(biome => {
-		const count = counts.get(biome) || 0;
-		const share = locations.length ? count / locations.length * 100 : 0;
-		const lootStatus = biomeLootStatus(biome);
-		return `<article class="coverage-row" style="--biome-color:${biomeColor(biome)}"><div class="coverage-title"><span class="biome-dot"></span><strong>${escapeHtml(biomeLabel(biome))}</strong><span>${count} lieu(x) · ${share.toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</span></div><div class="bar-track"><div class="bar-fill" style="width:${count / max * 100}%"></div></div><div class="coverage-meta"><span>Couverture de la zone · les lieux multi-biomes comptent pour chaque biome</span><span class="config-pill ${hasBiomeLoot(biome) ? "ok" : "bad"}">${escapeHtml(lootStatus)}</span></div></article>`;
-	}).join("") || '<p class="muted">Aucun lieu dans cette zone.</p>';
+function setFocus(focus) {
+	view.focus = focus;
+	if (focus?.kind === "place") {
+		const home = game.zones.find(candidate => candidate.places.some(place => place.id === focus.id));
+		if (home && home.id !== view.zone) {
+			openZone(home.id);
+			view.focus = focus;
+		}
+		if (!page().nodes[focus.id]) {
+			view.page = zone().pages.find(candidate => candidate.nodes[focus.id])?.mapPage ?? view.page;
+		}
+	}
+	if (focus?.kind === "biome") {
+		view.tab = "biomes";
+	}
+	if (focus?.kind === "event") {
+		view.tab = "events";
+	}
+	render();
+	$("panel").scrollTop = 0;
+	// Sur un téléphone la carte dépasse de son cadre : on la fait glisser jusqu'au lieu.
+	const marker = document.querySelector(".marker.is-chosen");
+	if (marker) {
+		$("mapFrame").scrollTo({ left: marker.offsetLeft - $("mapFrame").clientWidth / 2, behavior: "smooth" });
+	}
 }
 
-function renderDiagnostics() {
-	const locations = zoneLocations();
-	const missingBiomes = locations.filter(location => !locationBiomes(location).length);
-	const usedBiomes = [...new Set(locations.flatMap(locationBiomes))];
-	const noLoot = usedBiomes.filter(biome => !hasBiomeLoot(biome));
-	const unplaced = locations.filter(location => !NON_GEOGRAPHIC_TYPES.has(location.type) && !activeZone().pages.some(page => page.nodes?.[String(location.id)])); const broken = directionRecords().filter(record => !record.candidateIds.length);
-	$("diagnostics").innerHTML = [
-		diagnostic("Lieux sans biomes", missingBiomes.length ? missingBiomes.map(location => `${escapeHtml(locationName(location))} (#${location.id}) · ${escapeHtml(mapTypeName(location.type))}`).join("<br>") : "Tous les lieux ont au moins un biome déclaré.", missingBiomes.length ? "danger" : "ok"),
-		diagnostic("Biomes sans loot valide", noLoot.length ? noLoot.map(biome => `${escapeHtml(biomeLabel(biome))} : ${escapeHtml(biomeLootStatus(biome))}`).join("<br>") : "Tous les biomes utilisés ont une table de loot non vide.", noLoot.length ? "danger" : "ok"),
-		diagnostic("Lieux sans coordonnées", unplaced.length ? unplaced.map(location => `${escapeHtml(locationName(location))} (#${location.id})`).join(", ") : "Tous les lieux sont placés.", unplaced.length ? "warning" : "ok"),
-		diagnostic("Redirections sans issue", broken.length ? broken.map(record => `Event #${record.eventId} depuis ${escapeHtml(locationName(record.triggerId))}`).join("<br>") : "Toutes les redirections ont une cible adjacente.", broken.length ? "danger" : "ok")
-	].join("");
+function onClick(event) {
+	const button = event.target.closest("[data-place], [data-biome], [data-event], [data-page], [data-view], [data-back]");
+	if (!button) {
+		return;
+	}
+	const { place, biome, event: eventId, page: pageId, view: tab } = button.dataset;
+	const fromMap = Boolean(button.closest("#markers"));
+	if (pageId) {
+		view.page = pageId;
+		renderMap();
+		return;
+	}
+	if (tab) {
+		view.tab = tab;
+		setFocus(null);
+		return;
+	}
+	if (place) {
+		const again = fromMap && view.focus?.kind === "place" && view.focus.id === Number(place);
+		setFocus(again ? null : { kind: "place", id: Number(place) });
+		if (button.classList.contains("place-name")) {
+			$("mapCard").scrollIntoView({ block: "start", behavior: "smooth" });
+		}
+	}
+	else if (biome) {
+		setFocus({ kind: "biome", id: biome });
+	}
+	else {
+		setFocus(eventId ? { kind: "event", id: Number(eventId) } : null);
+	}
+	// Le bouton utilisé vient d'être redessiné : le clavier continue sur la carte ou dans le volet.
+	(fromMap ? document.querySelector(`.marker[data-place="${place}"]`) : $("panel")).focus({ preventScroll: true });
 }
 
-function diagnostic(title, body, tone) { return `<article class="diagnostic ${tone}"><h3>${escapeHtml(title)}</h3><p>${body}</p></article>`; }
-
-function renderLocations() {
-	const query = $("searchInput").value.trim().toLocaleLowerCase("fr"); const issuesOnly = $("issuesOnly").checked;
-	const rows = zoneLocations().filter(location => {
-		const biomes = locationBiomes(location);
-		const issue = !biomes.length || biomes.some(biome => !hasBiomeLoot(biome));
-		return (!query || `${locationName(location)} ${location.id} ${location.type} ${biomes.join(" ")}`.toLocaleLowerCase("fr").includes(query)) && (!issuesOnly || issue);
-	}).sort((left, right) => locationName(left).localeCompare(locationName(right), "fr"));
-	$("locationsBody").innerHTML = rows.map(location => {
-		const biomes = locationBiomes(location); const pages = activeZone().pages.filter(page => page.nodes?.[String(location.id)]);
-		const biomeBadges = biomes.length
-			? biomes.map(biome => `<span class="badge biome" style="--biome-color:${biomeColor(biome)}">${escapeHtml(biomeLabel(biome))}</span>`).join(" ")
-			: '<span class="warning-text">Aucun biome déclaré</span>';
-		const lootStatus = biomes.length
-			? biomes.map(biome => `<span class="status-cell ${hasBiomeLoot(biome) ? "ok" : "bad"}">${escapeHtml(biomeLabel(biome))} : ${escapeHtml(biomeLootStatus(biome))}</span>`).join("<br>")
-			: '<span class="status-cell bad">Non vérifiable</span>';
-		return `<tr data-location="${location.id}"><td class="location-cell">${escapeHtml(locationName(location))}<small>#${location.id}</small></td><td>${escapeHtml(mapTypeName(location.type))} <code>${escapeHtml(location.type)}</code></td><td>${biomeBadges}</td><td>${lootStatus}</td><td>${pages.length ? pages.map(page => escapeHtml(page.displayName)).join(", ") : '<span class="warning-text">Non placé</span>'}</td></tr>`;
-	}).join("") || '<tr><td colspan="5">Aucun lieu.</td></tr>';
-	$("locationsBody").querySelectorAll("[data-location]").forEach(row => row.addEventListener("click", () => {
-		state.selectedId = Number.parseInt(row.dataset.location, 10); const page = activeZone().pages.find(candidate => candidate.nodes?.[row.dataset.location]); if (page) state.activePageId = page.mapPage;
-		renderPageTabs(); renderMap(); renderInspector();
-	}));
-}
-
-function renderEventFilter() {
-	const ids = new Set(zoneLocations().map(location => location.id)); const events = state.events.filter(event => event.triggers.some(id => ids.has(id)));
-	$("eventFilter").innerHTML = '<option value="all">Tous les events</option>' + events.map(event => `<option value="${event.id}">Event #${event.id}</option>`).join("");
-	if (!events.some(event => String(event.id) === state.eventFilter)) state.eventFilter = "all"; $("eventFilter").value = state.eventFilter;
-}
-
-function renderAll() { renderZoneTabs(); renderPageTabs(); renderEventFilter(); renderSummary(); renderMap(); renderInspector(); renderCoverage(); renderDiagnostics(); renderLocations(); }
-
-async function loadData() {
-	state.crowniclesRef = $("branchInput").value.trim() || DEFAULTS.crowniclesRef; state.toolsRef = $("toolsBranchInput").value.trim() || DEFAULTS.toolsRef;
-	$("loadButton").disabled = true; setStatus("Chargement GitHub…");
+async function load(branch) {
+	const turn = ++loading;
+	const zoneId = view.zone;
+	$("content").hidden = true;
+	$("zone").disabled = true;
+	Tools.message($("message"), "Lecture des lieux et des biomes…", "loading");
 	try {
-		state.crowniclesCommit = await resolveCommitRef(REPOS.crownicles, state.crowniclesRef);
-		const [locations, links, events, models, biomeEntries, coords] = await Promise.all([
-			fetchNumberedDirectory(PATHS.locations, "Lieux"), fetchNumberedDirectory(PATHS.links, "Liens"), fetchNumberedDirectory(PATHS.events, "Events"),
-			fetchFile(REPOS.crownicles, PATHS.models, state.crowniclesCommit), fetchBiomeEntries(), fetchCoordinateEntries()
-		]);
-		state.biomeLoot = new Map(biomeEntries.map(entry => [entry.biome, entry.materialLoot]));
-		normalizeModels(models); normalizeData(locations, links, events, coords);
-		if (!state.zones.some(zone => zone.id === state.activeZoneId)) state.activeZoneId = state.zones[0]?.id; if (!activeZone()?.pages.some(page => page.mapPage === state.activePageId)) state.activePageId = activeZone()?.pages[0]?.mapPage;
-		renderAll(); setStatus(`Chargé · ${state.locations.length} lieux · ${state.zones.length} zones · Crownicles/${state.crowniclesRef}${state.crowniclesCommit !== state.crowniclesRef ? ` (${state.crowniclesCommit.slice(0, 7)})` : ""}`, "success");
-		localStorage.setItem("expeditionBiomeCrowniclesRef", state.crowniclesRef); localStorage.setItem("expeditionBiomeToolsRef", state.toolsRef);
-	} catch (error) { console.error(error); setStatus(`Échec : ${error.message}`, "error"); } finally { $("loadButton").disabled = false; }
+		const map = await readMap(branch);
+		if (turn !== loading) {
+			return;
+		}
+		game = map;
+		$("zone").replaceChildren(...map.zones.map(({ id, name }) => new Option(name, id)));
+		$("zone").disabled = false;
+		openZone(map.zones.some(({ id }) => id === zoneId) ? zoneId : map.zones[0].id);
+		Tools.message($("message"), "");
+		$("content").hidden = false;
+		render();
+		renderChecks();
+
+		const events = await readEvents(branch, map);
+		if (turn !== loading) {
+			return;
+		}
+		Object.assign(map, events);
+		render();
+		renderChecks();
+	}
+	catch (error) {
+		if (turn === loading) {
+			console.error(error);
+			Tools.message($("message"), `Lecture impossible. ${error.message}`, "error");
+		}
+	}
 }
 
-function bindEvents() {
-	$("loadForm").addEventListener("submit", event => { event.preventDefault(); loadData(); });
-	$("showLabels").addEventListener("change", () => { state.showLabels = $("showLabels").checked; renderMap(); });
-	$("showDirections").addEventListener("change", () => { state.showDirections = $("showDirections").checked; renderMap(); });
-	$("eventFilter").addEventListener("change", () => { state.eventFilter = $("eventFilter").value; renderMap(); renderInspector(); renderDiagnostics(); });
-	$("searchInput").addEventListener("input", renderLocations); $("issuesOnly").addEventListener("change", renderLocations);
-	$("mapImage").addEventListener("load", () => { $("mapEmpty").hidden = true; }); $("mapImage").addEventListener("error", () => { $("mapEmpty").hidden = false; $("mapEmpty").textContent = "Fond introuvable sur la référence Tools."; });
-}
+$("content").addEventListener("click", onClick);
+$("zone").addEventListener("change", () => {
+	openZone($("zone").value);
+	render();
+});
+$("showNames").addEventListener("change", () => $("map").classList.toggle("show-names", $("showNames").checked));
+$("search").addEventListener("input", renderPlaces);
+$("issuesOnly").addEventListener("change", renderPlaces);
 
-function init() {
-	bindEvents(); const params = new URLSearchParams(location.search);
-	$("branchInput").value = params.get("ref") || localStorage.getItem("expeditionBiomeCrowniclesRef") || DEFAULTS.crowniclesRef;
-	$("toolsBranchInput").value = params.get("toolsRef") || localStorage.getItem("expeditionBiomeToolsRef") || DEFAULTS.toolsRef; loadData();
-}
-document.addEventListener("DOMContentLoaded", init);
+// Les anciens liens donnaient la branche dans « ?ref= ».
+load(GameData.branchPicker($("branch"), {
+	value: new URLSearchParams(location.search).get("ref") || "develop",
+	onChange: load
+}));

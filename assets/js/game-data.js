@@ -45,8 +45,18 @@ window.GameData = (function () {
 		return promise;
 	}
 
+	/** fetch, avec une phrase lisible quand le réseau manque. */
+	async function request(url) {
+		try {
+			return await fetch(url);
+		}
+		catch {
+			throw new Error("GitHub est injoignable. Vérifie ta connexion, puis réessaie.");
+		}
+	}
+
 	async function api(path) {
-		const response = await fetch(`${API}/${path}`);
+		const response = await request(`${API}/${path}`);
 		if (response.ok) {
 			return response.json();
 		}
@@ -93,7 +103,7 @@ window.GameData = (function () {
 	}
 
 	async function read(branch, path) {
-		const response = await fetch(`${RAW}/${encodePath(branch)}/${encodePath(path)}`);
+		const response = await request(`${RAW}/${encodePath(branch)}/${encodePath(path)}`);
 		if (!response.ok) {
 			throw new Error(response.status === 404
 				? `« ${path} » n'existe pas sur la branche ${branch}.`

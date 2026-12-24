@@ -1,52 +1,47 @@
 /**
- * Static config: repos, branches, paths, localStorage keys, magic numbers.
- * Never mutated at runtime.
+ * Réglages fixes : dépôts, chemins, clés de stockage.
  */
 
-export const DEFAULTS = {
-  cwOwnerRepo: "Crownicles/Crownicles",
-  wsOwnerRepo: "Crownicles/Website",
-  // Default to master so the tool reflects production state.
-  // Use the UI selector to preview develop or any WIP branch.
-  cwBranch: "master",
-  wsBranch: "master",
-  toolsOwnerRepo: "Crownicles/Tools",
-  // mapCoords live in the Tools repo (source of truth), not in Crownicles.
-  mapCoordsOwnerRepo: "Crownicles/Tools",
-  mapCoordsBranch: "master"
+export const REPOSITORIES = {
+	// Les positions vivent dans le dépôt des outils, pas dans celui du jeu.
+	tools: "Crownicles/Tools",
+	website: "Crownicles/Website"
 };
 
+// master reflète le jeu en production ; ?branch=develop montre celui qui arrive.
+export const DEFAULT_BRANCH = "master";
+
 export const PATHS = {
-  mapCoords: "generators/map-builder/mapCoords",
-  mapLocations: "Core/resources/mapLocations",
-  mapLinks: "Core/resources/mapLinks",
-  models: "Lang/fr/models.json",
-  websiteRessources: "public/ressources/maps",
-  websiteMapsCursed: "public/ressources/mapsCursed",
-  toolsRessources: "generators/Ressources"
+	mapCoords: "generators/map-builder/mapCoords",
+	toolsResources: "generators/Ressources",
+	websiteMaps: "public/ressources/maps",
+	websiteMapsCursed: "public/ressources/mapsCursed"
 };
 
 export const LS_KEYS = {
-  pat: "mapBuilderPat",
-  cwBranch: "mapBuilderCwBranch",
-  wsBranch: "mapBuilderWsBranch",
-  cwRepo: "mapBuilderCwRepo",
-  wsRepo: "mapBuilderWsRepo",
-  mapCoordsRepo: "mapBuilderMapCoordsRepo",
-  mapCoordsBranch: "mapBuilderMapCoordsBranch",
-  season: "mapBuilderSeason",
-  currentTab: "mapBuilderCurrentTab",
-  zoom: "mapBuilderZoom"
+	pat: "mapBuilderPat",
+	siteBranch: "mapBuilderWsBranch",
+	coordsBranch: "mapBuilderMapCoordsBranch",
+	season: "mapBuilderSeason",
+	currentTab: "mapBuilderCurrentTab"
 };
 
-export const GITHUB_BATCH_SIZE = 12;
-export const GITHUB_BATCH_DELAY_MS = 200;
-export const SNAP_PX = 1;
+export const SEASONS = {halloween: "Halloween", christmas: "Noël"};
 
 /**
- * Location types that have no visual marker on any map page (pseudo-locations
- * representing logical entities, not geographic points). Aligned with the
- * Crownicles MapLocationType enum: `continent` denotes the continent itself,
- * not a place a player can be drawn at.
+ * Types de lieux sans place sur une carte : « continent » désigne le continent lui-même.
  */
 export const NON_RENDERABLE_LOCATION_TYPES = new Set(["continent"]);
+
+/**
+ * La salle de réception du château (MapConstants.LOCATIONS_IDS.RECEPTION_ROOM) : les chemins qui en partent
+ * n'ont pas d'image, le jeu montre celle de la destination (roadImage dans Core/src/commands/player/MapCommand.ts).
+ */
+export const RECEPTION_ROOM = 29;
+
+export const DEFAULT_MARKER = {
+	image: "cross.png",
+	anchor: "center",
+	size: {width: 150, height: 150},
+	anchorOffset: {x: 75, y: 75}
+};

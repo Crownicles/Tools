@@ -1,35 +1,44 @@
 (() => {
     const GH = window.EventRewritesGithub;
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    const esc = Tools.escape;
     const content = $("content");
 
     // Current data: a comparison of two GitHub branches (github.js).
-    let DATA = null, PETS = {}, CLASSES = {}, NAMES = {}, EVENTS = [], byId = {};
+    let DATA = null, PETS = {}, CLASSES = {}, NAMES = {}, ICONS = {}, EVENTS = [], byId = {};
 
     function setData(data) {
         DATA = data;
         PETS = data?.pets || {};
         CLASSES = data?.classes || {};
         NAMES = data?.names || {};
+        ICONS = data?.icons || {};
         EVENTS = data?.events || [];
         byId = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
+        for (const e of EVENTS) e.haystack = plain(`${e.id} ${e.place} ${JSON.stringify(e.original)} ${JSON.stringify(e.rewrite && { ...e.rewrite, data: null, icons: null })}`);
         fillProfileOptions();
     }
 
+    // [label when the branch does not name it, minutes] (Lib/src/types/Effect.ts); the emoji comes from CrowniclesIcons.ts
     const EFFECTS = {
-        occupied: ["🕑", "occupé"], sleeping: ["😴", "endormi", 180], drunk: ["🥴", "ivre", 240], freezing: ["🥶", "gelé", 60],
-        feetHurt: ["🦶", "pieds endoloris", 110], hurt: ["🤕", "blessé", 300], sick: ["🤢", "malade", 330], jailed: ["🔒", "emprisonné", 1440],
-        injured: ["🚑", "gravement blessé", 660], starving: ["🍽️", "affamé", 50], confounded: ["😵‍💫", "étourdi", 40], scared: ["😱", "effrayé", 15],
-        lost: ["🌫️", "perdu", 270], fished: ["🎣", "pêché", 5], working: ["⚒️", "au travail", 75], burning: ["🔥", "brûlé", 25],
+        occupied: ["Occupé", 0], sleeping: ["Endormi", 180], drunk: ["Ivre", 240], freezing: ["Gelé", 60], feetHurt: ["Mal aux pieds", 110],
+        hurt: ["Blessé", 300], sick: ["Malade", 330], jailed: ["Enfermé", 1440], injured: ["Gravement blessé", 660], starving: ["Affamé", 50],
+        confounded: ["Étourdi", 40], scared: ["Effrayé", 15], lost: ["Perdu", 270], fished: ["Pêche", 5], working: ["Au travail", 75],
+        burning: ["Brûlé", 25], tired: ["Fatigué", 360], slow: ["Lent", 110], soaked: ["Trempé", 45], wellFed: ["Repu", 240],
     };
+    // Tags of an outcome: the missions count some of them, the game reads the others (PossibilityOutcome.ts)
+    const TAGS = {
+        moneyUsage: ["💳 paiement", "le joueur paie le montant exact ; l'issue lui échappe si une dette gèle son argent"],
+        bigFeast: ["🍽️ festin", "soigne comme un repas, et compte pour les missions de festin"],
+        drinkAlcohol: ["🍺 boit de l'alcool", "compte pour les missions"],
+        meetGruffo: ["🤝 rencontre Gruffo", "compte pour les missions"],
+        meetHermit: ["🤝 rencontre un ermite", "compte pour les missions"],
+    };
+    const EQUIPMENT = { weapon: "arme en main", heavyArmor: "armure lourde", light: "tenue légère" };
+    const NOT_CARRIED = { weapon: "mains nues", heavyArmor: "pas d'armure lourde", light: "armure trop lourde" };
     const RANGES = { level: "niveau", karma: "karma", health: "PV", attack: "attaque", defense: "défense", speed: "vitesse", petRarity: "rareté du familier",
-        cookingLevel: "cuisine", weaponLevel: "arme améliorée", armorLevel: "armure améliorée", money: "argent porté",
-        energyPercent: "énergie (%)" };
-    // Monsters an outcome may fight (Core/resources/monsters): the event ones (without island) and the island ones reused
-    const MONSTERS = { bandit: ["🥷", "bandit"], corruptGuard: ["💂", "garde corrompu"], mercenary: ["🤺", "mercenaire"], boar: ["🐗", "sanglier"],
-        giantFish: ["🐟", "poisson géant"], skeleton: ["💀", "squelette"], spider: ["🕷️", "araignée"], forestTroll: ["🧌", "troll de la forêt"],
-        whiteWolf: ["🐺", "loup blanc"], crocodile: ["🐊", "crocodile"] };
+        cookingLevel: "niveau de cuisine", weaponLevel: "arme améliorée", armorLevel: "armure améliorée", money: "argent",
+        energyPercent: "énergie" };
     // Fallback labels of the pet tags, read from the petTags block of Lang/fr/models.json when it exists
     const PET_TAGS = { flying: "vole", keenNose: "a du flair", mount: "peut vous porter", heavy: "très lourd", intimidating: "impressionnant",
         aquatic: "à l'aise dans l'eau", nocturnal: "voit dans le noir", fire: "maîtrise le feu", climber: "grimpe aux arbres", grazer: "broute l'herbe", diver: "plonge sous l'eau" };
@@ -46,11 +55,15 @@
         defense: ["Défense", "defense", "armor", 3], speed: ["Vitesse", "speed", "armor", 3], maxEnergy: ["Énergie max", "health", "armor", 3],
         baseBreath: ["Souffle de base", "other", "weapon", 2], maxBreath: ["Souffle max", "other", "armor", 1], burnedDamage: ["Aspect de feu", "magic", "weapon", 1],
         frozenDamage: ["Aspect de givre", "magic", "weapon", 1], poisonedDamage: ["Aspect de venin", "magic", "weapon", 1] };
-    const ITEM_CATEGORIES = { 0: "arme", 1: "armure", 2: "potion", 3: "objet" };
+    const TRIGGER_PERIODS = { day: "une fois par jour", week: "une fois par semaine", month: "une fois par mois", year: "une fois par an" };
+    const ITEM_CATEGORIES = { 0: "arme", 1: "armure", 2: "potion", 3: "catégorie objet" };
+    // Places the game leaves without a type name
+    const MAP_TYPES = { hauntedHouse: "Maison hantée", pveExit: "Sortie de l'île", continent: "Continent", castleEntrance: "Portes du château", castleThrone: "Salle du trône" };
     const STATS = ["level", "karma", "health", "attack", "defense", "speed", "cookingLevel", "weaponLevel", "armorLevel", "money", "energyPercent"];
     // Reasonable bounds, not targets: an outcome is as long as what it tells (write-event-texts skill)
     const TARGETS = { intro: [180, 420], choice: [8, 90], outcome: [60, 420] };
 
+    const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const nf = new Intl.NumberFormat("fr-FR");
     const num = (n) => nf.format(n).replace("-", "−");
     const signed = (n) => (n > 0 ? "+" : "") + num(n);
@@ -59,58 +72,20 @@
         const h = Math.floor(m / 60), r = m % 60;
         return r ? `${h} h ${String(r).padStart(2, "0")}` : `${h} h`;
     };
-    const plural = (n, word, many = `${word}s`) => `${n} ${n > 1 ? many : word}`;
-    const mapType = (t) => (NAMES.mapTypes || {})[t] || t;
+    const plural = (n, word, many = `${word}s`) => `${num(n)} ${n > 1 ? many : word}`;
+    const mapType = (t) => (NAMES.mapTypes || {})[t] || MAP_TYPES[t] || t;
     const petName = (id) => PETS[id]?.name || `familier ${id}`;
+    const effectName = (id) => NAMES.effects?.[id] || EFFECTS[id]?.[0] || id;
     const petTagName = (tag) => (NAMES.petTags || {})[tag] || PET_TAGS[tag] || tag;
     const className = (id) => CLASSES[id] || `classe ${id}`;
     const byNumKey = (obj) => Object.keys(obj || {}).sort((a, b) => (+a - +b) || a.localeCompare(b));
-    const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
     const stableJson = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)
         ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
 
-    const formatText = (text) => esc(text)
+    const formatText = (text) => esc(text.replace(/ (?=[!?:;»])|(?<=«) /g, "\u00a0"))
         .replace(/(\{\{[^}]+\}\}|\{emote:[^}]+\}|\$t\([^)]+\))/g, "<span class=\"ph\">$1</span>")
         .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
         .replace(/\n/g, "<br>");
-
-    const inline = (s) => esc(s)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-        .replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>");
-
-    function markdown(md) {
-        const out = [];
-        const stack = [];
-        const closeTo = (depth) => {
-            while (stack.length > depth) out.push("</li></ul>"), stack.pop();
-        };
-        for (const line of String(md || "").split("\n")) {
-            const heading = line.match(/^(#{1,6})\s+(.*)$/);
-            const item = line.match(/^(\s*)[-*]\s+(.*)$/);
-            if (heading) {
-                closeTo(0);
-                out.push(`<h4>${inline(heading[2])}</h4>`);
-            } else if (item) {
-                const depth = Math.floor(item[1].length / 2) + 1;
-                if (stack.length >= depth) {
-                    closeTo(depth);
-                    out.push("</li><li>");
-                } else {
-                    while (stack.length < depth) out.push("<ul><li>"), stack.push(1);
-                }
-                out.push(inline(item[2]));
-            } else if (line.trim()) {
-                closeTo(0);
-                out.push(`<p>${inline(line)}</p>`);
-            }
-        }
-        closeTo(0);
-        return out.join("");
-    }
-
-    const fold = (title, sub, body, { open = false, cls = "" } = {}) =>
-        `<details class="fold ${cls}"${open ? " open" : ""}><summary><span class="fold-title">${title}</span>${sub ? ` <span class="fold-sub">${sub}</span>` : ""}</summary><div class="fold-body">${body}</div></details>`;
 
     // --- conditions & consequences -------------------------------------------------
 
@@ -123,15 +98,17 @@
         return label;
     }
 
-    const shortList = (names, max = 2) => (names.length <= max ? names.join(", ") : `${names.slice(0, max).join(", ")} +${names.length - max}`);
+    const requirementText = (key, range) => `${rangeText(RANGES[key], range)}${key === "energyPercent" ? " %" : ""}`;
+
+    const shortList = (names, max = 2) => (names.length <= max ? names.join(", ") : `${names.slice(0, max).join(", ")} ou ${plural(names.length - max, "autre")}`);
 
     // One short line per outcome; the full list goes in the tooltip. An `except` part only hides the outcome from a few
     // players (a pet of the hunted species): the outcome stays a general one, as in validate.mjs of the write-event-texts skill.
     function conditionParts(outcome) {
         const req = outcome?.requirements || {};
         const parts = [];
-        for (const [key, label] of Object.entries(RANGES)) {
-            if (req[key] !== undefined) parts.push({ short: rangeText(label, req[key]) });
+        for (const key of Object.keys(RANGES)) {
+            if (req[key] !== undefined) parts.push({ short: requirementText(key, req[key]) });
         }
         if (req.validClassIds) {
             const names = req.validClassIds.map(className);
@@ -151,6 +128,10 @@
             const names = req.weaponTags.map((t) => WEAPON_TAGS[t] || t);
             parts.push({ short: shortList(names), full: `arme équipée : ${names.join(" ou ")}` });
         }
+        if (req.equipment) {
+            const names = req.equipment.map((x) => EQUIPMENT[x] || x);
+            parts.push({ short: names.join(" · "), full: `équipement : ${names.join(" et ")}` });
+        }
         if (req.badges) {
             const names = req.badges.map((b) => BADGES[b] || b);
             parts.push({ short: `badge : ${shortList(names)}`, full: `badge : ${names.join(" ou ")}` });
@@ -169,7 +150,7 @@
                 full: `seulement quand le joueur porte la trace « ${trace.introVariant} » de l'event ${trace.eventId} : une issue de cet event la lui a laissée, et aucune ne l'a retirée depuis` });
         }
         for (const key of Object.keys(req)) {
-            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "introVariant", "excludedIntroVariants", "traces", "excludedTraces", "hasPet"].includes(key)) {
+            if (!(key in RANGES) && !["validClassIds", "validPetTypeIds", "excludedPetTypeIds", "petTags", "weaponTags", "badges", "campaignCurrentMissionId", "materials", "enchantment", "equipment", "introVariant", "excludedIntroVariants", "traces", "excludedTraces", "hasPet"].includes(key)) {
                 parts.push({ short: `${key} : ${JSON.stringify(req[key])}` });
             }
         }
@@ -186,9 +167,24 @@
             parts.push({ short: `sauf trace ${names.join(", ")}`, full: `masquée quand le joueur porte la trace ${names.join(" ou ")}`, except: true });
         }
         if (outcome?.condition) {
-            parts.push({ short: outcome.condition.canAcceptPet ? "peut accueillir un familier" : `condition : ${JSON.stringify(outcome.condition)}` });
+            parts.push(possibilityCondition(outcome.condition));
         }
         return parts;
+    }
+
+    // The condition of a whole possibility or of an outcome (PossibilityCondition.ts, PossibilityOutcomeCondition.ts)
+    function possibilityCondition(condition) {
+        const { canAcceptPet, level, ...other } = condition;
+        const names = [level ? `niveau ≥ ${num(level)}` : "", canAcceptPet ? "place pour un familier de plus" : "",
+            Object.keys(other).length ? JSON.stringify(other) : ""].filter(Boolean);
+        return { short: names.join(" · "), full: canAcceptPet ? `${names.join(", ")} : aucun familier, ou de la place au refuge de la guilde` : names.join(", ") };
+    }
+
+    function failedCondition(condition) {
+        const fails = [];
+        if (condition?.level && profile.level < condition.level) fails.push(`niveau ≥ ${num(condition.level)}`);
+        if (condition?.canAcceptPet && profile.petId !== "" && !profile.shelterRoom) fails.push("pas de place pour un familier");
+        return fails;
     }
 
     const isConditional = (o) => conditionParts(o).some((p) => !p.except);
@@ -200,22 +196,17 @@
         return Array.isArray(c) ? c : [c];
     }
 
-    function materialLabel(m) {
-        const label = [...(m.ids || []).map((id) => (NAMES.materials || {})[id] || `matériau ${id}`), ...(m.type ? [MATERIAL_TYPES[m.type] || m.type] : [])];
-        if (m.rarity) label.push(rangeText("rareté", m.rarity));
-        return label.length ? shortList(label) : "matériau";
+    function materialNames(m) {
+        const names = [...(m.ids || []).map((id) => NAMES.materials?.[id] || `matériau ${id}`), ...(m.type ? [MATERIAL_TYPES[m.type] || m.type] : [])];
+        if (m.rarity) names.push(`${names.length ? "" : "matériau de "}${rangeText("rareté", m.rarity)}`);
+        return names.length ? names : ["matériau"];
     }
 
     function materialsText(m) {
-        const what = [];
-        if (m.ids) what.push(m.ids.map((id) => (NAMES.materials || {})[id] || `matériau ${id}`));
-        if (m.type) what.push([MATERIAL_TYPES[m.type] || m.type]);
-        if (m.rarity) what.push([rangeText("rareté", m.rarity)]);
-        const label = what.flat();
         const q = m.quantity || { min: 1 };
         const none = q.max === 0;
         const quantity = none ? "aucun" : q.min > 1 || q.max != null ? rangeText("quantité", q) : "";
-        const base = label.length ? label : ["matériaux"];
+        const base = materialNames(m);
         return {
             short: `${none ? "sans " : "sac : "}${shortList(base)}${quantity && !none ? ` (${quantity})` : ""}`,
             full: `matériaux : ${base.join(", ")}${quantity ? ` (${quantity})` : ""}`,
@@ -229,19 +220,25 @@
         return { short: `${where} enchantée${what.length ? ` : ${shortList(what)}` : ""}${level}`, full: `${where} enchantée${what.length ? ` : ${what.join(", ")}` : ""}${level}` };
     }
 
-    function consequences(o) {
+    // The game varies the health and the money by 20 % at most (OutcomeVariation.ts), on the branches that have it
+    function variation(amount) {
+        const gap = Math.floor(Math.abs(amount) * 0.2);
+        return gap ? `de ${signed(amount - gap)} à ${signed(amount + gap)} : le jeu fait varier ce montant de 20 % au plus` : "";
+    }
+
+    function consequences(o, opts = {}) {
         if (!o) return [{ text: "mécanique manquante", cls: "bad" }];
         const items = [];
         const pn = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "");
         if (o.oneshot) items.push({ text: "💀 mort (PV à 0)", cls: "neg" });
-        if (o.health) items.push({ text: `❤️ ${signed(o.health)} PV`, cls: pn(o.health) });
-        if (o.money) items.push({ text: `💰 ${signed(o.money)}`, cls: pn(o.money) });
+        if (o.health) items.push({ text: `❤️ ${signed(o.health)} PV`, cls: pn(o.health), title: opts.varies ? variation(o.health) : "" });
+        if (o.money) items.push({ text: `💰 ${signed(o.money)}`, cls: pn(o.money), title: opts.varies && !(o.tags || []).includes("moneyUsage") ? variation(o.money) : "" });
         if (o.lostTime) items.push({ text: `⏳ ${fmtMin(o.lostTime)}` });
         if (o.effect && !(o.effect === "occupied" && o.lostTime)) {
-            const [emoji, label, duration] = EFFECTS[o.effect] || ["❓", o.effect];
-            items.push({ text: `${emoji} ${label}${duration ? ` ${fmtMin(duration)}` : ""}`, title: `altération : ${o.effect}`, cls: EFFECTS[o.effect] ? "" : "bad" });
+            const minutes = EFFECTS[o.effect]?.[1];
+            items.push({ text: `${ICONS.effects?.[o.effect] || "❔"} ${effectName(o.effect)}${minutes ? `, ${fmtMin(minutes)}` : ""}`, title: "altération", cls: EFFECTS[o.effect] ? "" : "bad" });
         } else if (o.effect) {
-            items[items.length - 1].title = "altération : occupé";
+            items[items.length - 1].title = "altération : occupé pendant ce temps";
         }
         if (o.useBed) items.push({ text: "🛏️ dort dans un lit", title: "lance la recharge de 24 h partagée par tous les lits : maison, logis et chambres d'auberge" });
         if (o.karma) items.push({ text: `⚖️ karma ${signed(o.karma)}`, cls: pn(o.karma) });
@@ -253,8 +250,8 @@
             items.push({ text: `🎁 objet${details.length ? ` (${details.join(", ")})` : ""}`, cls: "pos" });
         }
         if (o.energy) items.push({ text: `⚡ ${signed(o.energy)} énergie`, cls: pn(o.energy) });
-        if (o.gems) items.push({ text: `💎 ${signed(o.gems)} gemmes`, cls: pn(o.gems) });
-        if (o.tokens) items.push({ text: `🪙 ${signed(o.tokens)} jetons`, cls: pn(o.tokens) });
+        if (o.gems) items.push({ text: `💎 ${signed(o.gems)} ${Math.abs(o.gems) > 1 ? "gemmes" : "gemme"}`, cls: pn(o.gems) });
+        if (o.tokens) items.push({ text: `🪙 ${signed(o.tokens)} ${Math.abs(o.tokens) > 1 ? "jetons" : "jeton"}`, cls: pn(o.tokens) });
         if (o.bonusExperience) items.push({ text: `⭐ ${signed(o.bonusExperience)} XP`, cls: pn(o.bonusExperience) });
         if (o.bonusPoints) items.push({ text: `🏆 ${signed(o.bonusPoints)} points`, cls: pn(o.bonusPoints) });
         if (o.randomPet) items.push({ text: `🐾 familier au hasard${o.randomPet.rarity ? ` (${rangeText("rareté", o.randomPet.rarity)})` : ""}`, cls: "pos" });
@@ -264,7 +261,7 @@
             items.push({ text: `🐾 familier : ${ids.length ? ids.map(petName).join(" ou ") : "?"}`, cls: ids.length ? "pos" : "bad",
                 title: ids.length > 1 ? "un de ces familiers, tiré au hasard" : JSON.stringify(o.givePet) });
         }
-        if (o.nextEvent !== undefined) items.push({ text: `➡️ event ${o.nextEvent}` });
+        if (o.nextEvent !== undefined) items.push({ text: `➡️ event ${o.nextEvent}`, title: "le prochain event du joueur", href: byId[o.nextEvent] ? `#${o.nextEvent}` : "" });
         if (o.introVariant) items.push({ text: `🔁 trace : intro « ${o.introVariant} »`, cls: "trace",
             title: "les prochaines fois que le joueur tombe sur cet event, cette variante remplace l'intro, jusqu'à ce qu'une issue retire la trace" });
         if (o.removeIntroVariant) items.push({ text: `🧹 retire la trace « ${o.requirements?.introVariant ?? "?"} »`, cls: "trace",
@@ -274,40 +271,52 @@
                 title: "le lieu d'où vient le joueur est retiré des destinations ; quand c'était la seule, l'issue n'apparaît pas pour lui" }
             : { text: `🧭 vers : ${o.mapTypesDestination.map(mapType).join(", ")}` });
         if (o.mapTypesExcludeDestination) items.push({ text: `🚫 pas vers : ${o.mapTypesExcludeDestination.map(mapType).join(", ")}` });
-        if (o.mapLink) items.push({ text: "🗺️ trajet imposé", title: JSON.stringify(o.mapLink) });
-        for (const filter of consumedFilters(o)) items.push({ text: `🧺 −${filter.quantity} ${materialLabel(filter)}`, cls: "neg", title: "matériaux consommés" });
+        if (o.mapLink) items.push({ text: `🗺️ part vers ${DATA.locations[DATA.linkEnds?.[o.mapLink]]?.name || `le trajet ${o.mapLink}`}`, title: `trajet imposé (n° ${o.mapLink})` });
+        for (const filter of consumedFilters(o)) items.push({ text: `🧺 −${num(filter.quantity)} ${shortList(materialNames(filter))}`, cls: "neg", title: `matériaux consommés : ${materialNames(filter).join(", ")}` });
         if (o.goBackToPreviousMap) items.push({ text: "↩️ demi-tour", title: "retour vers le lieu d'où vient le joueur ; sinon, la destination indiquée" });
         if (o.timeGain) items.push({ text: `⏩ +${fmtMin(o.timeGain)} de trajet`, cls: "pos", title: "temps gagné sur le trajet que l'issue lance, raconté au premier report de ce trajet" });
-        if (o.giveMaterials) items.push({ text: `🧺 +${o.giveMaterials.quantity} ${materialLabel(o.giveMaterials)}`, cls: "pos", title: "matériau donné (un seul, au hasard parmi ceux qui passent les filtres)" });
+        if (o.giveMaterials) items.push({ text: `🧺 +${o.giveMaterials.quantity} ${shortList(materialNames(o.giveMaterials))}`, cls: "pos", title: `un seul matériau, tiré au hasard : ${materialNames(o.giveMaterials).join(", ")}` });
+        if (o.giveFood) items.push({ text: `${ICONS.foods?.[o.giveFood.type] || "🥫"} +${o.giveFood.quantity} ${NAMES.foods?.[`${o.giveFood.type}_${o.giveFood.quantity > 1 ? "other" : "one"}`] || o.giveFood.type} pour la guilde`,
+            cls: "pos", title: "un joueur sans guilde ne reçoit rien ; ce qui dépasse la réserve est perdu" });
         if (o.forceStayInCity) items.push({ text: "🏙️ reste en ville" });
         if (o.forceLeaveCity) items.push({ text: "🚪 quitte la ville" });
         if (o.fight) {
-            const [emoji, name] = MONSTERS[o.fight.monster] || ["❓", o.fight.monster];
-            items.push({ text: `⚔️ combat : ${emoji} ${name} niv. ${o.fight.level}`, cls: MONSTERS[o.fight.monster] ? "fightchip" : "bad",
+            const { monster, level } = o.fight;
+            const name = NAMES.monsters?.[monster];
+            items.push({ text: `⚔️ combat : ${ICONS.monsters?.[monster] || ""} ${name || monster}, niveau ${level}`, cls: name ? "fightchip" : "bad",
                 title: "combat lancé après le texte ; la destination se choisit après le combat" });
         }
         const known = new Set(["requirements", "condition", "oneshot", "health", "money", "lostTime", "effect", "karma", "randomItem", "energy", "gems", "tokens",
             "bonusExperience", "bonusPoints", "randomPet", "givePet", "nextEvent", "mapTypesDestination", "mapTypesExcludeDestination", "mapLink",
-            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "goBackToPreviousMap", "avoidPreviousMap", "timeGain", "fight", "useBed", "petLove", "introVariant",
+            "forceStayInCity", "forceLeaveCity", "tags", "consumeMaterials", "giveMaterials", "giveFood", "goBackToPreviousMap", "avoidPreviousMap", "timeGain", "fight", "useBed", "petLove", "introVariant",
             "removeIntroVariant"]);
         for (const key of Object.keys(o)) {
             if (!known.has(key)) items.push({ text: `${key} : ${JSON.stringify(o[key])}`, cls: "bad", title: "champ inconnu" });
         }
         if (!items.length) items.push({ text: "aucun effet", cls: "none" });
-        for (const tag of o.tags || []) items.push({ text: `🏷️ ${tag}`, cls: "tag", title: "tag de mission" });
+        for (const tag of o.tags || []) items.push({ text: TAGS[tag]?.[0] || `🏷️ ${tag}`, cls: "tag", title: TAGS[tag]?.[1] || "étiquette de l'issue" });
         return items;
     }
 
-    const renderConsequences = (o) => `<div class="csq">${consequences(o)
-        .map((c) => `<span class="c ${c.cls || ""}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.text)}</span>`).join("")}</div>`;
+    const CHIPS = { pos: "tool-badge--green", neg: "tool-badge--red", bad: "tool-badge--red", fightchip: "tool-badge--gold" };
+    const renderConsequences = (o, opts) => `<div class="csq">${consequences(o, opts).map(({ text, cls, title, href }) => {
+        const tag = href ? "a" : "span";
+        return `<${tag} class="tool-badge ${CHIPS[cls] || ""} ${cls || ""}"${href ? ` href="${esc(href)}"` : ""}${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</${tag}>`;
+    }).join("")}</div>`;
 
     // --- player profile -------------------------------------------------------------
 
+    const store = (key, value) => {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+            // without storage, the choice only lasts for this visit
+        }
+    };
     const PROFILE_KEY = "eventRewrites.profile";
-    const profileInputs = { level: "pLevel", karma: "pKarma", attack: "pAttack", defense: "pDefense", speed: "pSpeed", health: "pHealth",
-        cookingLevel: "pCooking", weaponLevel: "pWeaponLevel", armorLevel: "pArmorLevel", money: "pMoney", energyPercent: "pEnergy" };
     const profile = { on: false, level: 50, karma: 0, attack: 200, defense: 200, speed: 200, health: 500, classId: "0", petId: "",
-        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, hasTrace: false, hasOtherTraces: false, fromDestination: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
+        cookingLevel: 0, weaponLevel: 0, armorLevel: 0, money: 30000, energyPercent: 100, hasMaterials: true, bedAvailable: true, shelterRoom: true,
+        hasTrace: false, hasOtherTraces: false, fromDestination: false, hasWeapon: true, heavyArmor: false, weaponEnchant: "", armorEnchant: "", weaponTag: "", badges: [] };
     try {
         Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"));
     } catch {
@@ -317,43 +326,46 @@
     // The neighbour an outcome avoiding the previous map hides itself from: its only destination, if it has a single one
     function hiddenArrival(outcome, neighbours) {
         if (!outcome?.avoidPreviousMap || !Array.isArray(neighbours)) return null;
-        const destinations = neighbours.filter((x) => (outcome.mapTypesDestination || []).includes(x.type));
+        const { mapTypesDestination: only, mapTypesExcludeDestination: never } = outcome;
+        const destinations = neighbours.filter((x) => (!only || only.includes(x.type)) && !never?.includes(x.type));
         return destinations.length === 1 ? destinations[0] : null;
     }
 
     function failedConditions(outcome, neighbours) {
         const req = outcome?.requirements || {};
-        const fails = [];
+        const fails = failedCondition(outcome?.condition);
         for (const key of STATS) {
             const r = req[key];
             if (!r) continue;
             const v = profile[key];
-            if ((r.min != null && v < r.min) || (r.max != null && v > r.max)) fails.push(rangeText(RANGES[key], r));
+            if ((r.min != null && v < r.min) || (r.max != null && v > r.max)) fails.push(requirementText(key, r));
         }
-        if (req.validClassIds && !req.validClassIds.map(String).includes(String(profile.classId))) fails.push("classe");
+        if (req.validClassIds && !req.validClassIds.map(String).includes(String(profile.classId))) fails.push("pas la bonne classe");
         const pet = profile.petId !== "" ? PETS[profile.petId] : null;
-        if (req.validPetTypeIds && (!pet || !req.validPetTypeIds.map(String).includes(String(profile.petId)))) fails.push("familier");
+        if (req.validPetTypeIds && (!pet || !req.validPetTypeIds.map(String).includes(String(profile.petId)))) fails.push("pas le bon familier");
         if (req.excludedPetTypeIds && pet && req.excludedPetTypeIds.map(String).includes(String(profile.petId))) fails.push("familier de la même espèce");
         if (req.petRarity) {
             const r = req.petRarity;
             if (!pet || (r.min != null && pet.rarity < r.min) || (r.max != null && pet.rarity > r.max)) fails.push(rangeText(RANGES.petRarity, r));
         }
-        if (req.petTags && !(pet?.tags || []).some((t) => req.petTags.includes(t))) fails.push("familier");
-        if (req.hasPet !== undefined && Boolean(pet) !== req.hasPet) fails.push(req.hasPet ? "familier" : "a déjà un familier");
-        if (req.weaponTags && !req.weaponTags.includes(profile.weaponTag)) fails.push("arme");
-        if (req.badges && !req.badges.some((b) => (profile.badges || []).includes(b))) fails.push("badge");
-        if (req.campaignCurrentMissionId !== undefined) fails.push("mission de campagne");
-        if (outcome?.useBed && !profile.bedAvailable) fails.push("lit en recharge");
-        if (req.introVariant && !profile.hasTrace) fails.push("sans la trace");
-        if (req.excludedIntroVariants && profile.hasTrace) fails.push("avec la trace");
-        if (req.traces && !profile.hasOtherTraces) fails.push("sans la trace d'un autre event");
-        if (req.excludedTraces && profile.hasOtherTraces) fails.push("avec la trace d'un autre event");
+        if (req.petTags && !(pet?.tags || []).some((t) => req.petTags.includes(t))) fails.push("pas le bon familier");
+        if (req.hasPet !== undefined && Boolean(pet) !== req.hasPet) fails.push(req.hasPet ? "pas de familier" : "a déjà un familier");
+        if (req.weaponTags && !(profile.hasWeapon && req.weaponTags.includes(profile.weaponTag))) fails.push("pas la bonne arme");
+        const carried = { weapon: profile.hasWeapon, heavyArmor: profile.heavyArmor, light: !profile.heavyArmor };
+        for (const asked of req.equipment || []) if (carried[asked] === false) fails.push(NOT_CARRIED[asked]);
+        if (req.badges && !req.badges.some((b) => (profile.badges || []).includes(b))) fails.push("pas le badge");
+        if (req.campaignCurrentMissionId !== undefined) fails.push("pas à cette mission de campagne");
+        if (outcome?.useBed && !profile.bedAvailable) fails.push("lit déjà utilisé");
+        if (req.introVariant && !profile.hasTrace) fails.push("pas de trace");
+        if (req.excludedIntroVariants && profile.hasTrace) fails.push("porte la trace");
+        if (req.traces && !profile.hasOtherTraces) fails.push("pas la trace d'un autre event");
+        if (req.excludedTraces && profile.hasOtherTraces) fails.push("porte la trace d'un autre event");
         if (profile.fromDestination && hiddenArrival(outcome, neighbours)) fails.push("vient de sa seule destination");
         const consumed = consumedFilters(outcome).reduce((sum, filter) => sum + filter.quantity, 0);
         for (const m of [req.materials, consumed && { quantity: { min: consumed } }].filter(Boolean)) {
             const q = m.quantity || { min: 1 };
             const owned = profile.hasMaterials ? Infinity : 0;
-            if ((q.min != null && owned < q.min) || (q.max != null && owned > q.max)) fails.push("matériaux");
+            if ((q.min != null && owned < q.min) || (q.max != null && owned > q.max)) fails.push(profile.hasMaterials ? "sac plein" : "sac vide");
         }
         if (req.enchantment) {
             const e = req.enchantment;
@@ -363,74 +375,57 @@
                 return (!e.kinds || e.kinds.includes(kind)) && (!e.types || e.types.includes(ENCHANT_KINDS[kind]?.[1]))
                     && (!e.level || ((e.level.min == null || level >= e.level.min) && (e.level.max == null || level <= e.level.max)));
             });
-            if (!matches) fails.push("enchantement");
+            if (!matches) fails.push("pas le bon enchantement");
         }
         return fails;
     }
 
     function profileSummary() {
         if (!profile.on) return "désactivé";
-        const pet = profile.petId !== "" ? petName(profile.petId) : "sans familier";
-        return `niv. ${profile.level} · karma ${num(profile.karma)} · ${className(profile.classId)} · ${pet}`;
+        return [`niveau ${num(profile.level)}`, `karma ${num(profile.karma)}`, className(profile.classId), profile.petId !== "" ? petName(profile.petId) : "sans familier"].join(" · ");
     }
 
+    const options = (entries) => entries.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
+    const profileFields = [...document.querySelectorAll("#profileFields [data-key]")];
+    const writeField = (field) => {
+        const value = profile[field.dataset.key];
+        field.value = typeof value === "boolean" ? Number(value) : value;
+    };
+
+    // The classes and the pets are those of the compared branch
     function fillProfileOptions() {
-        $("pClass").innerHTML = Object.keys(CLASSES).sort((a, b) => +a - +b).map((id) => `<option value="${esc(id)}">${esc(CLASSES[id])}</option>`).join("");
-        $("pPet").innerHTML = "<option value=\"\">Aucun familier</option>" + Object.keys(PETS)
-            .sort((a, b) => PETS[a].name.localeCompare(PETS[b].name, "fr"))
-            .map((id) => `<option value="${esc(id)}">${esc(PETS[id].name)}${PETS[id].rarity !== undefined ? ` (rareté ${PETS[id].rarity})` : ""}</option>`).join("");
-        $("pClass").value = profile.classId;
-        $("pPet").value = profile.petId;
-        const enchantOptions = (slot) => "<option value=\"\">Aucun</option>" + Object.entries(ENCHANT_KINDS).filter(([, k]) => k[2] === slot)
-            .flatMap(([id, k]) => Array.from({ length: k[3] }, (_, i) => i + 1)
-                .map((l) => `<option value="${id}${l}">${esc(k[0])}${k[3] > 1 ? ` ${"I".repeat(l)}` : ""}</option>`)).join("");
-        $("pWeaponEnchant").innerHTML = enchantOptions("weapon");
-        $("pArmorEnchant").innerHTML = enchantOptions("armor");
-        $("pWeaponEnchant").value = profile.weaponEnchant;
-        $("pArmorEnchant").value = profile.armorEnchant;
-        $("pMaterials").value = profile.hasMaterials ? "1" : "0";
-        $("pBed").value = profile.bedAvailable ? "1" : "0";
-        $("pTrace").value = profile.hasTrace ? "1" : "0";
-        $("pOtherTraces").value = profile.hasOtherTraces ? "1" : "0";
-        $("pArrival").value = profile.fromDestination ? "1" : "0";
-        $("pWeaponTag").innerHTML = "<option value=\"\">Autre</option>" + Object.entries(WEAPON_TAGS)
-            .map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
-        $("pWeaponTag").value = profile.weaponTag || "";
-        $("pBadges").innerHTML = Object.entries(BADGES).map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
-        for (const option of $("pBadges").options) option.selected = (profile.badges || []).includes(option.value);
+        $("pClass").innerHTML = options(Object.entries(CLASSES).sort((a, b) => a[0] - b[0]));
+        $("pPet").innerHTML = options([["", "Aucun"], ...Object.entries(PETS).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"))
+            .map(([id, pet]) => [id, `${pet.name}${pet.rarity !== undefined ? ` (rareté ${pet.rarity})` : ""}`])]);
+        [$("pClass"), $("pPet")].forEach(writeField);
+        $("profileSummary").textContent = profileSummary();
     }
 
     function setupProfile() {
+        const enchantments = (slot) => options([["", "Aucun"], ...Object.entries(ENCHANT_KINDS).filter(([, kind]) => kind[2] === slot)
+            .flatMap(([id, [name, , , highest]]) => Array.from({ length: highest }, (_, i) => [`${id}${i + 1}`, `${name}${highest > 1 ? ` ${"I".repeat(i + 1)}` : ""}`]))]);
+        $("pWeaponEnchant").innerHTML = enchantments("weapon");
+        $("pArmorEnchant").innerHTML = enchantments("armor");
+        $("pWeaponTag").innerHTML = options([["", "autre"], ...Object.entries(WEAPON_TAGS)]);
+        $("pBadges").innerHTML = Object.entries(BADGES).map(([id, label]) =>
+            `<label class="tool-check"><input type="checkbox" value="${id}"${(profile.badges || []).includes(id) ? " checked" : ""}> ${esc(label)}</label>`).join("");
         $("profileOn").checked = profile.on;
-        for (const [key, id] of Object.entries(profileInputs)) $(id).value = profile[key];
-        const sync = () => {
-            $("profileFields").classList.toggle("disabled", !profile.on);
-            $("profileSummary").textContent = profileSummary();
-        };
-        sync();
+        $("profileFields").disabled = !profile.on;
+        profileFields.forEach(writeField);
 
-        const update = () => {
+        $("profile").addEventListener("input", () => {
             profile.on = $("profileOn").checked;
-            for (const [key, id] of Object.entries(profileInputs)) profile[key] = Number($(id).value) || 0;
-            profile.classId = $("pClass").value;
-            profile.petId = $("pPet").value;
-            profile.weaponEnchant = $("pWeaponEnchant").value;
-            profile.armorEnchant = $("pArmorEnchant").value;
-            profile.hasMaterials = $("pMaterials").value === "1";
-            profile.bedAvailable = $("pBed").value === "1";
-            profile.hasTrace = $("pTrace").value === "1";
-            profile.hasOtherTraces = $("pOtherTraces").value === "1";
-            profile.fromDestination = $("pArrival").value === "1";
-            profile.weaponTag = $("pWeaponTag").value;
-            profile.badges = [...$("pBadges").selectedOptions].map((option) => option.value);
-            sync();
-            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-            const scroll = content.scrollTop;
-            render();
-            content.scrollTop = scroll;
-        };
-        $("profile").addEventListener("input", update);
-        $("profile").addEventListener("change", update);
+            for (const field of profileFields) {
+                const { key } = field.dataset;
+                const type = typeof profile[key];
+                profile[key] = type === "number" ? Number(field.value) || 0 : type === "boolean" ? field.value === "1" : field.value;
+            }
+            profile.badges = [...$("pBadges").querySelectorAll(":checked")].map((box) => box.value);
+            $("profileFields").disabled = !profile.on;
+            $("profileSummary").textContent = profileSummary();
+            store(PROFILE_KEY, profile);
+            renderBody();
+        });
     }
 
     // --- stats & list ---------------------------------------------------------------
@@ -451,44 +446,64 @@
     }
 
     const DIFFS = {
-        modified: { cls: "ok", text: "modifié" },
-        added: { cls: "warn", text: "nouveau" },
-        removed: { cls: "err", text: "supprimé" },
-        same: { cls: "pending", text: "identique" },
+        modified: { cls: "", text: "Modifié" },
+        added: { cls: "tool-badge--green", text: "Nouvel event" },
+        removed: { cls: "tool-badge--red", text: "Supprimé" },
+        same: { cls: "", text: "Identique" },
     };
 
-    const status = (e) => DIFFS[e.diff] || DIFFS.same;
+    // What an outcome that changed brings: its text, its effects or both
+    const changeBadge = (what) => `<span class="tool-badge">${what}</span>`;
+    const newBadge = (word) => `<span class="tool-badge tool-badge--green">${word}</span>`;
 
-    function figures(s) {
-        return s.after === null ? plural(s.orig, "issue")
-            : `${s.orig} → ${s.after} issues · ${pct(s.conditional, s.after)} % cond.${s.fights ? ` · ⚔️ ${s.fights}` : ""}`;
-    }
-
-    // ✅ an event the owner reviewed and validated (write-event-texts skill, reviewed.json)
-    function reviewMark(e) {
-        if (!e.review) return "";
-        const date = new Date(e.review.date).toLocaleDateString("fr-FR");
-        return ` <span class="review" title="Relu et validé le ${esc(date)}">✅ relu</span>`;
-    }
-
-    function renderList(current) {
-        if (!DATA) {
-            $("eventList").innerHTML = "";
-            $("subtitle").textContent = "Comparaison avant / après des big events.";
-            $("generated").textContent = "";
-            return;
+    function figures(s, long = false) {
+        if (s.after === null || (!s.orig && !long)) return plural(s.after ?? s.orig, "issue");
+        const parts = [s.orig && s.orig !== s.after ? `${s.orig} → ${plural(s.after, "issue")}` : plural(s.after, "issue")];
+        if (long) {
+            if (s.conditional) parts.push(`${s.conditional} sous condition`);
+            if (s.fights) parts.push(plural(s.fights, "combat"));
         }
-        $("eventList").innerHTML = EVENTS.map((e) => {
-            const st = status(e);
-            return `<li class="${e.id === current ? "active" : ""}"><a href="#${esc(e.id)}" title="${esc(st.text)}">
-                <div class="li-top"><span class="dot ${st.cls}"></span><b title="ID de l'event dans le jeu">Event ${esc(e.id)}</b> · ${esc(e.place || "?")}${reviewMark(e)}</div>
-                <div class="li-sub">${esc(st.text)} · ${esc(figures(stats(e)))}</div></a></li>`;
-        }).join("") || "<li class=\"muted small\">Aucun event à afficher.</li>";
-        const { total, changed } = DATA.counts;
-        const fork = DATA.fork?.behind ? ` « Avant » est lu au point de divergence (${DATA.fork.sha.slice(0, 7)}) : ${DATA.base} a ${plural(DATA.fork.behind, "commit")} de plus depuis.` : "";
-        const ahead = DATA.fork?.ahead !== undefined ? ` (${plural(DATA.fork.ahead, "commit")} d'avance)` : "";
-        $("subtitle").textContent = `${DATA.base} → ${DATA.head}${ahead} : ${plural(changed, "event modifié", "events modifiés")} sur ${total}.${fork}`;
-        $("generated").textContent = `Chargé depuis GitHub le ${new Date(DATA.generatedAt).toLocaleString("fr-FR")}`;
+        return parts.join(" · ");
+    }
+
+    // An event the owner reviewed and validated (reviewed.json of the write-event-texts skill)
+    const reviewDate = (e) => new Date(e.review.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const isAwaiting = (e) => !e.review && (e.diff === "modified" || e.diff === "added");
+
+    const FILTERS = {
+        all: ["Tous les events", () => true],
+        todo: ["À relire", isAwaiting],
+        done: ["Relus", (e) => !!e.review],
+        added: ["Nouveaux", (e) => e.diff === "added"],
+        removed: ["Supprimés", (e) => e.diff === "removed"],
+        same: ["Identiques", (e) => e.diff === "same"],
+    };
+
+    function fillFilters() {
+        const chosen = $("filter").value;
+        const counted = Object.entries(FILTERS).map(([key, [label, test]]) => [key, `${label} (${EVENTS.filter(test).length})`, EVENTS.some(test)]).filter(([key, , any]) => any || key === "all");
+        $("filter").innerHTML = options(counted);
+        $("filter").value = counted.some(([key]) => key === chosen) ? chosen : "all";
+    }
+
+    function listedEvents() {
+        const words = plain($("search").value).split(/\s+/).filter(Boolean);
+        const test = (FILTERS[$("filter").value] || FILTERS.all)[1];
+        // A number alone is the id of an event, not any number told in a text
+        if (words.length === 1 && /^\d+$/.test(words[0])) return EVENTS.filter((e) => test(e) && e.id.startsWith(words[0]));
+        return EVENTS.filter((e) => test(e) && words.every((word) => e.haystack.includes(word)));
+    }
+
+    function renderList() {
+        const current = currentId();
+        const events = listedEvents();
+        $("listCount").textContent = EVENTS.length ? (events.length === EVENTS.length ? num(events.length) : `${events.length} sur ${EVENTS.length}`) : "";
+        $("eventList").innerHTML = events.map((e) => `<li><a href="#${esc(e.id)}"${e.id === current ? " aria-current=\"true\"" : ""}>
+                <span class="li-id">${esc(e.id)}</span>
+                <span class="li-name">${esc(e.place)}</span>
+                ${e.review ? "<span class=\"li-done\" role=\"img\" title=\"relu et validé\" aria-label=\"relu\">✓</span>" : ""}
+                <span class="li-sub">${e.diff === "modified" ? "" : `${DIFFS[e.diff].text} · `}${esc(figures(stats(e)))}</span></a></li>`).join("")
+            || (EVENTS.length ? "<li class=\"muted small\">Aucun event ne correspond.</li>" : "");
     }
 
     // --- event sheet ----------------------------------------------------------------
@@ -496,14 +511,14 @@
     function lengthWarning(text, kind) {
         const [lo, hi] = TARGETS[kind];
         const n = (text || "").length;
-        return n && (n < lo || n > hi) ? `<span class="len-warn" title="cible ${lo} à ${hi} caractères">${n} car.</span>` : "";
+        return n && (n < lo || n > hi)
+            ? `<span class="tool-badge tool-badge--gold" title="longueur conseillée : de ${lo} à ${hi} caractères">${n < lo ? "court" : "long"} : ${n} caractères</span>` : "";
     }
 
     // --- appearance conditions of an event (its triggers, Core/src/data/events/BigEventTrigger.ts) ---
 
     const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-    const MAP_ATTRIBUTES = { continent1: "sur le continent", pve_island_entry: "au ponton de l'île des combats (PvE)" };
-    const ONCE_PER = { day: "une fois par jour", week: "une fois par semaine", month: "une fois par mois", year: "une fois par an" };
+    const MAP_ATTRIBUTES = { continent1: "sur le continent", pve_island_entry: "au ponton de l'île des combats" };
     const dayName = (day) => (day === 1 ? "1er" : String(day));
     const bounds = (range, unit = "") => (range.from === range.to ? `${range.from}${unit}` : `${range.from ?? "…"}${unit} à ${range.to ?? "…"}${unit}`);
 
@@ -528,432 +543,423 @@
     // One trigger in words: the place, the date window, the level and how often
     function triggerLabel(t, placeName) {
         const parts = [];
-        if (t.mapId !== undefined) parts.push(`sur ${placeName(t.mapId) || `la carte ${t.mapId}`}`);
+        if (t.mapId !== undefined) parts.push(placeName(t.mapId) ? `à « ${placeName(t.mapId)} »` : `sur la carte ${t.mapId}`);
         for (const attribute of t.mapAttributes || []) parts.push(MAP_ATTRIBUTES[attribute] || `lieux « ${attribute} »`);
-        if (t.mapId === undefined && !(t.mapAttributes || []).length) parts.push("sur n'importe quelle carte");
+        if (t.mapId === undefined && !(t.mapAttributes || []).length) parts.push("n'importe où");
         if (t.date) parts.push(dateText(t.date));
         // The game requires a level strictly above the trigger's one
         if (t.level) parts.push(`à partir du niveau ${t.level + 1}`);
-        if (t.oncePer) parts.push(ONCE_PER[t.oncePer] || `une fois par ${t.oncePer}`);
-        return parts.join(", ");
-    }
-
-    // The outcomes of the loaded events that force this one next (nextEvent), grouped by event
-    function nextEventSources(e) {
-        const sources = [];
-        for (const other of EVENTS) {
-            const outcomes = Object.entries(other.rewrite?.data?.possibilities || {}).flatMap(([name, possibility]) => Object.entries(possibility.outcomes || {})
-                .filter(([, outcome]) => String(outcome.nextEvent) === String(e.id))
-                .map(([id]) => `${name === "end" ? "sans réponse" : name} #${id}`));
-            if (outcomes.length) sources.push(`l'event ${other.id} (${outcomes.join(", ")})`);
+        if (t.oncePer) parts.push(TRIGGER_PERIODS[t.oncePer] || `une fois par ${t.oncePer}`);
+        if (t.questSteps) {
+            const { questId, min = 0, max } = t.questSteps;
+            const steps = max === undefined ? `au moins ${plural(min, "étape faite", "étapes faites")}` : min === max ? plural(min, "étape faite", "étapes faites") : `${min} à ${max} étapes faites`;
+            parts.push(`avec ${steps} dans la quête « ${NAMES.quests?.[questId] || questId} »`);
         }
-        return sources;
+        return parts.join(", ");
     }
 
     // When and where the event appears: its triggers (any of them), and the outcomes that force it next
     function appearanceText(e) {
         const placeName = (mapId) => (mapId === e.mapId ? e.place : DATA.locations?.[mapId]?.name);
         const triggers = (e.triggers || []).map((t) => triggerLabel(t, placeName));
-        const sources = nextEventSources(e);
+        const sources = otherEventOutcomes((outcome) => String(outcome.nextEvent) === e.id);
         const parts = [];
         if (triggers.length) parts.push(triggers.join(" ; ou "));
-        if (sources.length) parts.push(`juste après ${sources.join(", ")}`);
-        if (!triggers.length && !sources.length) parts.push("jamais au hasard : seulement juste après l'issue d'un autre event qui le force (nextEvent)");
+        if (sources.length) parts.push(`juste après ${sources.join(" ou ")}`);
+        if (!triggers.length && !sources.length) parts.push("jamais au hasard : seulement quand un autre event y conduit");
         return parts.join(" ; ou ");
     }
 
     function renderAppearance(e) {
-        const changed = e.diff === "modified" && stableJson(e.triggersBefore || []) !== stableJson(e.triggers || []);
-        const before = changed ? (e.triggersBefore || []).map((t) => triggerLabel(t, (mapId) => DATA.locations?.[mapId]?.name)).join(" ; ou ") : "";
-        return `<p class="appear" title="${esc(JSON.stringify(e.triggers || []))}">🗓️ Apparaît ${esc(appearanceText(e))}${changed
-            ? ` <span class="badge changed" title="${esc(`avant : ${before || "aucun déclencheur"}`)}">déclencheurs modifiés</span>` : ""}</p>`;
+        const changed = e.diff === "modified" && stableJson(e.triggersBefore) !== stableJson(e.triggers);
+        const before = changed ? e.triggersBefore.map((t) => triggerLabel(t, (mapId) => DATA.locations?.[mapId]?.name)).join(" ; ou ") : "";
+        return `<p class="appear">Apparaît ${esc(appearanceText(e))}.</p>${changed
+            ? `<p class="appear muted">Avant : ${esc(before || "jamais au hasard")}.</p>` : ""}`;
     }
 
-    function renderContext(e) {
-        const n = (group, id) => (NAMES[group] || {})[id] || id;
-        const neighbours = e.neighbours === null ? "<li class=\"muted\">chargement…</li>" : (e.neighbours || []).map((x) =>
-            `<li><b>${esc(x.name)}</b> <span class="muted">${esc(x.type ? mapType(x.type) : "?")} · ${fmtMin(x.minutes)}</span></li>`).join("");
-        const placeName = (mapId) => (mapId === e.mapId ? e.place : (e.neighbours || []).find((x) => x.mapId === mapId)?.name);
-        const triggerText = (t) => triggerLabel(t, (mapId) => placeName(mapId) || DATA.locations?.[mapId]?.name);
-        const triggers = (e.triggers || []).map(triggerText);
+    const openFolds = new Set();
+    const fold = (key, title, sub, body) => `<details class="tool-details" data-fold="${key}"${openFolds.has(key) ? " open" : ""}>
+        <summary>${esc(title)} <span class="fold-sub">${esc(sub)}</span></summary>${body}</details>`;
 
-        let city = "";
-        if (e.isCity && e.city) {
-            const c = e.city;
-            const inns = (c.inns || []).map((inn) => `
-                <h4>🍺 ${esc(n("inns", inn.id))}</h4>
-                <table><thead><tr><th>Repas</th><th>Prix</th><th>Énergie</th></tr></thead><tbody>
-                ${(inn.meals || []).map((m) => `<tr><td>${esc(n("meals", m.id))}</td><td>${num(m.price)}</td><td>${num(m.energy)}</td></tr>`).join("")}
-                </tbody></table>
-                <table><thead><tr><th>Chambre</th><th>Prix</th><th>Vie</th></tr></thead><tbody>
-                ${(inn.rooms || []).map((r) => `<tr><td>${esc(n("rooms", r.id))}</td><td>${num(r.price)}</td><td>+${num(r.health)}</td></tr>`).join("")}
-                </tbody></table>`).join("");
-            const body = `${inns}
-                <p><b>Services :</b> ${(c.services || []).map((s) => esc(n("services", s))).join(", ") || "aucun"}</p>
-                <p><b>Boutiques :</b> ${(c.shops || []).map((s) => esc(n("shops", s))).join(", ") || "aucune"}</p>
-                <p class="muted">Logis : ${num(c.apartmentPrice || 0)} pièces · prix des maisons × ${num(c.homePriceMultiplier || 1)}</p>`;
-            const sub = [plural((c.inns || []).length, "auberge"), plural((c.services || []).length, "service"), plural((c.shops || []).length, "boutique")].join(" · ");
-            city = fold("🏙️ Menu de la ville", esc(sub), body);
-        }
-
-        const source = `<h4>Branches</h4><p>${esc(DATA.base)} → ${esc(DATA.head)}</p>`;
-        const body = `
-            ${e.placeDescription ? `<blockquote>${esc(e.placeDescription)}</blockquote>` : ""}
-            <div class="ctx-grid">
-                <div><h4>Voisins</h4><ul class="plain">${neighbours || "<li class=\"muted\">aucun</li>"}</ul></div>
-                <div><h4>Déclencheurs</h4><ul class="plain">${triggers.map((t) => `<li>${esc(t)}</li>`).join("") || "<li class=\"muted\">aucun</li>"}</ul>
-                     ${source}</div>
-            </div>
-            ${city}
-            ${e.canonBlock ? fold("📖 Canon du lieu", "tout ce que le jeu en dit", `<div class="md">${markdown(e.canonBlock)}</div>`) : ""}`;
-        const sub = [e.placeType ? mapType(e.placeType).toLowerCase() : "", e.isCity && e.placeType !== "ci" ? "ville du jeu" : "",
-            e.neighbours === null ? "" : plural((e.neighbours || []).length, "voisin"),
-            triggers.length === 1 ? `déclenché ${triggers[0]}` : plural(triggers.length, "déclencheur")].filter(Boolean).join(" · ");
-        return fold(`📍 ${esc(e.place)}`, esc(sub), body, { cls: "context" });
+    function renderCity(city) {
+        const name = (group, id) => NAMES[group]?.[id] || id;
+        const table = (heads, rows) => `<div class="tool-table"><table><thead><tr>${heads.map((head, i) => `<th${i ? " class=\"num\"" : ""}>${head}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map((row) => `<tr>${row.map((cell, i) => `<td${i ? " class=\"num\"" : ""}>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+        const inns = (city.inns || []).map((inn) => `<h4>${esc(name("inns", inn.id))}</h4><div class="inn">
+            ${table(["Repas", "Prix", "Énergie"], (inn.meals || []).map((meal) => [name("meals", meal.id), num(meal.price), signed(meal.energy)]))}
+            ${table(["Chambre", "Prix", "Points de vie"], (inn.rooms || []).map((room) => [name("rooms", room.id), num(room.price), signed(room.health)]))}</div>`).join("");
+        const list = (group, ids, none) => esc((ids || []).map((id) => name(group, id)).join(", ") || none);
+        return `<h4>Dans la ville</h4>
+            <p>Services : ${list("services", city.services, "aucun")}<br>Boutiques : ${list("shops", city.shops, "aucune")}<br>
+            Appartement : ${num(city.apartmentPrice || 0)} pièces, prix des maisons × ${num(city.homePriceMultiplier || 1)}</p>${inns}`;
     }
 
-    // The outcomes that leave and that remove each intro variant, as "choice #id"
-    function introVariantSources(possibilities) {
-        const sources = {};
-        const removers = {};
-        for (const [name, possibility] of Object.entries(possibilities || {})) {
-            for (const [id, outcome] of Object.entries(possibility.outcomes || {})) {
-                const label = `${name === "end" ? "sans réponse" : name} #${id}`;
-                if (outcome.introVariant) (sources[outcome.introVariant] ||= []).push(label);
-                if (outcome.removeIntroVariant && outcome.requirements?.introVariant) (removers[outcome.requirements.introVariant] ||= []).push(label);
-            }
-        }
-        return { sources, removers };
+    // The place of the event, folded: what the game says of it, where the player may come from and go next
+    function renderPlace(e) {
+        const type = e.placeType ? mapType(e.placeType) : "";
+        const neighbours = e.neighbours === null ? "<li class=\"muted\">Lecture des trajets…</li>" : e.neighbours.map((x) =>
+            `<li>${esc(x.name)} <span class="muted">${esc([x.type ? mapType(x.type) : "", fmtMin(x.minutes)].filter(Boolean).join(", "))}</span></li>`).join("")
+            || `<li class="muted">${DATA.placesFailed ? "La lecture des trajets a échoué." : "Aucun"}</li>`;
+        const sub = [type, e.neighbours?.length ? plural(e.neighbours.length, "lieu voisin", "lieux voisins") : "", e.city ? plural((e.city.inns || []).length, "auberge") : ""];
+        return fold("place", "Le lieu", sub.filter(Boolean).join(" · "), `<div class="place">
+            ${e.placeDescription ? `<p>${esc(e.placeDescription)}</p>` : ""}
+            <h4>Lieux voisins</h4><ul class="neighbours">${neighbours}</ul>
+            ${e.city ? renderCity(e.city) : ""}</div>`);
     }
 
-    // The outcomes of the loaded events that read this trace of the event (traces, excludedTraces), grouped by event
-    function traceReaders(e, key) {
-        const readers = [];
-        for (const other of EVENTS) {
-            const outcomes = Object.entries(other.rewrite?.data?.possibilities || {}).flatMap(([name, possibility]) => Object.entries(possibility.outcomes || {})
-                .filter(([, outcome]) => [...outcome.requirements?.traces || [], ...outcome.requirements?.excludedTraces || []]
-                    .some((trace) => String(trace.eventId) === String(e.id) && trace.introVariant === key))
-                .map(([id]) => `${name === "end" ? "sans réponse" : name} #${id}`));
-            if (outcomes.length) readers.push(`l'event ${other.id} (${outcomes.join(", ")})`);
-        }
-        return readers;
+    const choiceName = (e, name) => {
+        if (name === "end") return "Sans réponse";
+        return (e.rewrite?.possibilities?.[name]?.text || e.original.possibilities[name]?.text || name).replace(/[*]{2}/g, "").replace(/\.$/, "");
+    };
+
+    // The outcomes of an event that pass a test, as « choice #id, #id », to name them in a sentence
+    function namedOutcomes(e, test) {
+        return Object.entries(e.rewrite?.data?.possibilities || {}).flatMap(([name, possibility]) => {
+            const ids = Object.entries(possibility.outcomes || {}).filter(([, outcome]) => test(outcome)).map(([id]) => `#${id}`);
+            if (!ids.length) return [];
+            const all = ids.length > 1 && ids.length === Object.keys(possibility.outcomes).length;
+            return [`« ${choiceName(e, name)} »${all ? "" : ` ${ids.join(", ")}`}`];
+        });
     }
 
-    // An intro variant, shown the next time the player gets the event after one of the outcomes that leave it
-    function renderIntroVariant(e, key, { sources, removers }) {
-        const before = e.original?.introVariants?.[key];
-        const after = e.rewrite?.introVariants?.[key];
-        const single = !e.rewrite;
-        const badge = before === undefined ? "<span class=\"badge\">nouvelle</span>" : after !== before ? "<span class=\"badge changed\">modifiée</span>" : "";
-        const left = sources[key]?.length
-            ? `<span class="muted small">laissée par ${esc(sources[key].join(", "))}</span>`
-            : "<span class=\"bad small\">aucune issue ne la laisse</span>";
-        const removed = removers[key]?.length
-            ? `<span class="muted small">· retirée par ${esc(removers[key].join(", "))}</span>`
-            : "<span class=\"bad small\">· aucune issue ne la retire : elle resterait toujours</span>";
-        const readers = traceReaders(e, key);
-        const read = readers.length ? ` <span class="muted small">· lue par ${esc(readers.join(", "))}</span>` : "";
-        return `<h3 class="p-title variant-title" title="les prochaines fois que le joueur tombe sur l'event, cette intro remplace la sienne, jusqu'à ce qu'une issue retire la trace">🔁 Variante <code class="pname">${esc(key)}</code> ${left} ${removed}${read}</h3>
-            <div class="pair ${single ? "single" : ""}">
-                <div class="side-head">Avant${before === undefined ? "" : ` <span class="muted small">${before.length} car.</span>`}</div>
-                ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${badge ? ` ${badge}` : ""}</div>`}
-                <div class="cell" data-side="Avant">${before === undefined ? "<span class=\"muted\">n'existait pas</span>" : `<p class="prose">${formatText(before)}</p>`}</div>
-                ${single ? "" : `<div class="cell" data-side="Après">${after === undefined ? "<span class=\"bad\">texte manquant</span>" : `<p class="prose">${formatText(after)}</p>`}</div>`}
-            </div>`;
+    // The same among the other loaded events, grouped by event
+    const otherEventOutcomes = (test) => EVENTS.flatMap((other) => {
+        const outcomes = namedOutcomes(other, test);
+        return outcomes.length ? [`l'event ${other.id} (${outcomes.join(", ")})`] : [];
+    });
+
+    const SIDES = { before: "Avant", after: "Après" };
+    const sideHead = (side, details = "") => `<div class="side-head">${SIDES[side]}${details ? ` <span>${details}</span>` : ""}</div>`;
+    const textCell = (side, text, missing) => `<div class="cell ${side}" data-side="${SIDES[side]}"><p class="prose">${text ? formatText(text) : `<span class="${side === "after" ? "bad" : "muted"}">${missing}</span>`}</p></div>`;
+    const characters = (text) => (text ? plural(text.length, "caractère") : "");
+
+    // Two texts face to face, or the only one there is
+    function textPair(e, before, after, missing) {
+        const sides = [];
+        if (e.diff !== "added") sides.push(["before", before, "", "N'existait pas"]);
+        if (e.rewrite) sides.push(["after", after, lengthWarning(after, "intro"), missing]);
+        return `<div class="pair ${sides.length === 1 ? "single" : ""}">
+            ${sides.map(([side, text, warning]) => sideHead(side, warning || characters(text))).join("")}
+            ${sides.map(([side, text, , none]) => textCell(side, text, none)).join("")}</div>`;
+    }
+
+    // An intro variant, shown the next times the player gets the event after one of the outcomes that leave it
+    function renderIntroVariant(e, key) {
+        const before = e.original.introVariants[key], after = e.rewrite?.introVariants?.[key];
+        const left = namedOutcomes(e, (o) => o.introVariant === key);
+        const removed = namedOutcomes(e, (o) => o.removeIntroVariant && o.requirements?.introVariant === key);
+        const readers = otherEventOutcomes((o) => [...o.requirements?.traces || [], ...o.requirements?.excludedTraces || []]
+            .some((trace) => String(trace.eventId) === e.id && trace.introVariant === key));
+        const badge = e.diff === "added" || !e.rewrite || before === after ? "" : before === undefined ? newBadge("nouvelle") : changeBadge("modifiée");
+        const facts = !e.rewrite ? "" : `<ul class="facts">
+            <li>${left.length ? `Laissée par ${esc(left.join(", "))}` : "<span class=\"bad\">Aucune issue ne la laisse</span>"}</li>
+            <li>${removed.length ? `Retirée par ${esc(removed.join(", "))}` : "<span class=\"bad\">Aucune issue ne la retire : elle resterait toujours</span>"}</li>
+            ${readers.length ? `<li>Lue par ${esc(readers.join(", "))}</li>` : ""}</ul>`;
+        return `<div class="variant"><h4 title="cette intro remplace la première, jusqu'à ce qu'une issue retire la trace">Intro quand le joueur porte la trace <code>${esc(key)}</code> ${badge}</h4>
+            ${facts}${textPair(e, before, after, "Texte manquant")}</div>`;
     }
 
     function renderIntro(e) {
-        const before = e.original?.text || "";
+        const { text: before, introVariants } = e.original;
         const after = e.rewrite?.text;
-        const single = !e.rewrite;
-        const variantOutcomes = introVariantSources(e.rewrite?.data?.possibilities);
-        const variants = [...new Set([...Object.keys(e.original?.introVariants || {}), ...Object.keys(e.rewrite?.introVariants || {}),
-            ...Object.keys(variantOutcomes.sources)])];
-        return `<section class="block">
-            <h2>Introduction</h2>
-            <div class="pair ${single ? "single" : ""}">
-                <div class="side-head">Avant <span class="muted small">${before.length} car.</span></div>
-                ${single ? "" : `<div class="side-head after">Après <span class="muted small">${(after || "").length} car.</span> ${lengthWarning(after, "intro")}${before && after !== before ? " <span class=\"badge changed\">modifiée</span>" : ""}</div>`}
-                <div class="cell" data-side="Avant"><p class="prose">${formatText(before)}</p></div>
-                ${single ? "" : `<div class="cell" data-side="Après"><p class="prose">${after ? formatText(after) : "<span class=\"bad\">introduction manquante</span>"}</p></div>`}
-            </div>
-            ${variants.map((key) => renderIntroVariant(e, key, variantOutcomes)).join("")}</section>`;
+        const left = Object.values(e.rewrite?.data?.possibilities || {}).flatMap((p) => Object.values(p.outcomes || {})).map((o) => o.introVariant).filter(Boolean);
+        const variants = [...new Set([...Object.keys(introVariants), ...Object.keys(e.rewrite?.introVariants || {}), ...left])];
+        return `<section class="tool-card" id="intro"><h3>Introduction ${e.diff === "modified" && after !== before ? changeBadge("modifiée") : ""}</h3>
+            ${textPair(e, before, after, "Introduction manquante")}
+            ${variants.map((key) => renderIntroVariant(e, key)).join("")}</section>`;
     }
 
-    function outcomeCell(side, id, text, mech, opts = {}) {
-        if (text === undefined && mech === undefined) return `<div class="cell empty" data-side="${side}"></div>`;
+    // What an outcome asks of the player
+    function renderConditions(mech, neighbours) {
         const parts = conditionParts(mech);
-        const conds = parts.filter((p) => !p.except), excepts = parts.filter((p) => p.except);
-        const fails = opts.profile ? failedConditions(mech, opts.neighbours) : [];
-        const impossible = fails.length > 0;
-        const meta = [`<span class="oid">#${esc(id)}</span>`];
-        if (opts.icon) meta.push(`<span class="o-icon">${esc(opts.icon)}</span>`);
-        if (opts.added) meta.push("<span class=\"badge\">nouvelle</span>");
-        if (opts.changed) meta.push("<span class=\"badge changed\">modifiée</span>");
-        if (conds.length) {
-            const full = conds.map((p) => p.full || p.short).join(" · ");
-            meta.push(`<span class="cond" title="${esc(`Condition : ${full}`)}">si ${esc(conds.map((p) => p.short).join(" · "))}</span>`);
-        } else if (opts.showAlways && !excepts.length) {
-            meta.push("<span class=\"always\">toujours possible</span>");
-        }
-        for (const p of excepts) meta.push(`<span class="except" title="${esc(p.full || p.short)}">${esc(p.short)}</span>`);
-        const hidden = hiddenArrival(mech, opts.neighbours);
-        if (hidden) meta.push(`<span class="except" title="${esc(`l'issue n'apparaît pas pour un joueur qui arrive de ${hidden.name} : c'est sa seule destination, et elle ne le renvoie jamais d'où il vient`)}">${esc(`sauf s'il vient de ${hidden.name}`)}</span>`);
-        if (impossible) meta.push("<span class=\"impossible-tag\">impossible pour ce profil</span>");
-        else if (opts.profile && opts.possibleCount) meta.push(`<span class="chance" title="tirage uniforme parmi les issues possibles">🎲 1 sur ${opts.possibleCount}</span>`);
-        if (opts.checkLength) meta.push(lengthWarning(text, "outcome"));
-        return `<div class="cell outcome ${impossible ? "impossible" : ""}" data-side="${side}"${impossible ? ` title="${esc(`Impossible pour ce profil : ${fails.join(", ")}`)}"` : ""}>
-            <div class="o-meta">${meta.join("")}</div>
-            <p class="prose" title="${(text || "").length} caractères">${text ? formatText(text) : "<span class=\"bad\">texte manquant</span>"}</p>
-            ${renderConsequences(mech)}
-            ${renderFight(mech?.fight, opts.fightTexts)}
-            ${renderTimeGain(mech?.timeGain, opts.timeGainText)}
+        const needed = parts.filter((p) => !p.except);
+        const tags = [];
+        if (needed.length) tags.push([`si ${needed.map((p) => p.short).join(" · ")}`, needed.map((p) => p.full || p.short).join(" · ")]);
+        for (const p of parts.filter((x) => x.except)) tags.push([p.short, p.full || p.short]);
+        const hidden = hiddenArrival(mech, neighbours);
+        if (hidden) tags.push([`sauf s'il vient de ${hidden.name}`, `c'est la seule destination de l'issue, et elle ne renvoie jamais le joueur d'où il vient`]);
+        return tags.map(([text, title]) => `<span class="cond" title="${esc(title)}">${esc(text)}</span>`).join("");
+    }
+
+    /**
+     * One outcome: its conditions, its text and what it does.
+     * outcome: { id, text, mech, fights, timeGain }, badge: already HTML, possible: how many outcomes the player may get
+     */
+    function outcomeCell(e, side, outcome, { icon = "", badge = "", possible = 0 } = {}) {
+        const { id, text, mech } = outcome;
+        const tested = side === "after" && profile.on;
+        const fails = tested ? failedConditions(mech, e.neighbours) : [];
+        const verdict = !tested ? "" : fails.length ? `<span class="muted">impossible : ${esc(fails.join(", "))}</span>`
+            : `<span class="muted" title="le jeu tire au hasard parmi les issues possibles">1 chance sur ${possible}</span>`;
+        const varies = side === "after" ? DATA.varies : DATA.variedBefore;
+        return `<div class="cell ${side} ${fails.length ? "impossible" : ""}" data-side="${SIDES[side]}">
+            <div class="o-meta"><span class="oid">#${esc(id)}</span>${icon ? `<span aria-hidden="true">${esc(icon)}</span>` : ""}${badge}${renderConditions(mech, e.neighbours)}${side === "after" ? lengthWarning(text, "outcome") : ""}${verdict}</div>
+            <p class="prose">${text ? formatText(text) : "<span class=\"bad\">Texte manquant</span>"}</p>
+            ${renderConsequences(mech, { varies })}
+            ${mech?.fight ? ["won", "lost"].map((end) => renderFightEnd(end, outcome.fights?.[end], mech.fight[end], varies)).join("") : ""}
+            ${mech?.timeGain ? `<div class="then"><p class="prose"><b>Au premier rapport du trajet.</b> ${outcome.timeGain ? formatText(outcome.timeGain) : "<span class=\"bad\">Texte manquant</span>"}</p></div>` : ""}
         </div>`;
     }
 
-    // The small event told at the first report of the trip the outcome starts, before the time gained
-    function renderTimeGain(minutes, text) {
-        if (!minutes) return "";
-        return `<div class="fight">
-            <p class="prose" title="${(text || "").length} caractères"><b>⏩ Au premier report du trajet</b> — ${text ? formatText(text) : "<span class=\"bad\">texte manquant</span>"}
-            <span class="muted">Vous avez gagné <b>${esc(fmtMin(minutes))}</b> sur votre trajet.</span></p>
-        </div>`;
+    // The text told once the fight of an outcome is won or lost, with what it gives or takes
+    function renderFightEnd(end, text, { experience, ...rest } = {}, varies) {
+        return `<div class="then"><p class="prose"><b>${end === "won" ? "Victoire." : "Défaite."}</b> ${text ? formatText(text) : "<span class=\"bad\">Texte manquant</span>"}</p>
+            ${renderConsequences(experience ? { ...rest, bonusExperience: experience } : rest, { varies })}</div>`;
     }
 
-    // The consequences of a fight side, with its experience shown like the bonus experience of an outcome
-    function fightConsequences(side) {
-        const { experience, ...rest } = side || {};
-        return experience ? { ...rest, bonusExperience: experience } : rest;
+    // The outcomes of a choice on one side, from its texts and its mechanics
+    function outcomesOf(texts, data) {
+        return new Map(byNumKey({ ...texts?.outcomes, ...data?.outcomes }).map((id) => [id,
+            { id, text: texts?.outcomes?.[id], mech: data?.outcomes?.[id], fights: texts?.fights?.[id], timeGain: texts?.timeGains?.[id] }]));
     }
 
-    // The texts told once the fight of an outcome is won or lost, with what each side gives or takes
-    function renderFight(fight, texts) {
-        if (!fight) return "";
-        return [["won", "⚔️ Victoire"], ["lost", "⚔️ Défaite"]].map(([side, label]) => `<div class="fight">
-            <p class="prose" title="${(texts?.[side] || "").length} caractères"><b>${label}</b> — ${texts?.[side] ? formatText(texts[side]) : "<span class=\"bad\">texte manquant</span>"}</p>
-            ${renderConsequences(fightConsequences(fight[side]))}
-        </div>`).join("");
+    function outcomeChange(before, after) {
+        const texts = (o) => stableJson([o.text, o.fights, o.timeGain]);
+        const changed = [texts(before) !== texts(after) ? "texte" : "", stableJson(before.mech || {}) !== stableJson(after.mech || {}) ? "effets" : ""].filter(Boolean);
+        return changed.length ? changeBadge(changed.length > 1 ? "texte et effets modifiés" : changed[0] === "texte" ? "texte modifié" : "effets modifiés") : "";
     }
 
-    function renderPossibility(e, name, index) {
-        const orig = e.original?.possibilities?.[name];
-        const rw = e.rewrite?.possibilities?.[name];
-        const rwData = e.rewrite?.data?.possibilities?.[name]?.outcomes || {};
-        const icons = e.rewrite?.icons || {};
-        const single = !e.rewrite;
+    function renderPossibility(e, name) {
         const isEnd = name === "end";
-        const isNew = !orig && !!(rw || e.rewrite?.data?.possibilities?.[name]);
-        const removed = orig && e.rewrite && !rw;
-        const icon = isNew && !isEnd && typeof icons[name] === "string" ? icons[name] : "";
-        const title = isEnd ? "Sans réponse du joueur" : `Choix ${index + 1}`;
+        const texts = { before: e.original.possibilities[name], after: e.rewrite?.possibilities?.[name] };
+        const data = { before: e.originalData[name], after: e.rewrite?.data?.possibilities?.[name] };
+        const before = outcomesOf(texts.before, data.before), after = outcomesOf(texts.after, data.after);
+        const icons = e.rewrite?.icons || {};
+        const possible = [...after.values()].filter((o) => !failedConditions(o.mech, e.neighbours).length).length;
+        const cell = (side, outcome, badge = "") => outcomeCell(e, side, outcome,
+            { icon: isEnd && side === "after" ? icons.end?.[outcome.id] : "", badge, possible });
+        const conditional = [...after.values()].filter((o) => isConditional(o.mech)).length;
+        const afterDetails = [plural(after.size, "issue"), conditional ? `${conditional} sous condition` : "",
+            profile.on ? `<span class="${possible ? "" : "bad"}">${plural(possible, "possible")} pour ce joueur</span>` : ""].filter(Boolean).join(" · ");
 
-        const origIds = byNumKey(orig?.outcomes);
-        const rwIds = byNumKey({ ...(rw?.outcomes || {}), ...rwData });
-        const possibleCount = rwIds.filter((id) => failedConditions(rwData[id], e.neighbours).length === 0).length;
-        const conditional = rwIds.filter((id) => isConditional(rwData[id])).length;
-        const endIcons = isEnd && icons.end && typeof icons.end === "object" ? icons.end : {};
-
-        const cells = [];
-        cells.push(`<div class="side-head">Avant <span class="muted small">${plural(origIds.length, "issue")}</span></div>`);
-        if (!single) {
-            cells.push(`<div class="side-head after">Après <span class="muted small">${plural(rwIds.length, "issue")} · ${conditional} cond.${profile.on
-                ? ` · <span class="${possibleCount ? "" : "bad"}">${possibleCount} possible${possibleCount > 1 ? "s" : ""} pour ce profil</span>` : ""}</span></div>`);
-        }
-        if (!isEnd) {
-            cells.push(`<div class="cell label" data-side="Avant">${orig ? `<span class="choice">${formatText(orig.text)}</span>` : "<span class=\"muted\">n'existait pas</span>"}</div>`);
-            if (!single) {
-                cells.push(`<div class="cell label" data-side="Après">${rw ? `<span class="choice">${rw.text ? formatText(rw.text) : "<span class=\"bad\">libellé manquant</span>"}</span> ${lengthWarning(rw.text, "choice")}` : "<span class=\"bad\">possibilité supprimée</span>"}</div>`);
-            }
-        }
-        const ids = single ? origIds : byNumKey(Object.fromEntries([...origIds, ...rwIds].map((id) => [id, 1])));
-        for (const id of ids) {
-            cells.push(outcomeCell("Avant", id, orig?.outcomes?.[id], orig?.outcomes?.[id] !== undefined ? (e.outcomeData?.[name]?.[id] || {}) : undefined));
-            if (!single) {
-                const exists = rw?.outcomes?.[id] !== undefined || rwData[id] !== undefined;
-                const added = !isNew && !origIds.includes(id);
-                const changed = !added && !isNew
-                    && (rw?.outcomes?.[id] !== orig?.outcomes?.[id] || stableJson(rwData[id] || {}) !== stableJson(e.outcomeData?.[name]?.[id] || {}));
-                cells.push(exists
-                    ? outcomeCell("Après", id, rw?.outcomes?.[id], rwData[id], {
-                        profile: profile.on, possibleCount, showAlways: true, checkLength: true,
-                        icon: endIcons[id], added, changed, fightTexts: rw?.fights?.[id], timeGainText: rw?.timeGains?.[id], neighbours: e.neighbours,
-                    })
-                    : outcomeCell("Après", id));
-            }
+        let rows;
+        if (before.size && after.size) {
+            const added = [...after.values()].filter((o) => !before.has(o.id));
+            rows = `<div class="pair">${sideHead("before", plural(before.size, "issue"))}${sideHead("after", afterDetails)}
+                ${[...before.values()].map((o) => cell("before", o) + (after.has(o.id) ? cell("after", after.get(o.id), outcomeChange(o, after.get(o.id)))
+                    : `<div class="cell after" data-side="Après"><p class="muted">Issue supprimée</p></div>`)).join("")}</div>
+                ${added.length ? `<h4 class="added">${plural(added.length, "nouvelle issue", "nouvelles issues")}</h4><div class="grid">${added.map((o) => cell("after", o)).join("")}</div>` : ""}`;
+        } else {
+            const side = after.size ? "after" : "before";
+            rows = `${sideHead(side, after.size ? afterDetails : plural(before.size, "issue"))}<div class="grid">${[...(after.size ? after : before).values()].map((o) => cell(side, o)).join("")}</div>`;
         }
 
-        return `<section class="block possibility" id="p-${esc(name)}">
-            <h3 class="p-title">${icon ? `<span class="o-icon">${esc(icon)}</span> ` : ""}${esc(title)}
-                <code class="pname">${esc(name)}</code>${isNew ? " <span class=\"badge\">nouvelle possibilité</span>" : ""}${removed ? " <span class=\"badge bad\">supprimée</span>" : ""}</h3>
-            <div class="pair ${single ? "single" : ""}">${cells.join("")}</div>
-        </section>`;
+        const label = texts.after?.text ?? (texts.after || data.after ? "" : texts.before?.text);
+        const renamed = e.diff === "modified" && texts.before && texts.after && !isEnd && texts.before.text !== texts.after.text;
+        const badge = e.diff !== "modified" ? "" : !texts.before && !data.before ? newBadge("nouveau")
+            : !texts.after && !data.after ? "<span class=\"tool-badge tool-badge--red\">supprimé</span>" : "";
+        const condition = (data.after || data.before)?.condition;
+        const blocked = data.after && profile.on ? failedCondition(condition) : [];
+        const icon = !isEnd && typeof icons[name] === "string" ? icons[name] : "";
+        return `<section class="tool-card" id="p-${esc(name)}">
+            <h3>${icon ? `<span aria-hidden="true">${esc(icon)}</span> ` : ""}${isEnd ? "Sans réponse du joueur" : label ? formatText(label) : "<span class=\"bad\">Texte du choix manquant</span>"}
+                ${badge} ${isEnd ? "" : lengthWarning(texts.after?.text, "choice")} <code title="nom du choix dans les fichiers du jeu">${esc(name)}</code></h3>
+            ${renamed ? `<p class="renamed muted">Avant : ${formatText(texts.before.text)}</p>` : ""}
+            ${condition ? `<p class="renamed"><span class="cond" title="${esc(possibilityCondition(condition).full)}">si ${esc(possibilityCondition(condition).short)}</span>${blocked.length ? " <span class=\"bad\">choix caché à ce joueur</span>" : ""}</p>` : ""}
+            ${rows}</section>`;
     }
 
-    function possibilityOrder(e) {
-        const names = [];
-        const add = (n) => { if (n !== "end" && !names.includes(n)) names.push(n); };
-        Object.keys(e.original?.possibilities || {}).forEach(add);
-        Object.keys(e.rewrite?.possibilities || {}).forEach(add);
-        Object.keys(e.rewrite?.data?.possibilities || {}).forEach(add);
-        const hasEnd = [e.original?.possibilities, e.rewrite?.possibilities, e.rewrite?.data?.possibilities].some((p) => p && "end" in p);
-        return hasEnd ? [...names, "end"] : names;
+    // The choices of both sides, then what happens without an answer
+    function possibilityNames(e) {
+        const names = new Set([e.original.possibilities, e.originalData, e.rewrite?.possibilities, e.rewrite?.data?.possibilities].flatMap((p) => Object.keys(p || {})));
+        return names.delete("end") ? [...names, "end"] : [...names];
     }
 
-    function renderEvent(e) {
-        const s = stats(e), st = status(e);
-        const order = possibilityOrder(e);
-        const nav = order.map((n) => `<a href="#${esc(e.id)}" data-scroll="p-${esc(n)}">${esc(n === "end" ? "sans réponse" : n)}</a>`).join("");
-        const banner = { added: `<p class="banner">Cet event n'existe pas sur <code>${esc(DATA.base)}</code> : tout est nouveau.</p>`,
-            removed: `<p class="banner">Cet event n'existe plus sur <code>${esc(DATA.head)}</code> : seule la version de <code>${esc(DATA.base)}</code> est affichée.</p>`,
-            same: "<p class=\"banner\">Cet event est identique sur les deux branches.</p>" }[e.diff] || "";
-        const head = s.after === null
-            ? plural(s.orig, "issue")
-            : `${s.orig} → ${s.after} issues · ${s.conditional} conditionnelles (${pct(s.conditional, s.after)} %)`;
-        const origin = `${DATA.base} → ${DATA.head}`;
-        return `<div class="page">
-            <div class="event-head">
-                <h1>Event ${esc(e.id)} · ${esc(e.place)}${reviewMark(e)}</h1>
-                <p class="muted"><span class="dot ${st.cls}"></span>${esc(st.text)} · ${esc(head)} · ${esc(origin)}</p>
+    // The events before and after this one in the list as it is filtered
+    function neighbourEvents(e) {
+        const at = (event) => EVENTS.indexOf(event);
+        const events = listedEvents();
+        return [events.filter((x) => at(x) < at(e)).pop(), events.find((x) => at(x) > at(e))];
+    }
+
+    function renderTop(e) {
+        const [previous, next] = neighbourEvents(e);
+        const step = (event, label, path) => (event ? `<a class="tool-button tool-button--secondary tool-button--small" href="#${esc(event.id)}" aria-label="${label} : ${esc(event.id)}, ${esc(event.place)}" title="${esc(event.id)} · ${esc(event.place)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></a>` : "");
+        const review = e.review ? `<span class="tool-badge tool-badge--green" title="relu et validé par le propriétaire du jeu">Relu le ${esc(reviewDate(e))}</span>` : isAwaiting(e) ? "<span class=\"tool-badge\">À relire</span>" : "";
+        const notes = { added: "", removed: `Cet event n'existe plus sur ${DATA.head} : voici sa version de ${DATA.base}.`, same: "Cet event est identique sur les deux branches." };
+        return `<div class="event-head">
+                <h2>${esc(e.place)}</h2>
+                <div class="steps">${step(previous, "Event précédent", "m15 18-6-6 6-6")}${step(next, "Event suivant", "m9 18 6-6-6-6")}</div>
             </div>
+            <p class="event-facts"><span class="tool-badge">Event ${esc(e.id)}</span>${e.diff === "modified" ? "" : `<span class="tool-badge ${DIFFS[e.diff].cls}">${DIFFS[e.diff].text}</span>`}${review}
+                <span class="muted">${esc(figures(stats(e), true))}</span></p>
             ${renderAppearance(e)}
-            ${banner}
-            ${renderContext(e)}
+            ${notes[e.diff] ? `<p class="tool-message">${esc(notes[e.diff])}</p>` : ""}
+            ${renderPlace(e)}`;
+    }
+
+    function renderBody() {
+        const e = byId[currentId()];
+        if (!e) return;
+        const names = possibilityNames(e);
+        const link = (target, label) => `<a href="#${esc(e.id)}" data-scroll="${esc(target)}">${esc(label)}</a>`;
+        const [, next] = neighbourEvents(e);
+        $("eventBody").innerHTML = `<nav class="jump" aria-label="Les choix de l'event">${link("intro", "Introduction")}${names.map((name) => link(`p-${name}`, choiceName(e, name))).join("")}</nav>
             ${renderIntro(e)}
-            <nav class="jump">Possibilités : ${nav}</nav>
-            ${order.map((n, i) => renderPossibility(e, n, i)).join("")}
-        </div>`;
+            ${names.map((name) => renderPossibility(e, name)).join("")}
+            ${next ? `<a class="tool-button next" href="#${esc(next.id)}">Event suivant : ${esc(next.id)} · ${esc(next.place)}</a>` : ""}`;
     }
 
+    function wantedId() {
+        try {
+            return decodeURIComponent(location.hash.slice(1));
+        } catch {
+            return "";
+        }
+    }
+
+    // The event of the address, or the first one. An event asked for but left out of the comparison is told, not replaced
     function currentId() {
-        const id = decodeURIComponent(location.hash.slice(1));
-        if (byId[id]) return id;
-        return (EVENTS.find((e) => e.rewrite) || EVENTS[0])?.id;
+        const wanted = wantedId();
+        return byId[wanted] || DATA?.ids.includes(wanted) ? wanted : EVENTS[0]?.id;
     }
-
-    // Keep the user's open/closed choice for each fold across re-renders.
-    const openFolds = new Set();
-    content.addEventListener("toggle", (ev) => {
-        const key = ev.target.querySelector(":scope > summary .fold-title")?.textContent;
-        if (key) ev.target.open ? openFolds.add(key) : openFolds.delete(key);
-    }, true);
 
     function render() {
-        if (!DATA) {
-            renderList(null);
-            return;
-        }
+        renderList();
         const id = currentId();
-        renderList(id);
-        content.innerHTML = id ? renderEvent(byId[id])
-            : "<div class=\"page\"><p>Aucune différence entre ces deux branches. Cochez « Inclure les events identiques » pour tout afficher.</p></div>";
-        content.querySelectorAll("details.fold").forEach((d) => {
-            const key = d.querySelector(":scope > summary .fold-title")?.textContent;
-            if (openFolds.has(key)) d.open = true;
-        });
-        document.title = id ? `Crownicles — Event ${id} ${byId[id].place}` : "Crownicles — Réécriture des big events";
+        const e = byId[id];
+        $("sheet").hidden = !e;
+        document.title = e ? `Event ${id} · ${e.place} | Crownicles` : "Réécriture des events | Crownicles";
+        if (!DATA) return;
+        Tools.message($("message"), e ? "" : EVENTS.length || id
+            ? `L'event ${id} est identique sur les deux branches. Coche « Voir aussi les events identiques » pour le lire.`
+            : "Aucun event ne change entre ces deux branches. Coche « Voir aussi les events identiques » pour les lire quand même.");
+        if (e) {
+            $("eventTop").innerHTML = renderTop(e);
+            renderBody();
+        }
     }
 
-    const rerender = () => {
-        const scroll = content.scrollTop;
-        render();
-        content.scrollTop = scroll;
+    // --- moving around -----------------------------------------------------------------
+
+    // On a small screen the page scrolls and the list is folded; on a large one each column scrolls on its own
+    const small = matchMedia("(max-width: 860px)");
+    const placeList = () => {
+        $("sidebar").open = !small.matches;
     };
+    small.addEventListener("change", placeList);
+    placeList();
+
+    $("eventTop").addEventListener("toggle", (ev) => {
+        const key = ev.target.dataset.fold;
+        if (key) ev.target.open ? openFolds.add(key) : openFolds.delete(key);
+    }, true);
 
     content.addEventListener("click", (ev) => {
         const link = ev.target.closest("[data-scroll]");
         if (!link) return;
         ev.preventDefault();
-        document.getElementById(link.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    window.addEventListener("hashchange", () => {
-        openFolds.clear();
-        render();
-        content.scrollTop = 0;
+        const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById(link.dataset.scroll)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
     });
 
-    // --- source: two GitHub branches ---------------------------------------------------
+    const showInList = () => $("eventList").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+
+    window.addEventListener("hashchange", () => {
+        render();
+        if (small.matches) {
+            placeList();
+            content.scrollIntoView({ block: "start" });
+        } else {
+            content.scrollTop = 0;
+        }
+        if (!small.matches) showInList();
+        content.focus({ preventScroll: true });
+    });
+
+    $("filters").addEventListener("input", () => {
+        renderList();
+        const e = byId[currentId()];
+        if (!e) return;
+        // the previous and next events follow the filtered list
+        $("eventTop").innerHTML = renderTop(e);
+        renderBody();
+    });
+
+    // --- source: two GitHub branches -----------------------------------------------------
 
     const SOURCE_KEY = "eventRewrites.github";
-    let saved = {};
-    try {
-        saved = JSON.parse(localStorage.getItem(SOURCE_KEY) || "{}");
-    } catch {
-        // ignore a corrupted saved source
-    }
     let loadToken = 0;
-    let branchesLoaded = false;
-    const ghStatus = (html) => { $("ghStatus").innerHTML = html; };
-    const showMessage = (html) => { content.innerHTML = `<div class="page">${html}</div>`; };
 
-    async function loadBranchList() {
-        if (branchesLoaded) return;
-        branchesLoaded = true;
-        try {
-            const names = await GH.listBranches();
-            $("ghBranches").innerHTML = names.map((n) => `<option value="${esc(n)}"></option>`).join("");
-        } catch (err) {
-            branchesLoaded = false;
-            ghStatus(`<span class="bad">${esc(err.message)}</span>`);
-        }
-    }
-
-    function showIntro() {
-        loadBranchList();
-        if (!DATA) {
-            render();
-            showMessage("<h1>Comparer deux branches</h1><p>Choisissez la branche « Avant » et la branche « Après » dans la colonne de gauche, puis cliquez sur <b>Comparer</b>. Seuls les events qui diffèrent sont affichés.</p>");
+    function fillBranches(names) {
+        for (const select of [$("base"), $("head")]) {
+            const chosen = select.value || select.dataset.chosen;
+            select.innerHTML = options([...new Set([...names, chosen])].map((name) => [name, name]));
+            select.value = chosen;
         }
     }
 
     async function compareBranches() {
-        const base = $("ghBase").value.trim(), head = $("ghHead").value.trim(), all = $("ghAll").checked;
-        if (!base || !head) {
-            ghStatus("<span class=\"bad\">Choisissez les deux branches.</span>");
-            return;
-        }
-        localStorage.setItem(SOURCE_KEY, JSON.stringify({ base, head, all }));
+        const base = $("base").value, head = $("head").value, all = $("all").checked;
+        const token = ++loadToken;
+        const isLast = () => token === loadToken;
+        store(SOURCE_KEY, { base, head, all });
         const params = new URLSearchParams({ base, head });
         if (all) params.set("all", "1");
         history.replaceState(null, "", `${location.pathname}?${params}${location.hash}`);
 
-        const token = ++loadToken;
-        const progress = (text) => { if (token === loadToken) ghStatus(esc(text)); };
-        $("ghLoad").disabled = true;
+        setData(null);
+        render();
+        fillFilters();
+        $("retry").hidden = true;
+        $("status").textContent = "";
+        $("subtitle").textContent = "Les textes et les effets des events, avant et après leur réécriture.";
+        if (base === head) {
+            Tools.message($("message"), "Choisis deux branches différentes pour les comparer.");
+            return;
+        }
+        const progress = (text) => {
+            if (isLast()) Tools.message($("message"), text, "loading");
+        };
         try {
             const data = await GH.loadComparison({ base, head, all, onProgress: progress });
-            if (token !== loadToken) return;
+            if (!isLast()) return;
             setData(data);
-            openFolds.clear();
+            fillFilters();
             render();
             content.scrollTop = 0;
-            const shown = plural(data.events.length, "event affiché", "events affichés");
-            progress(`${shown}. Chargement des voisins…`);
-            GH.loadPlaces(data, progress)
-                .then(() => {
-                    fillProfileOptions();
-                    progress(`${shown}.`);
-                })
-                .catch((err) => {
-                    data.events.forEach((e) => { if (e.neighbours === null) e.neighbours = []; });
-                    if (token === loadToken) ghStatus(`${esc(shown)} <span class="warn">Voisins indisponibles : ${esc(err.message)}</span>`);
-                })
-                .finally(() => { if (token === loadToken) rerender(); });
+            if (!small.matches) showInList();
+            const { counts, fork } = data;
+            $("subtitle").textContent = `${plural(counts.changed, "event changé", "events changés")} sur ${counts.total}, ${plural(fork.ahead, "commit")} d'avance sur ${base}.`;
+            const read = `Lu sur GitHub à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`;
+            $("status").textContent = fork.behind ? `${read} « Avant » montre ${base} là où ${head} s'en est séparée : ${base} a ${plural(fork.behind, "commit")} de plus depuis.` : read;
+            await GH.loadPlaces(data).catch(() => {
+                data.placesFailed = true;
+                data.events.forEach((e) => { e.neighbours ??= []; });
+            });
+            if (!isLast()) return;
+            const { scrollTop } = content;
+            fillProfileOptions();
+            render();
+            content.scrollTop = scrollTop;
         } catch (err) {
-            if (token === loadToken) ghStatus(`<span class="bad">${esc(err.message)}</span>`);
-        } finally {
-            if (token === loadToken) $("ghLoad").disabled = false;
+            if (!isLast()) return;
+            // The files still being read must not write their progress over the error
+            loadToken++;
+            Tools.message($("message"), err instanceof TypeError ? "Impossible de joindre GitHub. Vérifie ta connexion." : err.message, "error");
+            $("retry").hidden = false;
         }
     }
 
-    setupProfile();
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem(SOURCE_KEY)) || {};
+    } catch {
+        // ignore a corrupted saved source
+    }
     const params = new URLSearchParams(location.search);
-    $("ghBase").value = params.get("base") || saved.base || "develop";
-    $("ghHead").value = params.get("head") || saved.head || "";
-    $("ghAll").checked = params.has("base") ? params.get("all") === "1" : !!saved.all;
-    $("ghForm").addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        compareBranches();
+    // Without a choice, what is being written (develop) against what the players have (master)
+    const source = params.get("base") && params.get("head") ? { base: params.get("base"), head: params.get("head"), all: params.get("all") === "1" }
+        : saved.base && saved.head ? saved : { base: "master", head: "develop", all: false };
+    $("base").dataset.chosen = source.base;
+    $("head").dataset.chosen = source.head;
+    $("all").checked = !!source.all;
+    fillBranches(["develop", "master"]);
+    GameData.branches().then(fillBranches).catch(() => {
+        // the main branches are still offered, and the comparison tells what is wrong
     });
-    showIntro();
-    if (params.get("base") && params.get("head")) compareBranches();
+    $("source").addEventListener("change", compareBranches);
+    $("retry").addEventListener("click", compareBranches);
+    setupProfile();
+    compareBranches();
 })();

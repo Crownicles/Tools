@@ -1,336 +1,690 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Risque d’expédition · Outils Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Risque d’expédition · Outils Crownicles</title>
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
 @layer page {
-        :root {
-            --bg-primary: var(--paper);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--paper);
-            --accent: var(--ink);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --success: var(--green);
-            --warning: var(--gold);
-            --danger: var(--red);
-            --info: #3B82F6;
-        }
+	:root {
+		--plains: #6A9F2C;
+		--coast: #1E86C8;
+		--forest: #1F7A45;
+		--desert: #D28F0A;
+		--mountain: #7A7F8C;
+		--swamp: #8A6A3B;
+		--ruins: #D2483F;
+		--cave: #8450C9;
+	}
 
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-            margin: 0;
-        }
+	:root[data-theme="dark"] {
+		--plains: #9BD05A;
+		--coast: #5FB4F0;
+		--forest: #3FA96A;
+		--desert: #F0BD4A;
+		--mountain: #A9AEBB;
+		--swamp: #C29A62;
+		--ruins: #F07B72;
+		--cave: #B48CF2;
+	}
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+	.stack {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+	.card-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 14px 24px;
+		margin-bottom: 8px;
+	}
 
-        h1 {
-            color: var(--accent);
-            margin-bottom: 10px;
-        }
+	.card-head > div:first-child {
+		flex: 1 1 320px;
+		min-width: 0;
+	}
 
-        .description {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-        }
+	.card-head h2 {
+		margin: 0;
+		font-size: 19px;
+		line-height: 1.3;
+	}
 
-        .card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--line);
-        }
+	.card-head p {
+		margin: 4px 0 0;
+		color: var(--muted);
+		font-size: 14.5px;
+		text-wrap: pretty;
+	}
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 20px;
-        }
+	.swatch {
+		flex: none;
+		width: 12px;
+		height: 12px;
+		border-radius: 4px;
+		background: var(--c);
+	}
 
-        canvas {
-            width: 100% !important;
-            height: 400px !important;
-        }
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 18px;
+		margin: 0 0 18px;
+		padding: 0;
+		font-size: 13.5px;
+		list-style: none;
+	}
 
-        .terrain-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
+	.legend li {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
 
-        .stat-item {
-            background: var(--bg-tertiary);
-            padding: 15px;
-            border-radius: 10px;
-            border-left: 4px solid var(--accent);
-        }
+	.legend small {
+		color: var(--muted);
+		font-size: inherit;
+	}
 
-        .stat-item h3 {
-            margin: 0 0 10px 0;
-            text-transform: capitalize;
-            color: var(--accent);
-        }
+	/* Une ligne par terrain : son nom, sa barre, son risque moyen. */
+	.bars {
+		display: grid;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
 
-        .stat-details {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
+	.bars li {
+		display: grid;
+		grid-template-columns: 116px 1fr 104px;
+		align-items: center;
+		gap: 4px 14px;
+	}
 
-        .stat-details span {
-            color: var(--text-primary);
-            font-weight: bold;
-        }
+	.bars__name {
+		font-weight: 600;
+	}
 
-        .controls {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+	.bars__mean {
+		color: var(--muted);
+		font-size: 13.5px;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
 
-        .btn {
-            background: var(--accent);
-            color: var(--paper);
-            border: none;
-            padding: 10px 20px;
-            border-radius: var(--pill);
-            cursor: pointer;
-            font-weight: bold;
-            transition: opacity 0.2s;
-        }
+	.bars__mean strong {
+		color: var(--ink);
+	}
 
-        .btn:hover {
-            opacity: 0.8;
-        }
+	.bar {
+		display: flex;
+		gap: 2px;
+		height: 34px;
+		overflow: hidden;
+		border-radius: 9px;
+	}
 
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
+	.bar span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		overflow: hidden;
+		background: var(--c);
+		color: #0B0B0C;
+		font-size: 12.5px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 650;
+		white-space: nowrap;
+	}
 
-        .back-link:hover {
-            color: var(--accent);
-        }
+	.bar .on-dark {
+		color: #FFFFFF;
+	}
+
+	.terrains {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 20px;
+		margin: 0 0 8px;
+		padding: 0;
+		border: 0;
+	}
+
+	.terrains legend {
+		padding: 0;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.terrains input {
+		accent-color: var(--c);
+	}
+
+	.chart {
+		display: block;
+		width: 100%;
+		height: 340px;
+		cursor: crosshair;
+		touch-action: pan-y;
+	}
+
+	.chart text {
+		fill: var(--muted);
+		font: 12px var(--font);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.chart .grid {
+		stroke: var(--line);
+	}
+
+	.chart .curve {
+		fill: none;
+		stroke: var(--c);
+		stroke-linejoin: round;
+		stroke-width: 2.5;
+	}
+
+	.chart .cursor {
+		stroke: var(--muted);
+		stroke-dasharray: 4 4;
+	}
+
+	.chart circle {
+		fill: var(--c);
+		stroke: var(--paper);
+		stroke-width: 2;
+	}
+
+	/* Le curseur suit l'axe du graphe : son pouce fait 20 px, et le tracé commence à 44 px du bord. */
+	.slider {
+		padding: 0 4px 0 34px;
+	}
+
+	.slider input {
+		display: block;
+		width: 100%;
+	}
+
+	#reading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 18px 0 10px;
+		font-size: 17px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+	}
+
+	/* Un tableau nu : il est déjà dans une carte. */
+	.readings {
+		width: 100%;
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.readings :is(th, td) {
+		padding: 9px 0;
+		border-top: 1px solid var(--line);
+		text-align: right;
+	}
+
+	.readings :is(th, td):first-child {
+		text-align: left;
+	}
+
+	.readings th {
+		color: var(--muted);
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+
+	.terrain-name {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	/* Le nom du terrain reste visible quand le tableau défile. */
+	.pinned :is(th, td):first-child {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		background: var(--paper);
+	}
+
+	.pinned thead th:first-child {
+		z-index: 2;
+	}
+
+	.how p {
+		max-width: 760px;
+		font-size: 14.5px;
+	}
+
+	/* Contrairement à .tool-code, une formule passe à la ligne sur un téléphone. */
+	.formula {
+		padding: 12px 16px;
+		border-radius: 10px;
+		background: var(--wash);
+		font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+		white-space: pre-wrap;
+	}
+
+	@media (max-width: 600px) {
+		.bars {
+			gap: 14px;
+		}
+
+		.bars li {
+			grid-template-columns: 1fr auto;
+		}
+
+		.bar {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+
+		.bar span {
+			font-size: 11px;
+		}
+
+		.bar .narrow {
+			font-size: 0;
+		}
+
+		.chart {
+			height: 280px;
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-    <div class="container tool-page">
-        
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🎲</span>
-            <div class="tool-head__text">
-                <h1>Risque d’expédition</h1>
-                <p>La distribution des risques selon le terrain, avec les formules exactes du jeu.</p>
-            </div>
-        </header>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">🎲</span>
+			<div class="tool-head__text">
+				<h1>Risque d’expédition</h1>
+				<p>Quand le jeu propose une expédition, il tire son risque au hasard, entre 0 et 100 %. Le terrain fait pencher ce tirage vers le calme ou vers le danger.</p>
+			</div>
+		</header>
 
-        <div class="card">
-            <div class="controls">
-                <span>Visualisation basée sur les formules mathématiques exactes (Distribution de Puissance).</span>
-                <button class="btn tool-button tool-button--secondary tool-button--small" onclick="updateCharts()">Rafraîchir les graphiques</button>
-            </div>
-            <canvas id="riskChart"></canvas>
-        </div>
+		<div class="tool-panel">
+			<div class="tool-field">
+				<label for="branch">Branche du jeu</label>
+				<select id="branch"></select>
+			</div>
+		</div>
 
-        <div class="card">
-            <h2>Statistiques Théoriques par Terrain</h2>
-            <div id="statsContainer" class="terrain-stats"></div>
-        </div>
-    </div>
+		<p id="message" class="tool-message" hidden></p>
 
-    <script>
-        const TERRAIN_NAMES = {
-            plains: "🌿 plains", forest: "🌲 forest", coast: "🌊 coast", mountain: "🏔️ mountain",
-            desert: "🏜️ desert", swamp: "🍄 swamp", ruins: "🏛️ ruins", cave: "🦇 cave"
-        };
+		<div id="content" hidden>
+			<div class="stack">
+				<section class="tool-card" aria-labelledby="spread-title">
+					<div class="card-head">
+						<div>
+							<h2 id="spread-title">Ce que donne chaque terrain</h2>
+							<p>La part des expéditions dans chaque niveau de risque, du terrain le plus sûr au plus dangereux.</p>
+						</div>
+						<div class="tool-tabs" id="bands" role="group" aria-label="Découpage du risque">
+							<button type="button" data-value="game">Niveaux du jeu</button>
+							<button type="button" data-value="even">Tranches de 20 %</button>
+						</div>
+					</div>
+					<ul class="legend" id="legend"></ul>
+					<ul class="bars" id="bars"></ul>
+				</section>
 
-        const TERRAIN_DIFFICULTY = {
-            plains: { skewFactor: 0.5 },
-            coast: { skewFactor: 0.65 },
-            forest: { skewFactor: 0.75 },
-            desert: { skewFactor: 1.0 },
-            mountain: { skewFactor: 1.2 },
-            swamp: { skewFactor: 1.4 },
-            ruins: { skewFactor: 1.6 },
-            cave: { skewFactor: 1.8 }
-        };
+				<section class="tool-card" aria-labelledby="curve-title">
+					<div class="card-head">
+						<div>
+							<h2 id="curve-title">Risque par risque</h2>
+							<p id="curve-text"></p>
+						</div>
+						<div class="tool-tabs" id="curves" role="group" aria-label="Courbe affichée">
+							<button type="button" data-value="exact">Exactement ce risque</button>
+							<button type="button" data-value="atLeast">Ce risque ou plus</button>
+						</div>
+					</div>
+					<fieldset class="terrains" id="terrains"></fieldset>
+					<p class="tool-empty" id="no-terrain" hidden>Coche au moins un terrain pour voir sa courbe.</p>
+					<div id="curve-content">
+						<svg class="chart" id="chart" aria-hidden="true"></svg>
+						<div class="slider">
+							<input type="range" id="risk" min="0" max="100" value="50" aria-label="Risque à lire sur la courbe">
+						</div>
+						<output id="reading" for="risk"></output>
+						<table class="readings">
+							<thead>
+								<tr>
+									<th scope="col">Terrain</th>
+									<th scope="col">Ou moins</th>
+									<th scope="col">Exactement</th>
+									<th scope="col">Ou plus</th>
+								</tr>
+							</thead>
+							<tbody id="readings"></tbody>
+						</table>
+					</div>
+				</section>
+			</div>
 
-        const TERRAIN_COLORS = {
-            plains: 'rgba(74, 222, 128, 0.7)',
-            forest: 'rgba(34, 197, 94, 0.7)',
-            coast: 'rgba(59, 130, 246, 0.7)',
-            mountain: 'rgba(148, 163, 184, 0.7)',
-            desert: 'rgba(251, 191, 36, 0.7)',
-            swamp: 'rgba(120, 113, 108, 0.7)',
-            ruins: 'rgba(244, 63, 94, 0.7)',
-            cave: 'rgba(168, 85, 247, 0.7)'
-        };
+			<h2 class="tool-title">Tous les chiffres</h2>
+			<div class="tool-table pinned">
+				<table id="numbers"></table>
+			</div>
 
-        // Theoretical probability for a rounded risk value r
-        function getTheoreticalProb(r, skewFactor) {
-            const k = skewFactor;
-            if (r === 0) {
-                return Math.pow(0.5 / 100, k);
-            }
-            if (r === 100) {
-                return 1 - Math.pow(99.5 / 100, k);
-            }
-            // P(r-0.5 <= 100 * U^(1/k) < r+0.5)
-            // = P(( (r-0.5)/100 )^k <= U < ( (r+0.5)/100 )^k)
-            return Math.pow((r + 0.5) / 100, k) - Math.pow((r - 0.5) / 100, k);
-        }
+			<details class="tool-details how">
+				<summary>Comment le jeu calcule ce risque</summary>
+				<p>Le jeu tire un nombre au hasard entre 0 et 1, puis le déforme avec le coefficient du terrain. À 1, tous les risques ont la même chance. En dessous, les petits risques sortent plus souvent ; au-dessus, ce sont les grands.</p>
+				<pre class="formula">risque = arrondi(100 × hasard ^ (1 ÷ coefficient))</pre>
+				<p>À cause de l’arrondi, 0 % et 100 % regroupent deux fois moins de tirages possibles que les autres : c’est le petit décrochage au bout des courbes.</p>
+				<p>Ce risque est la « dangerosité » que le jeu affiche. Ce n’est pas encore la chance d’échouer : au retour du familier, le jeu calcule</p>
+				<pre class="formula" id="effective"></pre>
+				<p>Il ajoute ou retire ensuite quelques points, selon que ton familier aime ou non le terrain. Pour essayer avec un familier précis, ouvre le <a href="expedition-simulator.html">simulateur d’expédition</a>.</p>
+			</details>
+		</div>
+	</main>
 
-        // Expected value for continuous distribution: 100 * k / (k + 1)
-        function getExpectedValue(skewFactor) {
-            return (100 * skewFactor) / (skewFactor + 1);
-        }
+	<script>
+		"use strict";
 
-        let riskChart = null;
+		const CONSTANTS_FILE = "Lib/src/constants/ExpeditionConstants.ts";
+		const ICONS_FILE = "Lib/src/CrowniclesIcons.ts";
+		const MAX_RISK = 100;
 
-        function updateCharts() {
-            const datasets = [];
-            const statsHtml = [];
+		/** Du plus calme au plus dangereux ; les deux derniers portent un texte blanc. */
+		const RAMP = ["#4FAE73", "#8CC06B", "#C9CF62", "#F0C94C", "#F2A541", "#EC7C46", "#C2413C", "#7E2531"];
+		const FIRST_DARK = 6;
+		const EVEN_BANDS = [
+			{ min: 0, max: 20, colour: 0 },
+			{ min: 21, max: 40, colour: 2 },
+			{ min: 41, max: 60, colour: 4 },
+			{ min: 61, max: 80, colour: 5 },
+			{ min: 81, max: 100, colour: 7 }
+		].map(band => ({ ...band, name: `${band.min} à ${band.max} %` }));
 
-            const labels = Array.from({length: 101}, (_, i) => i);
+		const CURVES = {
+			exact: {
+				text: "La chance que le jeu tire exactement ce risque.",
+				value: (terrain, risk) => atMost(terrain, risk) - atMost(terrain, risk - 1)
+			},
+			atLeast: {
+				text: "La chance que le jeu tire ce risque ou un risque plus grand.",
+				value: (terrain, risk) => 1 - atMost(terrain, risk - 1)
+			}
+		};
 
-            for (const [terrain, config] of Object.entries(TERRAIN_DIFFICULTY)) {
-                const k = config.skewFactor;
-                const density = [];
-                
-                for (let r = 0; r <= 100; r++) {
-                    density.push(getTheoreticalProb(r, k) * 100); // in %
-                }
+		const element = id => document.getElementById(id);
+		const state = { terrains: [], levels: [], bands: "game", curve: "exact", shown: new Set(["plains", "desert", "cave"]), risk: 50 };
+		let lastLoad = 0;
 
-                datasets.push({
-                    label: TERRAIN_NAMES[terrain],
-                    data: density,
-                    borderColor: TERRAIN_COLORS[terrain],
-                    backgroundColor: TERRAIN_COLORS[terrain].replace('0.7', '0.1'),
-                    borderWidth: 2,
-                    tension: 0.4,
-                    fill: true,
-                    hidden: ['plains', 'desert', 'cave'].indexOf(terrain) === -1
-                });
+		const format = (value, digits = 1) => value.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+		const percent = (share, digits = 1) => `${format(share * 100, digits)} %`;
 
-                const expected = getExpectedValue(k).toFixed(2);
-                
-                // Calculate integrals for 20% slices using CDF: F(x) = (x/100)^k
-                const slices = [
-                    { label: '0-20%', val: Math.pow(20/100, k) },
-                    { label: '20-40%', val: Math.pow(40/100, k) - Math.pow(20/100, k) },
-                    { label: '40-60%', val: Math.pow(60/100, k) - Math.pow(40/100, k) },
-                    { label: '60-80%', val: Math.pow(80/100, k) - Math.pow(60/100, k) },
-                    { label: '80-100%', val: 1 - Math.pow(80/100, k) }
-                ];
+		// ---------- Les probabilités ----------
 
-                const slicesHtml = slices.map(s => `
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 2px;">
-                        <span>${s.label}:</span>
-                        <span>${(s.val * 100).toFixed(1)}%</span>
-                    </div>
-                `).join('');
+		/** La chance de tirer ce risque ou moins. L'arrondi du jeu range dans « r » tout ce qui tombe sous r + 0,5. */
+		function atMost(terrain, risk) {
+			if (risk < 0) {
+				return 0;
+			}
+			return risk >= MAX_RISK ? 1 : ((risk + 0.5) / MAX_RISK) ** terrain.factor;
+		}
 
-                statsHtml.push(`
-                    <div class="stat-item" style="border-left-color: ${TERRAIN_COLORS[terrain]}">
-                        <h3>${TERRAIN_NAMES[terrain]}</h3>
-                        <div class="stat-details">
-                            Skew Factor: <span>${k}</span><br>
-                            Moyenne Théorique: <span>${expected}%</span><br>
-                            Loi: <span>100 * random^(1/${k})</span>
-                        </div>
-                        <div style="margin-top: 10px; padding-top: 5px; border-top: 1px solid var(--line);">
-                            <strong>Distribution par tranches:</strong>
-                            ${slicesHtml}
-                        </div>
-                    </div>
-                `);
-            }
+		const share = (terrain, band) => atMost(terrain, band.max) - atMost(terrain, band.min - 1);
 
-            document.getElementById('statsContainer').innerHTML = statsHtml.join('');
+		function mean(terrain) {
+			let total = 0;
+			for (let risk = 1; risk <= MAX_RISK; risk++) {
+				total += CURVES.atLeast.value(terrain, risk);
+			}
+			return total;
+		}
 
-            const ctx = document.getElementById('riskChart').getContext('2d');
-            
-            if (riskChart) {
-                riskChart.destroy();
-            }
+		// ---------- La lecture du jeu ----------
 
-            riskChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: datasets
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        intersect: false,
-                        mode: 'index',
-                    },
-                    scales: {
-                        x: {
-                            title: {
-                                display: true,
-                                text: 'Risque (%)',
-                                color: '#85858C'
-                            },
-                            grid: { color: 'rgba(128,128,136,0.2)' },
-                            ticks: { color: '#85858C' }
-                        },
-                        y: {
-                            title: {
-                                display: true,
-                                text: 'Probabilité (%)',
-                                color: '#85858C'
-                            },
-                            grid: { color: 'rgba(128,128,136,0.2)' },
-                            ticks: { color: '#85858C' }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { color: '#85858C' }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(2)}%`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
+		/** Le contenu entre accolades qui suit un nom dans un fichier TypeScript. */
+		function block(source, start) {
+			const from = source.search(start);
+			const open = from < 0 ? -1 : source.indexOf("{", from);
+			let depth = 0;
+			for (let index = open; index >= 0 && index < source.length; index++) {
+				if (source[index] === "{") {
+					depth++;
+				}
+				else if (source[index] === "}" && --depth === 0) {
+					return source.slice(open + 1, index);
+				}
+			}
+			return "";
+		}
 
-        // Initialize
-        window.onload = updateCharts;
-    </script>
+		const pairs = (source, pattern) => [...source.matchAll(pattern)].map(match => [match[1], match[2]]);
+
+		function icons(source, group) {
+			// La première « expedition » du fichier décrit les types, la seconde contient les emojis.
+			const values = source.slice(source.lastIndexOf("\texpedition: {"));
+			return Object.fromEntries(pairs(block(values, new RegExp(`\\b${group}: \\{`)), /(\w+): "([^"]+)"/g));
+		}
+
+		function constant(source, name) {
+			const match = source.match(new RegExp(`\\b${name}(?::| =) ([\\d.]+)`));
+			if (!match) {
+				throw new Error(`« ${name} » est introuvable dans les réglages des expéditions de cette branche.`);
+			}
+			return Number(match[1]);
+		}
+
+		async function read(branch) {
+			const [constants, iconSource, commands, models] = await Promise.all([
+				GameData.text(branch, CONSTANTS_FILE),
+				GameData.text(branch, ICONS_FILE),
+				GameData.json(branch, "Lang/fr/commands.json"),
+				GameData.json(branch, "Lang/fr/models.json")
+			]);
+
+			const terrainIcons = icons(iconSource, "locations");
+			const terrains = pairs(block(constants, /TERRAIN_DIFFICULTY[^=]*=/), /(\w+):\s*\{\s*skewFactor:\s*([\d.]+)/g)
+				.map(([id, factor]) => ({ id, factor: Number(factor), name: models.biomes?.[id] ?? id, icon: terrainIcons[id] ?? "" }))
+				.sort((a, b) => a.factor - b.factor);
+
+			const levelIcons = icons(iconSource, "risk");
+			const levelNames = commands.petExpedition?.riskCategories ?? {};
+			const levels = [...block(constants, /RISK_DISPLAY_CATEGORIES\s*=/).matchAll(/MAX:\s*(\d+),\s*NAME:\s*"(\w+)"/g)]
+				.map(([, max, id]) => ({ max: Number(max), name: levelNames[id] ?? id, icon: levelIcons[id] ?? "" }));
+			levels.forEach((level, index) => {
+				level.min = index ? levels[index - 1].max + 1 : 0;
+				level.colour = Math.min(index, RAMP.length - 1);
+			});
+
+			if (!terrains.length || !levels.length) {
+				throw new Error("Les terrains ou les niveaux de risque sont introuvables dans le code de cette branche.");
+			}
+			if (!/Math\.pow\(random, 1 \/ config\.skewFactor\)/.test(constants)) {
+				throw new Error("Cette branche tire le risque avec une autre formule : l’outil doit être mis à jour.");
+			}
+			return {
+				terrains,
+				levels,
+				effective: `chance d’échec = risque + difficulté ÷ ${constant(constants, "DIFFICULTY_DIVISOR")} − force du familier − amour ÷ ${constant(constants, "LOVE_DIVISOR")}\n(× ${constant(constants, "NO_FOOD_RISK_MULTIPLIER")} si les provisions ne suffisent pas)`
+			};
+		}
+
+		// ---------- L'affichage ----------
+
+		const bands = () => state.bands === "game" ? state.levels : EVEN_BANDS;
+		const shownTerrains = () => state.terrains.filter(terrain => state.shown.has(terrain.id));
+		const terrainColour = terrain => `--c: var(--${terrain.id}, var(--muted))`;
+		const label = item => Tools.escape(`${item.icon} ${item.name}`.trim());
+
+		function drawBands() {
+			const list = bands();
+			element("legend").innerHTML = list.map(band => `
+				<li><span class="swatch" style="--c: ${RAMP[band.colour]}"></span>${Tools.escape(band.name)}
+					${state.bands === "game" ? `<small>${band.min} à ${band.max} %</small>` : ""}</li>`).join("");
+
+			element("bars").innerHTML = state.terrains.map(terrain => `
+				<li>
+					<span class="bars__name">${label(terrain)}</span>
+					<div class="bar" aria-hidden="true">${list.map(band => {
+						const part = share(terrain, band);
+						return `<span class="${band.colour >= FIRST_DARK ? "on-dark" : ""} ${part < 0.095 ? "narrow" : ""}" style="--c: ${RAMP[band.colour]}; flex: ${part} 1 0" title="${Tools.escape(band.name)} : ${percent(part)}">${part >= 0.035 ? percent(part, 0) : ""}</span>`;
+					}).join("")}</div>
+					<span class="bars__mean">Moyen <strong>${format(mean(terrain), 0)} %</strong></span>
+				</li>`).join("");
+
+			element("numbers").innerHTML = `
+				<thead><tr>
+					<th scope="col">Terrain</th>
+					<th scope="col" class="num">Coefficient</th>
+					<th scope="col" class="num">Risque moyen</th>
+					${list.map(band => `<th scope="col" class="num">${label({ icon: band.icon ?? "", name: band.name })}</th>`).join("")}
+				</tr></thead>
+				<tbody>${state.terrains.map(terrain => `
+					<tr>
+						<td><span class="terrain-name">${label(terrain)}</span></td>
+						<td class="num">${terrain.factor.toLocaleString("fr-FR")}</td>
+						<td class="num">${format(mean(terrain))} %</td>
+						${list.map(band => `<td class="num">${percent(share(terrain, band))}</td>`).join("")}
+					</tr>`).join("")}</tbody>`;
+		}
+
+		function drawTerrains() {
+			element("terrains").innerHTML = `<legend>Terrains à comparer</legend>${state.terrains.map(terrain => `
+				<label class="tool-check" style="${terrainColour(terrain)}">
+					<input type="checkbox" value="${terrain.id}"${state.shown.has(terrain.id) ? " checked" : ""}>${label(terrain)}
+				</label>`).join("")}`;
+		}
+
+		/** Où tombe chaque point du graphe ; le curseur et le tracé partagent ces mesures. */
+		const PLOT = { left: 44, right: 14, top: 16, bottom: 28 };
+
+		function niceStep(max) {
+			return [0.0025, 0.005, 0.01, 0.02, 0.05, 0.1, 0.25].find(step => max / step <= 5) ?? 0.25;
+		}
+
+		function drawChart() {
+			const terrains = shownTerrains();
+			element("no-terrain").hidden = terrains.length > 0;
+			element("curve-content").hidden = terrains.length === 0;
+			element("curve-text").textContent = CURVES[state.curve].text;
+			const chart = element("chart");
+			const { width, height } = chart.getBoundingClientRect();
+			if (!terrains.length || !width) {
+				return;
+			}
+
+			const { value } = CURVES[state.curve];
+			const lines = terrains.map(terrain => Array.from({ length: MAX_RISK + 1 }, (_, risk) => value(terrain, risk)));
+			const highest = Math.max(...lines.flat());
+			const step = niceStep(highest);
+			const top = Math.ceil(highest / step - 1e-9) * step;
+			const x = risk => PLOT.left + risk / MAX_RISK * (width - PLOT.left - PLOT.right);
+			const y = chance => height - PLOT.bottom - chance / top * (height - PLOT.top - PLOT.bottom);
+
+			const rows = Array.from({ length: Math.round(top / step) + 1 }, (_, index) => index * step);
+			const columns = width < 500 ? [0, 25, 50, 75, 100] : [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+			chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+			chart.innerHTML = `
+				${rows.map(chance => `
+					<line class="grid" x1="${PLOT.left}" x2="${width - PLOT.right}" y1="${y(chance)}" y2="${y(chance)}"/>
+					<text x="${PLOT.left - 8}" y="${y(chance) + 4}" text-anchor="end">${(chance * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %</text>`).join("")}
+				${columns.map(risk => `<text x="${x(risk)}" y="${height - 8}" text-anchor="middle">${risk}</text>`).join("")}
+				${terrains.map((terrain, index) => `
+					<polyline class="curve" style="${terrainColour(terrain)}" points="${lines[index].map((chance, risk) => `${x(risk).toFixed(1)},${y(chance).toFixed(1)}`).join(" ")}"/>`).join("")}
+				<line class="cursor" x1="${x(state.risk)}" x2="${x(state.risk)}" y1="${PLOT.top}" y2="${height - PLOT.bottom}"/>
+				${terrains.map((terrain, index) => `
+					<circle style="${terrainColour(terrain)}" cx="${x(state.risk)}" cy="${y(lines[index][state.risk])}" r="5.5"/>`).join("")}`;
+
+			const level = state.levels.find(({ max }) => state.risk <= max);
+			element("reading").innerHTML = `Risque de ${state.risk} % <span class="tool-badge">${level ? label(level) : ""}</span>`;
+			element("readings").innerHTML = terrains.map(terrain => `
+				<tr>
+					<td><span class="terrain-name" style="${terrainColour(terrain)}"><span class="swatch"></span>${Tools.escape(terrain.name)}</span></td>
+					<td>${percent(atMost(terrain, state.risk))}</td>
+					<td>${percent(CURVES.exact.value(terrain, state.risk), 2)}</td>
+					<td>${percent(CURVES.atLeast.value(terrain, state.risk))}</td>
+				</tr>`).join("");
+		}
+
+		function setRisk(risk) {
+			state.risk = Math.min(MAX_RISK, Math.max(0, Math.round(risk)));
+			element("risk").value = state.risk;
+			element("risk").setAttribute("aria-valuetext", `${state.risk} %`);
+			drawChart();
+		}
+
+		/** Un groupe de boutons dont un seul est choisi. */
+		function choice(id, key, redraw) {
+			const buttons = [...element(id).children];
+			const paint = () => buttons.forEach(button => {
+				const active = button.dataset.value === state[key];
+				button.classList.toggle("active", active);
+				button.setAttribute("aria-pressed", active);
+			});
+			buttons.forEach(button => button.addEventListener("click", () => {
+				state[key] = button.dataset.value;
+				paint();
+				redraw();
+			}));
+			paint();
+		}
+
+		async function load(branch) {
+			const current = ++lastLoad;
+			element("content").hidden = true;
+			Tools.message(element("message"), "Lecture des réglages du jeu…", "loading");
+			try {
+				const { terrains, levels, effective } = await read(branch);
+				if (current !== lastLoad) {
+					return;
+				}
+				Object.assign(state, { terrains, levels });
+				element("effective").textContent = effective;
+				Tools.message(element("message"), "");
+				element("content").hidden = false;
+				drawBands();
+				drawTerrains();
+				drawChart();
+			}
+			catch (error) {
+				if (current === lastLoad) {
+					Tools.message(element("message"), error instanceof TypeError
+						? "GitHub ne répond pas. Vérifie ta connexion, puis recharge la page."
+						: error.message, "error");
+				}
+			}
+		}
+
+		choice("bands", "bands", drawBands);
+		choice("curves", "curve", drawChart);
+		element("terrains").addEventListener("change", ({ target }) => {
+			state.shown[target.checked ? "add" : "delete"](target.value);
+			drawChart();
+		});
+		element("risk").addEventListener("input", ({ target }) => setRisk(Number(target.value)));
+		["pointerdown", "pointermove"].forEach(type => element("chart").addEventListener(type, event => {
+			const { left, width } = event.currentTarget.getBoundingClientRect();
+			setRisk((event.clientX - left - PLOT.left) / (width - PLOT.left - PLOT.right) * MAX_RISK);
+		}));
+		new ResizeObserver(drawChart).observe(element("chart"));
+
+		load(GameData.branchPicker(element("branch"), { onChange: load }));
+	</script>
 </body>
 </html>

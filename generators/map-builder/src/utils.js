@@ -1,107 +1,59 @@
 /**
- * Pure utilities: DOM lookup, async helpers, base64, season helpers,
- * map page serialization (stable JSON for clean diffs).
- *
- * No DOM mutation, no state writes. Safe to import anywhere.
+ * Petites fonctions sans effet de bord.
  */
 import {state} from "./state.js";
 
 export const $ = (id) => document.getElementById(id);
 
-export function delay(ms) {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
+export const clone = (value) => JSON.parse(JSON.stringify(value));
 
-export function b64encode(bytes) {
-	let bin = "";
-	for (let i = 0; i < bytes.length; i++) {
-		bin += String.fromCharCode(bytes[i]);
-	}
-	return btoa(bin);
-}
+export const formatNumber = (value) => value.toLocaleString("fr-FR");
 
-export function utf8ToB64(str) {
-	return b64encode(new TextEncoder().encode(str));
-}
+/** « 1 lieu », « 3 lieux ». */
+export const plural = (count, one, many) => `${formatNumber(count)} ${count > 1 ? many : one}`;
 
-export async function blobToB64(blob) {
-	const buf = await blob.arrayBuffer();
-	return b64encode(new Uint8Array(buf));
-}
-
-export function stableSortedKeys(obj) {
-	return Object.keys(obj).sort((a, b) => {
-		const na = parseInt(a, 10);
-		const nb = parseInt(b, 10);
-		if (!Number.isNaN(na) && !Number.isNaN(nb)) {
-			return na - nb;
-		}
-		return a.localeCompare(b);
+export function blobToB64(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(reader.result.split(",")[1] ?? "");
+		reader.onerror = () => reject(reader.error);
+		reader.readAsDataURL(blob);
 	});
 }
 
+/** Les deux bouts d'un chemin, d'après sa clé « 1_26 ». */
+export const edgeEnds = (key) => key.split("_").map(Number);
+
+export function itemName({kind, key}) {
+	const name = (id) => state.placeNames[id] || `Lieu ${id}`;
+	return kind === "node" ? name(key) : edgeEnds(key).map(name).join(" – ");
+}
+
+export const itemsOf = (page, kind) => (kind === "node" ? page.nodes : page.edges);
+
 /**
- * Re-emit a mapPage JSON with stable key order so diffs stay minimal.
- * Always ends with a trailing newline.
+ * Écrit une carte toujours dans le même ordre, pour que les diffs restent courts.
  */
 export function serializeMapPage(page) {
-	const out = {
+	const sorted = (object, compare) => Object.fromEntries(Object.entries(object ?? {}).sort(compare));
+	return `${JSON.stringify({
 		mapPage: page.mapPage,
 		displayName: page.displayName,
-		includeAttributes: page.includeAttributes || []
-	};
-	if (page.idRange) {
-		out.idRange = page.idRange;
-	}
-	out.backgrounds = page.backgrounds || {};
-	out.marker = page.marker;
-	out.coordSpace = page.coordSpace || "fr";
-	out.scaling = page.scaling || {fr: 1};
-	const sortedNodes = {};
-	stableSortedKeys(page.nodes || {}).forEach((k) => {
-		sortedNodes[k] = page.nodes[k];
-	});
-	out.nodes = sortedNodes;
-	const sortedEdges = {};
-	Object.keys(page.edges || {})
-		.sort((a, b) => {
-			const ea = page.edges[a];
-			const eb = page.edges[b];
-			return (ea.startMap - eb.startMap) || (ea.endMap - eb.endMap);
-		})
-		.forEach((k) => {
-			sortedEdges[k] = page.edges[k];
-		});
-	out.edges = sortedEdges;
-	return `${JSON.stringify(out, null, 2)}\n`;
+		includeAttributes: page.includeAttributes ?? [],
+		...(page.idRange ? {idRange: page.idRange} : {}),
+		backgrounds: page.backgrounds ?? {},
+		marker: page.marker,
+		coordSpace: page.coordSpace || "fr",
+		scaling: page.scaling || {fr: 1},
+		nodes: sorted(page.nodes, ([a], [b]) => a - b),
+		edges: sorted(page.edges, ([, a], [, b]) => a.startMap - b.startMap || a.endMap - b.endMap)
+	}, null, 2)}\n`;
 }
 
-/**
- * Insert `_<season>` before the file extension. `foo.jpg` + `halloween` → `foo_halloween.jpg`.
- */
-export function withSeasonSuffix(filename, season) {
-	const idx = filename.lastIndexOf(".");
-	if (idx < 0) {
-		return `${filename}_${season}`;
-	}
-	return `${filename.slice(0, idx)}_${season}${filename.slice(idx)}`;
-}
+/** `foo.jpg` + `halloween` → `foo_halloween.jpg`. */
+export const withSeasonSuffix = (filename, season) => filename.replace(/(\.[^.]+)?$/, (extension) => `_${season}${extension}`);
 
-/**
- * A node/edge with `seasons: ["halloween"]` is only shown when the matching
- * season is selected. Missing or empty `seasons` means "always shown".
- */
+/** Un repère sans saison est visible toute l'année. */
 export function matchesSeason(data) {
-	const seasons = data?.seasons;
-	if (!Array.isArray(seasons) || seasons.length === 0) {
-		return true;
-	}
-	return seasons.includes(state.season || "normal");
-}
-
-/**
- * Title-case an attribute name: "pve_island_entry" → "Pve Island Entry".
- */
-export function humanizeAttr(attr) {
-	return attr.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+	return !data?.seasons?.length || data.seasons.includes(state.season);
 }

@@ -1,158 +1,257 @@
 /**
- * Right-side panels:
- *  - Sync panel: synced / missing / orphan lists. In editor mode, missing
- *    items are draggable onto the canvas (drop handler is in interactions.js).
- *  - Inspector: details + edit form for the currently selected marker.
+ * La colonne de droite : la sélection, les listes et les réglages de la carte.
  */
 import {state} from "./state.js";
-import {$} from "./utils.js";
+import {$, edgeEnds, formatNumber, itemName, itemsOf} from "./utils.js";
 import {categorize} from "./categorize.js";
-import {canvasToCoord, getCanvas, getScalingFactor, render} from "./canvas.js";
-import {pushUndo} from "./history.js";
+import {positionAtCenter, render, reveal} from "./canvas.js";
+import {pushUndo, stack} from "./history.js";
+import {changedItems, changedPages} from "./changes.js";
+import {fillPageSelect, selectPage} from "./pages.js";
+import {proposals} from "./sync.js";
+import {SEASONS} from "./constants.js";
 
-export function refreshSyncPanel() {
-	if (!state.currentTab) {
+const LISTS = {
+	missing: {label: "À placer", empty: "Tout est placé sur cette carte."},
+	placed: {label: "Placés", empty: "Rien n'est encore placé."},
+	extra: {label: "En trop", empty: "Rien en trop : le jeu se sert de tout."}
+};
+
+const currentPage = () => state.mapPages[state.currentTab];
+const isEditing = () => state.mode === "editor";
+
+/** À appeler après chaque changement : tout ce qui en dépend se remet à jour. */
+export function refresh() {
+	if (!currentPage()) {
 		return;
 	}
-	const cat = categorize(state.currentTab);
-	const syncedTotal = cat.synced.nodes.length + cat.synced.edges.length;
-	const missingTotal = cat.missing.nodes.length + cat.missing.edges.length;
-	const orphanTotal = cat.orphan.nodes.length + cat.orphan.edges.length;
-	$("syncedHead").textContent = `Synchronisés (${syncedTotal})`;
-	$("missingHead").textContent = `Coords manquantes (${missingTotal})`;
-	$("orphanHead").textContent = `Orphelins (${orphanTotal})`;
-
-	const fill = (ulId, items, cls) => {
-		const ul = $(ulId);
-		ul.innerHTML = "";
-		items.forEach(({key, kind}) => {
-			const li = document.createElement("li");
-			li.className = cls;
-			const name = state.placeNames[key] ? ` · ${state.placeNames[key]}` : "";
-			const dragHint = cls === "missing" && state.mode === "editor" ? " <span class=\"drag-hint\">↪ glisse sur la carte</span>" : "";
-			li.innerHTML = `<span>${kind === "node" ? "N" : "E"} ${key}${name}</span>${dragHint}`;
-			li.addEventListener("click", () => {
-				state.selected = {type: kind, key};
-				refreshInspector();
-				render();
-			});
-			if (cls === "missing" && state.mode === "editor") {
-				li.draggable = true;
-				li.classList.add("draggable");
-				li.addEventListener("dragstart", (ev) => {
-					ev.dataTransfer.setData("application/x-crownicles-missing", JSON.stringify({kind, key}));
-					ev.dataTransfer.effectAllowed = "copy";
-					li.classList.add("dragging");
-				});
-				li.addEventListener("dragend", () => li.classList.remove("dragging"));
-			}
-			ul.appendChild(li);
-		});
-	};
-	fill("syncedList", [
-		...cat.synced.nodes.map((k) => ({key: k, kind: "node"})),
-		...cat.synced.edges.map((k) => ({key: k, kind: "edge"}))
-	], "synced");
-	fill("missingList", [
-		...cat.missing.nodes.map((k) => ({key: k, kind: "node"})),
-		...cat.missing.edges.map((k) => ({key: k, kind: "edge"}))
-	], "missing");
-	fill("orphanList", [
-		...cat.orphan.nodes.map((k) => ({key: k, kind: "node"})),
-		...cat.orphan.edges.map((k) => ({key: k, kind: "edge"}))
-	], "orphan");
+	state.categories = categorize(state.currentTab);
+	refreshLists();
+	refreshInspector();
+	refreshPageInfo();
+	refreshActions();
+	fillPageSelect();
+	render();
 }
 
-export function refreshInspector() {
-	const el = $("inspector");
-	if (!state.selected) {
-		el.innerHTML = "<p class=\"hint\">Sélectionne un marqueur.</p>";
-		return;
-	}
-	const page = state.mapPages[state.currentTab];
-	const {type, key} = state.selected;
-	const data = type === "node" ? page.nodes?.[key] : page.edges?.[key];
-	const info = type === "node" ? state.locations[key] : null;
-	const name = state.placeNames[key] || "";
-	const editorDisabled = state.mode !== "editor" ? "disabled" : "";
+function refreshActions() {
+	$("undoBtn").disabled = !stack().undo.length;
+	$("redoBtn").disabled = !stack().redo.length;
+	$("editActions").hidden = !isEditing();
+	const uncovered = proposals().length;
+	$("syncOpen").hidden = !uncovered;
+	$("syncOpen").textContent = `Lieux sans carte (${uncovered})`;
+	const changes = changedPages().length;
+	$("publishOpen").textContent = changes ? `Publier (${changes})` : "Publier";
+}
 
-	el.innerHTML = `
-    <dl>
-      <dt>Type</dt><dd>${type}</dd>
-      <dt>Id</dt><dd>${key}</dd>
-      ${name ? `<dt>Nom</dt><dd>${name}</dd>` : ""}
-      ${info?.attribute ? `<dt>Attr.</dt><dd>${info.attribute}</dd>` : ""}
-      <dt>x</dt><dd><input type="number" id="inspX" value="${data ? data.x : 0}" ${editorDisabled}></dd>
-      <dt>y</dt><dd><input type="number" id="inspY" value="${data ? data.y : 0}" ${editorDisabled}></dd>
-      <dt title="Liste de saisons séparées par virgule. Vide = toujours visible.">Saisons</dt>
-      <dd><input type="text" id="inspSeasons" placeholder="halloween, christmas" value="${data?.seasons ? data.seasons.join(", ") : ""}" ${editorDisabled}></dd>
-    </dl>
-    <div class="row-actions">
-      <button id="inspApply" ${editorDisabled}>Appliquer</button>
-      <button id="inspDelete" ${editorDisabled}>Supprimer</button>
-      <button id="inspCenter" ${editorDisabled}>Recentrer</button>
-    </div>
-  `;
-	if (state.mode !== "editor") {
+export function select(item, {show = false} = {}) {
+	state.selected = item && {kind: item.kind, key: item.key};
+	refreshInspector();
+	markSelectedRow();
+	if (item && show) {
+		reveal(item);
+	}
+	render();
+}
+
+/* ---------- Les listes ---------- */
+
+function refreshLists() {
+	$("listTabs").innerHTML = Object.entries(LISTS).map(([name, {label}]) => `
+		<button type="button" data-list="${name}" class="${name === state.list ? "active" : ""}" aria-pressed="${name === state.list}">${label} ${formatNumber(state.categories[name].length)}</button>`).join("");
+
+	const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+	const search = plain($("listSearch").value.trim());
+	const matches = (item) => plain(`${itemName(item)} ${item.key}`).includes(search);
+	const items = state.categories[state.list].filter(matches);
+	const elsewhere = state.list === "missing" ? state.categories.elsewhere.filter(matches) : [];
+	const draggable = isEditing() && state.list === "missing";
+	const row = (item) => `
+		<li>
+			<button type="button" data-kind="${item.kind}" data-key="${Tools.escape(item.key)}" ${draggable && !item.page ? "draggable=\"true\"" : ""}>
+				<span class="place-kind place-kind--${item.kind}" title="${item.kind === "node" ? "Lieu" : "Chemin"}"></span>
+				<span class="place-name">${Tools.escape(itemName(item))}</span>
+				<span class="place-id">${Tools.escape(item.key)}</span>
+			</button>
+		</li>`;
+	const empty = search ? "Aucun résultat pour cette recherche." : LISTS[state.list].empty;
+	$("placeList").innerHTML = (items.length ? items.map(row).join("") : `<li class="hint">${empty}</li>`)
+		+ (draggable && items.length ? "<li class=\"hint\">Glisse un élément sur la carte, ou choisis-le puis « Placer au centre ».</li>" : "")
+		+ (elsewhere.length ? `<li class="place-group">Déjà placés sur une autre carte</li>${elsewhere.map(row).join("")}` : "");
+	markSelectedRow();
+}
+
+function markSelectedRow() {
+	$("placeList").querySelectorAll("button").forEach((button) => {
+		const selected = state.selected?.kind === button.dataset.kind && state.selected.key === button.dataset.key;
+		button.setAttribute("aria-current", selected);
+		if (selected) {
+			const list = $("placeList");
+			const top = button.offsetTop - list.offsetTop;
+			if (top < list.scrollTop || top + button.offsetHeight > list.scrollTop + list.clientHeight) {
+				list.scrollTop = top - list.clientHeight / 2;
+			}
+		}
+	});
+}
+
+/* ---------- La sélection ---------- */
+
+/** Place un élément, ou le déplace s'il y est déjà. */
+export function place({kind, key}, position) {
+	pushUndo();
+	const page = currentPage();
+	const items = kind === "node" ? page.nodes ??= {} : page.edges ??= {};
+	const [startMap, endMap] = edgeEnds(key);
+	items[key] = {...(kind === "edge" ? {startMap, endMap} : {}), ...items[key], ...position};
+	state.selected = {kind, key};
+	refresh();
+}
+
+export function removeSelected() {
+	const {kind, key} = state.selected ?? {};
+	if (!isEditing() || !itemsOf(currentPage(), kind)?.[key]) {
 		return;
 	}
-	$("inspApply").addEventListener("click", () => {
-		const x = parseFloat($("inspX").value);
-		const y = parseFloat($("inspY").value);
-		const seasonsRaw = $("inspSeasons").value || "";
-		const seasons = seasonsRaw.split(",").map((s) => s.trim()).filter(Boolean);
-		pushUndo();
-		const target = type === "node" ? page.nodes : page.edges;
-		if (target[key]) {
-			target[key].x = x;
-			target[key].y = y;
+	pushUndo();
+	delete itemsOf(currentPage(), kind)[key];
+	state.selected = null;
+	refresh();
+}
+
+const positionFields = ({x, y, seasons = []}) => `
+	<div class="fields">
+		<div class="tool-field"><label for="inspX">Depuis la gauche (px)</label><input id="inspX" type="number" step="1" value="${Tools.escape(x)}"></div>
+		<div class="tool-field"><label for="inspY">Depuis le haut (px)</label><input id="inspY" type="number" step="1" value="${Tools.escape(y)}"></div>
+	</div>
+	<fieldset>
+		<legend>Visible seulement à (rien : toute l'année)</legend>
+		${Object.entries(SEASONS).map(([season, name]) => `<label class="tool-check"><input type="checkbox" value="${season}" ${seasons.includes(season) ? "checked" : ""}> ${name}</label>`).join("")}
+	</fieldset>`;
+
+const positionText = ({x, y, seasons = []}) => `
+	<dl class="facts">
+		<dt>Position</dt><dd>${formatNumber(x)} px de la gauche, ${formatNumber(y)} px du haut</dd>
+		${seasons.length ? `<dt>Visible à</dt><dd>${Tools.escape(seasons.map((season) => SEASONS[season] ?? season).join(", "))}</dd>` : ""}
+	</dl>`;
+
+function refreshInspector() {
+	const element = $("inspector");
+	const {selected} = state;
+	const data = selected && itemsOf(currentPage(), selected.kind)?.[selected.key];
+	if (!selected) {
+		element.innerHTML = `<p class="hint">${isEditing()
+			? "Choisis un repère pour régler sa position, ou fais-le glisser."
+			: "Choisis un lieu sur la carte ou dans la liste. Pour déplacer les repères, passe en mode Modifier."}</p>`;
+		return;
+	}
+
+	const isExtra = state.categories.extra.some((item) => item.kind === selected.kind && item.key === selected.key);
+	const other = state.categories.elsewhere.find((item) => item.kind === selected.kind && item.key === selected.key);
+	const isChanged = changedItems(state.currentTab).some((item) => item.kind === selected.kind && item.key === selected.key);
+	element.innerHTML = `
+		<h2>${Tools.escape(itemName(selected))}</h2>
+		<p class="badges">
+			<span class="tool-badge">${selected.kind === "node" ? "Lieu" : "Chemin"} ${Tools.escape(selected.key)}</span>
+			${isChanged ? "<span class=\"tool-badge tool-badge--gold\">Modifié</span>" : ""}
+			${isExtra ? "<span class=\"tool-badge tool-badge--red\">En trop</span>" : ""}
+			${data ? "" : `<span class="tool-badge">${other ? "Sur une autre carte" : "Pas encore placé"}</span>`}
+		</p>
+		${isExtra ? `<p class="hint">Le jeu n'a pas besoin de ce ${selected.kind === "node" ? "lieu" : "chemin"} sur cette carte. Tu peux le retirer.</p>` : ""}
+		${data ? (isEditing() ? positionFields(data) : positionText(data)) : ""}
+		<div class="actions">
+			${other ? "<button class=\"tool-button tool-button--secondary tool-button--small\" type=\"button\" data-action=\"open\">Ouvrir sa carte</button>" : ""}
+			${isEditing() ? `<button class="tool-button ${data || other ? "tool-button--secondary" : ""} tool-button--small" type="button" data-action="center">${data ? "Mettre au centre" : "Placer au centre"}</button>` : ""}
+			${isEditing() && data ? "<button class=\"tool-button tool-button--secondary tool-button--small\" type=\"button\" data-action=\"remove\">Retirer</button>" : ""}
+			<button class="tool-button tool-button--secondary tool-button--small" type="button" data-action="copy">Copier le numéro</button>
+		</div>`;
+}
+
+function wireInspector() {
+	$("inspector").addEventListener("click", ({target}) => {
+		const button = target.closest("[data-action]");
+		const {selected} = state;
+		switch (button?.dataset.action) {
+			case "open": {
+				const {page} = state.categories.elsewhere.find((item) => item.kind === selected.kind && item.key === selected.key);
+				selectPage(page);
+				select(selected, {show: true});
+				break;
+			}
+			case "center":
+				place(selected, positionAtCenter());
+				break;
+			case "remove":
+				removeSelected();
+				break;
+			case "copy":
+				Tools.copy(selected.key, button);
+				break;
 		}
-		else {
-			target[key] = type === "node"
-				? {x, y}
-				: {startMap: parseInt(key.split("_")[0], 10), endMap: parseInt(key.split("_")[1], 10), x, y};
-		}
-		if (seasons.length > 0) {
-			target[key].seasons = seasons;
-		}
-		else {
-			delete target[key].seasons;
-		}
-		render();
-		refreshSyncPanel();
 	});
-	$("inspDelete").addEventListener("click", () => {
-		pushUndo();
-		if (type === "node") {
-			delete page.nodes[key];
+	$("inspector").addEventListener("change", ({target}) => {
+		const {selected} = state;
+		const data = itemsOf(currentPage(), selected.kind)[selected.key];
+		if (target.type === "checkbox") {
+			const known = new Set(Object.keys(SEASONS));
+			const seasons = [
+				...(data.seasons ?? []).filter((season) => !known.has(season)),
+				...[...$("inspector").querySelectorAll("fieldset :checked")].map((input) => input.value)
+			];
+			pushUndo();
+			if (seasons.length) {
+				data.seasons = seasons;
+			}
+			else {
+				delete data.seasons;
+			}
+			refresh();
+			return;
 		}
-		else {
-			delete page.edges[key];
-		}
-		state.selected = null;
-		refreshInspector();
-		refreshSyncPanel();
-		render();
+		// Un champ vidé reprend sa valeur.
+		const read = (id, previous) => ($(id).value === "" ? previous : Math.round($(id).valueAsNumber));
+		place(selected, {x: read("inspX", data.x), y: read("inspY", data.y)});
 	});
-	$("inspCenter").addEventListener("click", () => {
-		const c = getCanvas();
-		const langFactor = getScalingFactor(page, state.lang);
-		const center = canvasToCoord(c.width / 2, c.height / 2);
-		pushUndo();
-		const target = type === "node" ? page.nodes : page.edges;
-		const x = Math.round(center.x / langFactor);
-		const y = Math.round(center.y / langFactor);
-		if (target[key]) {
-			target[key].x = x;
-			target[key].y = y;
+}
+
+/* ---------- La carte ---------- */
+
+function refreshPageInfo() {
+	const page = currentPage();
+	const {filename, width, height} = page.backgrounds?.[state.lang] ?? {};
+	const facts = {
+		"Fichier": `${state.currentTab}.json`,
+		"Groupes de lieux": (page.includeAttributes ?? []).join(", ") || "tous",
+		...(page.idRange ? {"Numéros": `de ${page.idRange.min} à ${page.idRange.max}`} : {}),
+		"Fond": filename ? `${filename}, ${formatNumber(width)} × ${formatNumber(height)} px` : "aucun",
+		"Repère": page.marker?.image ?? "aucun"
+	};
+	$("pageInfo").innerHTML = Object.entries(facts).map(([name, value]) => `<dt>${name}</dt><dd>${Tools.escape(value)}</dd>`).join("");
+	$("backgroundField").hidden = !isEditing();
+	$("backgroundLabel").textContent = `Changer le fond ${state.lang === "fr" ? "français" : "anglais"} (JPEG)`;
+}
+
+export function wirePanels() {
+	$("listTabs").addEventListener("click", ({target}) => {
+		const button = target.closest("[data-list]");
+		if (button) {
+			state.list = button.dataset.list;
+			refreshLists();
+			$("listTabs").querySelector(".active").focus();
 		}
-		else {
-			target[key] = type === "node"
-				? {x, y}
-				: {startMap: parseInt(key.split("_")[0], 10), endMap: parseInt(key.split("_")[1], 10), x, y};
-		}
-		render();
-		refreshSyncPanel();
-		refreshInspector();
 	});
+	$("listSearch").addEventListener("input", refreshLists);
+	$("placeList").addEventListener("click", ({target}) => {
+		const button = target.closest("button");
+		if (button) {
+			select(button.dataset, {show: true});
+		}
+	});
+	$("placeList").addEventListener("dragstart", (event) => {
+		const {kind, key} = event.target.dataset;
+		event.dataTransfer.setData("application/x-crownicles-place", JSON.stringify({kind, key}));
+		event.dataTransfer.effectAllowed = "copy";
+	});
+	wireInspector();
 }

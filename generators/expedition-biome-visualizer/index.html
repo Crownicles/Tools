@@ -4,130 +4,81 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Biomes d'expédition · Crownicles</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
     <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="styles.css?v=3">
+    <script src="../../assets/js/game-data.js?v=4"></script>
+    <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-<header class="topbar tool-head tool-head--app">
-    <span class="tool-head__icon" aria-hidden="true">🧭</span>
-    <div class="tool-head__text">
-        <h1>Biomes d'expédition</h1>
-        <p>La couverture des biomes par zone, les butins manquants et les redirections des événements.</p>
+<main class="tool-page">
+    <header class="tool-head">
+        <span class="tool-head__icon" aria-hidden="true">🧭</span>
+        <div class="tool-head__text">
+            <h1>Biomes d'expédition</h1>
+            <p>Les biomes de chaque lieu du jeu : où partent les expéditions, quels matériaux on y trouve, et les événements qui envoient le joueur ailleurs.</p>
+        </div>
+    </header>
+
+    <div class="tool-panel">
+        <div class="tool-field">
+            <label for="branch">Branche du jeu</label>
+            <select id="branch"></select>
+        </div>
+        <div class="tool-field">
+            <label for="zone">Zone</label>
+            <select id="zone" disabled></select>
+        </div>
+        <p id="zoneNote" class="zone-note"></p>
     </div>
-    <form id="loadForm" class="source-controls">
-        <label>Référence Crownicles
-            <input id="branchInput" name="branch" value="develop" autocomplete="off" spellcheck="false">
-        </label>
-        <label>Référence Tools
-            <input id="toolsBranchInput" name="toolsBranch" value="master" autocomplete="off" spellcheck="false">
-        </label>
-        <button id="loadButton" class="tool-button" type="submit">Charger</button>
-    </form>
-</header>
 
-<div id="status" class="status" role="status">Prêt à charger les données.</div>
-<nav id="zoneTabs" class="zone-tabs" aria-label="Zones géographiques"></nav>
+    <p id="message" class="tool-message" hidden></p>
 
-<main>
-    <section class="summary-band" aria-labelledby="zoneTitle">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">Zone analysée</p>
-                <h2 id="zoneTitle">Zone</h2>
-            </div>
-            <p id="zoneScope" class="section-copy"></p>
-        </div>
-        <div id="summaryStats" class="summary-stats" aria-live="polite"></div>
-    </section>
-
-    <section class="workspace" aria-labelledby="mapTitle">
-        <div class="map-column">
-            <div id="pageTabs" class="page-tabs" aria-label="Sous-cartes"></div>
-            <div class="section-heading compact">
-                <div>
-                    <p class="eyebrow">Répartition géographique</p>
-                    <h2 id="mapTitle">Carte des biomes</h2>
+    <div id="content" hidden>
+        <div class="explorer">
+            <section id="mapCard" class="tool-card map-card" aria-labelledby="mapTitle">
+                <div class="map-head">
+                    <h2 id="mapTitle">Carte</h2>
+                    <div id="pages" class="pages" role="group" aria-label="Partie de l'île"></div>
+                    <label class="tool-check"><input id="showNames" type="checkbox"> Noms des lieux</label>
                 </div>
-                <div class="map-actions">
-                    <label class="check-control"><input id="showLabels" type="checkbox"> Noms</label>
-                    <label class="check-control"><input id="showDirections" type="checkbox" checked> Redirections</label>
-                    <select id="eventFilter" aria-label="Filtrer les redirections par événement"><option value="all">Tous les events</option></select>
+                <div id="mapFrame" class="map-frame">
+                    <div id="map" class="map">
+                        <img id="mapImage" alt="">
+                        <p id="mapMissing" class="map-missing" hidden>Le fond de cette carte est introuvable.</p>
+                        <svg id="arrows" class="arrows" aria-hidden="true"></svg>
+                        <div id="markers"></div>
+                    </div>
                 </div>
-            </div>
-            <div id="mapShell" class="map-shell">
-                <img id="mapImage" alt="Carte du continent principal de Crownicles">
-                <div id="mapOverlay" class="map-overlay"></div>
-                <div id="mapEmpty" class="map-empty" hidden>Le fond de carte n'a pas pu être chargé.</div>
-            </div>
-            <div id="mapLegend" class="legend" aria-label="Légende des biomes"></div>
-            <p id="missingCoords" class="subtle-line"></p>
+                <div id="unplaced" class="unplaced" hidden></div>
+            </section>
+
+            <aside class="tool-card side" aria-label="Détails">
+                <div id="views" class="tool-tabs" role="group" aria-label="Ce que montre la carte">
+                    <button type="button" data-view="biomes">Biomes</button>
+                    <button type="button" data-view="events">Redirections</button>
+                </div>
+                <div id="panel" tabindex="-1"></div>
+            </aside>
         </div>
 
-        <aside id="selectionPanel" class="selection-panel" aria-live="polite">
-            <p class="eyebrow">Inspecteur</p>
-            <h2>Sélectionne un lieu</h2>
-            <p class="muted">Clique sur un marqueur pour voir les biomes déclarés et leurs tables de loot.</p>
-        </aside>
-    </section>
-
-    <section class="analysis-band" aria-labelledby="distributionTitle">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">Balance</p>
-                <h2 id="distributionTitle">Homogénéité de la zone</h2>
-            </div>
-            <p class="section-copy">Compare le nombre de lieux qui couvrent chaque biome. Un lieu avec plusieurs biomes compte dans chacun d'eux.</p>
-        </div>
-        <div id="biomeDistribution" class="biome-distribution"></div>
-    </section>
-
-    <section class="diagnostics-band" aria-labelledby="diagnosticsTitle">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">Points d'attention</p>
-                <h2 id="diagnosticsTitle">Oublis et incohérences</h2>
-            </div>
-        </div>
-        <div id="diagnostics" class="diagnostics-grid"></div>
-    </section>
-
-    <section class="table-band" aria-labelledby="locationsTitle">
-        <div class="section-heading table-heading">
-            <div>
-                <p class="eyebrow">Détail</p>
-                <h2 id="locationsTitle">Lieux et impacts</h2>
-            </div>
-            <div class="table-filters">
-                <input id="searchInput" type="search" placeholder="Rechercher un lieu ou un type…">
-                <label class="check-control"><input id="issuesOnly" type="checkbox"> Problèmes uniquement</label>
-            </div>
-        </div>
-        <div class="table-wrap">
+        <h2 class="tool-title">Lieux</h2>
+        <input id="search" class="tool-search" type="search" placeholder="Chercher un lieu, un biome…" aria-label="Chercher un lieu, un type, un biome ou une expédition">
+        <label id="issuesField" class="tool-check" hidden><input id="issuesOnly" type="checkbox"> Seulement les lieux à corriger</label>
+        <div id="tableFrame" class="tool-table tool-table--tall">
             <table>
                 <thead>
-                <tr>
-                    <th>Lieu</th>
-                    <th>Map type</th>
-                    <th>Biomes déclarés</th>
-                    <th>Loot par biome</th>
-                    <th>Sous-carte</th>
-                </tr>
+                    <tr><th scope="col">Lieu</th><th scope="col">Type</th><th scope="col">Biomes</th><th scope="col">Expéditions proposées</th></tr>
                 </thead>
-                <tbody id="locationsBody"></tbody>
+                <tbody id="places"></tbody>
             </table>
         </div>
-    </section>
+        <p id="noPlace" class="tool-empty" hidden>Aucun lieu ne correspond.</p>
 
+        <h2 class="tool-title">Vérifications</h2>
+        <p class="checks-intro">Sur toutes les zones du jeu, pas seulement celle qui est affichée.</p>
+        <div id="checks" class="checks"></div>
+    </div>
 </main>
-
-<template id="statTemplate">
-    <article class="summary-stat"><span class="stat-value"></span><span class="stat-label"></span></article>
-</template>
-
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

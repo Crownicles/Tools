@@ -9,1130 +9,586 @@
     <script src="../assets/js/tools.js?v=4"></script>
     <style>
 @layer page {
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: var(--paper);
-            border-radius: var(--radius);
-            box-shadow: var(--card-shadow);
-            overflow: hidden;
-        }
-
-        .header {
-            background: var(--paper);
-            color: var(--ink);
-            padding: 30px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: none;
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .controls {
-            padding: 30px;
-            background: var(--wash);
-            border-bottom: 1px solid var(--line);
-        }
-
-        .control-row {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .control-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        label {
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        select,
-        input,
-        button {
-            padding: 10px 15px;
-            border: 2px solid var(--line);
-            border-radius: var(--pill);
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }
-
-        select:focus,
-        input:focus {
-            outline: none;
-            border-color: var(--ink);
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
-        }
-
-        button {
-            background: var(--ink);
-            color: var(--paper);
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--card-shadow);
-        }
-
-        button:disabled {
-            background: var(--muted);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-
-
-
-        .loading {
-            text-align: center;
-            padding: 40px;
-            display: none;
-        }
-
-        .loader {
-            width: 50px;
-            height: 50px;
-            border: 4px solid var(--line);
-            border-top: 4px solid var(--ink);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .stats {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            padding: 20px;
-            background: var(--wash);
+        .tool-head {
             flex-wrap: wrap;
         }
 
-        .stat-item {
-            text-align: center;
-            padding: 15px 20px;
-            background: var(--paper);
-            border-radius: 10px;
-            box-shadow: var(--card-shadow);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
+        .tool-head__text {
+            flex: 1 1 260px;
         }
 
-        .stat-item:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--card-shadow);
-            border-color: #B95E4B;
-        }
-
-        .stat-item.active {
-            border-color: var(--ink);
-            background: var(--ink);
-            color: var(--paper);
-        }
-
-        .stat-item.active .stat-number {
-            color: var(--paper);
-        }
-
-        .stat-item.active .stat-label {
-            color: var(--paper);
-        }
-
-        .table-container {
-            padding: 30px;
-            overflow-x: auto;
-        }
-
-
-        th {
+        /* La recherche reste sous la barre du haut quand la liste défile. */
+        .lookup {
+            position: sticky;
+            top: var(--bar);
+            z-index: 2;
+            display: flow-root;
+            margin: 0 -4px;
+            padding: 8px 4px 0;
             background: var(--wash);
+        }
+
+        .count {
             color: var(--muted);
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            user-select: none;
-            position: relative;
-        }
-
-        th:hover {
-            background: var(--wash);
-        }
-
-        th.sortable::after {
-            content: " ↕️";
-            font-size: 0.8em;
-            opacity: 0.7;
-        }
-
-        th.sorted-asc::after {
-            content: " ▲";
-            font-size: 0.8em;
-            color: var(--paper);
-        }
-
-        th.sorted-desc::after {
-            content: " ▼";
-            font-size: 0.8em;
-            color: var(--paper);
-        }
-
-        td {
-            padding: 12px 15px;
-            border-bottom: 1px solid var(--line);
-        }
-
-
-        tr:hover {
-            background: var(--wash);
-            transition: background 0.3s ease;
-        }
-
-        .emoji {
-            font-size: 1.5em;
-            text-align: center;
-        }
-
-        .type-item {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: var(--radius);
-            font-size: 0.85em;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .type-item {
-            background: var(--wash);
-            color: var(--ink);
-        }
-
-        .type-weapons {
-            background: var(--wash);
-            color: var(--red);
-        }
-
-        .type-armors {
-            background: var(--wash);
-            color: var(--green);
-        }
-
-        .type-objects {
-            background: color-mix(in srgb, var(--gold) 15%, var(--paper));
-            color: color-mix(in srgb, #EF6C00 72%, var(--ink));
-        }
-
-        .type-potions {
-            background: var(--wash);
-            color: color-mix(in srgb, #7B1FA2 72%, var(--ink));
-        }
-
-        .type-pets {
-            background: var(--wash);
-            color: color-mix(in srgb, #0277BD 72%, var(--ink));
-        }
-
-        .type-places {
-            background: var(--wash);
-            color: color-mix(in srgb, #AD1457 72%, var(--ink));
-        }
-
-        .type-mission {
-            background: var(--wash);
-            color: var(--green);
-        }
-
-        .type-material {
-            background: var(--wash);
-            color: color-mix(in srgb, #4E342E 72%, var(--ink));
-        }
-
-
-        .error {
-            background: color-mix(in srgb, var(--red) 15%, var(--paper));
-            color: var(--red);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px;
-            border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
-        }
-
-        .status-message {
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px;
+            font-size: 12.5px;
+            font-variant-numeric: tabular-nums;
             font-weight: 500;
         }
 
-        .status-info {
-            background: color-mix(in srgb, #2DB8D2 15%, var(--paper));
-            color: color-mix(in srgb, #0C5460 72%, var(--ink));
-            border: 1px solid color-mix(in srgb, #BEE5EB 60%, var(--line));
+        .active > .count {
+            color: inherit;
+            opacity: 0.7;
         }
 
-        .api-status {
-            position: fixed;
-            top: calc(var(--bar) + 20px);
-            right: 20px;
-            background: color-mix(in srgb, var(--paper) 95%, transparent);
-            border-radius: 8px;
-            padding: 10px 15px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--line);
-            font-size: 12px;
-            z-index: 1000;
-            display: none;
-        }
-
-        .api-status.visible {
-            display: block;
-        }
-
-        .api-status-good {
-            border-left: 4px solid var(--green);
-        }
-
-        .api-status-warning {
-            border-left: 4px solid var(--gold);
-        }
-
-        .api-status-danger {
-            border-left: 4px solid var(--red);
-        }
-
-        .api-limit-text {
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .api-reset-text {
+        .status {
+            margin: 0 0 12px;
             color: var(--muted);
-            font-size: 11px;
+            font-size: 14px;
         }
 
-        @media (max-width: 768px) {
-            .control-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .stats {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .header h1 {
-                font-size: 2em;
-            }
-
+        .status strong {
+            color: var(--ink);
+            font-weight: 600;
         }
 
-.table-container { overflow-x: auto; border-radius: var(--radius); }
-        table { width: 100%; background: var(--paper); border-radius: var(--radius); overflow: hidden; }
-        th { padding: 12px 16px; font-size: 12.5px; letter-spacing: 0.04em; }
-        td { padding: 10px 16px; }
-        th.sortable::after { content: " ↕"; }
-        th.sorted-asc::after, th.sorted-desc::after { color: var(--ink); }
+        /* Des colonnes fixes : elles ne bougent pas pendant la frappe. */
+        table {
+            table-layout: fixed;
+        }
 
-.table-container { padding: 0; }
-        .stats { justify-content: flex-start; gap: 8px; margin: 0 0 20px; padding: 0; background: none; }
-        .stat-item { display: flex; gap: 7px; align-items: baseline; padding: 8px 15px; border: 1px solid var(--line); border-radius: var(--pill); box-shadow: none; font-size: 14px; }
-        .stat-item:hover { transform: none; box-shadow: none; border-color: var(--muted); }
-        .stat-number { font-weight: 700; font-size: 14px; }
-        .stat-label { font-size: 14px; }
-        @media (max-width: 768px) { .stats { flex-direction: row; } }
+        th.type {
+            width: 130px;
+        }
+
+        th.id {
+            width: 270px;
+        }
+
+        .emoji {
+            width: 28px;
+            font-size: 20px;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .name {
+            font-size: 15px;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        /* Les événements n'ont pas de nom : c'est le début de leur texte. */
+        .name--story {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* Sur téléphone, le type passe sous le nom. */
+        .name small {
+            display: none;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 400;
+        }
+
+        .copy {
+            min-width: 84px;
+            min-height: 36px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--wash);
+            color: var(--ink);
+            font: 600 14px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            overflow-wrap: anywhere;
+        }
+
+        .copy:hover {
+            border-color: var(--ink);
+        }
+
+        #more,
+        #retry {
+            margin: 0 auto;
+        }
+
+        .actions {
+            display: flex;
+        }
+
+        @media (max-width: 600px) {
+            .tool-table .type {
+                display: none;
+            }
+
+            th.id {
+                width: 132px;
+            }
+
+            .tool-table td:last-child {
+                padding-left: 0;
+            }
+
+            .tool-table th.id {
+                padding-left: 0;
+            }
+
+            .name small {
+                display: block;
+                margin-top: 2px;
+            }
+
+            .copy {
+                max-width: 100%;
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .emoji {
+                padding-right: 0 !important;
+            }
+        }
 }
-</style>
+    </style>
 </head>
 
 <body>
-    <div class="container tool-page">
+    <main class="tool-page tool-page--narrow">
         <header class="tool-head">
             <span class="tool-head__icon" aria-hidden="true">🔍</span>
             <div class="tool-head__text">
                 <h1>Ckwalidé</h1>
-                <p>Les identifiants des objets, familiers, lieux, missions et classes de Crownicles.</p>
+                <p>Objets, familiers, lieux, missions… Trouve un identifiant, copie-le d'un clic.</p>
+            </div>
+            <div class="tool-field">
+                <label for="branch">Branche du jeu</label>
+                <select id="branch"></select>
             </div>
         </header>
 
-        <div class="controls tool-panel">
-            <div class="control-row">
-                <div class="control-group tool-field">
-                    <label for="branch-select">Branche</label>
-                    <select id="branch-select">
-                        <option value="master">master</option>
-                        <option value="development">development</option>
-                    </select>
-                </div>
-                <button id="load-btn" class="tool-button">Charger les données</button>
-            </div>
+        <div class="lookup">
+            <input type="search" id="search" class="tool-search" placeholder="Nom, identifiant ou type"
+                aria-label="Chercher un nom, un identifiant ou un type" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
 
-        <div class="search-container">
-            <input type="text" id="search" class="search-box tool-search" placeholder="Recherchez un nom, ID ou type..." disabled>
-        </div>
+        <div class="tool-tabs" id="types" role="group" aria-label="Type" hidden></div>
 
-        <div class="loading" id="loading">
-            <div class="loader"></div>
-            <p id="loading-status">Chargement des données...</p>
-        </div>
+        <div class="tool-message" id="message" hidden></div>
+        <p class="status" id="status" role="status" hidden></p>
 
-        <div class="stats" id="stats" style="display: none;">
-            <div class="stat-item">
-                <div class="stat-number" id="items-count">0</div>
-                <div class="stat-label">Items</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="pets-count">0</div>
-                <div class="stat-label">Familiers</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="places-count">0</div>
-                <div class="stat-label">Lieux</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="small-events-count">0</div>
-                <div class="stat-label">Petits Événements</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="missions-count">0</div>
-                <div class="stat-label">Missions</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="classes-count">0</div>
-                <div class="stat-label">Classes</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="materials-count">0</div>
-                <div class="stat-label">Matériaux</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="total-count">0</div>
-                <div class="stat-label">Total</div>
-            </div>
-        </div>
-
-        <div class="table-container">
-            <table id="results-table" style="display: none;">
+        <div class="tool-table" id="results" hidden>
+            <table>
                 <thead>
                     <tr>
-                        <th>Emoji</th>
-                        <th>Nom</th>
-                        <th>Type</th>
-                        <th>ID</th>
+                        <th class="emoji"></th>
+                        <th data-sort="name"><button type="button">Nom</button></th>
+                        <th class="type" data-sort="type"><button type="button">Type</button></th>
+                        <th class="id" data-sort="id"><button type="button">Identifiant</button></th>
                     </tr>
                 </thead>
-                <tbody id="results-body">
-                </tbody>
+                <tbody id="rows"></tbody>
             </table>
-
-            <div class="no-data tool-empty" id="no-data">
-                Cliquez sur "Charger les données" pour commencer
-            </div>
         </div>
 
-        <div class="api-status" id="api-status">
-            <div class="api-limit-text" id="api-limit-text"></div>
-            <div class="api-reset-text" id="api-reset-text"></div>
-        </div>
-    </div>
+        <div class="tool-empty" id="empty" hidden></div>
 
-    <script src="../assets/js/github-branches.js?v=4"></script>
+        <div class="actions">
+            <button class="tool-button tool-button--secondary" id="more" type="button" hidden></button>
+            <button class="tool-button" id="retry" type="button" hidden>Réessayer</button>
+        </div>
+    </main>
+
+    <script src="../assets/js/game-data.js?v=4"></script>
     <script>
-        class CkwalideApp {
-            constructor() {
-                this.allData = [];
-                this.currentBranch = 'master';
-                this.isLoading = false;
-                this.cachePrefix = 'ckwalide_cache_';
-                this.cacheExpiry = 30 * 60 * 1000; // 30 minutes
-                this.currentSort = { column: null, direction: 'asc' };
-                this.currentDisplayData = [];
-                this.currentFilter = null; // 'item', 'pet', 'place', 'smallEvent', 'material' ou null pour tout
+        "use strict";
 
-                this.elements = {
-                    branchSelect: document.getElementById('branch-select'),
-                    loadBtn: document.getElementById('load-btn'),
-                    searchInput: document.getElementById('search'),
-                    loading: document.getElementById('loading'),
-                    loadingStatus: document.getElementById('loading-status'),
-                    stats: document.getElementById('stats'),
-                    table: document.getElementById('results-table'),
-                    tableBody: document.getElementById('results-body'),
-                    noData: document.getElementById('no-data'),
-                    itemsCount: document.getElementById('items-count'),
-                    petsCount: document.getElementById('pets-count'),
-                    placesCount: document.getElementById('places-count'),
-                    smallEventsCount: document.getElementById('small-events-count'),
-                    missionsCount: document.getElementById('missions-count'),
-                    classesCount: document.getElementById('classes-count'),
-                    materialsCount: document.getElementById('materials-count'),
-                    totalCount: document.getElementById('total-count'),
-                    apiStatus: document.getElementById('api-status'),
-                    apiLimitText: document.getElementById('api-limit-text'),
-                    apiResetText: document.getElementById('api-reset-text')
-                };
+        const $ = id => document.getElementById(id);
+        const FIRST_ROWS = 200;
+        const EXCERPT = 130;
+        const collator = new Intl.Collator("fr", { numeric: true });
+        const number = value => value.toLocaleString("fr-FR");
 
-                this.initializeEventListeners();
-                this.loadBranches();
-                this.checkCache();
-            }
+        /*
+         * Ce qui se cherche, dans l'ordre des onglets.
+         * folder : le dossier de Core/resources, un fichier par identifiant. Sinon, ids donne la liste.
+         * name : { name, emoji, text, other }, où text est un texte long et other des mots qui servent à chercher.
+         */
+        const TYPES = [
+            { key: "weapon", label: "Arme", plural: "Armes", folder: "weapons", name: item("weapons", "⚔️") },
+            { key: "armor", label: "Armure", plural: "Armures", folder: "armors", name: item("armors", "🛡️") },
+            { key: "potion", label: "Potion", plural: "Potions", folder: "potions", name: item("potions", "⚗️") },
+            { key: "object", label: "Objet", plural: "Objets", folder: "objects", name: item("objects", "🧸") },
+            { key: "pet", label: "Familier", plural: "Familiers", folder: "pets", name: pet },
+            { key: "place", label: "Lieu", plural: "Lieux", folder: "mapLocations", name: place },
+            { key: "event", label: "Événement", plural: "Événements", folder: "events", name: (id, game) => ({ emoji: "📖", text: game.events[id]?.text }) },
+            { key: "smallEvent", label: "Petit événement", plural: "Petits événements", folder: "smallEvents", name: smallEvent },
+            { key: "mission", label: "Mission", plural: "Missions", folder: "missions", name: mission },
+            { key: "class", label: "Classe", plural: "Classes", folder: "classes", name: item("classes", "🎓") },
+            { key: "material", label: "Matériau", plural: "Matériaux", folder: "materials", name: item("materials", "🧱") },
+            { key: "plant", label: "Plante", plural: "Plantes", ids: game => Object.keys(game.models.plants ?? {}), name: item("plants", "🌱") },
+            { key: "recipe", label: "Recette", plural: "Recettes", folder: "cooking/recipes", name: recipe },
+            { key: "monster", label: "Monstre", plural: "Monstres", folder: "monsters", name: (id, game) => ({ name: game.models.monsters?.[id]?.name, emoji: game.icons.monsters?.[id] ?? "👹" }) },
+            { key: "attack", label: "Attaque", plural: "Attaques et états", folder: "fightActions", name: attack },
+            { key: "effect", label: "Altération", plural: "Altérations", ids: game => Object.keys(game.models.alterations?.names ?? {}), name: (id, game) => ({ name: game.models.alterations.names[id], emoji: game.icons.effects?.[id] ?? "💫" }) }
+        ];
 
-            async loadBranches() {
-                try {
-                    this.populateBranchSelect(await fetchAllBranches());
-                } catch (error) {
-                    console.warn('Impossible de charger les branches:', error);
+        /* ---------- Le nom de chaque chose, lu dans les textes du jeu ---------- */
+
+        function item(section, emoji) {
+            return (id, game) => ({ name: game.models[section]?.[id], emoji: game.icons[section]?.[id] ?? emoji });
+        }
+
+        function pet(id, game) {
+            const male = game.models.pets?.[`${id}_male`];
+            const female = game.models.pets?.[`${id}_female`];
+            return { name: female && female !== male ? `${male} / ${female}` : male, emoji: game.icons.pets?.[id]?.emoteMale ?? "🐾" };
+        }
+
+        function place(id, game) {
+            return { name: game.models.map_locations?.[id]?.name, emoji: game.icons.mapTypes?.[game.placeTypes[id]] ?? "📍" };
+        }
+
+        function smallEvent(id, game) {
+            const texts = [];
+            (function collect(value) {
+                if (typeof value === "string") {
+                    texts.push(value);
+                }
+                else if (value) {
+                    Object.values(value).forEach(collect);
+                }
+            })(game.smallEvents[id]);
+            // Les premiers textes sont parfois de simples morceaux, comme « {{pseudo}} (Non classé) ».
+            const story = texts.find(text => text.length >= 40 && !/^\W*\{\{/.test(text)) ?? texts.find(text => text.length >= 40);
+            return { text: story, other: id === "findMaterialOnIsland" ? "matériau" : "", emoji: game.icons.smallEvents?.[id] ?? "📝" };
+        }
+
+        function mission(id, game) {
+            const names = game.models.missions ?? {};
+            // Le texte de cette mission vient tout entier de ses lieux (MissionUtils.ts).
+            const name = id === "fromPlaceToPlace"
+                ? game.models.missionVariants?.fromPlaceToPlace_order
+                : names[id] ?? names[`${id}_other`] ?? names[`${id}_one`];
+            return { name, emoji: "🎯" };
+        }
+
+        function recipe(id, game) {
+            const type = Object.keys(game.icons.cookingRecipeTypes ?? {}).find(key => id.toUpperCase().startsWith(key));
+            return { name: game.models.cooking?.recipes?.[id], emoji: game.icons.cookingRecipeTypes?.[type] ?? "🧱" };
+        }
+
+        function attack(id, game) {
+            const texts = game.models.fight_actions?.[id] ?? {};
+            const name = texts.name_one ?? texts.name;
+            return { name, text: name ? undefined : texts.success ?? texts.generalEffect ?? texts.customMessage, emoji: game.icons.fightActions?.[id] ?? "💥" };
+        }
+
+        /** Les icônes de CrowniclesIcons.ts, sans exécuter le fichier : une clé et sa valeur par ligne. */
+        function readIcons(source) {
+            const icons = {};
+            const path = [icons];
+            for (const line of source.slice(source.indexOf("} = {")).split("\n").slice(1)) {
+                const [, key, value] = line.match(/^\s*"?(\w+)"?: (\{|"[^"]*"),?$/) ?? [];
+                if (value === "{") {
+                    path.push(path.at(-1)[key] = {});
+                }
+                else if (value) {
+                    path.at(-1)[key] = value.slice(1, -1);
+                }
+                else if (/^\s*\},?;?$/.test(line)) {
+                    path.pop();
+                }
+                if (!path.length) {
+                    break;
                 }
             }
+            return icons;
+        }
 
-            populateBranchSelect(branches) {
-                const select = this.elements.branchSelect;
-                const currentValue = select.value;
-                select.innerHTML = '';
-                branches.forEach(branch => {
-                    const option = document.createElement('option');
-                    option.value = branch.name;
-                    option.textContent = branch.name;
-                    select.appendChild(option);
-                });
-                if (branches.find(b => b.name === currentValue)) {
-                    select.value = currentValue;
-                } else if (branches.find(b => b.name === 'master')) {
-                    select.value = 'master';
-                } else if (branches.find(b => b.name === 'main')) {
-                    select.value = 'main';
-                } else if (branches.length > 0) {
-                    select.value = branches[0].name;
-                }
-                this.currentBranch = select.value;
+        const follow = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
+
+        /** Un texte du jeu, avec ses icônes et sans ses balises : un nombre devient X, une autre variable « … ». */
+        function readable(text, game) {
+            const plain = String(text)
+                .replace(/\$t\(models:([\w.]+)\)/g, (_, path) => follow(game.models, path) ?? "…")
+                .replace(/\{emote:([\w.]+)\}/g, (_, path) => follow(game.icons, path) ?? "")
+                .replace(/\{command:(\w+)\}/g, (_, command) => `/${game.commands[command]?.name ?? command}`)
+                .replace(/\{\{(count|time)[^}]*\}\}/g, "X")
+                .replace(/\{\{[^}]*\}\}/g, "…")
+                .replace(/\*\*|__/g, "")
+                .replace(/\s+/g, " ")
+                .replace(/ (?=[!?:;»])/g, "\u00a0")
+                .trim();
+            return plain.charAt(0).toUpperCase() + plain.slice(1);
+        }
+
+        /* ---------- La recherche ---------- */
+
+        /** Sans accents ni majuscules : « epee » trouve « Épée ». */
+        const fold = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
+
+        /** Plus c'est petit, plus l'entrée correspond ; -1 si elle ne correspond pas. */
+        function rank(entry, query, words) {
+            if (entry.foldedId === query || entry.foldedName === query) {
+                return 0;
             }
-
-            initializeEventListeners() {
-                this.elements.loadBtn.addEventListener('click', () => this.loadData());
-                this.elements.searchInput.addEventListener('input', (e) => this.search(e.target.value));
-                this.initializeSortListeners();
-                this.initializeStatListeners();
+            if (entry.foldedName.startsWith(query)) {
+                return 1;
             }
-
-            initializeStatListeners() {
-                const statItems = this.elements.stats.querySelectorAll('.stat-item');
-                statItems[0].addEventListener('click', () => this.filterByCategory('item'));
-                statItems[1].addEventListener('click', () => this.filterByCategory('pet'));
-                statItems[2].addEventListener('click', () => this.filterByCategory('place'));
-                statItems[3].addEventListener('click', () => this.filterByCategory('smallEvent'));
-                statItems[4].addEventListener('click', () => this.filterByCategory('mission'));
-                statItems[5].addEventListener('click', () => this.filterByCategory('class'));
-                statItems[6].addEventListener('click', () => this.filterByCategory('material'));
-                statItems[7].addEventListener('click', () => this.filterByCategory(null));
+            if (entry.foldedId.startsWith(query)) {
+                return 2;
             }
-
-            filterByCategory(category) {
-                this.currentFilter = category;
-                this.updateStatIndicators(category);
-                this.applyCurrentFilters();
+            if (/[\s'/-]/.test(entry.foldedName[entry.foldedName.indexOf(query) - 1] ?? "")) {
+                return 3;
             }
-
-            updateStatIndicators(activeCategory) {
-                const statItems = this.elements.stats.querySelectorAll('.stat-item');
-                statItems.forEach((item) => item.classList.remove('active'));
-                if (activeCategory === 'item') statItems[0].classList.add('active');
-                else if (activeCategory === 'pet') statItems[1].classList.add('active');
-                else if (activeCategory === 'place') statItems[2].classList.add('active');
-                else if (activeCategory === 'smallEvent') statItems[3].classList.add('active');
-                else if (activeCategory === 'mission') statItems[4].classList.add('active');
-                else if (activeCategory === 'class') statItems[5].classList.add('active');
-                else if (activeCategory === 'material') statItems[6].classList.add('active');
-                else if (activeCategory === null) statItems[7].classList.add('active');
+            if (entry.foldedName.includes(query) || entry.foldedId.includes(query)) {
+                return 4;
             }
-
-            applyCurrentFilters() {
-                let filteredData = [...this.allData];
-                if (this.currentFilter) {
-                    filteredData = filteredData.filter(item => item.category === this.currentFilter);
-                }
-                const searchTerm = this.elements.searchInput.value.trim().toLowerCase();
-                if (searchTerm) {
-                    filteredData = filteredData.filter(item =>
-                        item.name.toLowerCase().includes(searchTerm) ||
-                        item.id.toString().includes(searchTerm) ||
-                        item.type.toLowerCase().includes(searchTerm)
-                    );
-                }
-                this.displayResults(filteredData);
+            const about = `${entry.foldedName} ${entry.foldedId} ${entry.foldedType}`;
+            if (words.every(word => about.includes(word))) {
+                return 5;
             }
+            return words.every(word => about.includes(word) || entry.foldedText.includes(word)) ? 6 : -1;
+        }
 
-            initializeSortListeners() {
-                const headers = this.elements.table.querySelectorAll('th');
-                headers.forEach((header, index) => {
-                    header.classList.add('sortable');
-                    header.addEventListener('click', () => this.sortByColumn(index));
-                });
+        /** Le début d'un long texte, ou le passage qui contient le mot cherché. */
+        function excerpt(entry, words) {
+            const found = Math.max(-1, ...words.map(word => entry.foldedText.indexOf(word)));
+            const wanted = found > EXCERPT - 20 ? found - 50 : 0;
+            const start = wanted && entry.text.indexOf(" ", wanted) + 1;
+            let part = entry.text.slice(start, start + EXCERPT);
+            if (start + EXCERPT < entry.text.length) {
+                part = `${part.slice(0, part.lastIndexOf(" ")).replace(/[\s,;:.…]+$/, "")}…`;
             }
+            return start ? `…${part}` : part;
+        }
 
-            sortByColumn(columnIndex) {
-                const columns = ['emoji', 'name', 'type', 'id'];
-                const column = columns[columnIndex];
-                if (this.currentSort.column === column) {
-                    this.currentSort.direction = this.currentSort.direction === 'asc' ? 'desc' : 'asc';
-                } else {
-                    this.currentSort.column = column;
-                    this.currentSort.direction = 'asc';
-                }
-                this.applySorting();
-                this.updateSortIndicators(columnIndex);
+        /* ---------- L'affichage ---------- */
+
+        const parameters = new URLSearchParams(location.search);
+        let entries = [];
+        let results = [];
+        let type = parameters.get("type");
+        let sort = { by: null, direction: 1 };
+        let everything = false;
+        let loading = 0;
+
+        const words = () => fold($("search").value).split(/\s+/).filter(Boolean);
+
+        function search() {
+            const wanted = words();
+            const query = wanted.join(" ");
+            const ranked = wanted.length
+                ? entries.map(entry => [rank(entry, query, wanted), entry]).filter(([value]) => value >= 0)
+                : entries.map(entry => [0, entry]);
+
+            drawTypes(ranked);
+            // Le tri est stable : à égalité, l'ordre des types puis celui des identifiants reste.
+            results = ranked
+                .filter(([, entry]) => !type || entry.type.key === type)
+                .sort(([a], [b]) => a - b)
+                .map(([, entry]) => entry);
+            if (sort.by) {
+                const value = { name: entry => entry.name, type: entry => entry.type.label, id: entry => entry.id }[sort.by];
+                results.sort((a, b) => sort.direction * collator.compare(value(a), value(b)));
             }
+            drawRows(wanted);
+        }
 
-            applySorting() {
-                if (!this.currentSort.column) return;
-                this.currentDisplayData.sort((a, b) => {
-                    let valueA, valueB;
-                    switch (this.currentSort.column) {
-                        case 'emoji': valueA = a.emoji; valueB = b.emoji; break;
-                        case 'name': valueA = a.name.toLowerCase(); valueB = b.name.toLowerCase(); break;
-                        case 'type': valueA = a.type.toLowerCase(); valueB = b.type.toLowerCase(); break;
-                        case 'id': valueA = a.id; valueB = b.id; break;
-                        default: return 0;
-                    }
-                    if (valueA < valueB) return this.currentSort.direction === 'asc' ? -1 : 1;
-                    if (valueA > valueB) return this.currentSort.direction === 'asc' ? 1 : -1;
-                    return 0;
-                });
-                this.renderTable();
-            }
+        function drawTypes(ranked) {
+            const found = {};
+            ranked.forEach(([, entry]) => {
+                found[entry.type.key] = (found[entry.type.key] ?? 0) + 1;
+            });
+            const tab = (key, label, count) => `
+                <button type="button" data-type="${key}" class="${(type ?? "") === key ? "active" : ""}" aria-pressed="${(type ?? "") === key}">
+                    ${label} <span class="count">${number(count)}</span>
+                </button>`;
+            $("types").innerHTML = tab("", "Tout", ranked.length)
+                + TYPES.filter(({ key }) => found[key] || key === type).map(({ key, plural }) => tab(key, plural, found[key] ?? 0)).join("");
 
-            updateSortIndicators(activeColumnIndex) {
-                const headers = this.elements.table.querySelectorAll('th');
-                headers.forEach((header, index) => {
-                    header.classList.remove('sorted-asc', 'sorted-desc');
-                    if (index === activeColumnIndex) {
-                        if (this.currentSort.direction === 'asc') {
-                            header.classList.add('sorted-asc');
-                        } else {
-                            header.classList.add('sorted-desc');
-                        }
-                    }
-                });
-            }
-
-            renderTable() {
-                this.elements.tableBody.innerHTML = '';
-                this.currentDisplayData.forEach(item => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td class="emoji">${item.emoji}</td>
-                        <td>${item.name}</td>
-                        <td><span class="type-item type-${item.type}">${item.type}</span></td>
-                        <td><strong>${item.id}</strong></td>
-                    `;
-                    this.elements.tableBody.appendChild(row);
-                });
-            }
-
-            checkCache() {
-                const cacheKey = `${this.cachePrefix}${this.currentBranch}`;
-                const cached = localStorage.getItem(cacheKey);
-                if (cached) {
-                    try {
-                        const { data, timestamp } = JSON.parse(cached);
-                        const now = Date.now();
-                        if (now - timestamp < this.cacheExpiry) {
-                            this.allData = data;
-                            this.updateStats();
-                            this.displayResults(this.allData);
-                            this.elements.searchInput.disabled = false;
-                            this.elements.searchInput.placeholder = "Recherchez un nom, ID ou type...";
-                            this.showCacheInfo();
-                            return;
-                        } else {
-                            localStorage.removeItem(cacheKey);
-                        }
-                    } catch (error) {
-                        console.warn('Cache corrompu, suppression:', error);
-                        localStorage.removeItem(cacheKey);
-                    }
-                }
-            }
-
-            saveToCache() {
-                const cacheKey = `${this.cachePrefix}${this.currentBranch}`;
-                const cacheData = {
-                    data: this.allData,
-                    timestamp: Date.now()
-                };
-                try {
-                    localStorage.setItem(cacheKey, JSON.stringify(cacheData));
-                } catch (error) {
-                    console.warn('Impossible de sauvegarder en cache:', error);
-                }
-            }
-
-            showCacheInfo() {
-                const infoDiv = document.createElement('div');
-                infoDiv.className = 'status-message status-info';
-                infoDiv.textContent = 'Données chargées depuis le cache (30min)';
-                const container = document.querySelector('.container');
-                container.appendChild(infoDiv);
-                setTimeout(() => infoDiv.remove(), 3000);
-            }
-
-            async loadData(forceRefresh = true) {
-                if (this.isLoading) return;
-                this.isLoading = true;
-                this.currentBranch = this.elements.branchSelect.value;
-                this.elements.loading.style.display = 'block';
-                this.elements.stats.style.display = 'none';
-                this.elements.table.style.display = 'none';
-                this.elements.noData.style.display = 'none';
-                this.elements.loadBtn.disabled = true;
-                this.elements.searchInput.disabled = true;
-
-                try {
-                    this.allData = [];
-                    await this.loadNames();
-                    await Promise.all([
-                        this.loadItems(),
-                        this.loadPets(),
-                        this.loadPlaces(),
-                        this.loadSmallEvents(),
-                        this.loadMissions(),
-                        this.loadMaterials()
-                    ]);
-                    await this.loadClasses();
-                    this.saveToCache();
-                    this.updateStats();
-                    this.elements.searchInput.disabled = false;
-                    this.elements.searchInput.placeholder = "Recherchez un nom, ID ou type...";
-                    this.displayResults(this.allData);
-                } catch (error) {
-                    console.error('Erreur lors du chargement:', error);
-                    this.showError(`Erreur: ${error.message}`);
-                } finally {
-                    this.elements.loading.style.display = 'none';
-                    this.elements.loadBtn.disabled = false;
-                    this.isLoading = false;
-                }
-            }
-
-            async makeApiRequest(url) {
-                try {
-                    const response = await fetch(url);
-                    const remaining = response.headers.get('X-RateLimit-Remaining');
-                    const limit = response.headers.get('X-RateLimit-Limit');
-                    const reset = response.headers.get('X-RateLimit-Reset');
-                    if (remaining !== null && limit !== null) {
-                        this.updateApiStatus(parseInt(remaining), parseInt(limit), reset ? parseInt(reset) : null);
-                    }
-                    return response;
-                } catch (error) {
-                    console.error('Erreur lors de la requête API:', error);
-                    throw error;
-                }
-            }
-
-            updateApiStatus(remaining, limit, resetTimestamp) {
-                const percentage = (remaining / limit) * 100;
-                let statusClass = 'api-status-good';
-                if (percentage < 20) statusClass = 'api-status-danger';
-                else if (percentage < 50) statusClass = 'api-status-warning';
-                this.elements.apiLimitText.textContent = `API GitHub: ${remaining}/${limit} requêtes restantes`;
-                if (resetTimestamp) {
-                    const resetDate = new Date(resetTimestamp * 1000);
-                    const now = new Date();
-                    const diffMinutes = Math.ceil((resetDate - now) / (1000 * 60));
-                    this.elements.apiResetText.textContent = `Reset dans ${diffMinutes} minutes`;
-                }
-                this.elements.apiStatus.className = `api-status visible ${statusClass}`;
-                if (statusClass === 'api-status-good') {
-                    setTimeout(() => {
-                        if (this.elements.apiStatus.classList.contains('api-status-good')) {
-                            this.elements.apiStatus.classList.remove('visible');
-                        }
-                    }, 10000);
-                }
-            }
-
-            async loadNames() {
-                this.elements.loadingStatus.textContent = 'Chargement des noms...';
-                this.itemNames = {};
-                this.petNames = {};
-                this.placeNames = {};
-                this.classNames = {};
-                this.materialNames = {};
-                try {
-                    const response = await this.makeApiRequest(`https://raw.githubusercontent.com/Crownicles/Crownicles/${this.currentBranch}/Lang/fr/models.json`);
-                    if (response.ok) {
-                        const i18nData = await response.json();
-                        this.itemNames = {
-                            weapons: i18nData.weapons || {},
-                            armors: i18nData.armors || {},
-                            objects: i18nData.objects || {},
-                            potions: i18nData.potions || {}
-                        };
-                        this.petNames = i18nData.pets || {};
-                        this.placeNames = i18nData.map_locations || {};
-                        this.classNames = i18nData.classes || {};
-                        this.materialNames = i18nData.materials || {};
-                        // nothing needed for smallEvents here, loaded separately
-                    }
-                } catch (error) {
-                    console.warn('Impossible de charger les noms:', error);
-                }
-            }
-
-            async loadItems() {
-                const itemTypes = ['weapons', 'armors', 'objects', 'potions'];
-                for (const type of itemTypes) {
-                    this.elements.loadingStatus.textContent = `Chargement des ${type}...`;
-                    let totalLoaded = 0;
-                    try {
-                        const dirResponse = await this.makeApiRequest(`https://api.github.com/repos/Crownicles/Crownicles/contents/Core/resources/${type}?ref=${this.currentBranch}`);
-                        if (!dirResponse.ok) continue;
-                        const files = await dirResponse.json();
-                        const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                        this.elements.loadingStatus.textContent = `Chargement des ${type} (${jsonFiles.length} fichiers)...`;
-                        const batchSize = 15;
-                        for (let i = 0; i < jsonFiles.length; i += batchSize) {
-                            const batch = jsonFiles.slice(i, i + batchSize);
-                            const batchPromises = batch.map(async (file) => {
-                                try {
-                                    const itemResponse = await this.makeApiRequest(file.download_url);
-                                    if (!itemResponse.ok) return null;
-                                    const item = await itemResponse.json();
-                                    const id = parseInt(file.name.split('.')[0]);
-                                    const itemName = this.itemNames[type] && this.itemNames[type][id.toString()]
-                                        ? this.itemNames[type][id.toString()]
-                                        : `${type.slice(0, -1)} ${id}`;
-                                    return {
-                                        id: id,
-                                        name: itemName,
-                                        type: type.slice(0, -1),
-                                        category: 'item',
-                                        emoji: this.getItemEmoji(type.slice(0, -1), id)
-                                    };
-                                } catch (error) {
-                                    console.warn(`Erreur pour ${file.name}:`, error);
-                                    return null;
-                                }
-                            });
-                            const batchResults = await Promise.all(batchPromises);
-                            const validResults = batchResults.filter(item => item !== null);
-                            validResults.forEach(item => {
-                                this.allData.push(item);
-                            });
-                            totalLoaded += validResults.length;
-                            this.elements.loadingStatus.textContent = `Chargement des ${type} (${totalLoaded}/${jsonFiles.length})...`;
-                            await new Promise(resolve => setTimeout(resolve, 200));
-                        }
-                    } catch (error) {
-                        console.warn(`Erreur pour le type ${type}:`, error);
-                    }
-                }
-            }
-
-            async loadPets() {
-                this.elements.loadingStatus.textContent = 'Chargement des familiers...';
-                try {
-                    const dirResponse = await this.makeApiRequest(`https://api.github.com/repos/Crownicles/Crownicles/contents/Core/resources/pets?ref=${this.currentBranch}`);
-                    if (!dirResponse.ok) return;
-                    const files = await dirResponse.json();
-                    const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                    this.elements.loadingStatus.textContent = `Chargement des familiers (${jsonFiles.length} fichiers)...`;
-                    let totalLoaded = 0;
-                    const batchSize = 15;
-                    for (let i = 0; i < jsonFiles.length; i += batchSize) {
-                        const batch = jsonFiles.slice(i, i + batchSize);
-                        const batchPromises = batch.map(async (file) => {
-                            try {
-                                const petResponse = await this.makeApiRequest(file.download_url);
-                                if (!petResponse.ok) return null;
-                                const pet = await petResponse.json();
-                                const id = parseInt(file.name.split('.')[0]);
-                                const petName = this.petNames[`${id}_male`]
-                                    ? this.petNames[`${id}_male`]
-                                    : `Familier ${id}`;
-                                return {
-                                    id: id,
-                                    name: petName,
-                                    type: 'pet',
-                                    category: 'pet',
-                                    emoji: pet.emoteMale || '🐾'
-                                };
-                            } catch (error) {
-                                console.warn(`Erreur pour ${file.name}:`, error);
-                                return null;
-                            }
-                        });
-                        const batchResults = await Promise.all(batchPromises);
-                        const validResults = batchResults.filter(item => item !== null);
-                        validResults.forEach(item => {
-                            this.allData.push(item);
-                        });
-                        totalLoaded += validResults.length;
-                        this.elements.loadingStatus.textContent = `Chargement des familiers (${totalLoaded}/${jsonFiles.length})...`;
-                        await new Promise(resolve => setTimeout(resolve, 200));
-                    }
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des familiers:', error);
-                }
-            }
-
-            async loadPlaces() {
-                this.elements.loadingStatus.textContent = 'Chargement des lieux...';
-                try {
-                    const dirResponse = await this.makeApiRequest(`https://api.github.com/repos/Crownicles/Crownicles/contents/Core/resources/mapLocations?ref=${this.currentBranch}`);
-                    if (!dirResponse.ok) return;
-                    const files = await dirResponse.json();
-                    const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                    this.elements.loadingStatus.textContent = `Chargement des lieux (${jsonFiles.length} fichiers)...`;
-                    let totalLoaded = 0;
-                    const batchSize = 15;
-                    for (let i = 0; i < jsonFiles.length; i += batchSize) {
-                        const batch = jsonFiles.slice(i, i + batchSize);
-                        const batchPromises = batch.map(async (file) => {
-                            try {
-                                const placeResponse = await this.makeApiRequest(file.download_url);
-                                if (!placeResponse.ok) return null;
-                                const place = await placeResponse.json();
-                                const id = parseInt(file.name.split('.')[0]);
-                                const placeName = this.placeNames[id.toString()] && this.placeNames[id.toString()].name
-                                    ? this.placeNames[id.toString()].name
-                                    : `Lieu ${id}`;
-                                return {
-                                    id: id,
-                                    name: placeName,
-                                    type: 'place',
-                                    category: 'place',
-                                    emoji: '🗺️'
-                                };
-                            } catch (error) {
-                                console.warn(`Erreur pour ${file.name}:`, error);
-                                return null;
-                            }
-                        });
-                        const batchResults = await Promise.all(batchPromises);
-                        const validResults = batchResults.filter(item => item !== null);
-                        validResults.forEach(item => {
-                            this.allData.push(item);
-                        });
-                        totalLoaded += validResults.length;
-                        this.elements.loadingStatus.textContent = `Chargement des lieux (${totalLoaded}/${jsonFiles.length})...`;
-                        await new Promise(resolve => setTimeout(resolve, 200));
-                    }
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des lieux:', error);
-                }
-            }
-
-            async loadSmallEvents() {
-                this.elements.loadingStatus.textContent = 'Chargement des petits événements...';
-                try {
-                    const response = await this.makeApiRequest(`https://raw.githubusercontent.com/Crownicles/Crownicles/${this.currentBranch}/Lang/fr/smallEvents.json`);
-                    if (!response.ok) return;
-                    const smallEvents = await response.json();
-                    // Ignorer les événements "intro" et "end"
-                    Object.keys(smallEvents).forEach((key) => {
-                        if (key === "intro" || key === "end") return;
-                        this.allData.push({
-                            id: key,
-                            name: key,
-                            type: 'smallEvent',
-                            category: 'smallEvent',
-                            emoji: '📝'
-                        });
-                    });
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des petits événements:', error);
-                }
-            }
-
-            async loadMissions() {
-                this.elements.loadingStatus.textContent = 'Chargement des missions...';
-                try {
-                    const dirResponse = await this.makeApiRequest(`https://api.github.com/repos/Crownicles/Crownicles/contents/Core/resources/missions?ref=${this.currentBranch}`);
-                    if (!dirResponse.ok) return;
-                    const files = await dirResponse.json();
-                    const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                    
-                    jsonFiles.forEach((file) => {
-                        const missionId = file.name.replace('.json', '');
-                        this.allData.push({
-                            id: missionId,
-                            name: missionId,
-                            type: 'mission',
-                            category: 'mission',
-                            emoji: '🎯'
-                        });
-                    });
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des missions:', error);
-                }
-            }
-
-            async loadMaterials() {
-                this.elements.loadingStatus.textContent = 'Chargement des matériaux...';
-                try {
-                    const dirResponse = await this.makeApiRequest(`https://api.github.com/repos/Crownicles/Crownicles/contents/Core/resources/materials?ref=${this.currentBranch}`);
-                    if (!dirResponse.ok) return;
-                    const files = await dirResponse.json();
-                    const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                    
-                    jsonFiles.forEach((file) => {
-                        const id = parseInt(file.name.split('.')[0]);
-                        const materialName = this.materialNames && this.materialNames[id.toString()]
-                            ? this.materialNames[id.toString()]
-                            : `Matériau ${id}`;
-                        this.allData.push({
-                            id: id,
-                            name: materialName,
-                            type: 'material',
-                            category: 'material',
-                            emoji: '🧱'
-                        });
-                    });
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des matériaux:', error);
-                }
-            }
-
-            async loadClasses() {
-                this.elements.loadingStatus.textContent = 'Chargement des classes...';
-                try {
-                    const classNames = this.classNames || {};
-                    let totalLoaded = 0;
-                    for (const id in classNames) {
-                        if (!classNames.hasOwnProperty(id)) continue;
-                        const className = classNames[id];
-                        this.allData.push({
-                            id: id,
-                            name: className,
-                            type: 'class',
-                            category: 'class',
-                            emoji: '🎓'
-                        });
-                        totalLoaded++;
-                    }
-                    this.elements.loadingStatus.textContent = `Chargement des classes (${totalLoaded})...`;
-                    await new Promise(resolve => setTimeout(resolve, 200));
-                } catch (error) {
-                    console.warn('Erreur lors du chargement des classes:', error);
-                }
-            }
-
-            getItemEmoji(type, id) {
-                const emojis = {
-                    weapon: '⚔️',
-                    armor: '🛡️',
-                    object: '🧸',
-                    potion: '⚗️'
-                };
-                return emojis[type] || '📦';
-            }
-
-            updateStats() {
-                const itemsCount = this.allData.filter(item => item.category === 'item').length;
-                const petsCount = this.allData.filter(item => item.category === 'pet').length;
-                const placesCount = this.allData.filter(item => item.category === 'place').length;
-                const smallEventsCount = this.allData.filter(item => item.category === 'smallEvent').length;
-                const missionsCount = this.allData.filter(item => item.category === 'mission').length;
-                const classesCount = this.allData.filter(item => item.category === 'class').length;
-                const materialsCount = this.allData.filter(item => item.category === 'material').length;
-                const totalCount = this.allData.length;
-
-                this.elements.itemsCount.textContent = itemsCount;
-                this.elements.petsCount.textContent = petsCount;
-                this.elements.placesCount.textContent = placesCount;
-                this.elements.smallEventsCount.textContent = smallEventsCount;
-                this.elements.missionsCount.textContent = missionsCount;
-                this.elements.classesCount.textContent = classesCount;
-                this.elements.materialsCount.textContent = materialsCount;
-                this.elements.totalCount.textContent = totalCount;
-                this.elements.stats.style.display = 'flex';
-            }
-
-            search(query) {
-                this.applyCurrentFilters();
-            }
-
-            displayResults(data) {
-                this.currentDisplayData = [...data];
-                if (data.length === 0) {
-                    this.elements.table.style.display = 'none';
-                    this.elements.noData.style.display = 'block';
-                    this.elements.noData.textContent = 'Aucun résultat trouvé';
-                    return;
-                }
-                this.elements.table.style.display = 'table';
-                this.elements.noData.style.display = 'none';
-                if (this.currentSort.column) {
-                    this.applySorting();
-                } else {
-                    this.currentDisplayData.sort((a, b) => a.id - b.id);
-                    this.renderTable();
-                }
-                this.initializeSortListeners();
-            }
-
-            showError(message) {
-                const errorDiv = document.createElement('div');
-                errorDiv.className = 'error';
-                errorDiv.textContent = message;
-                const container = document.querySelector('.container');
-                container.appendChild(errorDiv);
-                setTimeout(() => errorDiv.remove(), 5000);
+            // Sur téléphone, les types défilent : celui qui est choisi reste visible.
+            const { offsetLeft, offsetWidth } = $("types").querySelector(".active");
+            const hiddenRight = offsetLeft + offsetWidth > $("types").scrollLeft + $("types").clientWidth;
+            if (hiddenRight || offsetLeft < $("types").scrollLeft) {
+                $("types").scrollLeft = offsetLeft - 60;
             }
         }
-        document.addEventListener('DOMContentLoaded', () => {
-            new CkwalideApp();
+
+        /** Un long identifiant se coupe entre ses mots, sans rien ajouter au texte copié. */
+        const breakable = id => Tools.escape(id).replace(/[a-z](?=[A-Z])|_/g, "$&<wbr>");
+
+        function drawRows(wanted = words()) {
+            const shown = everything ? results : results.slice(0, FIRST_ROWS);
+            $("rows").innerHTML = shown.map(entry => `
+                <tr>
+                    <td class="emoji" aria-hidden="true">${Tools.escape(entry.emoji)}</td>
+                    <td class="name ${entry.text ? "name--story" : ""}">${Tools.escape(entry.text ? excerpt(entry, wanted) : entry.name)}<small>${entry.type.label}</small></td>
+                    <td class="type"><span class="tool-badge">${entry.type.label}</span></td>
+                    <td><button type="button" class="copy" title="Copier l'identifiant">${breakable(entry.id)}</button></td>
+                </tr>`).join("");
+
+            document.querySelectorAll("[data-sort]").forEach(header => {
+                if (header.dataset.sort === sort.by) {
+                    header.setAttribute("aria-sort", sort.direction > 0 ? "ascending" : "descending");
+                }
+                else {
+                    header.removeAttribute("aria-sort");
+                }
+            });
+
+            $("results").hidden = !results.length;
+            $("status").hidden = !results.length;
+            $("status").innerHTML = `<strong>${number(results.length)} ${results.length > 1 ? "résultats" : "résultat"}</strong> · ${
+                wanted.length ? "Entrée copie l'identifiant du premier." : "Clique sur un identifiant pour le copier."}`;
+            $("more").hidden = shown.length === results.length;
+            $("more").textContent = `Afficher les ${number(results.length - shown.length)} autres`;
+            drawEmpty();
+        }
+
+        function drawEmpty() {
+            $("empty").hidden = Boolean(results.length) || !entries.length;
+            const label = TYPES.find(({ key }) => key === type)?.plural;
+            $("empty").textContent = `Rien ne correspond à « ${$("search").value.trim()} »${label ? ` parmi les ${label.toLowerCase()}` : ""}.`;
+        }
+
+        /** L'adresse garde la recherche, pour envoyer un lien. */
+        let addressTimer;
+        function keepAddress() {
+            clearTimeout(addressTimer);
+            addressTimer = setTimeout(() => {
+                const url = new URL(location.href);
+                for (const [name, value] of [["q", $("search").value.trim()], ["type", type]]) {
+                    if (value) {
+                        url.searchParams.set(name, value);
+                    }
+                    else {
+                        url.searchParams.delete(name);
+                    }
+                }
+                history.replaceState(null, "", url);
+            }, 400);
+        }
+
+        /* ---------- Le chargement ---------- */
+
+        /** Tout vient de la liste des fichiers et de quelques textes : pas besoin d'ouvrir les centaines d'objets. */
+        async function readGame(branch) {
+            const optional = reading => reading.catch(() => ({}));
+            const [models, events, smallEvents, commands, icons, places] = await Promise.all([
+                GameData.json(branch, "Lang/fr/models.json"),
+                optional(GameData.json(branch, "Lang/fr/events.json")),
+                optional(GameData.json(branch, "Lang/fr/smallEvents.json")),
+                optional(GameData.json(branch, "Lang/fr/discordBuilder.json")),
+                optional(GameData.text(branch, "Lib/src/CrowniclesIcons.ts").then(readIcons)),
+                GameData.jsonFolder(branch, "Core/resources/mapLocations")
+            ]);
+            const game = { models, events, smallEvents, commands, icons, placeTypes: Object.fromEntries(places.map(({ id, data }) => [id, data.type])) };
+
+            const read = [];
+            for (const kind of TYPES) {
+                const ids = kind.folder
+                    ? (await GameData.list(branch, `Core/resources/${kind.folder}`)).map(path => path.split("/").pop().replace(/\.json$/, ""))
+                    : kind.ids(game);
+                for (const id of ids) {
+                    const { name, text, other = "", emoji } = kind.name(id, game);
+                    const entry = { id, type: kind, emoji, text: text && readable(text, game) };
+                    entry.name = name ? readable(name, game) : entry.text ?? "Sans nom";
+                    entry.foldedId = fold(id);
+                    entry.foldedName = entry.text ? "" : fold(entry.name);
+                    entry.foldedType = fold(`${kind.label} ${kind.plural} ${other}`);
+                    entry.foldedText = fold(entry.text ?? "");
+                    read.push(entry);
+                }
+            }
+            return read;
+        }
+
+        async function load(branch) {
+            const mine = ++loading;
+            entries = [];
+            results = [];
+            for (const id of ["types", "status", "results", "empty", "more", "retry"]) {
+                $(id).hidden = true;
+            }
+            Tools.message($("message"), `Lecture de la branche ${branch}…`, "loading");
+            try {
+                const read = await readGame(branch);
+                // Une autre branche a été choisie entre-temps.
+                if (mine !== loading) {
+                    return;
+                }
+                entries = read;
+                if (type && !entries.some(entry => entry.type.key === type)) {
+                    type = null;
+                }
+                Tools.message($("message"), "");
+                $("types").hidden = false;
+                search();
+            }
+            catch (error) {
+                if (mine === loading) {
+                    Tools.message($("message"), `Impossible de lire la branche ${branch}. ${
+                        error instanceof TypeError ? "GitHub ne répond pas : vérifie ta connexion." : error.message}`, "error");
+                    $("retry").hidden = false;
+                }
+            }
+        }
+
+        /* ---------- Les commandes ---------- */
+
+        $("search").value = parameters.get("q") ?? "";
+        $("search").addEventListener("input", () => {
+            everything = false;
+            search();
+            keepAddress();
         });
+        $("search").addEventListener("keydown", event => {
+            if (event.key === "Enter" && words().length) {
+                $("rows").querySelector(".copy")?.click();
+            }
+        });
+        $("types").addEventListener("click", event => {
+            const tab = event.target.closest("[data-type]");
+            if (!tab) {
+                return;
+            }
+            type = tab.dataset.type || null;
+            everything = false;
+            search();
+            $("types").querySelector(".active").focus({ preventScroll: true });
+            keepAddress();
+        });
+        document.querySelector("thead").addEventListener("click", event => {
+            const by = event.target.closest("button")?.parentElement.dataset.sort;
+            if (!by) {
+                return;
+            }
+            // Croissant, décroissant, puis l'ordre de départ.
+            if (sort.by !== by) {
+                sort = { by, direction: 1 };
+            }
+            else {
+                sort = sort.direction > 0 ? { by, direction: -1 } : { by: null, direction: 1 };
+            }
+            search();
+        });
+        $("rows").addEventListener("click", event => {
+            const button = event.target.closest(".copy");
+            if (button) {
+                Tools.copy(button.dataset.label ?? button.textContent, button);
+            }
+        });
+        $("more").addEventListener("click", () => {
+            everything = true;
+            drawRows();
+        });
+        $("retry").addEventListener("click", () => load($("branch").value));
+
+        if (matchMedia("(pointer: fine)").matches) {
+            $("search").focus();
+        }
+        load(GameData.branchPicker($("branch"), { value: "master", onChange: load }));
     </script>
 </body>
 

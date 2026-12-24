@@ -3,76 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles — Réécriture des big events</title>
+    <title>Réécriture des events | Crownicles</title>
     <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
     <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header class="tool-head tool-head--app">
     <span class="tool-head__icon" aria-hidden="true">✍️</span>
     <div class="tool-head__text">
-        <h1>Réécriture des big events</h1>
-        <p id="subtitle">Comparaison avant / après des big events réécrits.</p>
+        <h1>Réécriture des events</h1>
+        <p id="subtitle">Les textes et les effets des events, avant et après leur réécriture.</p>
+    </div>
+    <div id="source">
+        <div class="tool-field">
+            <label for="base">Avant</label>
+            <select id="base"></select>
+        </div>
+        <div class="tool-field">
+            <label for="head">Après</label>
+            <select id="head"></select>
+        </div>
+        <label class="tool-check"><input type="checkbox" id="all"> Voir aussi les events identiques</label>
     </div>
 </header>
 <main>
-    <aside id="controls">
-        <section id="source">
-            <h2>Branches de Crownicles</h2>
-            <form id="ghForm">
-                <label>Avant <input type="text" id="ghBase" list="ghBranches" placeholder="develop" autocomplete="off" spellcheck="false"></label>
-                <label>Après <input type="text" id="ghHead" list="ghBranches" placeholder="branche à comparer" autocomplete="off" spellcheck="false"></label>
-                <label class="check small"><input type="checkbox" id="ghAll"> Inclure les events identiques</label>
-                <button type="submit" id="ghLoad" class="btn tool-button tool-button--wide">Comparer</button>
-                <p id="ghStatus" class="muted small"></p>
-                <datalist id="ghBranches"></datalist>
-            </form>
-        </section>
-        <section>
-            <h2>Events</h2>
-            <ul id="eventList"></ul>
-        </section>
-        <details id="profile" class="fold">
-            <summary><span class="fold-title">🎚️ Profil de joueur</span> <span id="profileSummary" class="fold-sub"></span></summary>
-            <div class="fold-body">
-                <label class="check"><input type="checkbox" id="profileOn"> Filtrer les issues « après »</label>
-                <p class="muted small">Les issues impossibles pour ce profil sont grisées.</p>
-                <div id="profileFields">
-                    <div class="grid2">
-                        <label>Niveau <input type="number" id="pLevel" value="50" min="1"></label>
-                        <label>Karma <input type="number" id="pKarma" value="0"></label>
-                        <label>Attaque <input type="number" id="pAttack" value="200" min="0"></label>
-                        <label>Défense <input type="number" id="pDefense" value="200" min="0"></label>
-                        <label>Vitesse <input type="number" id="pSpeed" value="200" min="0"></label>
-                        <label>PV actuels <input type="number" id="pHealth" value="500" min="1"></label>
+    <details id="sidebar">
+        <summary>Tous les events <span id="listCount" class="muted"></span></summary>
+        <div id="filters">
+            <div class="tool-field"><input type="search" id="search" placeholder="Lieu, numéro ou mot du texte" aria-label="Chercher un event"></div>
+            <div class="tool-field"><select id="filter" aria-label="Events à montrer"></select></div>
+        </div>
+        <ul id="eventList"></ul>
+        <p id="status" class="muted small"></p>
+    </details>
+    <div id="content" tabindex="-1">
+        <div class="page">
+            <p id="message" class="tool-message" hidden></p>
+            <button type="button" id="retry" class="tool-button" hidden>Réessayer</button>
+            <div id="sheet" hidden>
+                <div id="eventTop"></div>
+                <details id="profile" class="tool-details">
+                    <summary>Tester avec un joueur <span id="profileSummary" class="fold-sub"></span></summary>
+                    <div class="profile-body">
+                        <label class="tool-check"><input type="checkbox" id="profileOn"> Griser les issues que ce joueur ne peut pas obtenir</label>
+                        <fieldset id="profileFields">
+                            <h4>Personnage</h4>
+                            <div class="fields">
+                                <div class="tool-field"><label for="pLevel">Niveau</label><input type="number" id="pLevel" data-key="level" min="1"></div>
+                                <div class="tool-field"><label for="pClass">Classe</label><select id="pClass" data-key="classId"></select></div>
+                                <div class="tool-field"><label for="pPet">Familier</label><select id="pPet" data-key="petId"></select></div>
+                                <div class="tool-field"><label for="pKarma">Karma</label><input type="number" id="pKarma" data-key="karma"></div>
+                                <div class="tool-field"><label for="pHealth">Points de vie</label><input type="number" id="pHealth" data-key="health" min="1"></div>
+                                <div class="tool-field"><label for="pEnergy">Énergie (%)</label><input type="number" id="pEnergy" data-key="energyPercent" min="0" max="100"></div>
+                                <div class="tool-field"><label for="pAttack">Attaque</label><input type="number" id="pAttack" data-key="attack" min="0"></div>
+                                <div class="tool-field"><label for="pDefense">Défense</label><input type="number" id="pDefense" data-key="defense" min="0"></div>
+                                <div class="tool-field"><label for="pSpeed">Vitesse</label><input type="number" id="pSpeed" data-key="speed" min="0"></div>
+                                <div class="tool-field"><label for="pMoney">Argent porté</label><input type="number" id="pMoney" data-key="money" min="0"></div>
+                                <div class="tool-field"><label for="pCooking">Niveau de cuisine</label><input type="number" id="pCooking" data-key="cookingLevel" min="0"></div>
+                            </div>
+                            <h4>Équipement</h4>
+                            <div class="fields">
+                                <div class="tool-field"><label for="pWeapon">Arme</label><select id="pWeapon" data-key="hasWeapon"><option value="1">en main</option><option value="0">mains nues</option></select></div>
+                                <div class="tool-field"><label for="pWeaponTag">Type d'arme</label><select id="pWeaponTag" data-key="weaponTag"></select></div>
+                                <div class="tool-field"><label for="pWeaponLevel">Amélioration de l'arme</label><input type="number" id="pWeaponLevel" data-key="weaponLevel" min="0" max="5"></div>
+                                <div class="tool-field"><label for="pWeaponEnchant">Enchantement de l'arme</label><select id="pWeaponEnchant" data-key="weaponEnchant"></select></div>
+                                <div class="tool-field"><label for="pArmor">Tenue</label><select id="pArmor" data-key="heavyArmor"><option value="0">légère</option><option value="1">armure lourde</option></select></div>
+                                <div class="tool-field"><label for="pArmorLevel">Amélioration de l'armure</label><input type="number" id="pArmorLevel" data-key="armorLevel" min="0" max="5"></div>
+                                <div class="tool-field"><label for="pArmorEnchant">Enchantement de l'armure</label><select id="pArmorEnchant" data-key="armorEnchant"></select></div>
+                                <div class="tool-field"><label for="pMaterials">Sac de matériaux</label><select id="pMaterials" data-key="hasMaterials"><option value="1">plein</option><option value="0">vide</option></select></div>
+                            </div>
+                            <h4>Situation</h4>
+                            <div class="fields">
+                                <div class="tool-field"><label for="pBed">Lit</label><select id="pBed" data-key="bedAvailable"><option value="1">disponible</option><option value="0">déjà utilisé il y a peu</option></select></div>
+                                <div class="tool-field"><label for="pShelter">Refuge de la guilde</label><select id="pShelter" data-key="shelterRoom"><option value="1">a de la place</option><option value="0">plein, ou pas de guilde</option></select></div>
+                                <div class="tool-field"><label for="pTrace">Trace laissée par cet event</label><select id="pTrace" data-key="hasTrace"><option value="0">aucune</option><option value="1">présente</option></select></div>
+                                <div class="tool-field"><label for="pOtherTraces">Traces d'autres events</label><select id="pOtherTraces" data-key="hasOtherTraces"><option value="0">aucune</option><option value="1">toutes</option></select></div>
+                                <div class="tool-field"><label for="pArrival">Lieu d'où il arrive</label><select id="pArrival" data-key="fromDestination"><option value="0">ailleurs</option><option value="1">la seule destination</option></select></div>
+                            </div>
+                            <h4>Badges</h4>
+                            <div id="pBadges"></div>
+                        </fieldset>
                     </div>
-                    <label>Classe <select id="pClass"></select></label>
-                    <label>Familier <select id="pPet"></select></label>
-                    <div class="grid2">
-                        <label>Cuisine <input type="number" id="pCooking" value="0" min="0"></label>
-                        <label>Sac <select id="pMaterials"><option value="1">plein</option><option value="0">vide</option></select></label>
-                        <label>Arme améliorée <input type="number" id="pWeaponLevel" value="0" min="0" max="4"></label>
-                        <label>Armure améliorée <input type="number" id="pArmorLevel" value="0" min="0" max="4"></label>
-                        <label>Argent porté <input type="number" id="pMoney" value="30000" min="0"></label>
-                        <label>Énergie (%) <input type="number" id="pEnergy" value="100" min="0" max="100"></label>
-                        <label>Type d'arme <select id="pWeaponTag"></select></label>
-                        <label>Lit <select id="pBed"><option value="1">disponible</option><option value="0">en recharge</option></select></label>
-                        <label title="l'issue que le joueur a eue la dernière fois à l'event a laissé une variante d'intro">Trace <select id="pTrace"><option value="0">aucune</option><option value="1">présente</option></select></label>
-                        <label title="une issue d'un autre event a laissé au joueur la trace que cette issue lit (traces, excludedTraces)">Traces d'autres events <select id="pOtherTraces"><option value="0">aucune</option><option value="1">toutes</option></select></label>
-                        <label title="le joueur arrive du lieu où l'issue l'enverrait : une issue qui ne renvoie jamais le joueur d'où il vient (avoidPreviousMap) lui est cachée">Arrive <select id="pArrival"><option value="0">d'ailleurs</option><option value="1">de la seule destination</option></select></label>
-                    </div>
-                    <label>Enchantement de l'arme <select id="pWeaponEnchant"></select></label>
-                    <label>Enchantement de l'armure <select id="pArmorEnchant"></select></label>
-                    <label>Badges (Ctrl/Cmd + clic) <select id="pBadges" multiple size="5"></select></label>
-                </div>
+                </details>
+                <div id="eventBody"></div>
             </div>
-        </details>
-        <p id="generated" class="muted small"></p>
-    </aside>
-    <div id="content"></div>
+        </div>
+    </div>
 </main>
-<script src="github.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="../../assets/js/game-data.js?v=4"></script>
+<script src="github.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

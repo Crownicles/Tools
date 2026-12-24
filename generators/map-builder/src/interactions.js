@@ -1,310 +1,282 @@
 /**
- * Mouse/keyboard interactions on the canvas:
- *  - Pan (middle click or space + drag)
- *  - Drag node/edge in editor mode (snap to integer px unless shift held)
- *  - Drop missing item from sync panel onto canvas
- *  - Zoom on wheel (anchored to mouse position)
- *  - Right click → context menu (delete / center / copy id)
- *  - Cmd/Ctrl+Z undo, +Shift+Z redo
- *  - Background image drop (Editor + Crownicles repo image upload pipeline)
+ * La souris, le doigt et le clavier sur la carte :
+ * glisser déplace la vue, ou un repère en mode Modifier ; molette et pincement zooment.
  */
 import {state} from "./state.js";
-import {$} from "./utils.js";
-import {toast} from "./feedback.js";
-import {SNAP_PX} from "./constants.js";
-import {
-	canvasToCoord,
-	fitView,
-	getCanvas,
-	getScalingFactor,
-	hitTest,
-	render
-} from "./canvas.js";
-import {refreshInspector, refreshSyncPanel} from "./panels.js";
+import {$, itemsOf} from "./utils.js";
+import {stageMessage, toast} from "./feedback.js";
+import {fitView, itemsAt, panBy, positionAt, render, screenToCoord, zoomBy} from "./canvas.js";
+import {place, refresh, removeSelected, select} from "./panels.js";
 import {pushUndo, redo, undo} from "./history.js";
-import {loadImage} from "./images.js";
+import {adoptSize, loadImage, sameRatio} from "./images.js";
 
-export function wireCanvasInteractions() {
-	const c = getCanvas();
+const PLACE = "application/x-crownicles-place";
+const CLICK_DISTANCE = 4;
+const NUDGE_PAUSE = 800;
 
-	c.addEventListener("mousedown", (e) => {
-		const rect = c.getBoundingClientRect();
-		const mx = e.clientX - rect.left;
-		const my = e.clientY - rect.top;
-		if (e.button === 1 || state.spacePressed) {
-			state.panState = {startMouse: {x: mx, y: my}, startOffset: {x: state.view.offsetX, y: state.view.offsetY}};
-			c.classList.add("panning");
-			e.preventDefault();
-			return;
-		}
-		if (e.button === 0) {
-			const hit = hitTest(mx, my);
-			if (hit) {
-				state.selected = {type: hit.type, key: hit.key};
-				refreshInspector();
-				render();
-				if (state.mode === "editor") {
-					pushUndo();
-					state.dragState = {
-						type: hit.type,
-						key: hit.key,
-						startMouse: {x: mx, y: my},
-						startCoord: {x: hit.data.x, y: hit.data.y},
-						noSnap: e.shiftKey
-					};
-					c.classList.add("dragging");
-				}
-			}
-			else {
-				state.selected = null;
-				refreshInspector();
-				render();
-			}
-		}
-	});
+const pointers = new Map();
+let gesture = null; // { type: 'pan'|'drag'|'pinch', … }
+let spacePressed = false;
+let lastNudge = {at: 0};
 
-	c.addEventListener("mousemove", (e) => {
-		const rect = c.getBoundingClientRect();
-		const mx = e.clientX - rect.left;
-		const my = e.clientY - rect.top;
-		if (state.panState) {
-			state.view.offsetX = state.panState.startOffset.x + (mx - state.panState.startMouse.x);
-			state.view.offsetY = state.panState.startOffset.y + (my - state.panState.startMouse.y);
-			render();
-			return;
-		}
-		if (state.dragState) {
-			const page = state.mapPages[state.currentTab];
-			const langFactor = getScalingFactor(page, state.lang);
-			const dxc = (mx - state.dragState.startMouse.x) / state.view.scale / langFactor;
-			const dyc = (my - state.dragState.startMouse.y) / state.view.scale / langFactor;
-			let nx = state.dragState.startCoord.x + dxc;
-			let ny = state.dragState.startCoord.y + dyc;
-			const noSnap = state.dragState.noSnap || e.shiftKey;
-			if (!noSnap) {
-				nx = Math.round(nx / SNAP_PX) * SNAP_PX;
-				ny = Math.round(ny / SNAP_PX) * SNAP_PX;
-			}
-			const {type, key} = state.dragState;
-			const target = type === "node" ? page.nodes : page.edges;
-			if (target[key]) {
-				target[key].x = nx;
-				target[key].y = ny;
-			}
+function local(event) {
+	const {left, top} = $("mapCanvas").getBoundingClientRect();
+	return {x: event.clientX - left, y: event.clientY - top};
+}
+
+function onPointerDown(event) {
+	const canvas = $("mapCanvas");
+	const point = local(event);
+	if (!state.currentTab || event.button > 1) {
+		return;
+	}
+	canvas.setPointerCapture(event.pointerId);
+	pointers.set(event.pointerId, point);
+	if (pointers.size === 2) {
+		gesture = {type: "pinch"};
+		return;
+	}
+	const item = event.button === 0 && !spacePressed ? itemsAt(point.x, point.y)[0] : null;
+	const wasSelected = item && item.kind === state.selected?.kind && item.key === state.selected.key;
+	gesture = {type: "pan", start: point, item, wasSelected, isClick: event.button === 0 && !spacePressed, moved: false};
+	if (item && state.mode === "editor") {
+		const {x, y} = item.data;
+		gesture = {...gesture, type: "drag", from: {x, y}};
+		select(item);
+	}
+	if (event.button === 1) {
+		event.preventDefault();
+	}
+}
+
+function onPointerMove(event) {
+	const canvas = $("mapCanvas");
+	const point = local(event);
+	const previous = pointers.get(event.pointerId);
+	if (!previous) {
+		const hovered = event.pointerType === "mouse" ? itemsAt(point.x, point.y)[0] ?? null : null;
+		if (hovered?.key !== state.hovered?.key || hovered?.kind !== state.hovered?.kind) {
+			state.hovered = hovered;
+			canvas.classList.toggle("over-marker", Boolean(hovered));
 			render();
 		}
-	});
+		return;
+	}
 
-	c.addEventListener("mouseup", () => {
-		if (state.dragState) {
-			refreshInspector();
-			refreshSyncPanel();
+	if (gesture?.type === "pinch") {
+		const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+		if (other) {
+			const middle = (a) => ({x: (a.x + other.x) / 2, y: (a.y + other.y) / 2});
+			const distance = (a) => Math.hypot(a.x - other.x, a.y - other.y) || 1;
+			const [before, after] = [middle(previous), middle(point)];
+			panBy(after.x - before.x, after.y - before.y);
+			zoomBy(distance(point) / distance(previous), after.x, after.y);
 		}
-		state.panState = null;
-		state.dragState = null;
-		c.classList.remove("panning", "dragging");
-	});
-
-	// Drag-and-drop from the missing list onto the canvas to place a coord.
-	c.addEventListener("dragover", (e) => {
-		if (state.mode !== "editor") {
+	}
+	else if (gesture) {
+		if (!gesture.moved && Math.hypot(point.x - gesture.start.x, point.y - gesture.start.y) < CLICK_DISTANCE) {
 			return;
 		}
-		if (!Array.from(e.dataTransfer.types).includes("application/x-crownicles-missing")) {
-			return;
+		if (!gesture.moved) {
+			gesture.moved = true;
+			canvas.classList.add(gesture.type === "drag" ? "dragging" : "panning");
+			if (gesture.type === "drag") {
+				pushUndo();
+			}
 		}
-		e.preventDefault();
-		e.dataTransfer.dropEffect = "copy";
-		c.classList.add("drop-target");
-	});
-	c.addEventListener("dragleave", () => c.classList.remove("drop-target"));
-	c.addEventListener("drop", (e) => {
-		c.classList.remove("drop-target");
-		if (state.mode !== "editor") {
-			return;
-		}
-		const raw = e.dataTransfer.getData("application/x-crownicles-missing");
-		if (!raw) {
-			return;
-		}
-		e.preventDefault();
-		let payload;
-		try {
-			payload = JSON.parse(raw);
-		}
-		catch {
-			return;
-		}
-		const page = state.mapPages[state.currentTab];
-		if (!page) {
-			return;
-		}
-		const rect = c.getBoundingClientRect();
-		const mx = e.clientX - rect.left;
-		const my = e.clientY - rect.top;
-		const coord = canvasToCoord(mx, my);
-		const langFactor = getScalingFactor(page, state.lang);
-		const x = Math.round(coord.x / langFactor);
-		const y = Math.round(coord.y / langFactor);
-		pushUndo();
-		if (payload.kind === "node") {
-			page.nodes = page.nodes || {};
-			page.nodes[payload.key] = {x, y};
+		if (gesture.type === "drag") {
+			const data = itemsOf(state.mapPages[state.currentTab], gesture.item.kind)[gesture.item.key];
+			data.x = Math.round(gesture.from.x + screenToCoord(point.x - gesture.start.x));
+			data.y = Math.round(gesture.from.y + screenToCoord(point.y - gesture.start.y));
+			render();
 		}
 		else {
-			const [lo, hi] = payload.key.split("_").map((n) => parseInt(n, 10));
-			page.edges = page.edges || {};
-			page.edges[payload.key] = {startMap: lo, endMap: hi, x, y};
+			panBy(point.x - previous.x, point.y - previous.y);
 		}
-		state.selected = {type: payload.kind, key: payload.key};
-		render();
-		refreshSyncPanel();
-		refreshInspector();
-		toast(`${payload.kind === "node" ? "Nœud" : "Arête"} ${payload.key} placé(e) à (${x}, ${y})`, "success");
-	});
+	}
+	pointers.set(event.pointerId, point);
+}
 
-	c.addEventListener("wheel", (e) => {
-		e.preventDefault();
-		const rect = c.getBoundingClientRect();
-		const mx = e.clientX - rect.left;
-		const my = e.clientY - rect.top;
-		const before = canvasToCoord(mx, my);
-		const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
-		state.view.scale *= factor;
-		const after = canvasToCoord(mx, my);
-		state.view.offsetX += (after.x - before.x) * state.view.scale;
-		state.view.offsetY += (after.y - before.y) * state.view.scale;
-		render();
+function onPointerUp(event) {
+	if (!pointers.delete(event.pointerId)) {
+		return;
+	}
+	const finished = gesture;
+	// Après un pincement, le doigt qui reste continue de déplacer la vue.
+	gesture = pointers.size && finished?.type === "pinch" ? {type: "pan", start: {...[...pointers.values()][0]}, moved: true} : null;
+	$("mapCanvas").classList.remove("dragging", "panning");
+	if (finished?.type === "drag" && finished.moved) {
+		refresh();
+	}
+	else if (finished?.isClick && !finished.moved && event.type === "pointerup") {
+		// Un second clic passe au repère du dessous : ceux du château sont tous au même endroit.
+		const {x, y} = finished.start;
+		select(finished.wasSelected ? nextUnder(x, y, finished.item) : finished.item);
+	}
+}
+
+/** Le repère suivant au même endroit, toujours dans le même ordre. */
+function nextUnder(x, y, current) {
+	const name = (item) => `${item.kind === "node" ? 0 : 1} ${item.key}`;
+	const compare = (a, b) => name(a).localeCompare(name(b), "fr", {numeric: true});
+	const items = itemsAt(x, y).sort(compare);
+	return items.find((item) => compare(item, current) > 0) ?? items[0];
+}
+
+function onKeyDown(event) {
+	const steps = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+	const step = steps[event.key];
+	if (!state.currentTab || event.metaKey || event.ctrlKey || event.altKey) {
+		return;
+	}
+	if (step) {
+		const {selected} = state;
+		const data = selected && itemsOf(state.mapPages[state.currentTab], selected.kind)?.[selected.key];
+		if (state.mode === "editor" && data) {
+			nudge(selected, data, step.map((value) => value * (event.shiftKey ? 10 : 1)));
+		}
+		else {
+			panBy(-step[0] * 60, -step[1] * 60);
+		}
+	}
+	else if (event.key === "+" || event.key === "=") {
+		zoomBy(1.25);
+	}
+	else if (event.key === "-") {
+		zoomBy(0.8);
+	}
+	else if (event.key === "0") {
+		fitView();
+	}
+	else if (event.key === "Delete" || event.key === "Backspace") {
+		removeSelected();
+	}
+	else if (event.key === "Escape") {
+		select(null);
+	}
+	else if (event.key !== " ") {
+		return;
+	}
+	event.preventDefault();
+}
+
+/** Une suite de flèches rapprochées s'annule d'un coup. */
+function nudge({kind, key}, data, [dx, dy]) {
+	const target = `${state.currentTab} ${kind} ${key}`;
+	if (target !== lastNudge.target || Date.now() - lastNudge.at > NUDGE_PAUSE) {
+		pushUndo();
+	}
+	lastNudge = {target, at: Date.now()};
+	data.x += dx;
+	data.y += dy;
+	refresh();
+}
+
+export function wireCanvas() {
+	const canvas = $("mapCanvas");
+	canvas.addEventListener("pointerdown", onPointerDown);
+	canvas.addEventListener("pointermove", onPointerMove);
+	canvas.addEventListener("pointerup", onPointerUp);
+	canvas.addEventListener("pointercancel", onPointerUp);
+	canvas.addEventListener("keydown", onKeyDown);
+	canvas.addEventListener("wheel", (event) => {
+		event.preventDefault();
+		const {x, y} = local(event);
+		// Un pincement du pavé tactile arrive comme une molette avec Ctrl, en plus petit.
+		const amount = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 30 : event.deltaY;
+		zoomBy(Math.exp(-amount * (event.ctrlKey ? 0.01 : 0.0018)), x, y);
 	}, {passive: false});
 
-	c.addEventListener("contextmenu", (e) => {
-		e.preventDefault();
-		const rect = c.getBoundingClientRect();
-		const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
-		if (!hit || state.mode !== "editor") {
+	const isTyping = (event) => event.target.closest?.("input, select, textarea, dialog");
+	window.addEventListener("keydown", (event) => {
+		if (isTyping(event)) {
 			return;
 		}
-		state.selected = {type: hit.type, key: hit.key};
-		refreshInspector();
-		render();
-		const m = $("contextMenu");
-		m.style.left = `${e.clientX}px`;
-		m.style.top = `${e.clientY}px`;
-		m.classList.remove("hidden");
-	});
-
-	document.addEventListener("click", (e) => {
-		const m = $("contextMenu");
-		if (!m.contains(e.target)) {
-			m.classList.add("hidden");
+		spacePressed ||= event.code === "Space" && event.target === canvas;
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+			event.preventDefault();
+			(event.shiftKey ? redo : undo)();
 		}
 	});
-
-	$("contextMenu").querySelectorAll("button").forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const action = btn.dataset.action;
-			$("contextMenu").classList.add("hidden");
-			if (!state.selected) {
-				return;
-			}
-			const {type, key} = state.selected;
-			const page = state.mapPages[state.currentTab];
-			if (action === "delete") {
-				pushUndo();
-				if (type === "node") {
-					delete page.nodes[key];
-				}
-				else {
-					delete page.edges[key];
-				}
-				state.selected = null;
-				refreshInspector();
-				refreshSyncPanel();
-				render();
-			}
-			else if (action === "reset") {
-				pushUndo();
-				const center = canvasToCoord(getCanvas().width / 2, getCanvas().height / 2);
-				const lf = getScalingFactor(page, state.lang);
-				const target = type === "node" ? page.nodes : page.edges;
-				if (target[key]) {
-					target[key].x = Math.round(center.x / lf);
-					target[key].y = Math.round(center.y / lf);
-				}
-				render();
-				refreshSyncPanel();
-				refreshInspector();
-			}
-			else if (action === "copy") {
-				navigator.clipboard.writeText(key).then(() => toast(`Copié: ${key}`, "success"));
-			}
-		});
+	window.addEventListener("keyup", (event) => {
+		if (event.code === "Space") {
+			spacePressed = false;
+		}
+	});
+	window.addEventListener("blur", () => {
+		spacePressed = false;
 	});
 }
 
-export function wireKeyboard() {
-	window.addEventListener("keydown", (e) => {
-		if (e.code === "Space") {
-			state.spacePressed = true;
-		}
-		const meta = e.metaKey || e.ctrlKey;
-		if (meta && e.key.toLowerCase() === "z") {
-			e.preventDefault();
-			if (e.shiftKey) {
-				redo();
-			}
-			else {
-				undo();
-			}
-		}
-	});
-	window.addEventListener("keyup", (e) => {
-		if (e.code === "Space") {
-			state.spacePressed = false;
-		}
-	});
-}
-
-export function wireBackgroundDrop() {
-	const wrap = $("canvasWrapper");
+/** Sur la carte, on dépose un lieu de la liste ou une image de fond. */
+export function wireDrops() {
+	const wrapper = $("canvasWrapper");
 	const overlay = $("dropOverlay");
-	["dragenter", "dragover"].forEach((ev) => {
-		wrap.addEventListener(ev, (e) => {
-			e.preventDefault();
-			if (state.mode !== "editor") {
-				return;
-			}
-			overlay.classList.remove("hidden");
-		});
+	const holds = (event, type) => state.mode === "editor" && state.currentTab && [...event.dataTransfer.types].includes(type);
+	wrapper.addEventListener("dragover", (event) => {
+		// Sans cela, le navigateur ouvrirait l'image à la place de la page.
+		event.preventDefault();
+		overlay.hidden = !holds(event, "Files");
+		event.dataTransfer.dropEffect = holds(event, "Files") || holds(event, PLACE) ? "copy" : "none";
 	});
-	["dragleave", "drop"].forEach((ev) => {
-		wrap.addEventListener(ev, (e) => {
-			e.preventDefault();
-			overlay.classList.add("hidden");
-		});
+	wrapper.addEventListener("dragleave", (event) => {
+		if (!wrapper.contains(event.relatedTarget)) {
+			overlay.hidden = true;
+		}
 	});
-	wrap.addEventListener("drop", async (e) => {
-		if (state.mode !== "editor" || !state.currentTab) {
-			return;
+	wrapper.addEventListener("drop", (event) => {
+		event.preventDefault();
+		overlay.hidden = true;
+		if (holds(event, PLACE)) {
+			const {x, y} = local(event);
+			place(JSON.parse(event.dataTransfer.getData(PLACE)), positionAt(x, y));
 		}
-		const file = e.dataTransfer.files?.[0];
-		if (!file || !file.type.startsWith("image/")) {
-			return;
+		else if (holds(event, "Files")) {
+			changeBackground(event.dataTransfer.files[0]);
 		}
-		const blob = file;
-		const url = URL.createObjectURL(blob);
-		const img = await loadImage(url);
-		state.backgroundsCache[state.currentTab] ||= {};
-		state.backgroundsCache[state.currentTab][state.lang] = img;
-		state.pendingBackgrounds[state.currentTab] ||= {};
-		state.pendingBackgrounds[state.currentTab][state.lang] = blob;
-		const page = state.mapPages[state.currentTab];
-		page.backgrounds ||= {};
-		page.backgrounds[state.lang] ||= {filename: file.name, width: img.width, height: img.height};
-		page.backgrounds[state.lang].width = img.width;
-		page.backgrounds[state.lang].height = img.height;
-		page.backgrounds[state.lang].filename = page.backgrounds[state.lang].filename || file.name;
-		toast(`Fond ${state.lang} mis à jour (${img.width}×${img.height})`, "success");
+	});
+	$("backgroundFile").addEventListener("change", ({target}) => {
+		if (target.files[0]) {
+			changeBackground(target.files[0]);
+		}
+		target.value = "";
+	});
+}
+
+async function changeBackground(file) {
+	const {currentTab: key, lang} = state;
+	const page = state.mapPages[key];
+	// Le jeu et le site ne connaissent que le .jpg.
+	if (file?.type !== "image/jpeg") {
+		toast("Le fond doit être une image JPEG.", "error", 6000);
+		return;
+	}
+	let image;
+	try {
+		image = await loadImage(URL.createObjectURL(file));
+	}
+	catch {
+		toast("Cette image est illisible.", "error", 6000);
+		return;
+	}
+	page.backgrounds ??= {};
+	const known = page.backgrounds[lang];
+	const fits = known && sameRatio(known, image);
+	const hasMarkers = Object.keys({...page.nodes, ...page.edges}).length > 0;
+	page.backgrounds[lang] ??= {filename: `${key}_${lang}.jpg`};
+	// De mêmes proportions, l'image s'étire et les positions restent justes.
+	if (!fits || !hasMarkers) {
+		adoptSize(page, lang, image);
+	}
+	(state.pendingBackgrounds[key] ??= {})[lang] = {file, image};
+	(state.backgroundsCache[key] ??= {})[lang] = Promise.resolve(image);
+	(state.backgrounds[key] ??= {})[lang] = image;
+	if (key === state.currentTab && lang === state.lang) {
+		stageMessage("");
+		refresh();
 		fitView();
-	});
+	}
+	toast(fits || !hasMarkers
+		? "Fond remplacé. Il partira avec la publication."
+		: "Fond remplacé, mais ses proportions ont changé : vérifie les repères.", fits || !hasMarkers ? "success" : "info", 6000);
 }

@@ -1,86 +1,72 @@
 /**
- * Image loading: backgrounds and marker icons.
- *
- * Backgrounds are tried in this order: Tools/Ressources (canonical) →
- * Website/public/ressources/maps. Season variants are tried before the base
- * filename (e.g. `foo_halloween.jpg` before `foo.jpg`).
- *
- * Both functions cache the loaded HTMLImageElement on `state.*Cache`.
+ * Les fonds de carte et les repères.
+ * Un fond est cherché dans le dépôt des outils, puis sur le site ; sa version de saison passe en premier.
  */
 import {state} from "./state.js";
-import {DEFAULTS, PATHS} from "./constants.js";
+import {PATHS, REPOSITORIES} from "./constants.js";
 import {withSeasonSuffix} from "./utils.js";
+import {rawUrl} from "./data.js";
 
 export function loadImage(url) {
 	return new Promise((resolve, reject) => {
-		const img = new Image();
-		img.crossOrigin = "anonymous";
-		img.onload = () => resolve(img);
-		img.onerror = () => reject(new Error(`Image fail: ${url}`));
-		img.src = url;
+		const image = new Image();
+		image.crossOrigin = "anonymous";
+		image.onload = () => resolve(image);
+		image.onerror = () => reject(new Error(`Image illisible : ${url}`));
+		image.src = url;
 	});
 }
 
-export async function fetchBackground(mapPage, lang) {
-	state.backgroundsCache[mapPage] ||= {};
-	if (state.backgroundsCache[mapPage][lang]) {
-		return state.backgroundsCache[mapPage][lang];
-	}
-
-	const page = state.mapPages[mapPage];
-	const bg = page.backgrounds && page.backgrounds[lang];
-	if (!bg || !bg.filename) {
-		return null;
-	}
-
-	const baseName = bg.filename;
-	const filenames = [];
-	if (state.season && state.season !== "normal") {
-		filenames.push(withSeasonSuffix(baseName, state.season));
-	}
-	filenames.push(baseName);
-
-	const candidates = [];
-	for (const fn of filenames) {
-		candidates.push(`https://raw.githubusercontent.com/${DEFAULTS.toolsOwnerRepo}/master/${PATHS.toolsRessources}/${fn}`);
-		candidates.push(`https://raw.githubusercontent.com/${state.wsRepo}/${state.wsBranch}/${PATHS.websiteRessources}/${fn}`);
-	}
-	for (const url of candidates) {
-		try {
-			const img = await loadImage(url);
-			state.backgroundsCache[mapPage][lang] = img;
-			return img;
-		}
-		catch {
-			// try next
+async function firstImage(filenames) {
+	for (const filename of filenames) {
+		for (const url of [
+			rawUrl(REPOSITORIES.tools, state.coordsBranch, `${PATHS.toolsResources}/${filename}`),
+			rawUrl(REPOSITORIES.website, state.siteBranch, `${PATHS.websiteMaps}/${filename}`)
+		]) {
+			try {
+				return await loadImage(url);
+			}
+			catch {
+				// On essaie l'adresse suivante.
+			}
 		}
 	}
 	return null;
 }
 
-export function loadMarkerImage(page) {
-	if (!page || !page.marker || !page.marker.image) {
-		return Promise.resolve(null);
-	}
-	const key = page.marker.image;
-	if (state.markerImagesCache[key]) {
-		return Promise.resolve(state.markerImagesCache[key]);
-	}
-	const candidates = [
-		`https://raw.githubusercontent.com/${DEFAULTS.toolsOwnerRepo}/master/${PATHS.toolsRessources}/${key}`,
-		`https://raw.githubusercontent.com/${state.wsRepo}/${state.wsBranch}/${PATHS.websiteRessources}/${key}`
-	];
-	return (async () => {
-		for (const url of candidates) {
-			try {
-				const img = await loadImage(url);
-				state.markerImagesCache[key] = img;
-				return img;
-			}
-			catch {
-				// next
+export const sameRatio = (declared, image) =>
+	Math.abs(declared.width / declared.height - image.naturalWidth / image.naturalHeight) < 0.01;
+
+/** Donne à la carte les dimensions de cette image, et recalcule le rapport entre les langues. */
+export function adoptSize(page, lang, image) {
+	Object.assign(page.backgrounds[lang], {width: image.naturalWidth, height: image.naturalHeight});
+	const reference = page.backgrounds[page.coordSpace || "fr"]?.width;
+	page.scaling = Object.fromEntries(Object.entries(page.backgrounds).map(([key, {width}]) => [key, reference ? width / reference : 1]));
+}
+
+/** L'image de fond, ou null s'il n'y en a pas. */
+export function fetchBackground(pageKey, lang) {
+	const cache = state.backgroundsCache;
+	return (cache[pageKey] ??= {})[lang] ??= (async () => {
+		const page = state.mapPages[pageKey];
+		const filename = page.backgrounds?.[lang]?.filename;
+		const seasonal = state.season === "normal" ? [] : [withSeasonSuffix(filename ?? "", state.season)];
+		const image = filename ? await firstImage([...seasonal, filename]) : null;
+		if (image && cache === state.backgroundsCache) {
+			(state.backgrounds[pageKey] ??= {})[lang] = image;
+			// Une carte tout juste créée ne connaît pas encore la taille de son fond.
+			if (!state.originalMapPages[pageKey] && !Object.keys({...page.nodes, ...page.edges}).length) {
+				adoptSize(page, lang, image);
 			}
 		}
-		return null;
+		return image;
 	})();
+}
+
+export async function loadMarkerImage(page) {
+	const filename = page.marker?.image;
+	if (filename && !state.markerImages[filename]) {
+		state.markerImages[filename] = await firstImage([filename]);
+	}
+	return state.markerImages[filename] ?? null;
 }

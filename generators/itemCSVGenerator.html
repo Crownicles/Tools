@@ -1,354 +1,644 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Objets : JSON vers CSV · Outils Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Objets du jeu en CSV · Outils Crownicles</title>
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
 @layer page {
-        * {
-            box-sizing: border-box;
-            font-family: var(--font);
-        }
-        body {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: var(--wash);
-        }
-        h1 {
-            text-align: center;
-            color: var(--ink);
-        }
-        .container {
-            background-color: var(--paper);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: var(--card-shadow);
-        }
-        .file-input-container {
-            margin: 20px 0;
-            text-align: center;
-        }
-        .button {
-            background-color: var(--green);
-            border: none;
-            color: var(--paper);
-            padding: 10px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 10px 2px;
-            cursor: pointer;
-            border-radius: var(--pill);
-            transition: background-color 0.3s;
-        }
-        .button:hover {
-            background-color: var(--green); color: var(--paper);
-        }
-        .button:disabled {
-            background-color: var(--line);
-            cursor: not-allowed;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        th, td {
-            padding: 8px;
-            text-align: left;
-            border-bottom: 1px solid var(--line);
-            max-width: 200px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        th {
-            background-color: var(--wash);
-            position: sticky;
-            top: 0;
-        }
-        .preview-container {
-            max-height: 400px;
-            overflow-y: auto;
-            overflow-x: auto;
-            margin: 20px 0;
-            border: 1px solid var(--line);
-            border-radius: 4px;
-        }
-        .status {
-            margin: 20px 0;
-            padding: 10px;
-            border-radius: 4px;
-        }
-        .success {
-            background-color: var(--wash);
-            color: var(--green);
-        }
-        .error {
-            background-color: color-mix(in srgb, var(--red) 15%, var(--paper));
-            color: var(--red);
-        }
-        .info {
-            background-color: color-mix(in srgb, #2DB8D2 15%, var(--paper));
-            color: color-mix(in srgb, #0C5460 72%, var(--ink));
-        }
-        .no-data {
-            text-align: center;
-            padding: 20px;
-            color: var(--muted);
-            font-style: italic;
-        }
+	.count {
+		opacity: 0.6;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
 
-.file-input-container { align-items: center; }
-        .file-input-container p { margin: 0; color: var(--muted); }
-        .status { border-radius: 10px; }
-        .preview-container { border-radius: var(--radius); background: var(--paper); }
+	/* Le nombre de lignes à gauche, l'export à droite, juste au-dessus du tableau exporté. */
+	.export {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		margin: 0 0 12px;
+	}
+
+	.export__count {
+		flex: 1 1 160px;
+		margin: 0;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.export select {
+		height: 42px;
+		padding-left: 12px;
+		font-size: 14.5px;
+	}
+
+	#table td {
+		max-width: 200px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Le nom reste visible quand un tableau large défile de côté ; !important car l'en-tête commun fixe son z-index. */
+	#table .pinned {
+		position: sticky;
+		left: 0;
+		background: var(--paper);
+	}
+
+	#table th.pinned {
+		z-index: 2 !important;
+	}
+
+	#table td.pinned {
+		max-width: 290px;
+		font-weight: 600;
+	}
+
+	.emoji {
+		display: inline-block;
+		width: 1.7em;
+		font-weight: 400;
+	}
+
+	.negative {
+		color: var(--red);
+	}
+
+	.none {
+		color: var(--muted);
+	}
+
+	.note {
+		max-width: 860px;
+		margin: 14px 0 20px;
+		color: var(--muted);
+		font-size: 13.5px;
+	}
+
+	/* La marge basse du tableau est commune : la note la suit de près. */
+	#table:not([hidden]) ~ .note {
+		margin-top: -6px;
+	}
+
+	.import input {
+		margin-bottom: 14px;
+	}
+
+	.import p {
+		margin-block: 0 14px;
+		color: var(--muted);
+		font-size: 14.5px;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	@media (max-width: 600px) {
+		.export {
+			display: grid;
+			grid-template-columns: auto 1fr;
+		}
+
+		.export__count,
+		.export select {
+			grid-column: 1 / -1;
+		}
+
+		#table td.pinned {
+			max-width: 190px;
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📄</span>
-            <div class="tool-head__text">
-                <h1>Objets : JSON vers CSV</h1>
-                <p>Convertir les fichiers JSON des objets en un tableau pour Excel.</p>
-            </div>
-        </header>
-        
-        <div class="file-input-container tool-panel">
-            <input type="file" id="fileInput" accept=".json" multiple>
-            <p>Sélectionnez plusieurs fichiers JSON à convertir en CSV</p>
-        </div>
-        
-        <div id="status" class="status info">Prêt à importer des fichiers JSON.</div>
-        
-        <div class="preview-container">
-            <table id="previewTable">
-                <thead id="tableHead">
-                    <tr>
-                        <!-- Les en-têtes seront générés dynamiquement -->
-                    </tr>
-                </thead>
-                <tbody id="tableBody">
-                    <tr>
-                        <td colspan="100%" class="no-data">Aucune donnée importée</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        
-        <div>
-            <button id="downloadBtn" class="button tool-button" disabled>Télécharger CSV</button>
-        </div>
-    </div>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">📄</span>
+			<div class="tool-head__text">
+				<h1>Objets du jeu en CSV</h1>
+				<p>Les armes, armures, potions et objets, prêts pour Excel ou Google Sheets.</p>
+			</div>
+		</header>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const fileInput = document.getElementById('fileInput');
-            const tableHead = document.getElementById('tableHead');
-            const tableBody = document.getElementById('tableBody');
-            const downloadBtn = document.getElementById('downloadBtn');
-            const statusDiv = document.getElementById('status');
-            
-            // Store all the data and columns
-            let allData = [];
-            let allColumns = new Set(['filename']); // Always include filename
-            
-            fileInput.addEventListener('change', handleFileSelect);
-            downloadBtn.addEventListener('click', generateAndDownloadCSV);
-            
-            function handleFileSelect(event) {
-                const files = event.target.files;
-                
-                if (files.length === 0) {
-                    showStatus('Aucun fichier sélectionné.', 'error');
-                    return;
-                }
-                
-                // Reset data
-                allData = [];
-                allColumns = new Set(['filename']);
-                tableHead.querySelector('tr').innerHTML = '';
-                tableBody.innerHTML = '';
-                downloadBtn.disabled = true;
-                
-                showStatus(`Traitement de ${files.length} fichiers...`, 'info');
-                
-                let filesProcessed = 0;
-                
-                Array.from(files).forEach(file => {
-                    const reader = new FileReader();
-                    
-                    reader.onload = function(e) {
-                        try {
-                            const jsonData = JSON.parse(e.target.result);
-                            
-                            // Add filename to data
-                            const fileData = {
-                                filename: file.name,
-                                ...jsonData
-                            };
-                            
-                            // Collect all unique column names
-                            Object.keys(fileData).forEach(key => allColumns.add(key));
-                            
-                            allData.push(fileData);
-                            
-                            filesProcessed++;
-                            if (filesProcessed === files.length) {
-                                // After processing all files, update the UI
-                                updateTableHeaders();
-                                updateTableData();
-                                showStatus(`${files.length} fichiers chargés avec succès.`, 'success');
-                                downloadBtn.disabled = false;
-                            }
-                        } catch (error) {
-                            showStatus(`Erreur lors du traitement de ${file.name}: ${error.message}`, 'error');
-                        }
-                    };
-                    
-                    reader.onerror = function() {
-                        showStatus(`Erreur de lecture de ${file.name}.`, 'error');
-                    };
-                    
-                    reader.readAsText(file);
-                });
-            }
-            
-            function updateTableHeaders() {
-                const headerRow = tableHead.querySelector('tr');
-                headerRow.innerHTML = '';
-                
-                // Convert Set to Array and sort
-                const sortedColumns = Array.from(allColumns).sort((a, b) => {
-                    // Ensure 'filename' is always first
-                    if (a === 'filename') return -1;
-                    if (b === 'filename') return 1;
-                    return a.localeCompare(b);
-                });
-                
-                // Create header cells
-                sortedColumns.forEach(column => {
-                    const th = document.createElement('th');
-                    th.textContent = column;
-                    headerRow.appendChild(th);
-                });
-            }
-            
-            function updateTableData() {
-                tableBody.innerHTML = '';
-                
-                if (allData.length === 0) {
-                    const row = document.createElement('tr');
-                    const cell = document.createElement('td');
-                    cell.textContent = 'Aucune donnée importée';
-                    cell.className = 'no-data';
-                    cell.setAttribute('colspan', '100%');
-                    row.appendChild(cell);
-                    tableBody.appendChild(row);
-                    return;
-                }
-                
-                const sortedColumns = Array.from(allColumns).sort((a, b) => {
-                    // Ensure 'filename' is always first
-                    if (a === 'filename') return -1;
-                    if (b === 'filename') return 1;
-                    return a.localeCompare(b);
-                });
-                
-                allData.forEach(data => {
-                    const row = document.createElement('tr');
-                    
-                    sortedColumns.forEach(column => {
-                        const cell = document.createElement('td');
-                        const value = data[column];
-                        
-                        // Format the value for display
-                        if (value === undefined || value === null) {
-                            cell.textContent = '';
-                        } else if (typeof value === 'object') {
-                            cell.textContent = JSON.stringify(value);
-                        } else {
-                            cell.textContent = value;
-                        }
-                        
-                        row.appendChild(cell);
-                    });
-                    
-                    tableBody.appendChild(row);
-                });
-            }
-            
-            function generateAndDownloadCSV() {
-                if (allData.length === 0) {
-                    showStatus('Aucune donnée à exporter.', 'error');
-                    return;
-                }
-                
-                // Get sorted columns
-                const sortedColumns = Array.from(allColumns).sort((a, b) => {
-                    // Ensure 'filename' is always first
-                    if (a === 'filename') return -1;
-                    if (b === 'filename') return 1;
-                    return a.localeCompare(b);
-                });
-                
-                // Create CSV header
-                let csvContent = sortedColumns.join(',') + '\n';
-                
-                // Add data rows
-                allData.forEach(data => {
-                    const row = sortedColumns.map(column => {
-                        const value = data[column];
-                        
-                        if (value === undefined || value === null) {
-                            return '';
-                        } else if (typeof value === 'object') {
-                            // Stringify objects and escape quotes
-                            const jsonString = JSON.stringify(value);
-                            return `"${jsonString.replace(/"/g, '""')}"`;
-                        } else if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
-                            // Handle string values that might contain commas
-                            return `"${value.replace(/"/g, '""')}"`;
-                        } else {
-                            return value;
-                        }
-                    });
-                    
-                    csvContent += row.join(',') + '\n';
-                });
-                
-                // Create and download the file
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                const link = document.createElement('a');
-                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-                const filename = `export-${timestamp}.csv`;
-                
-                if (navigator.msSaveBlob) { // IE 10+
-                    navigator.msSaveBlob(blob, filename);
-                } else {
-                    const url = URL.createObjectURL(blob);
-                    link.href = url;
-                    link.setAttribute('download', filename);
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                }
-                
-                showStatus('Fichier CSV généré et téléchargé !', 'success');
-            }
-            
-            function showStatus(message, type) {
-                statusDiv.textContent = message;
-                statusDiv.className = `status ${type}`;
-            }
-        });
-    </script>
+		<div class="tool-tabs" id="tabs" role="group" aria-label="Catégorie"></div>
+
+		<div class="tool-panel">
+			<div class="tool-field tool-field--wide">
+				<label for="search">Recherche</label>
+				<input type="search" id="search" placeholder="Un nom, un numéro, une étiquette…" autocomplete="off">
+			</div>
+			<div class="tool-field" data-game-only>
+				<label for="rarity">Rareté</label>
+				<select id="rarity"><option value="">Toutes</option></select>
+			</div>
+			<div class="tool-field" data-game-only>
+				<label for="columns">Colonnes</label>
+				<select id="columns">
+					<option value="readable">Noms et valeurs du jeu</option>
+					<option value="raw">Contenu brut des JSON</option>
+				</select>
+			</div>
+			<div class="tool-field" data-game-only>
+				<label for="branch">Branche du jeu</label>
+				<select id="branch"></select>
+			</div>
+		</div>
+
+		<div id="message" class="tool-message" hidden></div>
+
+		<section id="result" aria-label="Tableau" hidden>
+			<div class="export">
+				<p class="export__count" id="count" role="status"></p>
+				<label class="visually-hidden" for="format">Format du fichier</label>
+				<select id="format">
+					<option value=";">Pour Excel en français (;)</option>
+					<option value=",">CSV standard (,)</option>
+				</select>
+				<button type="button" class="tool-button tool-button--secondary" id="copy">Copier</button>
+				<button type="button" class="tool-button" id="download">Télécharger le CSV</button>
+			</div>
+			<div class="tool-table tool-table--tall" id="table" tabindex="0" role="region" aria-label="Lignes à exporter"></div>
+			<div class="tool-empty" id="empty" hidden><p>Aucune ligne ne correspond à ta recherche.</p></div>
+			<p class="note" id="note"></p>
+		</section>
+
+		<details class="tool-details import">
+			<summary>Convertir d'autres fichiers JSON</summary>
+			<p>Choisis des fichiers sur ton appareil : chacun devient une ligne, et chaque clé une colonne. Rien n'est envoyé.</p>
+			<div>
+				<label class="visually-hidden" for="files">Fichiers JSON</label>
+				<input type="file" id="files" accept=".json,application/json" multiple>
+			</div>
+			<div id="import-message" class="tool-message" hidden></div>
+		</details>
+	</main>
+
+	<script>
+"use strict";
+
+(function () {
+	const byId = id => document.getElementById(id);
+	const { escape } = Tools;
+
+	const CATEGORIES = [
+		{ id: "weapons", label: "Armes", one: "arme", file: "armes" },
+		{ id: "armors", label: "Armures", one: "armure", file: "armures" },
+		{ id: "potions", label: "Potions", one: "potion", file: "potions" },
+		{ id: "objects", label: "Objets", one: "objet", file: "objets" }
+	];
+	const ALL = { id: "all", label: "Tout", one: "ligne", file: "tout" };
+	const LOCAL = { id: "local", label: "Mes fichiers", one: "ligne", file: "mes-fichiers" };
+
+	// ItemNature (Lib/src/constants/ItemConstants.ts), dans l'ordre des numéros. Le temps gagné est en minutes.
+	const NATURES = ["Aucun effet", "Vie", "Vitesse", "Attaque", "Défense", "Temps (min)", "Argent", "Énergie", "Remède"];
+	const FIGHT_NATURES = [2, 3, 4];
+	// MaterialType (Lib/src/types/MaterialType.ts).
+	const TYPES = {
+		metal: "Métal", alloy: "Alliage", nature: "Nature", spiritual: "Spirituel", magic: "Magie",
+		leather: "Cuir", rope: "Corde", poison: "Poison", explosive: "Explosif", wood: "Bois"
+	};
+	// ItemConstants.TAGS.
+	const TAGS = {
+		holy: "Sacré", ranged: "À distance", fire: "Feu", metallic: "Métallique", blunt: "Contondant",
+		heavyArmor: "Armure lourde", lightClothing: "Vêtement léger", shield: "Bouclier", blade: "Lame",
+		fist: "Poing", drinkAlcohol: "Alcool"
+	};
+	// Les groupes de matériaux d'amélioration, nommés dans other/item-material-categories.md.
+	const MATERIAL_GROUPS = [
+		"", "Lames forgées", "Métal sur base bois", "Éléments naturels", "Bois et cordes",
+		"Boucliers bois et placage métal/cuir", "Plaques en métal", "Textiles, cuir", "Chantier et structures",
+		"Magie de lumière / métaux précieux", "Parties animales", "Chimie, biologie, polymères",
+		"Armes à distance, à feu ou à sorts", "Nouvelles techs", "Magie sombre et métaux précieux", "Immatériel, conceptuel"
+	];
+
+	const state = { tab: "weapons", branch: "", counts: {}, items: [], sort: null, local: [] };
+	/** La vue affichée, exactement celle qui s'exporte. */
+	let view = { columns: [], rows: [] };
+	/** Seule la dernière lecture demandée a le droit d'écrire dans la page. */
+	let request = 0;
+
+	/* ---------- Lecture du jeu ---------- */
+
+	const cache = new Map();
+
+	/** Garde ce qui est lu, pour ne pas relire une branche ou une catégorie déjà vue. */
+	function once(key, read) {
+		if (!cache.has(key)) {
+			const promise = read();
+			cache.set(key, promise);
+			promise.catch(() => cache.delete(key));
+		}
+		return cache.get(key);
+	}
+
+	/** Les emojis de CrowniclesIcons.ts, une entrée par ligne : { weapons: { 0: "👊" } }. */
+	function readIcons(source) {
+		return Object.fromEntries(CATEGORIES.map(({ id }) => {
+			const block = source.match(new RegExp(`\\n\\t${id}: \\{\\n([\\s\\S]*?)\\n\\t\\}`))?.[1] ?? "";
+			return [id, Object.fromEntries([...block.matchAll(/^\s*"?(\d+)"?: "(.*?)"/gm)].map(match => [match[1], match[2]]))];
+		}));
+	}
+
+	/** Ce qui sert à toutes les catégories : noms, raretés, emojis et multiplicateur de chaque rareté. */
+	const readCommon = branch => once(`${branch}:common`, async () => {
+		const [names, texts, inventory, icons] = await Promise.all([
+			GameData.json(branch, "Lang/fr/models.json"),
+			GameData.json(branch, "Lang/fr/items.json"),
+			GameData.text(branch, "Lib/src/constants/InventoryConstants.ts"),
+			GameData.text(branch, "Lib/src/CrowniclesIcons.ts").catch(() => "") // Les emojis ne sont qu'un repère.
+		]);
+		const multipliers = inventory.match(/ITEMS_MAPPER\s*=\s*\[([^\]]*)\]/)?.[1].match(/[\d.]+/g)?.map(Number);
+		if (!multipliers) {
+			throw new Error("Les multiplicateurs de rareté sont introuvables sur cette branche.");
+		}
+		return {
+			names,
+			multipliers,
+			icons: readIcons(icons),
+			rarities: texts.rarities.map(text => text.replace(/\{emote:[^}]*\}\s*/g, ""))
+		};
+	});
+
+	const readCategory = (branch, category, onProgress) => once(`${branch}:${category}`, async () => {
+		const [common, files] = await Promise.all([
+			readCommon(branch),
+			GameData.jsonFolder(branch, `Core/resources/${category}`, onProgress)
+		]);
+		return files.map(({ id, data }) => toItem(category, id, data, common));
+	});
+
+	/** Attaque d'une arme ou défense d'une armure sans amélioration : Weapon.ts et Armor.ts, dans Core/src/data. */
+	const mainStat = (multiplier, raw = 0, bonus = 0) =>
+		Math.round(1.15053 * multiplier ** 2.3617 * (1.0569 + 0.1448 / multiplier) ** raw) + bonus;
+
+	function toItem(category, id, data, { names, multipliers, icons, rarities }) {
+		const item = {
+			category,
+			id: Number(id),
+			data,
+			name: names[category]?.[id] ?? "(sans nom)",
+			emoji: icons[category][id] ?? data.fallbackEmote ?? "",
+			rarityName: rarities[data.rarity] ?? `Rareté ${data.rarity}`,
+			tags: (data.tags ?? []).map(tag => TAGS[tag] ?? tag).join(", ")
+		};
+		if (category === "weapons" || category === "armors") {
+			const multiplier = multipliers[data.rarity];
+			item.attack = category === "weapons" ? mainStat(multiplier, data.rawAttack, data.attack) : data.attack ?? 0;
+			item.defense = category === "armors" ? mainStat(multiplier, data.rawDefense, data.defense) : data.defense ?? 0;
+			item.speed = data.speed ?? 0;
+			item.raw = (category === "weapons" ? data.rawAttack : data.rawDefense) ?? 0;
+			item.type = TYPES[data.type] ?? data.type;
+			item.group = MATERIAL_GROUPS[data.materialCategory] ?? data.materialCategory;
+		}
+		else {
+			item.nature = NATURES[data.nature] ?? `Effet ${data.nature}`;
+			item.power = data.power;
+			// Seules les potions de combat se boivent en plusieurs fois (Potion.getDisplayPacket).
+			if (category === "potions" && FIGHT_NATURES.includes(data.nature) && data.power) {
+				item.usages = data.usages || 1;
+			}
+		}
+		return item;
+	}
+
+	/* ---------- Colonnes ---------- */
+
+	const COLUMNS = {
+		category: { label: "Catégorie", value: item => CATEGORIES.find(({ id }) => id === item.category).label },
+		id: { label: "N°", value: item => item.id, num: true },
+		name: { label: "Nom", value: item => item.name, pinned: true, emoji: item => item.emoji },
+		rarity: { label: "Rareté", value: item => item.rarityName, order: item => item.data.rarity },
+		attack: { label: "Attaque", value: item => item.attack, num: true },
+		defense: { label: "Défense", value: item => item.defense, num: true },
+		speed: { label: "Vitesse", value: item => item.speed, num: true },
+		rawAttack: { label: "Attaque brute", value: item => item.raw, num: true },
+		rawDefense: { label: "Défense brute", value: item => item.raw, num: true },
+		nature: { label: "Effet", value: item => item.nature },
+		power: { label: "Puissance", value: item => item.power, num: true },
+		usages: { label: "Utilisations", value: item => item.usages, num: true },
+		type: { label: "Matière", value: item => item.type },
+		group: { label: "Matériaux d'amélioration", value: item => item.group },
+		tags: { label: "Étiquettes", value: item => item.tags }
+	};
+
+	const COLUMNS_OF = {
+		weapons: ["id", "name", "rarity", "attack", "defense", "speed", "rawAttack", "type", "group", "tags"],
+		armors: ["id", "name", "rarity", "attack", "defense", "speed", "rawDefense", "type", "group", "tags"],
+		potions: ["id", "name", "rarity", "nature", "power", "usages", "tags"],
+		objects: ["id", "name", "rarity", "nature", "power", "tags"],
+		all: ["category", "id", "name", "rarity", "attack", "defense", "speed", "nature", "power", "usages", "type", "group", "tags"]
+	};
+
+	const NOTES = {
+		main: "Attaque, défense et vitesse sont celles du jeu, sans amélioration ni enchantement. La valeur brute, de 0 à 10, est la note du fichier : le jeu la combine à la rareté.",
+		potions: "La puissance se lit avec l'effet : points gagnés, argent ou minutes. Attaque, défense et vitesse valent un combat par utilisation.",
+		objects: "La puissance se lit avec l'effet : points gagnés, argent ou minutes, par jour. Attaque, défense et vitesse valent pendant les combats.",
+		all: "Attaque, défense et vitesse sont celles des armes et armures, sans amélioration ni enchantement. La puissance des potions et objets se lit avec leur effet.",
+		raw: "Une ligne par fichier JSON et une colonne par clé, sans calcul ni traduction."
+	};
+
+	/** Une colonne par clé, dans l'ordre alphabétique, le nom du fichier d'abord. */
+	function rawColumns(rows) {
+		const keys = [...new Set(rows.flatMap(row => Object.keys(row.data)))].sort((a, b) => a.localeCompare(b));
+		return [
+			{ label: "filename", value: row => row.filename, pinned: true },
+			...keys.map(key => ({
+				label: key,
+				value: row => {
+					const value = row.data[key];
+					return value !== null && typeof value === "object" ? JSON.stringify(value) : value;
+				},
+				num: rows.every(row => ["number", "undefined"].includes(typeof row.data[key]))
+			}))
+		];
+	}
+
+	/* ---------- Affichage ---------- */
+
+	const isBlank = value => value === undefined || value === null || value === "";
+	const normalize = text => String(text).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+	const activeTab = () => [...CATEGORIES, ALL, LOCAL].find(({ id }) => id === state.tab);
+	const isRaw = () => state.tab === "local" || byId("columns").value === "raw";
+
+	function compare(column, direction) {
+		const order = column.order ?? column.value;
+		return (rowA, rowB) => {
+			const a = order(rowA);
+			const b = order(rowB);
+			if (isBlank(a) || isBlank(b)) {
+				return isBlank(a) - isBlank(b); // Les cases vides restent en bas dans les deux sens.
+			}
+			const result = typeof a === "number" && typeof b === "number"
+				? a - b
+				: String(a).localeCompare(String(b), "fr", { numeric: true });
+			return result * direction;
+		};
+	}
+
+	function cell(column, row) {
+		const value = column.value(row);
+		const classes = [column.num && "num", column.pinned && "pinned", typeof value === "number" && value < 0 && "negative"].filter(Boolean).join(" ");
+		if (isBlank(value)) {
+			return `<td class="${classes}"><span class="none">–</span></td>`;
+		}
+		const emoji = column.emoji ? `<span class="emoji" aria-hidden="true">${escape(column.emoji(row))}</span>` : "";
+		const text = typeof value === "number" ? value.toLocaleString("fr-FR") : value;
+		const title = String(text).length > 24 ? ` title="${escape(text)}"` : "";
+		return `<td class="${classes}"${title}>${emoji}${escape(text)}</td>`;
+	}
+
+	/** Filtre, trie et dessine ce qui est chargé. */
+	function render() {
+		const source = state.tab === "local" ? state.local : state.items;
+		const rows = isRaw() && state.tab !== "local"
+			? source.map(item => ({ ...item, filename: `${state.tab === "all" ? `${item.category}/` : ""}${item.id}.json` }))
+			: source;
+		const columns = isRaw() ? rawColumns(rows) : COLUMNS_OF[state.tab].map(id => COLUMNS[id]);
+		const words = normalize(byId("search").value).split(/\s+/).filter(Boolean);
+		const rarity = state.tab === "local" ? "" : byId("rarity").value;
+
+		const shown = rows.filter(row => {
+			if (rarity !== "" && row.data.rarity !== Number(rarity)) {
+				return false;
+			}
+			const text = words.length ? normalize([row.name ?? "", ...columns.map(column => column.value(row) ?? "")].join(" ")) : "";
+			return words.every(word => text.includes(word));
+		});
+		const sorted = columns.find(column => column.label === state.sort?.label);
+		if (sorted) {
+			shown.sort(compare(sorted, state.sort.direction));
+		}
+		view = { columns, rows: shown };
+
+		const { one } = activeTab();
+		const plural = count => `${count.toLocaleString("fr-FR")} ${one}${count > 1 ? "s" : ""}`;
+		byId("count").textContent = shown.length === rows.length ? plural(rows.length) : `${plural(shown.length)} sur ${rows.length.toLocaleString("fr-FR")}`;
+
+		const head = columns.map((column, index) => {
+			const sort = column === sorted ? ` aria-sort="${state.sort.direction > 0 ? "ascending" : "descending"}"` : "";
+			return `<th scope="col" class="${[column.num && "num", column.pinned && "pinned"].filter(Boolean).join(" ")}"${sort}><button type="button" data-column="${index}">${escape(column.label)}</button></th>`;
+		}).join("");
+		const body = shown.map(row => `<tr>${columns.map(column => cell(column, row)).join("")}</tr>`).join("");
+		byId("table").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+
+		byId("table").hidden = !shown.length;
+		byId("empty").hidden = shown.length > 0;
+		byId("copy").disabled = byId("download").disabled = !shown.length;
+		byId("note").textContent = isRaw() ? NOTES.raw : NOTES[state.tab] ?? NOTES.main;
+		byId("result").hidden = false;
+	}
+
+	function drawTabs() {
+		const hadFocus = byId("tabs").contains(document.activeElement);
+		const tabs = [...CATEGORIES, ALL, ...state.local.length ? [LOCAL] : []];
+		byId("tabs").innerHTML = tabs.map(({ id, label }) => {
+			const count = id === "local" ? state.local.length : state.counts[id];
+			return `<button type="button" data-tab="${id}" class="${id === state.tab ? "active" : ""}" aria-pressed="${id === state.tab}">${label}${count === undefined ? "" : ` <span class="count">${count.toLocaleString("fr-FR")}</span>`}</button>`;
+		}).join("");
+		if (hadFocus) {
+			byId("tabs").querySelector(".active").focus({ preventScroll: true });
+		}
+	}
+
+	/** Le nombre de fichiers de chaque catégorie, connu avant de les lire. */
+	const readCounts = branch => once(`${branch}:counts`, async () => {
+		const lists = await Promise.all(CATEGORIES.map(({ id }) => GameData.list(branch, `Core/resources/${id}`)));
+		const counts = Object.fromEntries(CATEGORIES.map(({ id }, index) => [id, lists[index].length]));
+		return { ...counts, all: lists.reduce((total, list) => total + list.length, 0) };
+	});
+
+	function fillRarities(names) {
+		const select = byId("rarity");
+		const chosen = select.value;
+		select.replaceChildren(new Option("Toutes", ""), ...names.map((name, index) => new Option(name, index)));
+		select.value = chosen;
+	}
+
+	/** Ouvre l'onglet choisi, en lisant sur GitHub ce qui manque. */
+	async function show() {
+		const current = ++request;
+		const isLocal = state.tab === "local";
+		document.querySelectorAll("[data-game-only]").forEach(field => {
+			field.hidden = isLocal;
+		});
+		document.querySelectorAll("#tabs button").forEach(button => {
+			const isActive = button.dataset.tab === state.tab;
+			button.classList.toggle("active", isActive);
+			button.setAttribute("aria-pressed", isActive);
+		});
+		byId("table").scrollTo(0, 0);
+		if (isLocal) {
+			Tools.message(byId("message"), "");
+			render();
+			return;
+		}
+
+		const { branch, tab } = state;
+		const ids = tab === "all" ? CATEGORIES.map(({ id }) => id) : [tab];
+		const progress = {};
+		const say = () => {
+			if (current !== request) {
+				return;
+			}
+			const [done, total] = Object.values(progress).reduce((sum, part) => [sum[0] + part[0], sum[1] + part[1]], [0, 0]);
+			Tools.message(byId("message"), `Lecture des fichiers sur GitHub…${total ? ` ${done} sur ${total}` : ""}`, "loading");
+		};
+		byId("result").hidden = true;
+		say();
+		try {
+			const [counts, common, ...lists] = await Promise.all([
+				readCounts(branch),
+				readCommon(branch),
+				...ids.map(id => readCategory(branch, id, (done, total) => {
+					progress[id] = [done, total];
+					say();
+				}))
+			]);
+			if (current !== request) {
+				return;
+			}
+			state.items = lists.flat();
+			state.counts = counts;
+			drawTabs();
+			fillRarities(common.rarities);
+			Tools.message(byId("message"), "");
+			render();
+		}
+		catch (error) {
+			if (current === request) {
+				const reason = error instanceof TypeError ? "GitHub ne répond pas. Vérifie ta connexion, puis recharge la page." : error.message;
+				Tools.message(byId("message"), `Lecture impossible. ${reason}`, "error");
+			}
+		}
+	}
+
+	/* ---------- Export ---------- */
+
+	/** Le tableau affiché en texte. Excel en français attend « ; » entre les colonnes et la virgule dans les nombres. */
+	function toText(separator) {
+		const write = value => {
+			if (isBlank(value)) {
+				return "";
+			}
+			const text = typeof value === "number" && separator !== "," ? String(value).replace(".", ",") : String(value);
+			return text.includes(separator) || /["\r\n]/.test(text) ? `"${text.replaceAll("\"", "\"\"")}"` : text;
+		};
+		const lines = [view.columns.map(column => column.label), ...view.rows.map(row => view.columns.map(column => column.value(row)))];
+		return lines.map(line => line.map(write).join(separator)).join("\r\n");
+	}
+
+	function download() {
+		const parts = state.tab === "local"
+			? [LOCAL.file]
+			: ["crownicles", activeTab().file, ...isRaw() ? ["brut"] : [], state.branch.replace(/[^\w.-]+/g, "-")];
+		// La marque d'ordre des octets : sans elle, Excel casse les accents.
+		Tools.download(`${parts.join("-")}.csv`, `\uFEFF${toText(byId("format").value)}`, "text/csv;charset=utf-8");
+	}
+
+	/* ---------- Fichiers de l'appareil ---------- */
+
+	const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+
+	/** Un fichier donne une ligne, ou une par élément s'il contient une liste. */
+	async function readFile(file) {
+		const content = JSON.parse(await file.text());
+		const records = Array.isArray(content) ? content : [content];
+		if (!records.length || !records.every(isRecord)) {
+			throw new Error("Pas de clés à mettre en colonnes.");
+		}
+		return records.map(data => ({ filename: file.name, data }));
+	}
+
+	async function importFiles() {
+		const input = byId("files");
+		const files = [...input.files].sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+		input.value = ""; // Le même fichier, corrigé, peut être choisi de nouveau.
+		if (!files.length) {
+			return;
+		}
+		const results = await Promise.allSettled(files.map(readFile));
+		const failed = files.filter((file, index) => results[index].status === "rejected").map(file => file.name);
+		const rows = results.flatMap(result => result.value ?? []);
+		const read = files.length - failed.length;
+		const message = [
+			read && `${read} fichier${read > 1 ? "s" : ""} dans l'onglet « Mes fichiers ».`,
+			failed.length && `Illisible${failed.length > 1 ? "s" : ""}, ou sans clés : ${failed.join(", ")}.`
+		].filter(Boolean).join(" ");
+		Tools.message(byId("import-message"), message, failed.length ? "error" : "success");
+		if (!rows.length) {
+			return;
+		}
+		state.local = rows;
+		state.tab = "local";
+		state.sort = null;
+		byId("search").value = "";
+		drawTabs();
+		show();
+		byId("tabs").querySelector(".active").scrollIntoView({ block: "start", inline: "center" });
+	}
+
+	/* ---------- Commandes ---------- */
+
+	byId("tabs").addEventListener("click", event => {
+		const tab = event.target.closest("[data-tab]")?.dataset.tab;
+		// Un onglet déjà ouvert se relit seulement après un échec.
+		if (tab && (tab !== state.tab || byId("result").hidden)) {
+			state.tab = tab;
+			state.sort = null;
+			show();
+		}
+	});
+	byId("table").addEventListener("click", event => {
+		const index = event.target.closest("[data-column]")?.dataset.column;
+		if (index === undefined) {
+			return;
+		}
+		const { label } = view.columns[index];
+		state.sort = { label, direction: state.sort?.label === label ? -state.sort.direction : 1 };
+		render();
+		byId("table").querySelector(`[data-column="${index}"]`)?.focus({ preventScroll: true });
+	});
+	// Pendant une lecture, le tableau est caché : show() le dessinera avec les réglages du moment.
+	const refresh = () => {
+		if (!byId("result").hidden) {
+			render();
+		}
+	};
+	byId("search").addEventListener("input", refresh);
+	byId("rarity").addEventListener("change", refresh);
+	byId("columns").addEventListener("change", () => {
+		state.sort = null;
+		refresh();
+	});
+	byId("download").addEventListener("click", download);
+	byId("copy").addEventListener("click", event => Tools.copy(toText("\t"), event.currentTarget));
+	byId("files").addEventListener("change", importFiles);
+
+	state.branch = GameData.branchPicker(byId("branch"), {
+		value: "develop",
+		onChange(branch) {
+			state.branch = branch;
+			state.counts = {};
+			drawTabs();
+			show();
+		}
+	});
+	drawTabs();
+	show();
+})();
+	</script>
 </body>
 </html>

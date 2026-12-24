@@ -1,907 +1,944 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recettes de cuisine · Outils Crownicles</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Recettes de cuisine · Outils Crownicles</title>
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
 @layer page {
-        :root {
-            --bg-primary: var(--wash);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--wash);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --accent-primary: var(--ink);
-            --accent-secondary: color-mix(in srgb, var(--ink) 80%, var(--paper));
-            --border-color: var(--line);
-            --success: var(--green);
-            --warning: var(--gold);
-            --info: #3B82F6;
-            --shadow: rgba(11, 11, 12, 0.06);
-        }
+	/* Les onglets, et la branche qui vaut pour tous. */
+	.top {
+		display: flex;
+		justify-content: space-between;
+		gap: 0 20px;
+	}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+	.branch {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+		height: 42px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
 
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
+	.branch select {
+		width: 210px;
+		min-width: 0;
+		height: 42px;
+		padding-left: 12px;
+		font-size: 15px;
+	}
 
-        .container { max-width: 1500px; margin: 0 auto; }
+	.summary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		min-height: 36px;
+		margin-bottom: 14px;
+		color: var(--muted);
+		font-size: 14.5px;
+	}
 
-        header {
-            text-align: center;
-            margin-bottom: 24px;
-            padding: 20px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
+	.summary p {
+		margin: 0;
+	}
 
-        header h1 { color: var(--accent-primary); font-size: 2.2rem; margin-bottom: 6px; }
-        header .subtitle { color: var(--text-secondary); font-size: 1rem; }
+	.intro {
+		max-width: 760px;
+		margin: 0 0 20px;
+		color: var(--muted);
+		font-size: 15px;
+	}
 
-        /* GitHub loader */
-        .github-section {
-            display: flex; flex-wrap: wrap; gap: 15px;
-            justify-content: center; align-items: flex-end;
-            margin-bottom: 24px; padding: 20px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-        .github-input-group { display: flex; flex-direction: column; gap: 4px; }
-        .github-input-group label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; }
-        .github-input-group input {
-            padding: 10px 14px; border: 1px solid var(--border-color);
-            border-radius: 8px; background: var(--bg-tertiary);
-            color: var(--text-primary); font-size: 0.95rem; min-width: 180px;
-        }
-        .github-input-group input:focus { outline: none; border-color: var(--accent-primary); }
-        .github-load-btn {
-            padding: 12px 28px;
-            background: var(--ink);
-            color: var(--paper); border: none; border-radius: var(--pill);
-            cursor: pointer; font-weight: 600; font-size: 1rem;
-            transition: all 0.3s ease;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .github-load-btn:hover { transform: translateY(-2px); box-shadow: var(--card-shadow); }
-        .github-load-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .loading-spinner {
-            width: 18px; height: 18px;
-            border: 2px solid var(--line);
-            border-top-color: var(--line); border-radius: 50%;
-            animation: spin 0.8s linear infinite; display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .github-status {
-            width: 100%; text-align: center; padding: 10px;
-            border-radius: 8px; font-size: 0.9rem; display: none;
-        }
-        .github-status.error { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); display: block; }
-        .github-status.success { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--success); display: block; }
-        .github-status.loading { background: color-mix(in srgb, #60A5FA 15%, transparent); color: var(--info); display: block; }
+	.group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+	}
 
-        /* Stats bar */
-        .stats-bar {
-            display: flex; flex-wrap: wrap; gap: 14px;
-            justify-content: center; margin-bottom: 24px;
-        }
-        .stat-card {
-            background: var(--bg-secondary); padding: 14px 22px;
-            border-radius: var(--radius); border: 1px solid var(--border-color);
-            text-align: center; box-shadow: 0 2px 8px var(--shadow);
-            min-width: 120px;
-        }
-        .stat-value { font-size: 1.6rem; font-weight: bold; color: var(--accent-primary); }
-        .stat-label { color: var(--text-secondary); font-size: 0.82rem; margin-top: 2px; }
+	#recipes > .group:first-child {
+		margin-top: -18px;
+	}
 
-        /* Tabs */
-        .tabs {
-            display: flex; gap: 6px; margin-bottom: 24px;
-            padding: 6px; background: var(--bg-secondary);
-            border-radius: var(--radius); border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow);
-        }
-        .tab-btn {
-            flex: 1; padding: 12px 16px;
-            border: none; background: transparent;
-            color: var(--text-secondary); border-radius: var(--pill);
-            cursor: pointer; font-weight: 600; font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-        .tab-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
-        .tab-btn.active { background: var(--accent-primary); color: var(--paper); }
+	.group p {
+		margin: 0;
+		color: var(--muted);
+		font-size: 14px;
+	}
 
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+	/* Les choix, à côté de la recherche ou dessous quand la place manque. */
+	.filters {
+		display: grid;
+		flex: 3 1 640px;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: 14px;
+	}
 
-        /* Discovery source legend */
-        .discovery-legend {
-            display: flex; flex-wrap: wrap; gap: 8px;
-            margin-bottom: 20px; padding: 14px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius); border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow);
-        }
-        .discovery-legend-title {
-            width: 100%; font-weight: 600; font-size: 0.9rem;
-            color: var(--text-secondary); margin-bottom: 4px;
-        }
-        .legend-chip {
-            display: inline-flex; align-items: center; gap: 5px;
-            padding: 6px 14px; border-radius: var(--radius);
-            font-size: 0.85rem; cursor: pointer;
-            transition: all 0.2s ease;
-            border: 2px solid transparent;
-            font-weight: 500; background: var(--bg-tertiary);
-            user-select: none;
-        }
-        .legend-chip:hover { transform: scale(1.05); }
-        .legend-chip.active { border-color: currentColor; box-shadow: var(--card-shadow); }
-        .legend-chip .chip-count { font-weight: 700; opacity: 0.8; }
+	/* Un emoji et son texte : l'écart ne dépend pas de la police. */
+	.icon {
+		display: inline-block;
+		margin-right: 7px;
+		letter-spacing: 0;
+	}
 
-        /* Output type badges */
-        .output-type-badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: var(--radius);
-            font-size: 0.75rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.5px;
-        }
-        .output-potion { background: color-mix(in srgb, #7E22CE 15%, transparent); color: color-mix(in srgb, #7E22CE 72%, var(--ink)); }
-        .output-petFood { background: color-mix(in srgb, #BE185D 15%, transparent); color: color-mix(in srgb, #BE185D 72%, var(--ink)); }
-        .output-material { background: color-mix(in srgb, #047857 15%, transparent); color: color-mix(in srgb, #047857 72%, var(--ink)); }
+	/* ---------- Une recette ---------- */
 
-        /* Recipe cards grid */
-        .recipes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 16px;
-        }
-        .recipe-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius); padding: 16px;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 8px var(--shadow);
-        }
-        .recipe-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--card-shadow);
-        }
-        .recipe-card.highlight {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 14%, transparent);
-        }
-        .recipe-card .recipe-header {
-            display: flex; justify-content: space-between; align-items: flex-start;
-            margin-bottom: 10px;
-        }
-        .recipe-card .recipe-name { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
-        .recipe-card .recipe-id { font-size: 0.78rem; color: var(--text-secondary); font-family: monospace; }
-        .recipe-card .recipe-level {
-            display: inline-flex; align-items: center; gap: 3px;
-            padding: 3px 10px; border-radius: 8px;
-            font-size: 0.82rem; font-weight: 700;
-            background: var(--bg-tertiary); color: var(--text-primary);
-        }
-        .recipe-card .recipe-body { display: flex; flex-direction: column; gap: 8px; }
-        .recipe-card .ingredients {
-            display: flex; flex-wrap: wrap; gap: 6px;
-            padding: 8px; background: var(--bg-tertiary);
-            border-radius: 8px;
-        }
-        .ingredient-chip {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: var(--radius);
-            font-size: 0.8rem; font-weight: 500;
-        }
-        .ingredient-plant { background: color-mix(in srgb, #22C55E 15%, transparent); color: color-mix(in srgb, #15803D 72%, var(--ink)); }
-        .ingredient-material { background: color-mix(in srgb, #3B82F6 15%, transparent); color: color-mix(in srgb, #1D4ED8 72%, var(--ink)); }
-        .recipe-card .output-section {
-            padding: 8px; background: var(--bg-tertiary);
-            border-radius: 8px; font-size: 0.85rem;
-        }
-        .recipe-card .output-section .output-label { font-weight: 600; margin-bottom: 4px; }
-        .recipe-card .discovery-badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 4px 10px; border-radius: var(--radius);
-            font-size: 0.78rem; font-weight: 600;
-        }
+	.recipe {
+		display: flex;
+		flex-direction: column;
+	}
 
-        /* Slot visualization */
-        .slots-container {
-            display: flex; flex-direction: column; gap: 20px;
-        }
-        .slot-panel {
-            background: var(--bg-secondary);
-            border-radius: var(--radius); padding: 20px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow);
-        }
-        .slot-panel .slot-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 14px; padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .slot-panel .slot-title { font-size: 1.2rem; font-weight: 700; }
-        .slot-panel .slot-meta { font-size: 0.85rem; color: var(--text-secondary); }
-        .slot-panel .slot-types {
-            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
-        }
-        .type-chip {
-            display: inline-flex; align-items: center; gap: 3px;
-            padding: 3px 10px; border-radius: var(--radius);
-            font-size: 0.78rem; font-weight: 600;
-            background: var(--bg-tertiary); color: var(--text-secondary);
-        }
-        .slot-recipes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 10px;
-        }
-        .slot-recipe-mini {
-            padding: 10px 14px; border-radius: 8px;
-            background: var(--bg-tertiary); border: 1px solid var(--border-color);
-            font-size: 0.85rem; cursor: default;
-            transition: all 0.2s ease;
-        }
-        .slot-recipe-mini:hover { border-color: var(--accent-secondary); }
-        .slot-recipe-mini .mini-name { font-weight: 600; }
-        .slot-recipe-mini .mini-meta { color: var(--text-secondary); font-size: 0.78rem; }
+	.recipe-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 10px;
+	}
 
-        /* Discovery source detail view */
-        .discovery-detail {
-            background: var(--bg-secondary); border-radius: var(--radius);
-            padding: 20px; border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow); margin-bottom: 16px;
-        }
-        .discovery-detail .detail-title {
-            font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;
-            display: flex; align-items: center; gap: 8px;
-        }
+	.recipe h3 {
+		margin: 0;
+		font-size: 16.5px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.35;
+	}
 
-        /* Search */
-        .search-container {
-            margin-bottom: 16px;
-        }
-        .search-container input {
-            width: 100%; padding: 12px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px; background: var(--bg-secondary);
-            color: var(--text-primary); font-size: 1rem;
-        }
-        .search-container input:focus {
-            outline: none; border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
-        }
+	.recipe-output {
+		margin: 4px 0 12px;
+		color: var(--muted);
+		font-size: 14px;
+	}
 
-        .no-data {
-            text-align: center; padding: 60px 20px;
-            color: var(--text-secondary);
-        }
-        .no-data-icon { font-size: 3rem; margin-bottom: 10px; }
+	.ingredients {
+		margin: 0 0 14px;
+		padding: 6px 0;
+		border: solid var(--line);
+		border-width: 1px 0;
+		list-style: none;
+		font-size: 14.5px;
+	}
 
-        .hidden { display: none !important; }
+	.ingredients li {
+		display: flex;
+		padding: 4px 0;
+	}
 
-        /* Rarity colors */
-        .rarity-common { color: var(--muted); }
-        .rarity-uncommon { color: color-mix(in srgb, #2563EB 72%, var(--ink)); }
-        .rarity-rare { color: color-mix(in srgb, #9333EA 72%, var(--ink)); }
+	.ingredients li > span:nth-child(2) {
+		flex: 1;
+		padding-right: 12px;
+	}
 
-        /* Level stars */
-        .level-stars { letter-spacing: 1px; }
+	.ingredients small {
+		color: var(--muted);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+
+	.ingredients strong {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.recipe-foot {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: auto;
+		color: var(--muted);
+		font-size: 13px;
+	}
+
+	.recipe-foot p {
+		margin: 0;
+	}
+
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.badges .tool-badge {
+		white-space: normal;
+	}
+
+	/* ---------- Les emplacements ---------- */
+
+	.station-head {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin-bottom: 14px;
+	}
+
+	.station-icon {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background: var(--wash);
+		font-size: 22px;
+	}
+
+	.station-head h2,
+	.source h2 {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.3;
+	}
+
+	.station-head p,
+	.source p {
+		margin: 2px 0 0;
+		color: var(--muted);
+		font-size: 14px;
+	}
+
+	#stations {
+		display: grid;
+		gap: 14px;
+	}
+
+	.station-details {
+		margin: 16px 0 -20px;
+	}
+
+	.station-head:last-child {
+		margin-bottom: 0;
+	}
+
+	.station-types {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+		gap: 18px 24px;
+	}
+
+	.station-types h3 {
+		margin: 0 0 4px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	/* ---------- Les façons d'apprendre ---------- */
+
+	.sources {
+		columns: 340px 3;
+		column-gap: 14px;
+	}
+
+	.source {
+		padding-bottom: 14px;
+		break-inside: avoid;
+	}
+
+	.source .rows {
+		margin-top: 12px;
+	}
+
+	/* Une liste de recettes, dont chaque ligne ouvre la fiche. */
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.rows button {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		width: calc(100% + 16px);
+		min-height: 34px;
+		margin: 0 -8px;
+		padding: 6px 8px;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--ink);
+		font-size: 14.5px;
+		line-height: 1.45;
+		text-align: left;
+	}
+
+	.rows button:hover {
+		background: var(--wash);
+	}
+
+	.rows small {
+		flex: none;
+		color: var(--muted);
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	dialog {
+		width: min(400px, calc(100vw - 28px));
+		margin: auto;
+		padding: 0;
+		overflow: visible;
+		border: 0;
+		background: none;
+	}
+
+	dialog::backdrop {
+		background: rgba(11, 11, 12, 0.5);
+	}
+
+	#sheet-content {
+		margin-bottom: 10px;
+	}
+
+	@media (max-width: 760px) {
+		.top {
+			flex-direction: column;
+		}
+
+		.branch {
+			margin-bottom: 14px;
+		}
+
+		.branch select {
+			flex: 1;
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🍳</span>
-            <div class="tool-head__text">
-                <h1>Recettes de cuisine</h1>
-                <p>Toutes les recettes, les emplacements du four et les façons de les découvrir.</p>
-            </div>
-        </header>
-
-        <!-- GitHub Loader -->
-        <div class="github-section tool-panel">
-            <div class="github-input-group tool-field">
-                <label for="repoOwner">Propriétaire</label>
-                <input type="text" id="repoOwner" value="Crownicles" placeholder="Owner">
-            </div>
-            <div class="github-input-group tool-field">
-                <label for="repoName">Dépôt</label>
-                <input type="text" id="repoName" value="Crownicles" placeholder="Repo">
-            </div>
-            <div class="github-input-group tool-field">
-                <label for="branchName">Branche</label>
-                <input type="text" id="branchName" value="develop" placeholder="Branche">
-            </div>
-            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGithub()">
-                <span class="loading-spinner" id="loadingSpinner"></span>
-                <span id="loadBtnText">Charger depuis GitHub</span>
-            </button>
-            <div class="github-status" id="githubStatus"></div>
-        </div>
-
-        <!-- Content (hidden until data loaded) -->
-        <div id="mainContent" class="hidden">
-            <!-- Stats -->
-            <div class="stats-bar" id="statsBar"></div>
-
-            <!-- Tabs -->
-            <div class="tabs tool-tabs">
-                <button class="tab-btn active" onclick="switchTab('recipes')">📋 Toutes les recettes</button>
-                <button class="tab-btn" onclick="switchTab('slots')">🔥 Slots de cuisson</button>
-                <button class="tab-btn" onclick="switchTab('discovery')">🔍 Sources de découverte</button>
-            </div>
-
-            <!-- Tab: All Recipes -->
-            <div class="tab-content active" id="tab-recipes">
-                <div class="search-container">
-                    <input type="text" id="recipeSearch" placeholder="🔎 Rechercher une recette par nom, type, ingrédient..." oninput="filterRecipes()">
-                </div>
-                <div class="discovery-legend" id="outputTypeLegend"></div>
-                <div class="recipes-grid" id="recipesGrid"></div>
-            </div>
-
-            <!-- Tab: Slots -->
-            <div class="tab-content" id="tab-slots">
-                <div class="slots-container" id="slotsContainer"></div>
-            </div>
-
-            <!-- Tab: Discovery -->
-            <div class="tab-content" id="tab-discovery">
-                <div class="discovery-legend" id="discoveryLegend"></div>
-                <div id="discoveryDetail"></div>
-                <div class="recipes-grid" id="discoveryRecipesGrid"></div>
-            </div>
-        </div>
-
-        <!-- No data placeholder -->
-        <div id="noData">
-            <div class="no-data tool-empty">
-                <div class="no-data-icon tool-empty__icon">📂</div>
-                <p>Chargez les données depuis GitHub pour commencer l'exploration</p>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ========================
-        // STATE
-        // ========================
-        let recipes = [];
-        let materials = {};      // id -> { rarity, type }
-        let translations = {};   // full models.json
-        let activeDiscoverySource = null;
-        let activeOutputFilter = null;
-
-        // ========================
-        // CONSTANTS (mirrored from game)
-        // ========================
-        const PLANT_NAMES = {
-            1: 'Herbe commune', 2: 'Trèfle doré', 3: 'Mousse lunaire',
-            4: 'Racine de fer', 5: 'Champignon nocturne', 6: 'Feuille venimeuse',
-            7: 'Bulbe de feu', 8: 'Plante carnivore', 9: 'Fleur de cristal',
-            10: 'Arbre ancestral'
-        };
-
-        const PLANT_EMOJIS = {
-            1: '🌿', 2: '🍀', 3: '🌙', 4: '⛏️', 5: '🍄',
-            6: '🍃', 7: '🔥', 8: '🥩', 9: '💎', 10: '🌳'
-        };
-
-        const RECIPE_TYPE_INFO = {
-            'POTION_HEALTH':       { emoji: '❤️', label: 'Potion Santé', category: 'potion' },
-            'POTION_ENERGY':       { emoji: '⚡', label: 'Potion Énergie', category: 'potion' },
-            'POTION_TIME_SPEEDUP': { emoji: '⏩', label: 'Potion Célérité', category: 'potion' },
-            'POTION_DEFENSE':      { emoji: '🛡️', label: 'Potion Défense', category: 'potion' },
-            'POTION_ATTACK':       { emoji: '⚔️', label: 'Potion Force', category: 'potion' },
-            'POTION_SPEED':        { emoji: '💨', label: 'Potion Vélocité', category: 'potion' },
-            'PETFOOD_SALAD':       { emoji: '🥗', label: 'Salade', category: 'petFood' },
-            'PETFOOD_CANDY':       { emoji: '🍬', label: 'Friandise', category: 'petFood' },
-            'PETFOOD_MEAT':        { emoji: '🍖', label: 'Viande', category: 'petFood' },
-            'PETFOOD_ULTIMATE':    { emoji: '🍲', label: 'Soupe ultime', category: 'petFood' },
-            'MATERIAL_CRAFT':      { emoji: '⚒️', label: 'Craft matériau', category: 'material' }
-        };
-
-        const OUTPUT_TYPE_INFO = {
-            'potion':  { emoji: '🧪', label: 'Potion', cssClass: 'output-potion', color: '#7e22ce' },
-            'petFood': { emoji: '🍖', label: 'Nourriture', cssClass: 'output-petFood', color: '#be185d' },
-            'material':{ emoji: '⚒️', label: 'Matériau', cssClass: 'output-material', color: '#047857' }
-        };
-
-        const DISCOVERY_SOURCE_INFO = {
-            'DEFAULT':                  { emoji: '📖', label: 'Par défaut', color: '#6b7280' },
-            'ISLAND_BOSS':              { emoji: '🐉', label: 'Boss d\'île', color: '#b91c1c' },
-            'CAMPAIGN_MILESTONE':       { emoji: '🏰', label: 'Campagne', color: '#6d28d9' },
-            'PLAYER_LEVEL_MILESTONE':   { emoji: '📈', label: 'Niveau joueur', color: '#1d4ed8' },
-            'GASPARD_JO':               { emoji: '🧙', label: 'Gaspard & Jo', color: '#c2410c' },
-            'FARMER':                   { emoji: '🌾', label: 'Fermier', color: '#047857' },
-            'COOKING_LEVEL':            { emoji: '👨‍🍳', label: 'Niveau cuisine', color: '#b45309' },
-            'WITCH':                    { emoji: '🧹', label: 'Sorcière', color: '#7e22ce' }
-        };
-
-        const MATERIAL_TYPE_EMOJI = {
-            'metal': '⛓️', 'alloy': '🔩', 'nature': '🌱', 'spiritual': '👻',
-            'magic': '✨', 'leather': '🧶', 'rope': '🪢', 'poison': '☠️',
-            'explosive': '💣', 'wood': '🪵'
-        };
-
-        const MATERIAL_RARITY_NAMES = { 1: 'Commun', 2: 'Peu commun', 3: 'Rare' };
-        const MATERIAL_RARITY_CSS = { 1: 'rarity-common', 2: 'rarity-uncommon', 3: 'rarity-rare' };
-
-        const ITEM_NATURE_NAMES = {
-            0: 'Aucun', 1: 'Santé', 2: 'Vitesse', 3: 'Attaque',
-            4: 'Défense', 5: 'Célérité', 6: 'Argent', 7: 'Énergie'
-        };
-        const ITEM_RARITY_NAMES = {
-            0: 'Basique', 1: 'Commun', 2: 'Peu commun', 3: 'Exotique',
-            4: 'Rare', 5: 'Spécial', 6: 'Épique', 7: 'Légendaire', 8: 'Mythique'
-        };
-
-        const PET_FOOD_NAMES = {
-            'herbivorousFood': '🥗 Salade',
-            'carnivorousFood': '🍖 Viande',
-            'ultimateFood': '🍲 Soupe ultime',
-            'commonFood': '🍬 Friandise'
-        };
-
-        const SLOT_CONFIGS = [
-            { index: 0, minLevel: 1, maxLevel: 3, potionsOnly: false,
-              eligibleTypes: ['POTION_HEALTH','POTION_ENERGY','POTION_TIME_SPEEDUP','POTION_DEFENSE','POTION_ATTACK','POTION_SPEED','PETFOOD_SALAD','PETFOOD_CANDY','PETFOOD_MEAT'] },
-            { index: 1, minLevel: 1, maxLevel: 5, potionsOnly: false,
-              eligibleTypes: ['POTION_HEALTH','POTION_ENERGY','POTION_TIME_SPEEDUP','POTION_DEFENSE','POTION_ATTACK','POTION_SPEED','PETFOOD_SALAD','PETFOOD_CANDY','PETFOOD_MEAT','PETFOOD_ULTIMATE'] },
-            { index: 2, minLevel: 1, maxLevel: 8, potionsOnly: false,
-              eligibleTypes: ['POTION_HEALTH','POTION_ENERGY','POTION_TIME_SPEEDUP','POTION_DEFENSE','POTION_ATTACK','POTION_SPEED','PETFOOD_SALAD','PETFOOD_CANDY','PETFOOD_MEAT','PETFOOD_ULTIMATE','MATERIAL_CRAFT'] },
-            { index: 3, minLevel: 3, maxLevel: 8, potionsOnly: true,
-              eligibleTypes: ['POTION_HEALTH','POTION_ENERGY','POTION_TIME_SPEEDUP','POTION_DEFENSE','POTION_ATTACK','POTION_SPEED'] },
-            { index: 4, minLevel: 4, maxLevel: 8, potionsOnly: false,
-              eligibleTypes: ['POTION_HEALTH','POTION_ENERGY','POTION_TIME_SPEEDUP','POTION_DEFENSE','POTION_ATTACK','POTION_SPEED','PETFOOD_SALAD','PETFOOD_CANDY','PETFOOD_MEAT','PETFOOD_ULTIMATE','MATERIAL_CRAFT'] }
-        ];
-
-        // ========================
-        // DATA LOADING
-        // ========================
-        function updateStatus(msg, type) {
-            const el = document.getElementById('githubStatus');
-            el.textContent = msg;
-            el.className = 'github-status ' + type;
-        }
-
-        async function fetchRaw(owner, repo, branch, path) {
-            const url = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${path}`;
-            const resp = await fetch(url);
-            if (!resp.ok) throw new Error(`${path}: ${resp.status} ${resp.statusText}`);
-            return resp.json();
-        }
-
-        async function fetchDirListing(owner, repo, branch, dirPath) {
-            const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${dirPath}?ref=${encodeURIComponent(branch)}`;
-            const resp = await fetch(url);
-            if (!resp.ok) throw new Error(`Listing ${dirPath}: ${resp.status} ${resp.statusText}`);
-            const entries = await resp.json();
-            return entries.filter(e => e.type === 'file' && e.name.endsWith('.json')).map(e => e.name);
-        }
-
-        async function loadFromGithub() {
-            const owner = document.getElementById('repoOwner').value.trim();
-            const repo = document.getElementById('repoName').value.trim();
-            const branch = document.getElementById('branchName').value.trim();
-
-            if (!owner || !repo || !branch) {
-                updateStatus('⚠️ Remplissez tous les champs', 'error');
-                return;
-            }
-
-            const btn = document.getElementById('loadBtn');
-            const spinner = document.getElementById('loadingSpinner');
-            const btnText = document.getElementById('loadBtnText');
-            btn.disabled = true;
-            spinner.style.display = 'block';
-            btnText.textContent = 'Chargement...';
-
-            try {
-                // Load recipes from individual files
-                updateStatus('📡 Listing des recettes...', 'loading');
-                const recipeFiles = await fetchDirListing(owner, repo, branch, 'Core/resources/cooking/recipes');
-                const totalRecipes = recipeFiles.length;
-
-                updateStatus(`📡 Chargement des recettes (${totalRecipes} fichiers)...`, 'loading');
-                recipes = [];
-                const recipeBatchSize = 15;
-                for (let i = 0; i < recipeFiles.length; i += recipeBatchSize) {
-                    const batch = recipeFiles.slice(i, i + recipeBatchSize);
-                    const results = await Promise.all(
-                        batch.map(fileName =>
-                            fetchRaw(owner, repo, branch, `Core/resources/cooking/recipes/${fileName}`)
-                                .then(data => ({ id: fileName.replace('.json', ''), ...data }))
-                                .catch(() => null)
-                        )
-                    );
-                    for (const r of results) {
-                        if (r) recipes.push(r);
-                    }
-                    updateStatus(`📡 Recettes: ${Math.min(i + recipeBatchSize, totalRecipes)}/${totalRecipes}...`, 'loading');
-                }
-
-                updateStatus('📡 Chargement des traductions...', 'loading');
-                translations = await fetchRaw(owner, repo, branch, 'Lang/fr/models.json');
-
-                // Load materials (90 files)
-                updateStatus('📡 Chargement des matériaux (90 fichiers)...', 'loading');
-                const materialIds = Array.from({ length: 90 }, (_, i) => i + 1);
-                const batchSize = 15;
-                materials = {};
-                for (let i = 0; i < materialIds.length; i += batchSize) {
-                    const batch = materialIds.slice(i, i + batchSize);
-                    const results = await Promise.all(
-                        batch.map(id =>
-                            fetchRaw(owner, repo, branch, `Core/resources/materials/${id}.json`)
-                                .then(data => ({ id, ...data }))
-                                .catch(() => null)
-                        )
-                    );
-                    for (const r of results) {
-                        if (r) materials[r.id] = { rarity: r.rarity, type: r.type };
-                    }
-                    updateStatus(`📡 Matériaux: ${Math.min(i + batchSize, 90)}/90...`, 'loading');
-                }
-
-                // Resolve plant names from loaded translations
-                if (translations.plants) {
-                    for (const [id, name] of Object.entries(translations.plants)) {
-                        PLANT_NAMES[parseInt(id)] = name;
-                    }
-                }
-
-                updateStatus(`✅ Chargé: ${recipes.length} recettes, ${Object.keys(materials).length} matériaux`, 'success');
-                renderAll();
-            } catch (err) {
-                updateStatus(`❌ Erreur: ${err.message}`, 'error');
-            } finally {
-                btn.disabled = false;
-                spinner.style.display = 'none';
-                btnText.textContent = 'Charger depuis GitHub';
-            }
-        }
-
-        // ========================
-        // HELPERS
-        // ========================
-        function getRecipeName(recipe) {
-            if (translations.cooking?.recipes?.[recipe.id]) {
-                return translations.cooking.recipes[recipe.id];
-            }
-            return recipe.id;
-        }
-
-        function getMaterialName(materialId) {
-            if (translations.materials?.[String(materialId)]) {
-                return translations.materials[String(materialId)];
-            }
-            return `Matériau #${materialId}`;
-        }
-
-        function getMaterialInfo(materialId) {
-            const m = materials[materialId];
-            if (!m) return { emoji: '❓', name: getMaterialName(materialId), rarityClass: '', rarityName: '?' };
-            return {
-                emoji: MATERIAL_TYPE_EMOJI[m.type] || '❓',
-                name: getMaterialName(materialId),
-                rarityClass: MATERIAL_RARITY_CSS[m.rarity] || '',
-                rarityName: MATERIAL_RARITY_NAMES[m.rarity] || '?',
-                type: m.type,
-                rarity: m.rarity
-            };
-        }
-
-        function getDiscoveryKey(recipe) {
-            if (recipe.discoveredByDefault) return 'DEFAULT';
-            return recipe.discoverySource || 'DEFAULT';
-        }
-
-        function levelStars(level) {
-            return '⭐'.repeat(Math.min(level, 8));
-        }
-
-        // ========================
-        // RENDERING
-        // ========================
-        function renderAll() {
-            document.getElementById('mainContent').classList.remove('hidden');
-            document.getElementById('noData').classList.add('hidden');
-            renderStats();
-            renderOutputTypeLegend();
-            renderRecipesGrid();
-            renderSlots();
-            renderDiscoveryLegend();
-        }
-
-        function renderStats() {
-            const potionCount = recipes.filter(r => r.outputType === 'potion').length;
-            const petFoodCount = recipes.filter(r => r.outputType === 'petFood').length;
-            const materialCount = recipes.filter(r => r.outputType === 'material').length;
-            const defaultCount = recipes.filter(r => r.discoveredByDefault).length;
-            const secretCount = recipes.filter(r => !r.discoveredByDefault).length;
-
-            document.getElementById('statsBar').innerHTML = `
-                <div class="stat-card"><div class="stat-value">${recipes.length}</div><div class="stat-label">Recettes totales</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #7E22CE 72%, var(--ink))">🧪 ${potionCount}</div><div class="stat-label">Potions</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #BE185D 72%, var(--ink))">🍖 ${petFoodCount}</div><div class="stat-label">Nourritures</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #047857 72%, var(--ink))">⚒️ ${materialCount}</div><div class="stat-label">Matériaux</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:var(--green)">📖 ${defaultCount}</div><div class="stat-label">Par défaut</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:var(--gold)">🔒 ${secretCount}</div><div class="stat-label">À découvrir</div></div>
-            `;
-        }
-
-        function renderOutputTypeLegend() {
-            const counts = {};
-            for (const r of recipes) {
-                counts[r.outputType] = (counts[r.outputType] || 0) + 1;
-            }
-            const container = document.getElementById('outputTypeLegend');
-            container.innerHTML = '<div class="discovery-legend-title">Filtrer par type de sortie</div>';
-            for (const [key, info] of Object.entries(OUTPUT_TYPE_INFO)) {
-                if (!counts[key]) continue;
-                const chip = document.createElement('span');
-                chip.className = 'legend-chip';
-                chip.style.color = info.color;
-                chip.innerHTML = `${info.emoji} ${info.label} <span class="chip-count">(${counts[key]})</span>`;
-                chip.onclick = () => {
-                    if (activeOutputFilter === key) {
-                        activeOutputFilter = null;
-                        chip.classList.remove('active');
-                    } else {
-                        activeOutputFilter = key;
-                        container.querySelectorAll('.legend-chip').forEach(c => c.classList.remove('active'));
-                        chip.classList.add('active');
-                    }
-                    filterRecipes();
-                };
-                container.appendChild(chip);
-            }
-        }
-
-        function buildRecipeCard(recipe) {
-            const name = getRecipeName(recipe);
-            const typeInfo = RECIPE_TYPE_INFO[recipe.recipeType] || { emoji: '❓', label: recipe.recipeType };
-            const outInfo = OUTPUT_TYPE_INFO[recipe.outputType] || { emoji: '❓', label: recipe.outputType, cssClass: '' };
-            const discoveryKey = getDiscoveryKey(recipe);
-            const discoveryInfo = DISCOVERY_SOURCE_INFO[discoveryKey] || { emoji: '❓', label: discoveryKey, color: '#6b7280' };
-
-            // Ingredients
-            const plantsHtml = recipe.plants.map(p =>
-                `<span class="ingredient-chip ingredient-plant">${PLANT_EMOJIS[p.plantId] || '🌱'} ${PLANT_NAMES[p.plantId] || '?'} ×${p.quantity}</span>`
-            ).join('');
-            const matsHtml = recipe.materials.map(m => {
-                const info = getMaterialInfo(m.materialId);
-                return `<span class="ingredient-chip ingredient-material">${info.emoji} <span class="${info.rarityClass}">${info.name}</span> ×${m.quantity}</span>`;
-            }).join('');
-
-            // Output details
-            let outputHtml = '';
-            if (recipe.outputType === 'potion') {
-                const nature = ITEM_NATURE_NAMES[recipe.potionNature] ?? '?';
-                const rarity = ITEM_RARITY_NAMES[recipe.potionRarity] ?? '?';
-                outputHtml = `<div class="output-label">${outInfo.emoji} Potion</div>Nature: ${nature} · Rareté: ${rarity}`;
-            } else if (recipe.outputType === 'petFood') {
-                const foodName = PET_FOOD_NAMES[recipe.petFoodType] || recipe.petFoodType;
-                outputHtml = `<div class="output-label">${outInfo.emoji} Nourriture familier</div>${foodName} ×${recipe.petFoodQuantity || 1} · 💕 ${recipe.petFoodLovePoints || 0} pts affection`;
-            } else if (recipe.outputType === 'material') {
-                const info = getMaterialInfo(recipe.outputMaterialId);
-                outputHtml = `<div class="output-label">${outInfo.emoji} Matériau crafté</div>${info.emoji} <span class="${info.rarityClass}">${info.name}</span> ×${recipe.outputMaterialQuantity || 1} <span style="font-size:0.75rem;color:var(--text-secondary)">(${info.rarityName})</span>`;
-            }
-
-            return `
-                <div class="recipe-card" data-id="${recipe.id}" data-output="${recipe.outputType}" data-discovery="${discoveryKey}" data-recipe-type="${recipe.recipeType}">
-                    <div class="recipe-header">
-                        <div>
-                            <div class="recipe-name">${typeInfo.emoji} ${name}</div>
-                            <div class="recipe-id">${recipe.id}</div>
-                        </div>
-                        <div style="display:flex;gap:6px;align-items:center">
-                            <span class="recipe-level">Nv. ${recipe.level}</span>
-                            <span class="output-type-badge ${outInfo.cssClass}">${outInfo.emoji} ${outInfo.label}</span>
-                        </div>
-                    </div>
-                    <div class="recipe-body">
-                        <div class="ingredients">${plantsHtml}${matsHtml}</div>
-                        <div class="output-section">${outputHtml}</div>
-                        <div>
-                            <span class="discovery-badge" style="background:${discoveryInfo.color}20;color:${discoveryInfo.color}">
-                                ${discoveryInfo.emoji} ${discoveryInfo.label}
-                            </span>
-                            <span class="level-stars" title="Niveau ${recipe.level}" style="margin-left:6px">${levelStars(recipe.level)}</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderRecipesGrid(filteredRecipes) {
-            const grid = document.getElementById('recipesGrid');
-            const list = filteredRecipes || recipes;
-            grid.innerHTML = list.map(r => buildRecipeCard(r)).join('');
-        }
-
-        function filterRecipes() {
-            const search = document.getElementById('recipeSearch').value.toLowerCase();
-            let filtered = recipes;
-
-            if (activeOutputFilter) {
-                filtered = filtered.filter(r => r.outputType === activeOutputFilter);
-            }
-
-            if (search) {
-                filtered = filtered.filter(r => {
-                    const name = getRecipeName(r).toLowerCase();
-                    const id = r.id.toLowerCase();
-                    const recipeTypeLabel = (RECIPE_TYPE_INFO[r.recipeType]?.label || '').toLowerCase();
-                    const discoveryLabel = (DISCOVERY_SOURCE_INFO[getDiscoveryKey(r)]?.label || '').toLowerCase();
-                    const ingredientNames = [
-                        ...r.plants.map(p => (PLANT_NAMES[p.plantId] || '').toLowerCase()),
-                        ...r.materials.map(m => getMaterialName(m.materialId).toLowerCase())
-                    ].join(' ');
-                    return name.includes(search) || id.includes(search) ||
-                           recipeTypeLabel.includes(search) || discoveryLabel.includes(search) ||
-                           ingredientNames.includes(search);
-                });
-            }
-
-            renderRecipesGrid(filtered);
-        }
-
-        // ========================
-        // SLOTS TAB
-        // ========================
-        function renderSlots() {
-            const container = document.getElementById('slotsContainer');
-            container.innerHTML = '';
-
-            SLOT_CONFIGS.forEach(slot => {
-                const slotRecipes = recipes.filter(r =>
-                    slot.eligibleTypes.includes(r.recipeType) &&
-                    r.level >= slot.minLevel &&
-                    r.level <= slot.maxLevel
-                );
-
-                const typeChips = slot.eligibleTypes.map(t => {
-                    const info = RECIPE_TYPE_INFO[t] || { emoji: '❓', label: t };
-                    return `<span class="type-chip">${info.emoji} ${info.label}</span>`;
-                }).join('');
-
-                const recipeMinis = slotRecipes.map(r => {
-                    const name = getRecipeName(r);
-                    const typeInfo = RECIPE_TYPE_INFO[r.recipeType] || { emoji: '❓' };
-                    const outInfo = OUTPUT_TYPE_INFO[r.outputType] || {};
-                    const discoveryKey = getDiscoveryKey(r);
-                    const dInfo = DISCOVERY_SOURCE_INFO[discoveryKey] || { emoji: '❓', label: discoveryKey };
-                    return `<div class="slot-recipe-mini">
-                        <div class="mini-name">${typeInfo.emoji} ${name}</div>
-                        <div class="mini-meta">Nv.${r.level} · <span class="output-type-badge ${outInfo.cssClass || ''}" style="font-size:0.72rem">${outInfo.emoji || ''} ${outInfo.label || ''}</span> · ${dInfo.emoji} ${dInfo.label}</div>
-                    </div>`;
-                }).join('');
-
-                container.innerHTML += `
-                    <div class="slot-panel">
-                        <div class="slot-header">
-                            <div class="slot-title">🔥 Slot ${slot.index + 1} ${slot.potionsOnly ? '<span style="color:var(--accent-primary);font-size:0.85rem">(Potions uniquement)</span>' : ''}</div>
-                            <div class="slot-meta">Niveaux ${slot.minLevel}-${slot.maxLevel} · ${slotRecipes.length} recettes éligibles</div>
-                        </div>
-                        <div class="slot-types">${typeChips}</div>
-                        <div class="slot-recipes-grid">${recipeMinis}</div>
-                    </div>
-                `;
-            });
-        }
-
-        // ========================
-        // DISCOVERY TAB
-        // ========================
-        function renderDiscoveryLegend() {
-            const counts = {};
-            for (const r of recipes) {
-                const key = getDiscoveryKey(r);
-                counts[key] = (counts[key] || 0) + 1;
-            }
-
-            const container = document.getElementById('discoveryLegend');
-            container.innerHTML = '<div class="discovery-legend-title">Cliquez sur une source de découverte pour voir les recettes associées</div>';
-
-            for (const [key, info] of Object.entries(DISCOVERY_SOURCE_INFO)) {
-                if (!counts[key]) continue;
-                const chip = document.createElement('span');
-                chip.className = 'legend-chip';
-                chip.style.color = info.color;
-                chip.innerHTML = `${info.emoji} ${info.label} <span class="chip-count">(${counts[key]})</span>`;
-                chip.onclick = () => selectDiscoverySource(key, chip);
-                container.appendChild(chip);
-            }
-        }
-
-        function selectDiscoverySource(source, chipEl) {
-            const container = document.getElementById('discoveryLegend');
-            container.querySelectorAll('.legend-chip').forEach(c => c.classList.remove('active'));
-
-            if (activeDiscoverySource === source) {
-                activeDiscoverySource = null;
-                renderDiscoveryDetail(null);
-                renderDiscoveryRecipes(recipes);
-                return;
-            }
-
-            activeDiscoverySource = source;
-            chipEl.classList.add('active');
-            renderDiscoveryDetail(source);
-            const filtered = recipes.filter(r => getDiscoveryKey(r) === source);
-            renderDiscoveryRecipes(filtered);
-        }
-
-        function renderDiscoveryDetail(source) {
-            const el = document.getElementById('discoveryDetail');
-            if (!source) {
-                el.innerHTML = '';
-                return;
-            }
-            const info = DISCOVERY_SOURCE_INFO[source];
-            const filtered = recipes.filter(r => getDiscoveryKey(r) === source);
-
-            const outputBreakdown = {};
-            for (const r of filtered) {
-                outputBreakdown[r.outputType] = (outputBreakdown[r.outputType] || 0) + 1;
-            }
-
-            const levelRange = filtered.length > 0
-                ? `Niveaux ${Math.min(...filtered.map(r => r.level))} - ${Math.max(...filtered.map(r => r.level))}`
-                : 'Aucune recette';
-
-            el.innerHTML = `
-                <div class="discovery-detail">
-                    <div class="detail-title" style="color:color-mix(in srgb, ${info.color} 70%, var(--ink))">${info.emoji} ${info.label}</div>
-                    <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.9rem">
-                        <span>📋 ${filtered.length} recette${filtered.length > 1 ? 's' : ''}</span>
-                        <span>📊 ${levelRange}</span>
-                        ${Object.entries(outputBreakdown).map(([type, count]) => {
-                            const oi = OUTPUT_TYPE_INFO[type] || {};
-                            return `<span>${oi.emoji || ''} ${count} ${oi.label || type}</span>`;
-                        }).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderDiscoveryRecipes(list) {
-            const grid = document.getElementById('discoveryRecipesGrid');
-            grid.innerHTML = list.map(r => buildRecipeCard(r)).join('');
-        }
-
-        // ========================
-        // TABS
-        // ========================
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                if (b.textContent.toLowerCase().includes(
-                    tabName === 'recipes' ? 'recettes' :
-                    tabName === 'slots' ? 'slots' : 'sources'
-                )) b.classList.add('active');
-            });
-        }
-    </script>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">🍳</span>
+			<div class="tool-head__text">
+				<h1>Recettes de cuisine</h1>
+				<p>Ce que chaque recette demande et donne, où elle peut se cuisiner et comment l'apprendre.</p>
+			</div>
+		</header>
+
+		<div class="top">
+			<div class="tool-tabs" role="tablist" aria-label="Vues">
+				<button type="button" role="tab" id="tab-recipes" aria-controls="view-recipes" aria-selected="true" class="active">Recettes</button>
+				<button type="button" role="tab" id="tab-stations" aria-controls="view-stations" aria-selected="false" tabindex="-1">Fourneau</button>
+				<button type="button" role="tab" id="tab-sources" aria-controls="view-sources" aria-selected="false" tabindex="-1">Apprentissage</button>
+			</div>
+			<label class="branch">Branche <select id="branch"></select></label>
+		</div>
+
+		<div id="message" class="tool-message tool-message--loading" role="status">Lecture des recettes…</div>
+
+		<div id="content" hidden>
+			<section id="view-recipes" role="tabpanel" aria-labelledby="tab-recipes">
+				<div class="tool-panel">
+					<div class="tool-field tool-field--wide">
+						<label for="search">Rechercher</label>
+						<input type="search" id="search" placeholder="Une recette ou un ingrédient" autocomplete="off">
+					</div>
+					<div class="filters">
+						<div class="tool-field">
+							<label for="type">Type</label>
+							<select id="type"></select>
+						</div>
+						<div class="tool-field">
+							<label for="source">Apprise grâce à</label>
+							<select id="source"></select>
+						</div>
+						<div class="tool-field">
+							<label for="level">Niveau de recette</label>
+							<select id="level"></select>
+						</div>
+						<div class="tool-field">
+							<label for="sort">Trier par</label>
+							<select id="sort">
+								<option value="type">Type</option>
+								<option value="level">Niveau</option>
+								<option value="xp">XP gagnée</option>
+								<option value="name">Nom</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="summary">
+					<p id="count" aria-live="polite"></p>
+					<button type="button" id="reset" class="tool-button tool-button--secondary tool-button--small" hidden>Effacer les filtres</button>
+				</div>
+				<div id="recipes"></div>
+			</section>
+
+			<section id="view-stations" role="tabpanel" aria-labelledby="tab-stations" hidden>
+				<p class="intro">Le fourneau a plusieurs emplacements, ouverts en améliorant ta demeure. À chaque allumage, chacun propose une recette que tu connais, parmi celles qu'il accepte. <a href="cooking-slot-explorer.html">Rejouer ces tirages jour par jour</a></p>
+				<div id="stations"></div>
+			</section>
+
+			<section id="view-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+				<p class="intro">Chaque source enseigne ses recettes dans cet ordre. Une recette peut avoir plusieurs sources.</p>
+				<div id="sources" class="sources"></div>
+			</section>
+		</div>
+	</main>
+
+	<dialog id="sheet" aria-label="Fiche de la recette">
+		<div id="sheet-content"></div>
+		<button type="button" id="sheet-close" class="tool-button tool-button--secondary tool-button--wide">Fermer</button>
+	</dialog>
+
+	<script>
+		"use strict";
+
+		const { escape } = Tools;
+		const $ = id => document.getElementById(id);
+		const number = value => value.toLocaleString("fr-FR");
+		const plural = (count, word) => `${number(count)} ${word}${count > 1 ? "s" : ""}`;
+
+		// ---------- Les noms que le jeu n'écrit nulle part tels quels ----------
+
+		/** Les types de recettes, dans l'ordre de RecipeType (Lib/src/constants/CookingConstants.ts). */
+		const TYPES = {
+			POTION_HEALTH: { kind: "potion", title: "Potions de vie", one: "potion de vie" },
+			POTION_ENERGY: { kind: "potion", title: "Potions d'énergie", one: "potion d'énergie" },
+			POTION_TIME_SPEEDUP: { kind: "potion", title: "Potions de gain de temps", one: "potion de gain de temps" },
+			POTION_DEFENSE: { kind: "potion", title: "Potions de défense", one: "potion de défense" },
+			POTION_ATTACK: { kind: "potion", title: "Potions d'attaque", one: "potion d'attaque" },
+			POTION_SPEED: { kind: "potion", title: "Potions de vitesse", one: "potion de vitesse" },
+			REMEDY_HERBAL_TEA: { kind: "remedy" },
+			REMEDY_MOON_INFUSION: { kind: "remedy" },
+			REMEDY_HOT_SOUP: { kind: "remedy" },
+			REMEDY_HEALING_BALM: { kind: "remedy" },
+			PETFOOD_SALAD: { kind: "food", title: "Salades" },
+			PETFOOD_CANDY: { kind: "food", title: "Friandises" },
+			PETFOOD_MEAT: { kind: "food", title: "Viandes" },
+			PETFOOD_ULTIMATE: { kind: "food", title: "Soupes ultimes" },
+			MATERIAL_CRAFT: { kind: "material" }
+		};
+
+		const KINDS = {
+			potion: { title: "Potions", all: "Toutes les potions" },
+			remedy: { title: "Remèdes", all: "Tous les remèdes" },
+			food: { title: "Nourriture de familier", all: "Toute la nourriture" },
+			material: { title: "Matériaux", all: "Tous les matériaux" },
+			other: { title: "Autres recettes", all: "Toutes les autres" }
+		};
+
+		/** ItemRarity (Lib/src/constants/ItemConstants.ts), comme dans Lang/fr/items.json. */
+		const POTION_RARITIES = ["basique", "commune", "peu commune", "exotique", "rare", "spéciale", "épique", "légendaire", "mythique"];
+
+		/** Les identifiants de PlantId (Lib/src/constants/PlantConstants.ts), dans l'ordre. */
+		const PLANT_IDS = ["", "COMMON_HERB", "GOLDEN_CLOVER", "LUNAR_MOSS", "IRON_ROOT", "NIGHT_MUSHROOM", "VENOMOUS_LEAF", "FIRE_BULB", "MEAT_PLANT", "CRYSTAL_FLOWER", "ANCIENT_TREE"];
+		const MATERIAL_RARITIES = ["", "COMMON", "UNCOMMON", "RARE"];
+
+		/**
+		 * Les façons d'apprendre une recette (RecipeDiscoverySource). condition(rang, recette) dit ce qu'il faut
+		 * pour la recette de ce rang, dans l'ordre où la source les enseigne (RecipeDiscoveryService.ts).
+		 */
+		const SOURCES = {
+			PLAYER_LEVEL_MILESTONE: {
+				icon: "⭐", title: "Niveau du joueur", hint: "Une recette à chaque palier de niveau.",
+				condition: rank => milestone(game.rules.levelMilestones[rank], value => `Niveau ${value}`)
+			},
+			CAMPAIGN_MILESTONE: {
+				icon: "📖", title: "Campagne", hint: "Une recette à chaque palier de missions accomplies.",
+				condition: rank => milestone(game.rules.campaignMilestones[rank], value => `${value} missions`)
+			},
+			COOKING_LEVEL: {
+				icon: "👨‍🍳", title: "Niveau de cuisine", hint: "Apprise dès que ton grade cuisine ce niveau de recette sans malus.",
+				condition: (rank, recipe) => milestone(easyFrom(recipe)?.minLevel, value => `Niveau ${value}`)
+			},
+			WITCH: {
+				icon: "🧹", title: "Sorcière", hint: "Une recette à chaque potion qu'elle réussit, d'abord du même type que cette potion.",
+				condition: () => ""
+			},
+			FARMER: {
+				icon: "🧑‍🌾", title: "Fermière", hint: "Mylène les vend sur les routes des plaines, si l'entrepôt de ta guilde a encore de la place pour des salades. Le prix monte à chaque recette apprise.",
+				condition: rank => price(game.rules.farmerCosts, rank)
+			},
+			GASPARD_JO: {
+				icon: "🍲", title: "Gaspard-Jo", hint: "Le marchand de soupe les vend. Le prix monte à chaque recette apprise.",
+				condition: rank => price(game.rules.gaspardCosts, rank)
+			},
+			ISLAND_BOSS: {
+				icon: "🏝️", title: "Boss finaux des îles", hint: "Une recette par boss différent vaincu.",
+				condition: rank => `Boss n° ${rank + 1}`
+			},
+			DEFAULT: {
+				icon: "🍳", title: "Connues dès le départ", hint: "Rien à faire pour les apprendre.",
+				condition: () => ""
+			}
+		};
+
+		const milestone = (value, write) => value === undefined ? "Aucun palier prévu" : write(value);
+		const price = (costs, rank) => `${number(costs[Math.min(rank, costs.length - 1)])} pièces`;
+
+		// ---------- Lecture du code du jeu ----------
+
+		/** Le contenu d'un tableau « const NOM = [ … ] », sans celui d'un autre. */
+		function arrayBody(code, name) {
+			const start = code.match(new RegExp(`const ${name}\\b[^=]*=\\s*\\[`));
+			if (!start) {
+				throw new Error(`« ${name} » est introuvable dans les constantes de cuisine de cette branche.`);
+			}
+			const from = start.index + start[0].length;
+			let depth = 1;
+			let end = from;
+			while (depth > 0 && end < code.length) {
+				depth += { "[": 1, "]": -1 }[code[end++]] ?? 0;
+			}
+			return code.slice(from, end - 1);
+		}
+
+		const numbers = (code, name) => (arrayBody(code, name).match(/[\d_]+/g) ?? []).map(value => Number(value.replaceAll("_", "")));
+
+		/** Une liste de types, avec celles qu'elle reprend par « ...AUTRE ». */
+		function recipeTypes(code, name) {
+			return [...arrayBody(code, name).matchAll(/\.\.\.(\w+)|RecipeType\.(\w+)/g)]
+				.flatMap(([, other, type]) => other ? recipeTypes(code, other) : [type]);
+		}
+
+		/** Les « { clé: valeur, … } » d'un tableau. */
+		function objects(code, name) {
+			return [...arrayBody(code, name).matchAll(/\{([^}]*)\}/g)]
+				.map(([, body]) => Object.fromEntries([...body.matchAll(/(\w+):\s*"?([^",\s]+)/g)].map(([, key, value]) => [key, value])));
+		}
+
+		/** Les nombres de « [Enum.NOM]: 40 », rangés par nom. */
+		const record = (code, enumName) => Object.fromEntries(
+			[...code.matchAll(new RegExp(`\\[${enumName}\\.(\\w+)\\]:\\s*([\\d_]+)`, "g"))].map(([, key, value]) => [key, Number(value.replaceAll("_", ""))])
+		);
+
+		function constant(code, name) {
+			const found = code.match(new RegExp(`\\b${name}\\s*[:=]\\s*([\\d.]+)`));
+			return found ? Number(found[1]) : undefined;
+		}
+
+		/** Les règles de Lib/src/constants/CookingConstants.ts. */
+		function readRules(source) {
+			const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+			return {
+				stations: objects(code, "SLOT_CONFIGS").map(station => ({
+					minLevel: Number(station.minLevel),
+					maxLevel: Number(station.maxLevel),
+					types: recipeTypes(code, station.eligibleTypes)
+				})),
+				grades: objects(code, "COOKING_GRADES").map(grade => ({
+					id: grade.id,
+					minLevel: Number(grade.minLevel),
+					recipeLevel: Number(grade.maxRecipeLevelWithoutPenalty)
+				})),
+				levelMilestones: numbers(code, "PLAYER_LEVEL_RECIPE_MILESTONES"),
+				campaignMilestones: numbers(code, "CAMPAIGN_RECIPE_MILESTONES"),
+				gaspardCosts: numbers(code, "GASPARD_JO_RECIPE_COSTS"),
+				farmerCosts: numbers(code, "FARMER_RECIPE_COSTS"),
+				plantXp: record(code, "PlantId"),
+				materialXp: record(code, "MaterialRarity"),
+				plantWeight: constant(code, "PLANT_WEIGHT"),
+				materialWeight: constant(code, "MATERIAL_WEIGHT"),
+				masterChefLevel: constant(code, "MASTER_CHEF_BADGE_COOKING_LEVEL"),
+				timePotionsPerWeek: constant(code, "TIME_POTION_WEEKLY_CRAFT_LIMIT")
+			};
+		}
+
+		/** Un groupe d'emojis de Lib/src/CrowniclesIcons.ts : { clé: emoji }. */
+		function iconGroup(code, name) {
+			const start = code.lastIndexOf(`\n\t${name}: {`);
+			const body = start < 0 ? "" : code.slice(start, code.indexOf("\n\t}", start));
+			return Object.fromEntries([...body.matchAll(/^\t\t"?(\w+)"?: "([^"]+)"/gm)].map(([, key, icon]) => [key, icon]));
+		}
+
+		/** Pour chaque emplacement, le premier niveau de demeure qui l'ouvre (Lib/src/types/HomeLevel.ts). */
+		function readHomes(code) {
+			const homes = [...code.matchAll(/new HomeLevel\((\d+),[\s\S]*?cookingSlots: (\d+)/g)].map(([, level, slots]) => ({ level, slots: Number(slots) }));
+			return index => homes.find(home => home.slots > index)?.level;
+		}
+
+		// ---------- Chargement ----------
+
+		let game = null;
+		let loading = 0;
+
+		async function load(branch) {
+			const turn = ++loading;
+			const message = $("message");
+			$("content").hidden = true;
+			Tools.message(message, "Lecture des recettes…", "loading");
+			try {
+				const recipesFolder = "Core/resources/cooking/recipes";
+				if ((await GameData.list(branch, recipesFolder)).length === 0) {
+					throw new Error(`La branche ${branch} n'a pas de recettes de cuisine.`);
+				}
+				const progress = { recipes: [0, 0], materials: [0, 0] };
+				const follow = key => (done, total) => {
+					progress[key] = [done, total];
+					if (turn === loading) {
+						const [read, all] = [0, 1].map(index => progress.recipes[index] + progress.materials[index]);
+						Tools.message(message, `Lecture des recettes et des matériaux… ${read} sur ${all}`, "loading");
+					}
+				};
+				const [recipes, materials, models, constants, icons, homes] = await Promise.all([
+					GameData.jsonFolder(branch, recipesFolder, follow("recipes")),
+					GameData.jsonFolder(branch, "Core/resources/materials", follow("materials")),
+					GameData.json(branch, "Lang/fr/models.json"),
+					GameData.text(branch, "Lib/src/constants/CookingConstants.ts"),
+					GameData.text(branch, "Lib/src/CrowniclesIcons.ts"),
+					GameData.text(branch, "Lib/src/types/HomeLevel.ts")
+				]);
+				if (turn !== loading) {
+					return;
+				}
+				game = {
+					rules: readRules(constants),
+					models,
+					homeOf: readHomes(homes),
+					materials: Object.fromEntries(materials.map(material => [material.id, material.data])),
+					icons: Object.fromEntries(["cookingRecipeTypes", "cookingStations", "materials", "plants"].map(name => [name, iconGroup(icons, name)]))
+				};
+				game.recipes = recipes.map(({ id, data }) => describe({ id, ...data }));
+				game.bySource = Object.fromEntries(Object.keys(SOURCES).map(key => [key, recipesOf(key)]));
+				renderFilters();
+				renderRecipes();
+				renderStations();
+				renderSources();
+				Tools.message(message, "");
+				$("content").hidden = false;
+			}
+			catch (error) {
+				if (turn === loading) {
+					const reason = error instanceof TypeError ? "GitHub est injoignable. Vérifie ta connexion, puis recharge la page." : error.message;
+					Tools.message(message, reason, "error");
+				}
+			}
+		}
+
+		/** Un texte de models.json : certaines recettes reprennent le nom d'une potion, « $t(models:potions.98) ». */
+		function modelText(path) {
+			const text = path.split(".").reduce((value, key) => value?.[key], game.models);
+			return typeof text === "string" ? text.replace(/\$t\(models:([\w.]+)\)/g, (reference, other) => modelText(other) ?? reference) : undefined;
+		}
+
+		function groupBy(list, keyOf) {
+			const groups = new Map();
+			for (const item of list) {
+				const key = keyOf(item);
+				groups.set(key, [...groups.get(key) ?? [], item]);
+			}
+			return [...groups];
+		}
+
+		const typeOrder = type => {
+			const index = Object.keys(TYPES).indexOf(type);
+			return index < 0 ? Infinity : index;
+		};
+		const kindOf = recipe => TYPES[recipe.recipeType]?.kind ?? "other";
+		const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+		/** La recette, avec ce que la page calcule une fois pour toutes. */
+		function describe(recipe) {
+			const result = {
+				...recipe,
+				name: modelText(`cooking.recipes.${recipe.id}`) ?? recipe.id,
+				icon: game.icons.cookingRecipeTypes[recipe.recipeType] ?? "🍳",
+				sources: recipe.discoveredByDefault ? ["DEFAULT"] : [recipe.discoverySource, ...recipe.additionalDiscoverySources ?? []].filter(Boolean),
+				ingredients: [
+					...recipe.plants.map(({ plantId, quantity }) => ({
+						icon: game.icons.plants[plantId] ?? "🌱",
+						name: modelText(`plants.${plantId}`) ?? `Plante ${plantId}`,
+						quantity,
+						xp: (game.rules.plantXp[PLANT_IDS[plantId]] ?? 0) * quantity * game.rules.plantWeight
+					})),
+					...recipe.materials.map(({ materialId, quantity }) => {
+						const rarity = game.materials[materialId]?.rarity;
+						return {
+							...materialOf(materialId),
+							quantity,
+							xp: (game.rules.materialXp[MATERIAL_RARITIES[rarity]] ?? 0) * quantity * game.rules.materialWeight
+						};
+					})
+				]
+			};
+			result.xp = Math.round(result.ingredients.reduce((sum, ingredient) => sum + ingredient.xp, 0));
+			result.output = outputOf(result);
+			result.search = normalize([
+				result.name, recipe.id, result.output, TYPES[recipe.recipeType]?.title ?? "", KINDS[kindOf(recipe)].title,
+				...result.sources.map(key => SOURCES[key]?.title ?? key),
+				...result.ingredients.map(ingredient => ingredient.name)
+			].join(" "));
+			return result;
+		}
+
+		const materialOf = id => ({
+			icon: game.icons.materials[id] ?? "🧱",
+			name: modelText(`materials.${id}`) ?? `Matériau ${id}`,
+			rarity: game.models.materialRarityNames?.[game.materials[id]?.rarity] ?? ""
+		});
+
+		/** Ce que donne une réussite sans bonus (ReportCookingService.ts). */
+		function outputOf(recipe) {
+			if (recipe.outputType === "petFood" && recipe.petFood) {
+				const { type, quantity } = recipe.petFood;
+				const food = modelText(`foods.${type}_${quantity > 1 ? "other" : "one"}`) ?? type;
+				return `Donne ${quantity} ${food} à ta guilde`;
+			}
+			if (recipe.outputType === "material") {
+				const { icon, name, rarity } = materialOf(recipe.outputMaterialId);
+				return `Donne ${recipe.outputMaterialQuantity ?? 1} × ${icon} ${name}${rarity ? ` (${rarity})` : ""}`;
+			}
+			if (recipe.potionId !== undefined) {
+				return `Donne « ${modelText(`potions.${recipe.potionId}`) ?? recipe.potionId} », pour soigner une affection`;
+			}
+			return `Donne une ${TYPES[recipe.recipeType]?.one ?? "potion"} ${POTION_RARITIES[recipe.potionRarity] ?? ""} au hasard`;
+		}
+
+		/** Les recettes d'une source, dans l'ordre où elle les enseigne. */
+		const recipesOf = source => game.recipes
+			.filter(recipe => recipe.sources.includes(source))
+			.sort((a, b) => a.level - b.level || (source === "DEFAULT" ? typeOrder(a.recipeType) - typeOrder(b.recipeType) : 0) || a.id.localeCompare(b.id));
+
+		/** Le premier grade de cuisine qui prépare la recette sans augmenter le risque d'échec (CookingService.getFailureRate). */
+		const easyFrom = recipe => game.rules.grades.find(grade => grade.recipeLevel >= recipe.level);
+
+		// ---------- Onglet des recettes ----------
+
+		function renderFilters() {
+			const kept = Object.fromEntries(["type", "source", "level"].map(id => [id, $(id).value]));
+
+			const type = $("type");
+			type.replaceChildren(new Option("Tous", ""));
+			for (const [kind, { title, all }] of Object.entries(KINDS)) {
+				const recipes = game.recipes.filter(recipe => kindOf(recipe) === kind);
+				if (recipes.length === 0) {
+					continue;
+				}
+				const details = Object.entries(TYPES)
+					.filter(([, info]) => info.kind === kind && info.title)
+					.map(([key, info]) => new Option(`${info.title} (${recipes.filter(recipe => recipe.recipeType === key).length})`, key));
+				const every = new Option(`${details.length > 0 ? all : title} (${recipes.length})`, kind);
+				if (details.length === 0) {
+					type.append(every);
+					continue;
+				}
+				const group = document.createElement("optgroup");
+				group.label = title;
+				group.append(every, ...details);
+				type.append(group);
+			}
+
+			$("source").replaceChildren(new Option("Toutes", ""), ...Object.entries(SOURCES)
+				.filter(([key]) => game.bySource[key].length > 0)
+				.map(([key, { title }]) => new Option(`${title} (${game.bySource[key].length})`, key)));
+
+			const levels = [...new Set(game.recipes.map(recipe => recipe.level))].sort((a, b) => a - b);
+			$("level").replaceChildren(new Option("Tous", ""), ...levels.map(level => new Option(`Niveau ${level}`, level)));
+
+			// Changer de branche garde les filtres qui y ont encore un sens.
+			for (const [id, value] of Object.entries(kept)) {
+				$(id).value = value;
+				if ($(id).selectedIndex < 0) {
+					$(id).value = "";
+				}
+			}
+		}
+
+		const SORTS = {
+			type: (a, b) => typeOrder(a.recipeType) - typeOrder(b.recipeType) || a.level - b.level || a.id.localeCompare(b.id),
+			level: (a, b) => a.level - b.level || SORTS.type(a, b),
+			xp: (a, b) => b.xp - a.xp || SORTS.type(a, b),
+			name: (a, b) => a.name.localeCompare(b.name, "fr")
+		};
+
+		function renderRecipes() {
+			const words = normalize($("search").value).split(/\s+/).filter(Boolean);
+			const [type, source, level, sort] = ["type", "source", "level", "sort"].map(id => $(id).value);
+			const shown = game.recipes
+				.filter(recipe => (!type || recipe.recipeType === type || kindOf(recipe) === type)
+					&& (!source || recipe.sources.includes(source))
+					&& (!level || recipe.level === Number(level))
+					&& words.every(word => recipe.search.includes(word)))
+				.sort(SORTS[sort]);
+
+			const known = shown.filter(recipe => recipe.discoveredByDefault).length;
+			const filtered = Boolean(type || source || level || words.length > 0);
+			$("count").textContent = shown.length === 0
+				? "Aucune recette"
+				: `${plural(shown.length, "recette")} : ${plural(known, "connue")} dès le départ, ${number(shown.length - known)} à découvrir`;
+			$("reset").hidden = !filtered;
+
+			if (shown.length === 0) {
+				$("recipes").innerHTML = "<div class=\"tool-empty\"><p>Aucune recette ne correspond. Essaie un autre mot ou efface les filtres.</p></div>";
+				return;
+			}
+			if (sort !== "type") {
+				$("recipes").innerHTML = grid(shown);
+				return;
+			}
+			$("recipes").innerHTML = groupBy(shown, groupTitle).map(([title, recipes]) => `
+				<div class="group"><h2 class="tool-title">${escape(title)}</h2><p>${escape(groupNote(recipes[0]))}</p></div>
+				${grid(recipes)}`).join("");
+		}
+
+		const groupTitle = recipe => TYPES[recipe.recipeType]?.title ?? KINDS[kindOf(recipe)].title;
+
+		function groupNote(recipe) {
+			if (kindOf(recipe) === "food") {
+				return "Seulement dans une guilde, dont l'entrepôt reçoit la nourriture";
+			}
+			if (recipe.recipeType === "POTION_TIME_SPEEDUP" && game.rules.timePotionsPerWeek) {
+				return `${game.rules.timePotionsPerWeek} réussites par semaine au maximum`;
+			}
+			return "";
+		}
+
+		const grid = recipes => `<div class="tool-grid">${recipes.map(card).join("")}</div>`;
+
+		function card(recipe) {
+			const grade = easyFrom(recipe);
+			const ingredients = recipe.ingredients.map(({ icon: emoji, name, rarity, quantity }) => `
+				<li>${icon(emoji)}<span>${escape(name)}${rarity ? ` <small>${escape(rarity)}</small>` : ""}</span><strong>× ${number(quantity)}</strong></li>`).join("");
+			const sources = recipe.sources.map(key => {
+				const source = SOURCES[key];
+				if (key === "DEFAULT") {
+					return "<span class=\"tool-badge tool-badge--green\">Connue dès le départ</span>";
+				}
+				const condition = source?.condition(game.bySource[key].indexOf(recipe), recipe);
+				return `<span class="tool-badge">${source ? `${source.icon} ${escape(source.title)}${condition ? ` : ${escape(lowerFirst(condition.replace(/^(Niveau|Boss) /, "")))}` : ""}` : escape(key)}</span>`;
+			}).join("");
+			return `
+				<article class="tool-card recipe">
+					<div class="recipe-head">
+						<h3>${icon(recipe.icon)}${escape(recipe.name)}</h3>
+						<span class="tool-badge">Niv. ${number(recipe.level)}</span>
+					</div>
+					<p class="recipe-output">${escape(recipe.output)}</p>
+					<ul class="ingredients">${ingredients}</ul>
+					<div class="recipe-foot">
+						<p>${number(recipe.xp)} XP de cuisine${grade?.minLevel > 0 ? `<br>Malus d'échec avant cuisine ${grade.minLevel}` : ""}</p>
+						<div class="badges">${sources}</div>
+					</div>
+				</article>`;
+		}
+
+		const icon = emoji => `<span class="icon" aria-hidden="true">${escape(emoji)}</span>`;
+		const lowerFirst = text => text.charAt(0).toLowerCase() + text.slice(1);
+
+		// ---------- Onglet des emplacements ----------
+
+		const row = (recipe, detail) => `
+			<li><button type="button" data-recipe="${escape(recipe.id)}"><span>${icon(recipe.icon)}${escape(recipe.name)}</span><small>${escape(detail)}</small></button></li>`;
+
+		const stationHead = (index, name, text) => `
+			<div class="station-head">
+				<span class="station-icon" aria-hidden="true">${escape(game.icons.cookingStations[index] ?? "🔥")}</span>
+				<div><h2>${escape(name)}</h2><p>${escape(text)}</p></div>
+			</div>`;
+
+		function renderStations() {
+			const { stations, grades, masterChefLevel } = game.rules;
+			const names = game.models.cooking?.stations ?? {};
+			const cards = stations.map((station, index) => {
+				const recipes = game.recipes
+					.filter(recipe => station.types.includes(recipe.recipeType) && recipe.level >= station.minLevel && recipe.level <= station.maxLevel)
+					.sort(SORTS.type);
+				const groups = groupBy(recipes, groupTitle);
+				const home = game.homeOf(index);
+				return `
+					<article class="tool-card station">
+						${stationHead(index, names[index] ?? `Emplacement ${index + 1}`, [
+							`Emplacement ${index + 1}`,
+							home ? `demeure de niveau ${home}` : "",
+							`recettes de niveau ${station.minLevel} à ${station.maxLevel}`
+						].filter(Boolean).join(" · "))}
+						<div class="badges">${groups.map(([title, list]) => `<span class="tool-badge">${escape(title)} : ${list.length}</span>`).join("")}</div>
+						<div class="station-details"><details class="tool-details">
+							<summary>Voir les ${plural(recipes.length, "recette")}</summary>
+							<div class="station-types">${groups.map(([title, list]) => `
+								<div><h3>${escape(title)}</h3><ul class="rows">${list.map(recipe => row(recipe, `Niv. ${recipe.level}`)).join("")}</ul></div>`).join("")}</div>
+						</details></div>
+					</article>`;
+			});
+			// L'emplacement des spécialités vient après ceux qui tournent (SPECIALTY_UNLOCK_COOKING_LEVELS).
+			if (names[stations.length] && masterChefLevel) {
+				const levels = [grades.at(-2).minLevel, grades.at(-1).minLevel, masterChefLevel];
+				cards.push(`
+					<article class="tool-card station">
+						${stationHead(stations.length, names[stations.length], `Une recette que tu choisis toi-même, gardée jusqu'à ce que tu l'enlèves. Une place au niveau ${levels[0]} de cuisine, une deuxième au niveau ${levels[1]}, une troisième au niveau ${levels[2]}.`)}
+					</article>`);
+			}
+			$("stations").innerHTML = cards.join("");
+		}
+
+		// ---------- Onglet de l'apprentissage ----------
+
+		function renderSources() {
+			$("sources").innerHTML = Object.entries(SOURCES).filter(([key]) => game.bySource[key].length > 0).map(([key, source]) => `
+				<div class="source"><article class="tool-card">
+					<h2>${icon(source.icon)}${escape(source.title)}</h2>
+					<p>${escape(source.hint)}</p>
+					<ol class="rows">${game.bySource[key].map((recipe, rank) => row(recipe, source.condition(rank, recipe) || `Niv. ${recipe.level}`)).join("")}</ol>
+				</article></div>`).join("");
+		}
+
+		// ---------- Commandes ----------
+
+		const tabs = [...document.querySelectorAll("[role=tab]")];
+
+		function openTab(tab) {
+			for (const other of tabs) {
+				const open = other === tab;
+				other.classList.toggle("active", open);
+				other.setAttribute("aria-selected", open);
+				other.tabIndex = open ? 0 : -1;
+				$(other.getAttribute("aria-controls")).hidden = !open;
+			}
+		}
+
+		tabs.forEach((tab, index) => {
+			tab.addEventListener("click", () => openTab(tab));
+			tab.addEventListener("keydown", event => {
+				const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+				if (step) {
+					const next = tabs.at((index + step) % tabs.length);
+					openTab(next);
+					next.focus();
+				}
+			});
+		});
+
+		$("search").addEventListener("input", renderRecipes);
+		["type", "source", "level", "sort"].forEach(id => $(id).addEventListener("change", renderRecipes));
+		$("reset").addEventListener("click", () => {
+			["search", "type", "source", "level"].forEach(id => {
+				$(id).value = "";
+			});
+			renderRecipes();
+			$("search").focus();
+		});
+
+		const sheet = $("sheet");
+		$("content").addEventListener("click", event => {
+			const button = event.target.closest("[data-recipe]");
+			if (button) {
+				$("sheet-content").innerHTML = card(game.recipes.find(recipe => recipe.id === button.dataset.recipe));
+				sheet.showModal();
+			}
+		});
+		// Un clic à côté de la fiche la ferme aussi.
+		sheet.addEventListener("click", event => {
+			if (event.target === sheet || event.target === $("sheet-close")) {
+				sheet.close();
+			}
+		});
+
+		load(GameData.branchPicker($("branch"), { value: "develop", onChange: load }));
+	</script>
 </body>
 </html>

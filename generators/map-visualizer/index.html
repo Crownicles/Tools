@@ -6,75 +6,65 @@
     <title>Carte du monde · Outils Crownicles</title>
     <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
     <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="preconnect" href="https://unpkg.com" crossorigin />
-    <link rel="stylesheet" href="https://unpkg.com/vis-network@9.1.2/dist/vis-network.min.css" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body>
     <header class="tool-head tool-head--app">
-            <span class="tool-head__icon" aria-hidden="true">🗺️</span>
-            <div class="tool-head__text">
-                <h1>Carte du monde</h1>
-                <p>Les lieux et les chemins du jeu, depuis GitHub ou depuis tes fichiers JSON.</p>
-            </div>
-        </header>
+      <span class="tool-head__icon" aria-hidden="true">🗺️</span>
+      <div class="tool-head__text">
+        <h1>Carte du monde</h1>
+        <p>Tous les lieux du jeu, les chemins qui les relient et le temps de chaque trajet.</p>
+      </div>
+      <div class="branch">
+        <label for="branch">Branche du jeu</label>
+        <select id="branch"></select>
+      </div>
+    </header>
+    <div class="zones"><nav id="zones" class="tool-tabs" aria-label="Zones"></nav></div>
     <main>
-      <aside id="controls">
-        <section>
-          <h2>Vue</h2>
-          <div class="button-row">
-            <button id="zoomIn" type="button">Zoomer</button>
-            <button id="zoomOut" type="button">Dézoomer</button>
-            <button id="fit" type="button">Tout voir</button>
-            <button id="center" type="button">Centrer</button>
+      <section class="stage" aria-label="Carte">
+        <div id="map" class="map" tabindex="0" role="group" aria-label="Carte. Flèches pour se déplacer, + et - pour zoomer.">
+          <img id="background" alt="" draggable="false" hidden />
+          <svg id="roads" aria-hidden="true"></svg>
+          <div id="places"></div>
+          <div id="message" class="tool-message" hidden></div>
+          <div class="layers">
+            <label class="tool-check" id="artChoice"><input id="showArt" type="checkbox" checked /> Dessin</label>
+            <label class="tool-check"><input id="showDurations" type="checkbox" checked /> Durées</label>
           </div>
-        </section>
-        <section>
-          <h2>Filtres</h2>
-          <label for="filterType">Type</label>
-          <select id="filterType">
-            <option value="all">Tous</option>
-          </select>
-          <label for="filterAttribute">Attribut</label>
-          <select id="filterAttribute">
-            <option value="all">Tous</option>
-          </select>
-        </section>
-        <section>
-          <h2>Chargement GitHub</h2>
-          <label for="branchInput">Branche</label>
-          <input id="branchInput" type="text" value="master" autocomplete="off" />
-          <button id="reload" class="tool-button" type="button">Charger depuis GitHub</button>
-          <p class="hint">Utilise Core/resources/mapLocations et Core/resources/mapLinks.</p>
-          <div id="githubStatus" class="status-message">Aucune requête GitHub lancée.</div>
-        </section>
-        <section>
-          <h2>Chargement manuel</h2>
-          <p>Upload tes JSON locaux (dossiers ou fichiers).</p>
-          <label for="fileLocations">MapLocations</label>
-          <input id="fileLocations" type="file" accept=".json" webkitdirectory directory multiple />
-          <label for="fileLinks">MapLinks</label>
-          <input id="fileLinks" type="file" accept=".json" webkitdirectory directory multiple />
-          <div class="button-row">
-            <button id="loadUploaded" type="button">Utiliser les uploads</button>
-            <button id="clearUploaded" type="button">Vider</button>
+          <div class="zoom">
+            <button id="zoomIn" type="button" aria-label="Zoomer" title="Zoomer">+</button>
+            <button id="zoomOut" type="button" aria-label="Dézoomer" title="Dézoomer">−</button>
+            <button id="fit" type="button" title="Revoir toute la zone">Tout voir</button>
           </div>
-          <div id="uploadStatus" class="status-subtle">Aucun fichier chargé.</div>
-        </section>
-        <section>
-          <h2>État</h2>
-          <div id="debug" class="status-subtle">
-            Aucun chargement automatique: importez vos fichiers JSON ou utilisez GitHub.
+        </div>
+      </section>
+      <aside class="side" aria-label="Lieux">
+        <article id="detail" class="detail" aria-live="polite" hidden></article>
+        <div id="browse">
+          <input id="search" class="tool-search" type="search" placeholder="Chercher un lieu" aria-label="Chercher un lieu" autocomplete="off" />
+          <div class="filters">
+            <div class="tool-field">
+              <label for="filterType">Type de lieu</label>
+              <select id="filterType"></select>
+            </div>
+            <div class="tool-field">
+              <label for="filterBiome">Terrain</label>
+              <select id="filterBiome"></select>
+            </div>
           </div>
-          <div id="info">
-            <strong>Lieu sélectionné :</strong>
-            <pre id="nodeInfo">Aucun</pre>
-          </div>
-        </section>
+          <div id="list"></div>
+          <details class="tool-details">
+            <summary>Voir mes propres fichiers</summary>
+            <p>Choisis un dossier qui contient <code>mapLocations</code>, <code>mapLinks</code> ou les deux. Ils remplacent ceux de la branche, sans quitter ton navigateur.</p>
+            <input id="files" type="file" webkitdirectory multiple aria-label="Dossier de fichiers de carte" />
+            <div id="fileStatus" class="tool-message" hidden></div>
+            <button id="clearFiles" class="tool-button tool-button--secondary tool-button--small" type="button" hidden>Revenir à la branche</button>
+          </details>
+        </div>
       </aside>
-      <section id="network" aria-label="Graphique vis-network"></section>
     </main>
-    <script src="https://unpkg.com/vis-network@9.1.2/dist/vis-network.min.js"></script>
-    <script src="app.js?v=3"></script>
+    <script src="../../assets/js/game-data.js?v=4"></script>
+    <script src="app.js?v=4"></script>
   </body>
 </html>

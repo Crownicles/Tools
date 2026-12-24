@@ -6,16 +6,16 @@ Open `index.html` directly (no server needed). The data lives in `lore-data.js`.
 
 ## Features
 
-- Nodes are coloured by category: royalty, NPCs, merchants, deities, spirits, legends, named bosses, factions, pop-culture references, staff (meta, hidden by default) and places.
-- Unnamed but unique roles ("le Roi", "la Sorcière"…) have a dashed border.
-- Clicking a node opens its sheet: role, description, quotes, places, clickable links and sources (`file:key` in `Lang/fr`, linked to GitHub at the extracted commit; `branch/file:key` links to that branch instead). It also highlights the node and its direct links and dims everything else; clicking the background clears it.
-- Only the ~40 most connected names are labelled at first; the others appear when zooming in. Labels keep the same size on screen at any zoom level.
-- The layout is frozen once computed ("Animer" restarts the simulation). Links to places and to the player are weak, so they do not pull the clusters together.
-- The player is a node of its own (white star). It is shown by default in the proposal, where it is the hub of the quest lines, and hidden in the current lore, where its 92 links would swamp the layout.
-- Double-clicking a node focuses on its neighbourhood, with configurable depth.
-- The side panel shows filters by category and relation type, and a search over name, alias, role and description.
-- **"Fils narratifs à exploiter"** lists named characters with no link to any other character. They are good candidates for new quests.
-- The graph can be exported as PNG or JSON.
+- The row of categories is both the legend and a filter: royalty, NPCs, merchants, deities, spirits, legends, bosses, pets, factions, pop-culture references, staff (hidden by default) and places.
+- Unique roles without a proper name ("le Roi", "la Sorcière"…) are hollow shapes.
+- Links are green (close), red (opposed), gold (power and service) or grey (the rest).
+- Clicking a node, or a row of the list, opens its sheet: role, description, quotes, clickable links and sources (`file:key` in `Lang/fr`, linked to GitHub at the extracted commit; `branch/file:key` links to that branch, or to the one it was merged into, see `MERGED_BRANCHES` in `app.js`). Its direct links are highlighted and the address gets `#id`, so a sheet can be shared.
+- Double-clicking a node, or "Isoler ses liens", keeps only its surroundings, up to 1, 2 or 3 links away. The filters still apply.
+- Names keep the same size on screen, the most linked first, and never overlap; the others appear when zooming in.
+- The layout is the same at every visit and still once computed. Links to places and to the player are weak, so they do not pull the clusters together.
+- The player is shown by default in the proposal, where it is the hub of the quest lines, and hidden in the current lore, where its many links would swamp the graph.
+- The list shows what is in the graph, or with **"À relier"** the named characters with no link to any other character: good candidates for new quests. The search looks through everything, by name, alias, role and description.
+- "Réglages et export" holds the relation filters and the PNG and JSON exports.
 
 ## Data
 
@@ -35,7 +35,7 @@ Open `index.html` directly (no server needed). The data lives in `lore-data.js`.
 | `D2.json` | `models.json` (map locations, missions, PvE stories, monsters, items), `advices.json`, other `commands.json` keys |
 | `E_cities.json` | Links between inns and shops and their city (`Core/resources/cities/*.json`) |
 | `F_manual.json` | Links added by hand (castle rooms, mysterious islands, travelling-merchant names) |
-| `G_karma_branch.json` | Names introduced by the rewritten events of the `outcomerequirements` branch (PR #3329), not yet on `develop` |
+| `G_karma_branch.json` | Names introduced by the rewritten events of the `outcomerequirements` branch (PR #3329), since merged into `develop` |
 
 The first six files were extracted by reading the French text of the `develop` branch (commit `d23ffe883`). Descriptions are summaries, so check the source keys before relying on a detail.
 

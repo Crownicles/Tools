@@ -9,64 +9,95 @@
 <script src="../assets/js/tools.js?v=4"></script>
 <style>
 @layer page {
-*{box-sizing:border-box}
-body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.45 var(--font)}
-main{max-width:640px;margin:auto;padding:32px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-h1{font-size:26px;margin:0}
-h2{font-size:18px;margin:0}
-h3{font-size:18px;margin:20px 0 0}
-p{color:var(--muted);margin:2px 0 0;font-size:14px}
-.intro{margin:0 0 8px;font-size:15px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
-.sounds{display:flex;flex-wrap:wrap;gap:8px}
-.track{display:flex;gap:3px;margin-top:14px;border-radius:10px;overflow:hidden}
-.now{margin-top:8px}
-button{border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-button:disabled{opacity:.6;cursor:progress}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.track button{position:relative;flex-basis:0;min-width:48px;min-height:48px;padding:4px;border:0;border-radius:0;background:var(--wash);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
+.version>*{align-self:flex-start}
+.notes{flex:3 1 320px;min-width:0;font-size:14.5px}
+.notes p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+.notes ul,.changelog ul{margin:0;padding-left:18px}
+li+li{margin-top:4px}
+#content[inert]{opacity:.5}
+
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.row>div{min-width:0}
+h3{margin:0;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.row p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.play{min-width:118px}
+.piece{display:flex;flex-direction:column}
+.piece.playing,.sound.on{outline:2px solid var(--ink);outline-offset:-1px}
+.track{display:flex;gap:3px;margin-top:auto;padding-top:16px}
+.track button{position:relative;flex:1 1 0;min-width:46px;min-height:50px;padding:4px;border:0;background:var(--wash);color:inherit;font-size:13.5px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
+.track button:first-child{border-radius:10px 0 0 10px}
+.track button:last-child{border-radius:0 10px 10px 0}
+.track button:only-child{border-radius:10px}
 .track button:hover{background:var(--line)}
 .track button:focus-visible{outline-offset:-2px}
-.track b,.track small{position:relative;display:block}
+.track :is(b,small){position:relative;display:block}
+.track b{font-weight:600}
 .track small{color:var(--muted);font-size:12px}
-.track i{position:absolute;inset:0;background:var(--gold);opacity:.4;transform:scaleX(0);transform-origin:left}
-.track .on b{font-weight:800}
-.playing{border-color:var(--gold)}
-.play{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:116px;flex-shrink:0}
-#version{margin-bottom:8px}
-#version label{font-weight:600}
-#version a{color:inherit}
-select{font:inherit;font-size:14px;min-height:40px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--wash);color:inherit}
-select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-ul{margin:10px 0 0;padding-left:20px;font-size:14px}
-li{margin:3px 0}
-#changelog article+article{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-#status{color:var(--red);font-size:14px}
-#status:empty{display:none}
+.track .on :is(b,small){color:var(--ink);font-weight:750}
+.track i{position:absolute;inset:0;background:var(--ink);opacity:.16;transform:scaleX(0);transform-origin:left}
+.now{margin:8px 0 0;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+
+.lead{margin:-8px 0 16px;color:var(--muted);font-size:14.5px}
+.group{margin:20px 0 10px;font-size:15px}
+.sounds{--column:200px}
+.sound{display:flex;flex-direction:column}
+.sound b{font-size:14.5px;font-weight:650}
+.sound small{margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.35}
+
+.changelog article+article{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.changelog ul{margin-top:10px;font-size:14.5px}
+
+/* Ce qui joue, toujours sous la main : les cartes concernées peuvent être loin dans la page. */
+.player{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:18px;width:min(920px,calc(100% - 28px));outline:1px solid color-mix(in srgb,var(--muted) 45%,var(--line))}
+.player__what{flex:1;min-width:0}
+.player__what b{display:block;overflow:hidden;font-size:15px;text-overflow:ellipsis;white-space:nowrap}
+.player__what span{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.player label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:600}
+.player input{width:120px}
+body:has(.player:not([hidden])) #history{margin-bottom:80px}
+
+/* Un téléphone a ses propres boutons de volume. */
+@media (max-width:600px){
+.player label{display:none}
+.sounds{--column:150px}
+}
 }
 </style>
 </head>
 <body>
 <main class="tool-page tool-page--narrow">
 <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🎵</span>
-            <div class="tool-head__text">
-                <h1>Musiques et sons</h1>
-                <p>Une musique par type de lieu, en plusieurs passages qui s’enchaînent sans coupure. Écouter la joue en entier ; un passage y va directement. Ensuite, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
-            </div>
-        </header>
-<section class="card" id="version" hidden>
-<div class="row"><label for="choice">Version écoutée</label><select id="choice"></select></div>
-<ul id="notes"></ul>
-<p id="origin"></p>
+	<span class="tool-head__icon" aria-hidden="true">🎵</span>
+	<div class="tool-head__text">
+		<h1>Musiques et sons</h1>
+		<p>Tout ce qu’on entend dans l’application Crownicles : une musique par type de lieu, et un son par geste.</p>
+	</div>
+</header>
+<div id="status" class="tool-message tool-message--loading" role="status">Chargement des musiques…</div>
+<section class="tool-panel version" id="version" aria-label="Version écoutée" hidden>
+	<div class="tool-field tool-field--wide">
+		<label for="choice">Version écoutée</label>
+		<select id="choice"></select>
+	</div>
+	<div class="notes"><ul id="notes"></ul><p id="origin"></p></div>
 </section>
-<div id="status" role="alert"></div>
-<div id="pieces" style="display:grid;gap:12px"></div>
-<h3>Sons</h3>
-<div class="card sounds" id="sounds"></div>
-<h3>Toutes les nouveautés</h3>
-<div class="card" id="changelog"></div>
+<div id="content" hidden>
+	<h2 class="tool-title">Musiques</h2>
+	<p class="lead">Chaque musique se joue d’abord en entier, puis ses passages reviennent dans un ordre tiré au hasard, comme dans le jeu. Clique sur un passage pour y aller directement.</p>
+	<div class="tool-grid" id="pieces" style="--column:380px"></div>
+	<h2 class="tool-title">Sons</h2>
+	<p class="lead" id="variants">La plupart existent en plusieurs variantes : clique encore pour en entendre une autre.</p>
+	<div id="sounds"></div>
+</div>
+<section id="history" hidden>
+	<h2 class="tool-title">Toutes les nouveautés</h2>
+	<div class="tool-card changelog" id="changelog"></div>
+</section>
+<section class="tool-card player" id="player" aria-label="Lecture en cours" hidden>
+	<div class="player__what"><b id="playing-name"></b><span id="playing-time"></span></div>
+	<label>Volume <input type="range" id="volume" min="0" max="100" value="100"></label>
+	<button class="tool-button" type="button" id="stop">Arrêter</button>
+</section>
 </main>
 <script>
 "use strict";
@@ -75,241 +106,406 @@ const COMMITS = "https://api.github.com/repos/Crownicles/Crownicles/commits";
 
 // La branche où chercher une version plus récente que celles du changelog : la première qui contient des musiques.
 const BRANCHES = ["develop", "feat/mobile-app-revival"];
-const PIECES = [
-	["road", "La route du roi", "Chemins et plaines"],
-	["city", "Jour de marché", "Villes et villages"],
-	["forest", "Sous les arbres", "Forêts, maison hantée, sentier brumeux"],
-	["water", "Au fil de l'eau", "Plages, lacs et rivières"],
-	["mountain", "Les cimes", "Montagne et vallée des Rois"],
-	["castle", "La salle du trône", "Portes du château et salle de réception"],
-	["island", "L'île", "Les îles des boss"],
-	["fight", "Croisons le fer", "Duels, amicaux ou non"],
-	["boss", "Le gardien", "Combats contre les boss des îles"],
-	["fight_fast", "Croisons le fer, version fanfare", "Combats, un essai abandonné"]
-];
-const SOUNDS = [
-	["tab", "Onglet"], ["press", "Bouton"], ["refusal", "Refus"], ["success", "Réussite"],
-	["celebration", "Célébration"], ["defeat", "Défaite"], ["blow", "Coup"], ["heavyBlow", "Gros coup"]
-];
+
+// Où chaque musique s'entend : App/src/audio/MusicPiece.ts.
+const PIECES = {
+	road: ["La route du roi", "Chemins et plaines"],
+	city: ["Jour de marché", "Villes et villages"],
+	forest: ["Sous les arbres", "Forêts, maison hantée, sentier brumeux"],
+	water: ["Au fil de l’eau", "Plages, lacs et rivières"],
+	mountain: ["Les cimes", "Montagne et vallée des Rois"],
+	castle: ["La salle du trône", "Portes du château et salle de réception"],
+	island: ["L’île", "Les îles des boss"],
+	fight: ["Croisons le fer", "Duels, amicaux ou non"],
+	boss: ["Le gardien", "Combats contre les boss des îles"],
+	fight_fast: ["Croisons le fer, version fanfare", "Combats, un essai abandonné"]
+};
+
+// Quand chaque son s'entend : les appels à Sounds.play, FightSounds.ts et StorySounds.ts de l'application.
+const SOUNDS = {
+	"Interface": {
+		tab: ["Onglet", "Changer d’onglet"],
+		press: ["Bouton", "Appuyer sur un bouton"],
+		notch: ["Cran", "Changer un réglage"],
+		unfold: ["Parchemin", "Une fiche s’ouvre"],
+		locked: ["Loquet", "Action impossible"],
+		refusal: ["Refus", "Action impossible"],
+		notice: ["Deux petits coups", "Une annonce arrive"]
+	},
+	"Aventure": {
+		depart: ["Départ", "Commencer l’aventure"],
+		dash: ["Pas de course", "Avancer avec des jetons"],
+		page: ["Page tournée", "Le journal raconte la suite"],
+		wound: ["Blessure", "Perdre de la vie"],
+		purse: ["Bourse", "Gagner de l’argent"],
+		counter: ["Comptoir", "Perdre ou dépenser de l’argent"],
+		unlocked: ["Coffre", "Trouver un objet"],
+		buckle: ["Boucle", "Changer d’équipement"],
+		flask: ["Fiole", "Boire une potion"]
+	},
+	"Grands moments": {
+		success: ["Réussite", "Une action réussie"],
+		seal: ["Sceau", "Une mission terminée"],
+		celebration: ["Célébration", "Un niveau gagné, une découverte"],
+		victory: ["Victoire", "Combat gagné"],
+		defeat: ["Défaite", "Combat perdu, ou mort"]
+	},
+	"Combat": {
+		rally: ["Tambours", "Début du combat, cri, charge"],
+		blade: ["Lame", "Coup d’épée"],
+		flurry: ["Rafale", "Coups rapides, griffes"],
+		blow: ["Coup", "Attaque lourde"],
+		heavyBlow: ["Gros coup", "Coup critique ou fatal"],
+		jaws: ["Mâchoires", "Morsure"],
+		shot: ["Tir", "Attaque à distance"],
+		flame: ["Flammes", "Attaque de feu"],
+		frost: ["Givre", "Attaque de glace"],
+		lightning: ["Éclair", "Attaque de foudre"],
+		wave: ["Vague", "Attaque d’eau"],
+		venom: ["Venin", "Poison"],
+		curse: ["Malédiction", "Malédiction, vol de vie"],
+		guard: ["Garde", "Se protéger"],
+		boon: ["Bienfait", "Soin, bénédiction"],
+		miss: ["Dans le vide", "Attaque esquivée ou ratée"]
+	}
+};
+
+// Avant takes.json, une version avait ces huit sons, un seul enregistrement par fichier.
+const VARIANTS_SINCE = new Date("2026-12-24T16:43:58Z");
+const FIRST_SOUNDS = ["tab", "press", "refusal", "success", "celebration", "defeat", "blow", "heavyBlow"];
 
 // Ce que le dernier accord continue de sonner après la fin d'un passage, et la marge pour préparer le suivant, en secondes.
+// Un onglet en arrière-plan n'a un minuteur que chaque seconde : la marge est plus longue.
 const RINGING = 3.6;
-const AHEAD = 1;
+const AHEAD = 2.5;
 const FADE = 0.5;
 
-const status = document.getElementById("status");
-let context = null;
-let folder = null;
-let blocks = {};
-let files = {};
-let versions = [];
-let playing = null;
-let asked = 0;
-let buffers = new Map();
+const byId = id => document.getElementById(id);
+const status = byId("status");
+const say = (text, kind) => Tools.message(status, text, kind);
 
-function audio() {
-	context ??= new AudioContext();
-	return context.resume().then(() => context);
+let context = null;
+let volume = null;
+let versions = [];
+
+// La version à l'écran : { version, folder, blocks, takes } ; takes est null quand un fichier est un seul son.
+let shown = null;
+let choosing = null;
+
+// La musique qui se charge, puis celle qui joue.
+let loading = null;
+let playing = null;
+
+// Une musique décodée pèse des dizaines de Mo : seule la dernière est gardée. Les sons, eux, sont légers.
+let lastMusic = { url: null, buffer: null };
+const soundBuffers = new Map();
+const sounding = new Map();
+const lastTakes = new Map();
+
+/** À appeler pendant un clic : un navigateur ne laisse pas une page jouer toute seule. */
+async function audio() {
+	if (!context) {
+		// Sur iPhone, la lecture ne dépend plus du bouton silencieux.
+		if (navigator.audioSession) {
+			navigator.audioSession.type = "playback";
+		}
+		context = new AudioContext();
+		volume = context.createGain();
+		volume.connect(context.destination);
+		applyVolume();
+	}
+	await context.resume();
 }
 
-function load(file) {
-	if (!buffers.has(file)) {
-		const loading = audio().then(async ctx => {
-			const answer = await fetch(`${folder}/${file}`);
-			if (!answer.ok) {
-				throw new Error(`${file} : erreur ${answer.status}`);
-			}
-			return ctx.decodeAudioData(await answer.arrayBuffer());
-		});
-		const kept = buffers;
-		loading.catch(() => kept.delete(file));
-		buffers.set(file, loading);
+// Au carré : l'oreille entend des rapports, la course du curseur paraît régulière.
+function applyVolume() {
+	volume?.gain.setTargetAtTime((byId("volume").value / 100) ** 2, context.currentTime, 0.02);
+}
+
+async function read(url) {
+	const answer = await fetch(url);
+	if (!answer.ok) {
+		throw Object.assign(new Error(`erreur ${answer.status}`), { status: answer.status });
 	}
-	return buffers.get(file);
+	return answer;
+}
+
+const readJson = async url => (await read(url)).json();
+const decode = async url => context.decodeAudioData(await (await read(url)).arrayBuffer());
+const reason = error => error instanceof TypeError ? "connexion impossible" : error.message;
+
+function musicBuffer(url) {
+	if (lastMusic.url !== url) {
+		const music = { url, buffer: decode(url) };
+		music.buffer.catch(() => {
+			music.url = null;
+		});
+		lastMusic = music;
+	}
+	return lastMusic.buffer;
+}
+
+function soundBuffer(url) {
+	if (!soundBuffers.has(url)) {
+		const buffer = decode(url);
+		buffer.catch(() => soundBuffers.delete(url));
+		soundBuffers.set(url, buffer);
+	}
+	return soundBuffers.get(url);
 }
 
 const pick = choices => choices[Math.floor(Math.random() * choices.length)];
-const cardOf = piece => document.getElementById(piece);
-
+const cardOf = piece => byId(`piece-${piece}`);
+const nameOf = piece => PIECES[piece]?.[0] ?? piece;
 const lengthOf = ({ start, end }) => end - start;
 
-function clock(seconds) {
-	const whole = Math.round(seconds);
+function clock(seconds, round = Math.round) {
+	const whole = round(seconds);
 	return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 function summary(piece) {
-	const count = blocks[piece].length;
-	const total = blocks[piece].reduce((sum, block) => sum + lengthOf(block), 0);
-	return `1 musique de ${clock(total)}${count > 1 ? `, en ${count} passages` : ""}`;
+	const blocks = shown.blocks[piece];
+	const total = clock(blocks.reduce((sum, block) => sum + lengthOf(block), 0));
+	return blocks.length > 1 ? `${total} en ${blocks.length} passages` : `${total} d’une traite`;
 }
 
-function show(piece, block, next) {
+/** Remet la carte et la barre d'accord avec ce qui se charge ou joue. */
+function show(piece) {
 	const card = cardOf(piece);
-	const isPlaying = block !== null;
-	card.classList.toggle("playing", isPlaying);
-	card.querySelector(".play").textContent = isPlaying ? "Arrêter" : "Écouter";
-	card.querySelector(".now").textContent = isPlaying && blocks[piece].length > 1
-		? `Passage ${block + 1} sur ${blocks[piece].length}, puis le ${next + 1}`
-		: summary(piece);
-	card.querySelectorAll("[data-block]").forEach((mark, index) => {
-		mark.classList.toggle("on", index === block);
+	const current = playing?.piece === piece ? playing : null;
+	const isLoading = loading?.piece === piece;
+	card.classList.toggle("playing", current !== null);
+	const play = card.querySelector(".play");
+	play.textContent = isLoading ? "Annuler" : current ? "Arrêter" : "Écouter";
+	play.setAttribute("aria-label", `${play.textContent} « ${nameOf(piece)} »`);
+	card.querySelector(".now").textContent = isLoading ? "Chargement…" : summary(piece);
+	card.querySelectorAll(".track button").forEach((mark, index) => {
+		mark.classList.toggle("on", index === current?.block);
 		mark.querySelector("i").style.transform = "";
 	});
+	byId("player").hidden = !playing;
+	byId("playing-name").textContent = playing ? nameOf(playing.piece) : "";
 }
 
-// Remplit le passage en cours au rythme de la musique.
+/** Remplit le passage en cours au rythme de la musique. */
 function follow(session) {
 	if (playing !== session) {
 		return;
 	}
-	const { block, at } = session.current;
-	const progress = (context.currentTime - at) / lengthOf(blocks[session.piece][block]);
-	cardOf(session.piece).querySelector(`[data-block="${block}"] i`).style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
+	const { piece, block, next, at } = session;
+	const blocks = shown.blocks[piece];
+	const length = lengthOf(blocks[block]);
+	const elapsed = Math.min(Math.max(context.currentTime - at, 0), length);
+	cardOf(piece).querySelectorAll(".track i")[block].style.transform = `scaleX(${elapsed / length})`;
+	const text = `${clock(elapsed, Math.floor)} / ${clock(length)}${blocks.length > 1 ? ` · passage ${block + 1}, puis ${next + 1}` : ""}`;
+	const time = byId("playing-time");
+	if (time.textContent !== text) {
+		time.textContent = text;
+	}
 	requestAnimationFrame(() => follow(session));
 }
 
+/** Arrête la musique, ou annule celle qui se charge. */
 function stop() {
-	asked++;
-	if (!playing) {
+	const { piece } = playing ?? loading ?? {};
+	if (!piece) {
 		return;
 	}
-	const { piece, gain, sources, timers } = playing;
+	if (playing) {
+		const { gain, sources, timers } = playing;
+		const end = context.currentTime + FADE;
+		timers.forEach(clearTimeout);
+		gain.gain.setValueAtTime(1, context.currentTime);
+		gain.gain.linearRampToValueAtTime(0, end);
+		sources.forEach(source => source.stop(end));
+	}
 	playing = null;
-	timers.forEach(clearTimeout);
-	gain.gain.setValueAtTime(gain.gain.value, context.currentTime);
-	gain.gain.linearRampToValueAtTime(0, context.currentTime + FADE);
-	sources.forEach(source => source.stop(context.currentTime + FADE));
-	show(piece, null);
+	loading = null;
+	show(piece);
 }
 
 // Le premier tour suit l'ordre des passages. Ensuite ils sont tirés comme des cartes, comme dans l'application :
 // tous sont entendus avant qu'un ne revienne, jamais deux fois de suite le même.
 function draw(session, last) {
-	if (blocks[session.piece].length === 1) {
+	const count = shown.blocks[session.piece].length;
+	if (count === 1) {
 		return last;
 	}
-	if (session.isFirstRound && last + 1 < blocks[session.piece].length) {
+	if (session.isFirstRound && last + 1 < count) {
 		return last + 1;
 	}
 	session.isFirstRound = false;
 	if (session.deck.length === 0) {
-		session.deck = blocks[session.piece].map((_, index) => index);
+		session.deck = Array.from({ length: count }, (_, index) => index);
 	}
-	const drawn = pick(session.deck.filter(index => index !== last));
+	const others = session.deck.filter(index => index !== last);
+	if (others.length === 0) {
+		session.deck = [];
+		return draw(session, last);
+	}
+	const drawn = pick(others);
 	session.deck = session.deck.filter(index => index !== drawn);
 	return drawn;
 }
 
+/** Programme un passage à l'instant « at » de l'horloge audio, puis le suivant un peu avant sa fin. */
 function turn(session, block, at) {
-	const { start, end } = blocks[session.piece][block];
+	const { start, end } = shown.blocks[session.piece][block];
 	const source = context.createBufferSource();
 	source.buffer = session.buffer;
 	source.connect(session.gain);
 	source.start(at, start, end - start + RINGING);
-	session.sources.push(source);
-	source.onended = () => {
-		session.sources = session.sources.filter(other => other !== source);
-	};
-	const next = at + end - start;
-	const following = draw(session, block);
+	session.sources.add(source);
+	source.onended = () => session.sources.delete(source);
+	const ending = at + end - start;
+	const next = draw(session, block);
 	session.timers = [
 		setTimeout(() => {
-			session.current = { block, at };
-			show(session.piece, block, following);
-		}, Math.max(at - context.currentTime, 0) * 1000),
-		setTimeout(() => turn(session, following, Math.max(next, context.currentTime)), (next - context.currentTime - AHEAD) * 1000)
+			Object.assign(session, { block, next, at });
+			show(session.piece);
+		}, (at - context.currentTime) * 1000),
+		setTimeout(() => turn(session, next, Math.max(ending, context.currentTime)), (ending - context.currentTime - AHEAD) * 1000)
 	];
+	return next;
 }
 
 async function start(piece, block = 0) {
 	stop();
-	const request = asked;
-	const button = cardOf(piece).querySelector(".play");
-	button.disabled = true;
-	button.textContent = "Chargement…";
-	status.textContent = "";
+	const request = loading = { piece };
+	show(piece);
+	say("");
 	try {
-		const buffer = await load(files[piece] ?? `music/${piece}.m4a`);
-		if (request !== asked) {
-			show(piece, null);
+		await audio();
+		const buffer = await musicBuffer(`${shown.folder}/${shown.version.files?.[piece] ?? `music/${piece}.m4a`}`);
+		if (loading !== request) {
 			return;
 		}
+		loading = null;
 		const gain = context.createGain();
-		gain.connect(context.destination);
+		gain.connect(volume);
 		const at = context.currentTime + 0.05;
-		playing = { piece, buffer, gain, sources: [], timers: [], deck: [], isFirstRound: true, current: { block, at } };
-		turn(playing, block, at);
+		playing = { piece, buffer, gain, sources: new Set(), timers: [], deck: [], isFirstRound: true, block, at };
+		playing.next = turn(playing, block, at);
+		show(piece);
 		follow(playing);
 	}
 	catch (error) {
-		show(piece, null);
-		status.textContent = `Impossible de lire cette musique (${error.message}).`;
-	}
-	finally {
-		button.disabled = false;
+		if (loading === request) {
+			loading = null;
+			show(piece);
+			say(`Impossible de lire « ${nameOf(piece)} » (${reason(error)}).`, "error");
+			status.scrollIntoView({ block: "center" });
+		}
 	}
 }
 
-async function playSound(sound) {
-	status.textContent = "";
+/** Comme dans l'application : rejoué avant sa fin, un son est coupé, et jamais deux fois de suite la même variante. */
+async function playSound(sound, label, button) {
+	const { folder, takes } = shown;
+	const request = {};
+	sounding.get(sound)?.source?.stop();
+	sounding.set(sound, request);
+	button.classList.add("on");
+	say("");
+	const isLast = () => sounding.get(sound) === request;
 	try {
-		const buffer = await load(`${sound}.wav`);
-		const source = context.createBufferSource();
+		await audio();
+		const buffer = await soundBuffer(`${folder}/${sound}.wav`);
+		if (!isLast()) {
+			return;
+		}
+		const variants = takes?.[sound] ?? [{ start: 0, end: buffer.duration }];
+		const others = variants.filter(({ start }) => variants.length === 1 || start !== lastTakes.get(sound));
+		const take = pick(others);
+		lastTakes.set(sound, take.start);
+		const source = request.source = context.createBufferSource();
 		source.buffer = buffer;
-		source.connect(context.destination);
-		source.start();
+		source.connect(volume);
+		source.onended = () => isLast() && button.classList.remove("on");
+		source.start(0, take.start, lengthOf(take));
 	}
 	catch (error) {
-		status.textContent = `Impossible de lire ce son (${error.message}).`;
+		if (isLast()) {
+			button.classList.remove("on");
+			say(`Impossible de lire le son « ${label} » (${reason(error)}).`, "error");
+			status.scrollIntoView({ block: "center" });
+		}
 	}
 }
 
-function button(label, className, act) {
+function button(className, act) {
 	const element = document.createElement("button");
 	element.type = "button";
-	element.textContent = label;
 	element.className = className;
 	element.addEventListener("click", act);
 	return element;
 }
 
-function drawPiece([piece, name, place]) {
+function drawPiece(piece) {
 	const card = document.createElement("section");
-	card.className = "card";
-	card.id = piece;
-	card.innerHTML = `<div class="row"><div><h2>${name}</h2><p>${place}</p></div></div><div class="track"></div><p class="now">${summary(piece)}</p>`;
-	const play = button("Écouter", "play", () => playing?.piece === piece ? stop() : start(piece));
-	card.querySelector(".row").append(play);
-	blocks[piece].forEach((block, index) => {
-		const mark = button("", "", () => start(piece, index));
+	card.className = "tool-card piece";
+	card.id = `piece-${piece}`;
+	card.innerHTML = `<div class="row"><div><h3>${Tools.escape(nameOf(piece))}</h3><p>${PIECES[piece]?.[1] ?? "Une nouvelle musique"}</p></div></div><div class="track"></div><p class="now"></p>`;
+	card.querySelector(".row").append(button("tool-button play", () => (playing ?? loading)?.piece === piece ? stop() : start(piece)));
+	card.querySelector(".track").append(...shown.blocks[piece].map((block, index) => {
+		const mark = button("", () => start(piece, index));
 		mark.innerHTML = `<i></i><b>${index + 1}</b><small>${clock(lengthOf(block))}</small>`;
 		mark.style.flexGrow = lengthOf(block);
-		mark.dataset.block = index;
-		mark.setAttribute("aria-label", `${name}, aller au passage ${index + 1}`);
-		card.querySelector(".track").append(mark);
-	});
-	document.getElementById("pieces").append(card);
+		mark.setAttribute("aria-label", `${nameOf(piece)}, passage ${index + 1}, ${clock(lengthOf(block))}`);
+		return mark;
+	}));
+	return card;
 }
 
-// Une version poussée depuis la dernière mise à jour du changelog ; null s'il n'y en a pas, ou si GitHub ne répond pas (60 demandes par heure).
-async function undescribedVersion() {
-	try {
-		for (const branch of BRANCHES) {
-			const answer = await fetch(`${COMMITS}?sha=${encodeURIComponent(branch)}&path=App/assets/audio&per_page=1`);
-			const [last] = answer.ok ? await answer.json() : [];
-			if (last) {
-				return { id: last.sha, name: "Dernière version", date: last.commit.committer.date, notes: ["Changements pas encore décrits."] };
-			}
+function drawSounds() {
+	const names = shown.takes ? Object.keys(shown.takes) : FIRST_SOUNDS;
+	const known = Object.values(SOUNDS).flatMap(Object.keys);
+	const groups = [
+		...Object.entries(SOUNDS),
+		["Nouveaux sons", Object.fromEntries(names.filter(name => !known.includes(name)).map(name => [name, [name, "Pas encore décrit"]]))]
+	];
+	byId("variants").hidden = !shown.takes;
+	byId("sounds").replaceChildren(...groups.flatMap(([title, sounds]) => {
+		const present = Object.entries(sounds).filter(([sound]) => names.includes(sound));
+		if (present.length === 0) {
+			return [];
 		}
-	}
-	catch {
-		// Sans réponse, la page montre les versions du changelog.
+		const heading = document.createElement("h3");
+		heading.className = "group";
+		heading.textContent = title;
+		const grid = document.createElement("div");
+		grid.className = "tool-grid sounds";
+		grid.append(...present.map(([sound, [label, use]]) => {
+			const element = button("tool-card sound", () => playSound(sound, label, element));
+			element.innerHTML = `<b>${Tools.escape(label)}</b><small>${use}</small>`;
+			return element;
+		}));
+		return [heading, grid];
+	}));
+}
+
+/**
+ * Une version poussée depuis la dernière mise à jour du changelog, ou null.
+ * Échoue si GitHub ne répond pas : il n'accorde que 60 demandes par heure.
+ */
+async function newestVersion() {
+	for (const branch of BRANCHES) {
+		const [last] = await readJson(`${COMMITS}?sha=${encodeURIComponent(branch)}&path=App/assets/audio&per_page=1`).catch(error => {
+			// Une branche fusionnée disparaît.
+			if (error.status === 404) {
+				return [];
+			}
+			throw error;
+		});
+		if (last) {
+			return { id: last.sha, name: "Dernière version", date: last.commit.committer.date, notes: ["Vient d’arriver : ses changements ne sont pas encore décrits."] };
+		}
 	}
 	return null;
 }
 
-const dateOf = version => new Date(version.date).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+const dayOf = (version, options) => new Date(version.date).toLocaleString("fr-FR", options);
 
 function fill(list, notes) {
 	list.replaceChildren(...notes.map(note => {
@@ -319,79 +515,110 @@ function fill(list, notes) {
 	}));
 }
 
-function showVersion(version) {
-	document.getElementById("version").hidden = false;
-	document.getElementById("choice").value = version.id;
-	fill(document.getElementById("notes"), version.notes);
+function describeVersion() {
+	const { version } = shown;
+	fill(byId("notes"), version.notes);
 	const link = document.createElement("a");
 	link.href = `https://github.com/Crownicles/Crownicles/commit/${version.id}`;
-	link.textContent = version.id.slice(0, 7);
-	document.getElementById("origin").replaceChildren(version === versions[0] ? "C'est la dernière version (" : "C'est une ancienne version (", link, ").");
+	link.textContent = "Voir ses changements sur GitHub";
+	const isOld = version !== versions[0];
+	const age = isOld ? "Ce n’est plus la version actuelle." : versions.isChecked ? "C’est la version la plus récente." : "GitHub ne répond pas : une version plus récente existe peut-être.";
+	byId("origin").replaceChildren(`${age} `, link);
+	document.querySelectorAll("#changelog button").forEach(listen => {
+		listen.disabled = listen.dataset.version === version.id;
+		listen.textContent = listen.disabled ? "En écoute" : "Écouter";
+	});
 }
 
 // Les fichiers sont lus dans la version choisie, pas dans une branche : on entend toujours ce qui est annoncé.
 async function choose(version) {
+	const request = choosing = {};
 	stop();
-	const request = asked;
-	status.textContent = "";
+	byId("choice").value = version.id;
+	byId("content").inert = true;
+	say(`Chargement des musiques (${version.name.toLowerCase()})…`, "loading");
+	const folder = `${REPOSITORY}/${version.id}/App/assets/audio`;
 	try {
-		const source = `${REPOSITORY}/${version.id}/App/assets/audio`;
-		const answer = version.blocks ? null : await fetch(`${source}/music/blocks.json`);
-		if (answer && !answer.ok) {
-			throw new Error(`erreur ${answer.status}`);
-		}
-		const found = version.blocks ?? await answer.json();
-		if (request !== asked) {
+		// Les versions d'avant blocks.json ont leurs passages dans le changelog.
+		const [blocks, takes] = await Promise.all([
+			version.blocks ?? readJson(`${folder}/music/blocks.json`),
+			new Date(version.date) < VARIANTS_SINCE ? null : readJson(`${folder}/takes.json`)
+		]);
+		if (choosing !== request) {
 			return;
 		}
-		folder = source;
-		files = version.files ?? {};
-		blocks = found;
-		buffers = new Map();
-		document.getElementById("pieces").replaceChildren();
-		PIECES.filter(([piece]) => blocks[piece]).forEach(drawPiece);
-		showVersion(version);
+		shown = { version, folder, blocks, takes };
+		const order = [...new Set([...Object.keys(PIECES), ...Object.keys(blocks)])].filter(piece => blocks[piece]);
+		byId("pieces").replaceChildren(...order.map(drawPiece));
+		order.forEach(show);
+		drawSounds();
+		describeVersion();
+		byId("content").hidden = false;
+		say("");
 	}
 	catch (error) {
-		status.textContent = `Cette version n'a pas pu être chargée (${error.message}).`;
+		if (choosing !== request) {
+			return;
+		}
+		byId("choice").value = shown?.version.id ?? "";
+		say(`La ${version.name.toLowerCase()} n’a pas pu être chargée (${reason(error)}).${shown ? "" : " Choisis-la à nouveau pour réessayer."}`, "error");
 	}
+	byId("content").inert = false;
+}
+
+/** Un choix de l'utilisateur : l'adresse le suit, pour partager une version. */
+function pickVersion(id) {
+	const version = versions.find(other => other.id === id);
+	const url = new URL(location.href);
+	if (version === versions[0]) {
+		url.searchParams.delete("version");
+	}
+	else {
+		url.searchParams.set("version", id.slice(0, 7));
+	}
+	history.replaceState(null, "", url);
+	return choose(version);
 }
 
 function drawVersion(version) {
-	const option = document.createElement("option");
-	option.value = version.id;
-	option.textContent = `${version.name} · ${new Date(version.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
-	document.getElementById("choice").append(option);
+	byId("choice").append(new Option(`${version.name} · ${dayOf(version, { day: "numeric", month: "short" })}`, version.id));
 	const article = document.createElement("article");
-	article.innerHTML = `<div class="row"><div><h2>${version.name}</h2><p>${dateOf(version)}</p></div></div><ul></ul>`;
+	article.innerHTML = `<div class="row"><div><h3>${Tools.escape(version.name)}</h3><p>${dayOf(version, { dateStyle: "long", timeStyle: "short" })}</p></div></div><ul></ul>`;
 	fill(article.querySelector("ul"), version.notes);
-	const listen = button("Écouter", "", () => choose(version).then(() => document.getElementById("version").scrollIntoView({ block: "start" })));
-	listen.setAttribute("aria-label", `Écouter la ${version.name}`);
+	const listen = button("tool-button tool-button--secondary tool-button--small", () => {
+		scrollTo({ top: 0 });
+		pickVersion(version.id);
+	});
+	listen.dataset.version = version.id;
+	listen.textContent = "Écouter";
+	listen.setAttribute("aria-label", `Écouter la ${version.name.toLowerCase()}`);
 	article.querySelector(".row").append(listen);
-	document.getElementById("changelog").append(article);
+	byId("changelog").append(article);
 }
 
 async function openPage() {
-	const [answer, last] = await Promise.all([fetch("music-versions.json"), undescribedVersion()]);
-	if (!answer.ok) {
-		throw new Error(`erreur ${answer.status}`);
+	const [described, newest] = await Promise.allSettled([readJson("music-versions.json"), newestVersion()]);
+	versions = described.value ?? [];
+	versions.isChecked = newest.status === "fulfilled";
+	if (newest.value && !versions.some(version => version.id === newest.value.id)) {
+		versions.unshift(newest.value);
 	}
-	versions = await answer.json();
-	if (last && !versions.some(version => version.id === last.id)) {
-		versions.unshift(last);
+	if (versions.length === 0) {
+		throw described.reason;
 	}
 	versions.forEach(drawVersion);
-	document.getElementById("choice").addEventListener("change", event => choose(versions.find(version => version.id === event.target.value)));
-	document.getElementById("sounds").append(...SOUNDS.map(([sound, label]) => button(label, "", () => playSound(sound))));
+	byId("version").hidden = false;
+	byId("history").hidden = false;
 
 	// ?version=094d9b7 ouvre directement une version.
 	const wanted = new URLSearchParams(location.search).get("version");
 	await choose((wanted && versions.find(version => version.id.startsWith(wanted))) || versions[0]);
 }
 
-openPage().catch(error => {
-	status.textContent = `Les musiques n'ont pas pu être chargées (${error.message}).`;
-});
+byId("choice").addEventListener("change", event => pickVersion(event.target.value));
+byId("volume").addEventListener("input", applyVolume);
+byId("stop").addEventListener("click", stop);
+openPage().catch(error => say(`Les musiques n’ont pas pu être chargées (${reason(error)}). Recharge la page pour réessayer.`, "error"));
 </script>
 </body>
 </html>

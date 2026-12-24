@@ -1,53 +1,44 @@
 /**
- * User-facing feedback: status bar, toasts, focus highlight, dry-run log.
- * Each function targets a specific DOM id from index.html.
+ * Ce que la page dit à l'utilisateur : bulles, message sur la carte, journal de l'essai à blanc.
  */
 import {$} from "./utils.js";
 
-export function setStatus(message) {
-	const el = $("status");
-	if (el) {
-		el.textContent = message;
-	}
+export function toast(text, kind = "info", durationMs = 3500) {
+	const element = document.createElement("div");
+	element.className = `toast toast--${kind}`;
+	element.textContent = text;
+	$("toasts").append(element);
+	setTimeout(() => element.remove(), durationMs);
 }
 
-export function toast(message, kind = "info", durationMs = 3500) {
-	const container = $("toasts");
-	if (!container) {
-		return;
-	}
-	const el = document.createElement("div");
-	el.className = `toast ${kind}`;
-	el.textContent = message;
-	container.appendChild(el);
-	setTimeout(() => el.remove(), durationMs);
+/** Le message posé sur la carte ; sans texte, il se cache. */
+export function stageMessage(text, kind = "info") {
+	Tools.message($("stageMessage"), text, kind);
+	$("retry").hidden = kind !== "error";
 }
 
-export function focusPatInput() {
-	const el = $("pat");
-	if (!el) {
-		return;
-	}
-	el.scrollIntoView({behavior: "smooth", block: "center"});
-	el.focus();
-	el.classList.add("flash-error");
-	setTimeout(() => el.classList.remove("flash-error"), 1500);
+/** Un message dans la fenêtre « Publier », avec un lien si besoin. */
+export function publishMessage(text, kind = "info", links = []) {
+	const element = $("publishMessage");
+	Tools.message(element, text, kind);
+	links.forEach((url) => {
+		const link = document.createElement("a");
+		link.href = url;
+		link.target = "_blank";
+		link.rel = "noopener";
+		link.textContent = url.replace("https://github.com/", "");
+		element.append(" ", link);
+	});
 }
 
-/**
- * Append an entry to the dry-run side panel. Base64 payloads are abbreviated
- * to keep the log readable.
- */
+/** Les contenus en base64 sont résumés, le journal reste lisible. */
 export function logDryRun(method, url, body) {
-	$("dryRunPanel").classList.remove("hidden");
 	const log = $("dryRunLog");
-	log.textContent += `\n[${new Date().toISOString()}] ${method} ${url}\n`;
+	log.hidden = false;
+	log.textContent += `${method} ${url}\n`;
 	if (body) {
-		const sanitized = {...body};
-		if (sanitized.content && sanitized.content.length > 80) {
-			sanitized.content = `<base64 ${sanitized.content.length} chars>`;
-		}
-		log.textContent += `${JSON.stringify(sanitized, null, 2)}\n`;
+		const shown = body.content?.length > 80 ? {...body, content: `<${body.content.length} caractères en base64>`} : body;
+		log.textContent += `${JSON.stringify(shown, null, 2)}\n`;
 	}
 	log.scrollTop = log.scrollHeight;
 }

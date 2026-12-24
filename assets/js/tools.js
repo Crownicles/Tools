@@ -106,6 +106,12 @@
 			</button>`;
 		bar.querySelector("button").addEventListener("click", toggle);
 		document.body.prepend(bar);
+		if (!document.querySelector("link[rel~='icon']")) {
+			const icon = document.createElement("link");
+			icon.rel = "icon";
+			icon.href = "https://crownicles.com/public/ressources/app/icon-48.png";
+			document.head.append(icon);
+		}
 		paintCharts();
 	}
 

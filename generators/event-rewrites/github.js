@@ -1,74 +1,73 @@
-// Builds the viewer data (same shape as build.py) by comparing two branches of Crownicles on GitHub.
-// "Avant" is the base branch, "Après" the compared branch. API calls (rate limited to 60/h without a token)
-// are only used for branch and folder listings; files are read from raw.githubusercontent.com.
+// Builds the data of the page by comparing two branches of Crownicles on GitHub: "Avant" is the base branch, "Après"
+// the compared one. A comparison costs three API calls (rate limited to 60 per hour): the merge base and the list of
+// files of each side. The files come from raw.githubusercontent.com, which does not count.
 window.EventRewritesGithub = (() => {
     const REPO = "Crownicles/Crownicles";
     const API = `https://api.github.com/repos/${REPO}`;
-    const BATCH = 16;
-    const BRANCHES_KEY = "eventRewrites.branches";
+    const AT_ONCE = 16;
+    // The events the owner reviewed; an old branch does not have it
+    const REVIEWED = ".github/skills/write-event-texts/reviewed.json";
 
     const isSha = (ref) => /^[0-9a-f]{40}$/.test(ref);
-    const refPath = (ref) => (isSha(ref) ? ref : `refs/heads/${ref.split("/").map(encodeURIComponent).join("/")}`);
-    const raw = (ref, path) => `https://raw.githubusercontent.com/${REPO}/${refPath(ref)}/${path}`;
+    const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
+    const raw = (ref, path) => `https://raw.githubusercontent.com/${REPO}/${isSha(ref) ? ref : `refs/heads/${encodePath(ref)}`}/${encodePath(path)}`;
     const stableJson = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)
         ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
 
-    function failure(r, label) {
+    async function request(url, label) {
+        const r = await fetch(url);
+        if (r.ok) return r;
         if ((r.status === 403 || r.status === 429) && r.headers.get("X-RateLimit-Remaining") === "0") {
             const reset = new Date(1000 * Number(r.headers.get("X-RateLimit-Reset")));
-            return new Error(`limite de l'API GitHub atteinte (60 requêtes par heure), réessayez après ${reset.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`);
+            throw new Error(`GitHub limite le nombre de lectures. Réessaie après ${reset.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`);
         }
-        return new Error(`${label} : ${r.status === 404 ? "introuvable" : `erreur ${r.status}`}`);
+        throw new Error(r.status === 404 ? `${label} : introuvable sur GitHub.` : `${label} : GitHub ne répond pas (erreur ${r.status}).`);
     }
 
-    async function request(url, label) {
-        const r = await fetch(url, url.startsWith(API) ? { headers: { Accept: "application/vnd.github+json" } } : {});
-        if (r.ok) return r;
-        throw failure(r, label);
+    // What was read is kept while the page is open: including the unchanged events or going back to a branch is quick.
+    const read = new Map();
+
+    function getJson(url, label) {
+        if (!read.has(url)) {
+            const promise = request(url, label).then((r) => r.json());
+            read.set(url, promise);
+            promise.catch(() => read.delete(url));
+        }
+        return read.get(url);
     }
 
-    const getJson = async (url, label) => (await request(url, label)).json();
+    // The files of a ref, as { path: sha }
+    async function listFiles(ref, label) {
+        const { tree } = await getJson(`${API}/git/trees/${encodeURIComponent(ref)}?recursive=1`, label);
+        return Object.fromEntries(tree.filter((f) => f.type === "blob").map((f) => [f.path, f.sha]));
+    }
 
-    async function listDir(ref, path) {
-        const r = await fetch(`${API}/contents/${path}?ref=${encodeURIComponent(ref)}`, { headers: { Accept: "application/vnd.github+json" } });
-        if (r.status === 404) throw new Error(`branche « ${ref} » introuvable sur ${REPO}`);
-        if (!r.ok) throw failure(r, `${path} sur ${ref}`);
-        const list = await r.json();
-        return Object.fromEntries(list.filter((f) => f.type === "file" && f.name.endsWith(".json")).map((f) => [f.name.slice(0, -5), f.sha]));
+    // The JSON files of a folder, as { name without extension: sha }
+    function jsonFiles(files, folder) {
+        return Object.fromEntries(Object.entries(files)
+            .filter(([path]) => path.startsWith(`${folder}/`) && path.endsWith(".json") && !path.slice(folder.length + 1).includes("/"))
+            .map(([path, sha]) => [path.slice(folder.length + 1, -5), sha]));
     }
 
     async function pool(items, fn, onStep) {
-        const results = [];
-        for (let i = 0; i < items.length; i += BATCH) {
-            results.push(...await Promise.all(items.slice(i, i + BATCH).map(fn)));
-            onStep?.(Math.min(i + BATCH, items.length), items.length);
+        const results = new Array(items.length);
+        let next = 0, done = 0;
+        async function work() {
+            while (next < items.length) {
+                const index = next++;
+                results[index] = await fn(items[index]);
+                onStep?.(++done, items.length);
+            }
         }
+        await Promise.all(Array.from({ length: Math.min(AT_ONCE, items.length) }, work));
         return results;
     }
 
-    async function listBranches() {
-        try {
-            const cached = JSON.parse(sessionStorage.getItem(BRANCHES_KEY) || "null");
-            if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.names;
-        } catch {
-            // ignore a corrupted cache
-        }
-        const names = [];
-        for (let page = 1; page <= 10; page++) {
-            const list = await getJson(`${API}/branches?per_page=100&page=${page}`, "liste des branches");
-            names.push(...list.map((b) => b.name));
-            if (list.length < 100) break;
-        }
-        names.sort((a, b) => a.localeCompare(b));
-        sessionStorage.setItem(BRANCHES_KEY, JSON.stringify({ at: Date.now(), names }));
-        return names;
-    }
-
-    // Reads the `events: { 1: { name: "🪓", end: { 0: "🕑" } } }` block of CrowniclesIcons.ts without evaluating it.
-    function parseEventIcons(ts) {
+    // Reads a block of CrowniclesIcons.ts, such as `events: { 1: { name: "🪓", end: { 0: "🕑" } } }`, without evaluating it.
+    function parseIcons(ts, name) {
         let from = 0;
         for (;;) {
-            const at = ts.indexOf("events: {", from);
+            const at = ts.indexOf(`${name}: {`, from);
             if (at < 0) return {};
             from = at + 1;
             const start = ts.indexOf("{", at);
@@ -91,11 +90,9 @@ window.EventRewritesGithub = (() => {
                 .replace(/([{,]\s*)([A-Za-z_$][\w$]*|\d+)\s*:/g, "$1\"$2\":")
                 .replace(/,(\s*[}\]])/g, "$1");
             try {
-                const block = JSON.parse(json);
-                const keys = Object.keys(block);
-                if (keys.length && keys.every((k) => /^\d+$/.test(k))) return block;
+                return JSON.parse(json);
             } catch {
-                // not the big events block: try the next one
+                // the type of the block, not its icons: try the next one
             }
         }
     }
@@ -117,6 +114,10 @@ window.EventRewritesGithub = (() => {
         }
         if (models?.materials) names.materials = models.materials;
         if (models?.petTags) names.petTags = models.petTags;
+        names.effects = models?.alterations?.names || {};
+        names.foods = models?.foods || {};
+        names.monsters = Object.fromEntries(Object.entries(models?.monsters || {}).map(([k, v]) => [k, v?.name || k]));
+        names.quests = Object.fromEntries(Object.entries(commands?.missions?.quests?.list || {}).map(([k, v]) => [k, v?.name || k]));
         return names;
     }
 
@@ -124,44 +125,39 @@ window.EventRewritesGithub = (() => {
 
     // Like a pull request, "Avant" is the point where the compared branch left the base branch, so that changes
     // made on the base branch since then don't show up as reverted by the compared branch.
+    // The second page of the answer leaves out the list of changed files, which weighs a lot.
     async function mergeBase(base, head) {
-        const r = await fetch(`${API}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}?per_page=1`,
-            { headers: { Accept: "application/vnd.github+json" } });
-        if (r.status === 404) throw new Error(`branche « ${base} » ou « ${head} » introuvable sur ${REPO}`);
-        if (!r.ok) throw failure(r, "point de divergence");
-        const json = await r.json();
-        return { sha: json.merge_base_commit?.sha, behind: json.behind_by || 0, ahead: json.ahead_by || 0 };
+        const json = await getJson(`${API}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}?per_page=1&page=2`,
+            `Branche « ${base} » ou « ${head} »`);
+        return { sha: json.merge_base_commit.sha, behind: json.behind_by || 0, ahead: json.ahead_by || 0 };
     }
 
+    // Names of the map attributes an event can be tied to instead of a map (Lib/src/constants/MapConstants.ts)
+    const ATTRIBUTE_PLACES = { continent1: "Partout sur le continent", pve_island_entry: "Ponton de l'île des combats" };
+
     /**
-     * Loads both branches and returns { mode: "github", base, head, events, names, classes, ... }.
+     * Loads both branches and returns { base, head, events, names, classes, ... }.
      * Only events whose texts or mechanics differ are kept, unless `all` is set.
      */
-    // Names of the map attributes an event can be tied to instead of a map (Lib/src/constants/MapConstants.ts)
-    const ATTRIBUTE_PLACES = { continent1: "le continent", pve_island_entry: "le ponton de l'île des combats" };
-
     async function loadComparison({ base, head, all = false, onProgress = () => {} }) {
         onProgress("Recherche du point de divergence…");
         const fork = await mergeBase(base, head);
-        const baseRef = fork.sha || base;
-        onProgress("Lecture des listes d'events…");
-        const [baseDir, headDir, cityDir] = await Promise.all([
-            listDir(baseRef, "Core/resources/events"),
-            listDir(head, "Core/resources/events"),
-            listDir(head, "Core/resources/cities"),
-        ]);
+        const baseRef = fork.sha;
+        onProgress("Lecture de la liste des events…");
+        const [baseFiles, headFiles] = await Promise.all([listFiles(baseRef, `Branche « ${base} »`), listFiles(head, `Branche « ${head} »`)]);
+        const baseDir = jsonFiles(baseFiles, "Core/resources/events"), headDir = jsonFiles(headFiles, "Core/resources/events");
 
         onProgress("Lecture des textes…");
         const optional = (p) => p.catch(() => null);
         const [baseLang, headLang, models, commands, iconsTs, reviewed] = await Promise.all([
-            getJson(raw(baseRef, "Lang/fr/events.json"), `textes de ${base}`),
-            getJson(raw(head, "Lang/fr/events.json"), `textes de ${head}`),
-            optional(getJson(raw(head, "Lang/fr/models.json"), "noms des lieux")),
-            optional(getJson(raw(head, "Lang/fr/commands.json"), "noms des villes")),
-            optional(request(raw(head, "Lib/src/CrowniclesIcons.ts"), "icônes").then((r) => r.text())),
-            optional(getJson(raw(head, ".github/skills/write-event-texts/reviewed.json"), "events relus")),
+            getJson(raw(baseRef, "Lang/fr/events.json"), `Textes de ${base}`),
+            getJson(raw(head, "Lang/fr/events.json"), `Textes de ${head}`),
+            optional(getJson(raw(head, "Lang/fr/models.json"), "Noms des lieux")),
+            optional(getJson(raw(head, "Lang/fr/commands.json"), "Noms des villes")),
+            optional(request(raw(head, "Lib/src/CrowniclesIcons.ts"), "Icônes").then((r) => r.text())),
+            REVIEWED in headFiles ? optional(getJson(raw(head, REVIEWED), "Events relus")) : null,
         ]);
-        const icons = iconsTs ? parseEventIcons(iconsTs) : {};
+        const icons = Object.fromEntries(["events", "effects", "monsters", "foods"].map((name) => [name, parseIcons(iconsTs || "", name)]));
 
         const ids = [...new Set([...Object.keys(baseDir), ...Object.keys(headDir)])].sort(byEventId);
         const diffOf = (id) => {
@@ -183,8 +179,8 @@ window.EventRewritesGithub = (() => {
             want(head, id, headDir[id]);
         }
         const fileList = [...files.entries()];
-        const fetched = await pool(fileList, ([, f]) => getJson(raw(f.branch, `Core/resources/events/${f.id}.json`), `event ${f.id} sur ${f.branch}`),
-            (done, total) => onProgress(`Lecture des events : ${done}/${total}`));
+        const fetched = await pool(fileList, ([, f]) => getJson(raw(f.branch, `Core/resources/events/${f.id}.json`), `Event ${f.id}`),
+            (done, total) => onProgress(`Lecture des events : ${done} sur ${total}`));
         const bySha = new Map(fileList.map(([sha], i) => [sha, fetched[i]]));
 
         // A file rewritten with the same content (key order, formatting) is not a change.
@@ -195,7 +191,7 @@ window.EventRewritesGithub = (() => {
         if (!all) shown = shown.filter((id) => diffs[id] !== "same");
 
         onProgress("Lecture des lieux…");
-        const cityFiles = await pool(Object.keys(cityDir), (name) => optional(getJson(raw(head, `Core/resources/cities/${name}.json`), `ville ${name}`)));
+        const cityFiles = await pool(Object.keys(jsonFiles(headFiles, "Core/resources/cities")), (name) => optional(getJson(raw(head, `Core/resources/cities/${name}.json`), `Ville ${name}`)));
         const cityByMap = {};
         for (const city of cityFiles.filter(Boolean)) {
             for (const mapId of city.maps || []) cityByMap[mapId] = city;
@@ -212,31 +208,26 @@ window.EventRewritesGithub = (() => {
             return {
                 id,
                 diff: diffs[id],
-                model: null,
                 mapId: mapId ?? null,
-                place: location?.name || (mapId !== undefined ? `carte ${mapId}` : attributes.length ? attributes.map((attribute) => ATTRIBUTE_PLACES[attribute] || `lieux ${attribute}`).join(", ") : triggers.length ? "n'importe quelle carte" : "suite d'un autre event"),
+                place: location?.name || (mapId !== undefined ? `Carte ${mapId}` : attributes.length ? attributes.map((attribute) => ATTRIBUTE_PLACES[attribute] || `Lieux « ${attribute} »`).join(", ") : triggers.length ? "N'importe où" : "Suite d'un autre event"),
                 placeType: null,
                 placeDescription: location?.description || "",
                 neighbours: mapId !== undefined ? null : [],
                 isCity: mapId !== undefined && !!cityByMap[mapId],
                 city: mapId !== undefined ? cityByMap[mapId] || null : null,
-                canonBlock: null,
                 triggers,
                 triggersBefore: baseRes?.triggers || [],
                 original: baseRes
                     ? { text: original.text || "", introVariants: original.introVariants || {}, possibilities: original.possibilities || {} }
                     : { text: "", introVariants: {}, possibilities: {} },
-                outcomeData: Object.fromEntries(Object.entries(baseRes?.possibilities || {}).map(([name, p]) => [name, p.outcomes || {}])),
+                originalData: baseRes?.possibilities || {},
                 rewrite: headRes ? {
                     text: headLang[id]?.text || "",
                     introVariants: headLang[id]?.introVariants || {},
                     possibilities: headLang[id]?.possibilities || {},
                     data: headRes,
-                    icons: icons[id] || {},
-                    notes: null,
+                    icons: icons.events[id] || {},
                 } : null,
-                rewriteError: null,
-                validation: null,
                 review: reviewed?.[id] ?? null,
             };
         });
@@ -249,51 +240,49 @@ window.EventRewritesGithub = (() => {
             if (match && match[1] !== "0") pets[match[1]] = { name };
         }
         return {
-            mode: "github",
             base,
             head,
-            fork: { sha: fork.sha, behind: fork.behind, ahead: fork.ahead },
+            fork,
             all,
-            generatedAt: new Date().toISOString(),
+            ids,
+            // Whether each branch varies the health and the money of the outcomes
+            varies: "Core/src/data/events/OutcomeVariation.ts" in headFiles,
+            variedBefore: "Core/src/data/events/OutcomeVariation.ts" in baseFiles,
             counts: { total: ids.length, changed: ids.filter((id) => diffs[id] !== "same").length },
             pets,
             classes,
             names: langNames(commands, models),
+            icons,
             locations: models?.map_locations || {},
             events,
         };
     }
 
-    /** Fills place types, neighbours and pet rarities in the background (one listing call, then raw files). */
-    async function loadPlaces(data, onProgress = () => {}) {
+    /** Fills place types, neighbours and pet rarities in the background. */
+    async function loadPlaces(data) {
         const { head } = data;
         const petIds = Object.keys(data.pets);
         await pool(petIds, async (id) => {
-            const pet = await getJson(raw(head, `Core/resources/pets/${id}.json`), `familier ${id}`).catch(() => null);
+            const pet = await getJson(raw(head, `Core/resources/pets/${id}.json`), `Familier ${id}`).catch(() => null);
             if (pet) {
                 data.pets[id].rarity = pet.rarity;
                 data.pets[id].tags = pet.tags || [];
             }
-        }, (done, total) => onProgress(`Lecture des familiers : ${done}/${total}`));
-        const typeCache = {};
-        const typeOf = async (mapId) => {
-            if (!(mapId in typeCache)) {
-                typeCache[mapId] = getJson(raw(head, `Core/resources/mapLocations/${mapId}.json`), `lieu ${mapId}`).then((l) => l.type).catch(() => null);
-            }
-            return typeCache[mapId];
-        };
+        });
+        const typeOf = (mapId) => getJson(raw(head, `Core/resources/mapLocations/${mapId}.json`), `Lieu ${mapId}`).then((l) => l.type).catch(() => null);
         const placed = data.events.filter((e) => e.mapId !== null);
         const maps = new Set(placed.map((e) => e.mapId));
-        const linkDir = await listDir(head, "Core/resources/mapLinks");
-        const links = (await pool(Object.keys(linkDir), (name) => getJson(raw(head, `Core/resources/mapLinks/${name}.json`), `trajet ${name}`).catch(() => null),
-            (done, total) => onProgress(`Lecture des trajets : ${done}/${total}`))).filter((l) => l && maps.has(l.startMap));
+        const linkIds = Object.keys(jsonFiles(await listFiles(head, `Branche « ${head} »`), "Core/resources/mapLinks"));
+        const allLinks = await pool(linkIds, async (id) => ({ id, ...await getJson(raw(head, `Core/resources/mapLinks/${id}.json`), `Trajet ${id}`).catch(() => null) }));
+        data.linkEnds = Object.fromEntries(allLinks.map((l) => [l.id, l.endMap]));
+        const links = allLinks.filter((l) => maps.has(l.startMap));
         const neighbourIds = [...new Set(links.map((l) => l.endMap))];
         await pool([...maps, ...neighbourIds], typeOf);
         for (const e of placed) {
             e.placeType = await typeOf(e.mapId);
             e.neighbours = await Promise.all(links.filter((l) => l.startMap === e.mapId).map(async (l) => ({
                 mapId: l.endMap,
-                name: data.locations[l.endMap]?.name || `carte ${l.endMap}`,
+                name: data.locations[l.endMap]?.name || `Carte ${l.endMap}`,
                 minutes: l.tripDuration,
                 type: await typeOf(l.endMap),
             })));
@@ -301,5 +290,5 @@ window.EventRewritesGithub = (() => {
         }
     }
 
-    return { listBranches, loadComparison, loadPlaces };
+    return { loadComparison, loadPlaces };
 })();
