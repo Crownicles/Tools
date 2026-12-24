@@ -7,18 +7,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
-    <script src="../../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=3">
+    <script src="../../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-<header class="topbar">
-    <div class="brand-block">
-        <a class="back-link" href="../../index.html" aria-label="Retour aux outils">←</a>
-        <div>
-            <p class="eyebrow">Crownicles · équilibrage</p>
-            <h1>Biomes d'expédition</h1>
-        </div>
+<header class="topbar tool-head tool-head--app">
+    <span class="tool-head__icon" aria-hidden="true">🧭</span>
+    <div class="tool-head__text">
+        <h1>Biomes d'expédition</h1>
+        <p>La couverture des biomes par zone, les butins manquants et les redirections des événements.</p>
     </div>
     <form id="loadForm" class="source-controls">
         <label>Référence Crownicles
@@ -27,7 +25,7 @@
         <label>Référence Tools
             <input id="toolsBranchInput" name="toolsBranch" value="master" autocomplete="off" spellcheck="false">
         </label>
-        <button id="loadButton" type="submit">Charger GitHub</button>
+        <button id="loadButton" class="tool-button" type="submit">Charger</button>
     </form>
 </header>
 
@@ -130,6 +128,6 @@
     <article class="summary-stat"><span class="stat-value"></span><span class="stat-label"></span></article>
 </template>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

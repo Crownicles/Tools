@@ -3,51 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles — Explorateur de Matériaux</title>
+    <title>Matériaux · Outils Crownicles</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚒️</text></svg>">
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
-    <script src="../../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="material-explorer.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=3">
+    <script src="../../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="material-explorer.css?v=3">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>⚒️ Explorateur de Matériaux</h1>
-            <p class="subtitle">Visualisez, comparez et analysez les matériaux de Crownicles</p>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">⚒️</span>
+            <div class="tool-head__text">
+                <h1>Matériaux</h1>
+                <p>Les matériaux, leurs sources, leurs usages et les améliorations d’objets.</p>
+            </div>
         </header>
 
-        <div class="github-section">
-            <div class="github-input-group">
-                <label>Owner</label>
+        <div class="github-section tool-panel">
+            <div class="github-input-group tool-field">
+                <label>Propriétaire</label>
                 <input type="text" id="repoOwner" value="Crownicles" placeholder="Owner">
             </div>
-            <div class="github-input-group">
-                <label>Repository</label>
+            <div class="github-input-group tool-field">
+                <label>Dépôt</label>
                 <input type="text" id="repoName" value="Crownicles" placeholder="Repo">
             </div>
-            <div class="github-input-group">
+            <div class="github-input-group tool-field">
                 <label>Branche</label>
                 <input type="text" id="branchName" value="develop" placeholder="Branche">
             </div>
-            <button class="github-load-btn" id="loadBtn" onclick="loadFromGithub()">
+            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGithub()">
                 <span class="loading-spinner" id="loadingSpinner"></span>
-                <span id="loadBtnText">🚀 Charger depuis GitHub</span>
+                <span id="loadBtnText">Charger depuis GitHub</span>
             </button>
             <div class="github-status" id="githubStatus"></div>
         </div>
 
-        <div id="noData">
-            <h2>Aucune donnée chargée</h2>
+        <div id="noData" class="tool-empty">
+
             <p>Cliquez sur "Charger depuis GitHub" pour commencer.</p>
         </div>
 
         <div id="mainContent" class="hidden">
             <div id="statsBar" class="stats-bar"></div>
 
-            <div class="tabs">
+            <div class="tabs tool-tabs">
                 <button class="tab-btn active" onclick="switchTab('catalog')">📋 Catalogue</button>
                 <button class="tab-btn" onclick="switchTab('compare')">⚖️ Comparer</button>
-                <button class="tab-btn" onclick="switchTab('sources')">🌿 Sources</button>
+                <button class="tab-btn" onclick="switchTab('sources')">Sources</button>
                 <button class="tab-btn" onclick="switchTab('upgrades')">🔨 Upgrades</button>
                 <button class="tab-btn" onclick="switchTab('bossloot')">🐉 Boss Loot</button>
                 <button class="tab-btn" onclick="switchTab('expedloot')">🗺️ Expedition Loot</button>
@@ -74,7 +77,7 @@
                             <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">Ctrl+Click pour sélectionner plusieurs matériaux</p>
                         </div>
                     </div>
-                    <button class="github-load-btn" style="margin-bottom:16px" onclick="renderCompare()">Comparer la sélection</button>
+                    <button class="github-load-btn tool-button" style="margin-bottom:16px" onclick="renderCompare()">Comparer la sélection</button>
                     <div class="compare-grid" id="compareGrid"></div>
                 </div>
             </div>
@@ -135,7 +138,7 @@
     <!-- Services -->
     <script src="js/services/GithubFetcher.js?v=2"></script>
     <script src="js/services/BossLootLoader.js?v=2"></script>
-    <script src="js/services/DataLoader.js?v=2"></script>
+    <script src="js/services/DataLoader.js?v=3"></script>
 
     <!-- Indexes -->
     <script src="js/indexes/UsageIndex.js?v=2"></script>
@@ -155,7 +158,7 @@
     <script src="js/tabs/ItemUpgradeTab.js?v=2"></script>
 
     <!-- Orchestration -->
-    <script src="js/Renderer.js?v=2"></script>
-    <script src="js/app.js?v=2"></script>
+    <script src="js/Renderer.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
 </body>
 </html>

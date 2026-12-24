@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles Campaign Visualizer</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Campagne · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -676,31 +677,39 @@
             z-index: 100;
             box-shadow: var(--card-shadow);
         }
-    </style>
+
+.file-upload-section { justify-content: flex-start; gap: 14px; margin-bottom: 20px; padding: 0; border: 0; background: none; box-shadow: none; }
+        .file-upload-box { flex: 1 1 280px; flex-flow: row wrap; padding: 14px 20px; border-radius: var(--radius); background: var(--paper); }
+        .file-upload-box p { flex: 1; text-align: left; }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🏰 Crownicles Campaign Visualizer</h1>
-            <p class="subtitle">Visualisez et analysez les données de campaign.json depuis GitHub</p>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🏰</span>
+            <div class="tool-head__text">
+                <h1>Campagne</h1>
+                <p>Toutes les quêtes de la campagne, leurs objectifs et leurs récompenses.</p>
+            </div>
         </header>
 
-        <div class="github-section">
-            <div class="github-input-group">
-                <label for="repoOwner">👤 Propriétaire</label>
-                <input type="text" id="repoOwner" value="DraftBot-A-Discord-Adventure" placeholder="Propriétaire du repo">
+        <div class="github-section tool-panel">
+            <div class="github-input-group tool-field">
+                <label for="repoOwner">Propriétaire</label>
+                <input type="text" id="repoOwner" value="Crownicles" placeholder="Propriétaire du repo">
             </div>
-            <div class="github-input-group">
-                <label for="repoName">📁 Repository</label>
-                <input type="text" id="repoName" value="DraftBot" placeholder="Nom du repository">
+            <div class="github-input-group tool-field">
+                <label for="repoName">Dépôt</label>
+                <input type="text" id="repoName" value="Crownicles" placeholder="Nom du repository">
             </div>
-            <div class="github-input-group">
-                <label for="branchName">🌿 Branche</label>
-                <input type="text" id="branchName" value="missiontokens" placeholder="Nom de la branche">
+            <div class="github-input-group tool-field">
+                <label for="branchName">Branche</label>
+                <input type="text" id="branchName" value="develop" placeholder="Nom de la branche">
             </div>
-            <button class="github-load-btn" id="loadFromGithub" onclick="loadFromGithub()">
+            <button class="github-load-btn tool-button" id="loadFromGithub" onclick="loadFromGithub()">
                 <span class="loading-spinner" id="loadingSpinner"></span>
-                <span id="loadBtnText">🚀 Charger depuis GitHub</span>
+                <span id="loadBtnText">Charger depuis GitHub</span>
             </button>
             <div class="github-status" id="githubStatus"></div>
             <div class="rate-limit-info" id="rateLimitInfo"></div>
@@ -708,26 +717,26 @@
 
         <div class="file-upload-section">
             <div class="file-upload-box">
-                <h3>📋 Fichier Campaign (Local)</h3>
-                <p>Ou chargez manuellement<br>(Core/resources/campaign.json)</p>
+                <h3>Campagne</h3>
+                <p><code>Core/resources/campaign.json</code></p>
                 <div class="file-input-wrapper">
                     <input type="file" id="campaignFile" accept=".json">
-                    <label for="campaignFile" class="file-label" id="campaignLabel">📁 Charger campaign.json</label>
+                    <label for="campaignFile" class="file-label tool-button tool-button--secondary tool-button--small" id="campaignLabel">Charger campaign.json</label>
                 </div>
             </div>
             <div class="file-upload-box">
-                <h3>🇫🇷 Traductions (Local)</h3>
-                <p>Ou chargez manuellement<br>(Lang/fr/models.json)</p>
+                <h3>Traductions</h3>
+                <p><code>Lang/fr/models.json</code></p>
                 <div class="file-input-wrapper">
                     <input type="file" id="translationsFile" accept=".json">
-                    <label for="translationsFile" class="file-label" id="translationsLabel">📁 Charger models.json</label>
+                    <label for="translationsFile" class="file-label tool-button tool-button--secondary tool-button--small" id="translationsLabel">Charger models.json</label>
                 </div>
             </div>
         </div>
 
         <div id="content">
-            <div class="no-data">
-                <div class="no-data-icon">📂</div>
+            <div class="no-data tool-empty">
+                <div class="no-data-icon tool-empty__icon">📂</div>
                 <p>Chargez un fichier campaign.json pour commencer</p>
             </div>
         </div>
@@ -954,7 +963,7 @@
             } finally {
                 btn.disabled = false;
                 spinner.style.display = 'none';
-                btnText.textContent = '🚀 Charger depuis GitHub';
+                btnText.textContent = 'Charger depuis GitHub';
             }
         }
 
@@ -1086,7 +1095,7 @@
                 .sort((a, b) => b.count - a.count)
                 .map(cat => `
                     <div class="legend-item ${activeCategory === cat.key ? 'active' : ''}" 
-                         style="background: ${cat.color}20; color: ${cat.color};"
+                         style="background: ${cat.color}20; color: color-mix(in srgb, ${cat.color} 60%, var(--ink));"
                          onclick="filterByCategory('${cat.key}')"
                          data-category="${cat.key}">
                         <div class="legend-color" style="background: ${cat.color}"></div>
@@ -1123,7 +1132,7 @@
                     <div class="legend-item ${!activeCategory ? 'active' : ''}" 
                          style="background: color-mix(in srgb, var(--paper) 10%, transparent); color: var(--text-primary);"
                          onclick="filterByCategory(null)">
-                        <span>🔄 Toutes</span>
+                        <span>Toutes</span>
                         <span class="legend-count">(${missions.length})</span>
                     </div>
                     ${categoryLegendHTML}

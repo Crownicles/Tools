@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crownicles — Visualiseur des Gardes du roi</title>
+<title>Gardes du roi · Outils Crownicles</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💂</text></svg>">
+<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+<script src="../assets/js/tools.js?v=3"></script>
 <style>
+@layer page {
 :root{
-    --bg-primary:#f6f7fb; --bg-secondary:#fff; --bg-tertiary:#f1f5f9;
-    --text-primary:#1e293b; --text-secondary:#64748b; --text-muted:#94a3b8;
-    --accent:#e94560; --accent-2:#6366f1;
-    --border:#e2e8f0; --success:#22c55e; --warning:#f59e0b; --danger:#ef4444; --info:#3b82f6;
+    --bg-primary:var(--wash); --bg-secondary:var(--paper); --bg-tertiary:var(--wash);
+    --text-primary:var(--ink); --text-secondary:var(--muted); --text-muted:var(--muted);
+    --accent:var(--ink); --accent-2:var(--ink);
+    --border:var(--line); --success:var(--green); --warning:var(--gold); --danger:var(--red); --info:#3b82f6;
     --shadow:rgba(0,0,0,.08);
     --r1:#94a3b8; --r2:#22c55e; --r3:#14b8a6; --r4:#3b82f6; --r5:#8b5cf6; --r6:#d946ef; --r7:#f59e0b; --r8:#ef4444;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg-primary);color:var(--text-primary);padding:18px}
+body{background:var(--bg-primary);color:var(--text-primary);padding:18px}
 .container{max-width:1500px;margin:0 auto}
 .card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px var(--shadow)}
 header{text-align:center;padding:20px;margin-bottom:18px}
@@ -27,30 +30,30 @@ header .subtitle{color:var(--text-secondary)}
 .fg label{color:var(--text-secondary);font-size:.8rem;font-weight:600}
 .fg input,.fg select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-tertiary);color:var(--text-primary);font-size:.92rem;min-width:140px}
 .btn{padding:11px 22px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.95rem;transition:.2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-primary{background:var(--ink);color:var(--paper)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(99,102,241,.35)}
 .btn-ghost{background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border)}
-.btn-ghost:hover{background:#e6ebf2}
+.btn-ghost:hover{background:var(--wash)}
 .btn-sm{padding:6px 12px;font-size:.82rem}
 .status{width:100%;text-align:center;padding:9px;border-radius:8px;font-size:.9rem;display:none}
-.status.error{background:rgba(239,68,68,.13);color:var(--danger);display:block}
-.status.success{background:rgba(34,197,94,.13);color:#15803d;display:block}
+.status.error{background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--danger);display:block}
+.status.success{background:color-mix(in srgb, var(--green) 13%, transparent);color:var(--green);display:block}
 .status.loading{background:rgba(59,130,246,.13);color:var(--info);display:block}
-.status.warn{background:rgba(245,158,11,.15);color:#b45309;display:block}
+.status.warn{background:color-mix(in srgb, var(--gold) 15%, transparent);color:var(--gold);display:block}
 .controls{padding:16px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 .tabs{display:flex;gap:6px;padding:6px;margin-bottom:18px;flex-wrap:wrap}
 .tab-btn{flex:1;min-width:150px;padding:11px 14px;border:none;background:transparent;color:var(--text-secondary);border-radius:8px;cursor:pointer;font-weight:600;font-size:.92rem;transition:.2s}
 .tab-btn:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-.tab-btn.active{background:var(--accent);color:#fff}
+.tab-btn.active{background:var(--ink);color:var(--paper)}
 .tab{display:none}
 .tab.active{display:block}
 .section{padding:16px 18px;margin-bottom:16px}
 .section h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .section .desc{color:var(--text-secondary);font-size:.86rem;margin-bottom:12px;line-height:1.5}
-.note{background:rgba(59,130,246,.09);border-left:3px solid var(--info);padding:10px 12px;border-radius:6px;font-size:.84rem;color:#1e40af;margin-bottom:12px;line-height:1.5}
+.note{background:rgba(59,130,246,.09);border-left:3px solid var(--info);padding:10px 12px;border-radius:6px;font-size:.84rem;color:var(--ink);margin-bottom:12px;line-height:1.5}
 .guards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
 .guard{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-secondary)}
-.guard-head{padding:11px 14px;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(233,69,96,.1));border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.guard-head{padding:11px 14px;background:var(--wash);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .guard-head .t{font-weight:800}
 .guard-head .c{font-size:.78rem;color:var(--text-secondary)}
 .guard-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -64,8 +67,8 @@ header .subtitle{color:var(--text-secondary)}
 .statbox .l{font-size:.7rem;color:var(--text-secondary)}
 .chip{padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:700;background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border)}
 .chip.capped{background:rgba(239,68,68,.12);color:var(--danger);border-color:rgba(239,68,68,.3)}
-.chip.ench{background:rgba(245,158,11,.16);color:#b45309;border-color:rgba(245,158,11,.35)}
-.chip.up{background:rgba(34,197,94,.14);color:#15803d;border-color:rgba(34,197,94,.3)}
+.chip.ench{background:color-mix(in srgb, var(--gold) 15%, transparent);color:var(--gold);border-color:rgba(245,158,11,.35)}
+.chip.up{background:color-mix(in srgb, var(--green) 14%, transparent);color:var(--green);border-color:rgba(34,197,94,.3)}
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 .stat{flex:1;min-width:140px;padding:12px 16px;text-align:center}
 .stat .v{font-size:1.45rem;font-weight:800;color:var(--accent)}
@@ -74,7 +77,7 @@ header .subtitle{color:var(--text-secondary)}
 .bars{display:flex;flex-direction:column;gap:5px}
 .bar-row{display:grid;grid-template-columns:170px 1fr 70px;gap:10px;align-items:center;font-size:.8rem}
 .bar-track{background:var(--bg-tertiary);border-radius:6px;height:15px;overflow:hidden}
-.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.bar-fill{height:100%;border-radius:6px;background:var(--ink)}
 .bar-val{text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .table-wrap{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:.83rem}
@@ -90,45 +93,49 @@ svg text{font-family:inherit}
 .empty-state .i{font-size:3.4rem;margin-bottom:12px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--text-secondary);margin-bottom:8px}
 .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle}
+}
 </style>
 </head>
 <body>
-<div class="container">
-    <header class="card">
-        <h1>💂 Visualiseur des Gardes du roi</h1>
-        <p class="subtitle">Rejoue la génération des gardes du roi (adversaire de <code>/fight</code> quand personne n'est disponible) : niveau, classe, équipement, familier et statistiques finales.</p>
-    </header>
+<div class="container tool-page">
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">💂</span>
+            <div class="tool-head__text">
+                <h1>Gardes du roi</h1>
+                <p>Rejoue l’ancienne génération des gardes du roi, l’adversaire de <code>/fight</code> quand personne n’est disponible.</p>
+            </div>
+        </header>
 
-    <div class="card loader">
-        <div class="fg"><label for="repoOwner">👤 Propriétaire</label><input type="text" id="repoOwner" value="Crownicles"></div>
-        <div class="fg"><label for="repoName">📦 Dépôt</label><input type="text" id="repoName" value="Crownicles"></div>
-        <div class="fg"><label for="branchName">🌿 Branche</label><input type="text" id="branchName" value="feat/4931-king-guards"></div>
-        <button class="btn btn-primary" id="loadBtn">📥 Charger les données</button>
-        <button class="btn btn-ghost btn-sm" id="clearCacheBtn">🗑️ Vider le cache</button>
+    <div class="card loader tool-panel">
+        <div class="fg tool-field"><label for="repoOwner">Propriétaire</label><input type="text" id="repoOwner" value="Crownicles"></div>
+        <div class="fg tool-field"><label for="repoName">Dépôt</label><input type="text" id="repoName" value="Crownicles"></div>
+        <div class="fg tool-field"><label for="branchName">Branche</label><input type="text" id="branchName" value="feat/4931-king-guards"></div>
+        <button class="btn btn-primary tool-button" id="loadBtn">Charger les données</button>
+        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="clearCacheBtn">Vider le cache</button>
         <div class="status" id="status"></div>
     </div>
 
-    <div id="noData" class="card empty-state">
-        <div class="i">💂</div>
+    <div id="noData" class="card empty-state tool-empty">
+        <div class="i tool-empty__icon">💂</div>
         <p>Chargez une branche du dépôt pour lire les objets, familiers, classes, traductions et constantes d'équilibrage.</p>
     </div>
 
     <div id="main" class="hidden">
         <div class="card controls">
-            <div class="fg"><label for="playerLevel">🧍 Niveau du joueur</label><input type="number" id="playerLevel" value="60" min="8" max="250"></div>
-            <div class="fg"><label for="historyMode">📜 Historique contre les gardes</label>
+            <div class="fg tool-field"><label for="playerLevel">🧍 Niveau du joueur</label><input type="number" id="playerLevel" value="60" min="8" max="250"></div>
+            <div class="fg tool-field"><label for="historyMode">📜 Historique contre les gardes</label>
                 <select id="historyMode">
                     <option value="none">Aucun (base = niveau du joueur)</option>
                     <option value="win">Meilleur garde battu</option>
                     <option value="loss">Dernier garde perdu (aucune victoire)</option>
                 </select>
             </div>
-            <div class="fg" id="historyLevelGroup"><label for="historyLevel">🎚️ Niveau de ce garde</label><input type="number" id="historyLevel" value="60" min="1" max="300"></div>
-            <div class="fg"><label for="forcedClass">🎭 Classe du garde</label><select id="forcedClass"><option value="">Aléatoire (palier du niveau)</option></select></div>
-            <div class="fg"><label for="sampleCount">🔁 Simulations</label><input type="number" id="sampleCount" value="10000" min="100" max="200000" step="100"></div>
+            <div class="fg tool-field" id="historyLevelGroup"><label for="historyLevel">🎚️ Niveau de ce garde</label><input type="number" id="historyLevel" value="60" min="1" max="300"></div>
+            <div class="fg tool-field"><label for="forcedClass">🎭 Classe du garde</label><select id="forcedClass"><option value="">Aléatoire (palier du niveau)</option></select></div>
+            <div class="fg tool-field"><label for="sampleCount">🔁 Simulations</label><input type="number" id="sampleCount" value="10000" min="100" max="200000" step="100"></div>
         </div>
 
-        <div class="card tabs">
+        <div class="card tabs tool-tabs">
             <button class="tab-btn active" data-tab="generator">🎲 Générateur</button>
             <button class="tab-btn" data-tab="distribution">📊 Distribution</button>
             <button class="tab-btn" data-tab="curves">📈 Par niveau</button>
@@ -141,8 +148,8 @@ svg text{font-family:inherit}
                 <h2>🎲 Gardes générés</h2>
                 <p class="desc">Chaque clic tire de nouveaux gardes avec les règles du Core. Le badge « plafonné » indique un objet dont la stat dépasse le plafond de la classe au niveau du garde (l'excédent est perdu, comme pour un joueur). Les enchantements sont signalés mais pas appliqués aux stats affichées.</p>
                 <div style="display:flex;gap:8px;margin-bottom:14px">
-                    <button class="btn btn-primary btn-sm" id="genOneBtn">💂 Générer 1 garde</button>
-                    <button class="btn btn-ghost btn-sm" id="genSixBtn">💂×6 Générer 6 gardes</button>
+                    <button class="btn btn-primary btn-sm tool-button tool-button--small" id="genOneBtn">💂 Générer 1 garde</button>
+                    <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="genSixBtn">💂×6 Générer 6 gardes</button>
                 </div>
                 <div class="guards" id="guards"></div>
             </div>
@@ -194,7 +201,7 @@ svg text{font-family:inherit}
                 <p class="desc">Lues depuis la branche chargée (<code>FightConstants.KING_GUARD</code>, <code>PVEConstants</code>…). Modifiez-les pour tester un autre équilibrage : tous les onglets se recalculent.</p>
                 <div class="status" id="constStatus"></div>
                 <div class="const-grid" id="constGrid"></div>
-                <div style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="resetConstBtn">↩️ Revenir aux constantes de la branche</button></div>
+                <div style="margin-top:14px"><button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="resetConstBtn">↩️ Revenir aux constantes de la branche</button></div>
             </div>
         </div>
     </div>
@@ -768,10 +775,10 @@ function lineChart(series, { width = 1200, height = 320, xLabel = "Niveau" } = {
     const yMax = Math.max(...series.flatMap(s => s.points.map(p => p[1]))) * 1.05 || 1;
     const x = v => pad.l + (v - xMin) / (xMax - xMin || 1) * (width - pad.l - pad.r);
     const y = v => height - pad.b - v / yMax * (height - pad.t - pad.b);
-    const grid = [0, 0.25, 0.5, 0.75, 1].map(f => `<line x1="${pad.l}" x2="${width - pad.r}" y1="${y(f * yMax)}" y2="${y(f * yMax)}" stroke="#e2e8f0"/><text x="${pad.l - 6}" y="${y(f * yMax) + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmt(f * yMax)}</text>`).join("");
-    const ticks = xs.filter((_, i) => i % Math.ceil(xs.length / 12) === 0).map(v => `<text x="${x(v)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${v}</text>`).join("");
+    const grid = [0, 0.25, 0.5, 0.75, 1].map(f => `<line x1="${pad.l}" x2="${width - pad.r}" y1="${y(f * yMax)}" y2="${y(f * yMax)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y(f * yMax) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(f * yMax)}</text>`).join("");
+    const ticks = xs.filter((_, i) => i % Math.ceil(xs.length / 12) === 0).map(v => `<text x="${x(v)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="var(--muted)">${v}</text>`).join("");
     const lines = series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dashed ? 'stroke-dasharray="5 4" opacity=".6"' : ""} points="${s.points.map(p => `${x(p[0])},${y(p[1])}`).join(" ")}"/>`).join("");
-    return `<svg viewBox="0 0 ${width} ${height}" width="100%">${grid}${ticks}${lines}<text x="${width - pad.r}" y="${height - 10}" text-anchor="end" font-size="11" fill="#94a3b8">${xLabel}</text></svg>`;
+    return `<svg viewBox="0 0 ${width} ${height}" width="100%">${grid}${ticks}${lines}<text x="${width - pad.r}" y="${height - 10}" text-anchor="end" font-size="11" fill="var(--muted)">${xLabel}</text></svg>`;
 }
 
 function renderCurves() {
@@ -826,7 +833,7 @@ function renderPets() {
 
 function buildConstantsEditor() {
     document.getElementById("constGrid").innerHTML = Object.entries(CONSTANT_LABELS).map(([key, [label, source]]) =>
-        `<div class="fg"><label for="const_${key}">${label}</label><input type="number" step="any" id="const_${key}" data-key="${key}" value="${C[key]}"><span class="hint">${source} · branche : ${C_LOADED[key]}</span></div>`).join("");
+        `<div class="fg tool-field"><label for="const_${key}">${label}</label><input type="number" step="any" id="const_${key}" data-key="${key}" value="${C[key]}"><span class="hint">${source} · branche : ${C_LOADED[key]}</span></div>`).join("");
     for (const input of document.querySelectorAll("#constGrid input")) {
         input.addEventListener("change", () => {
             const value = parseFloat(input.value);

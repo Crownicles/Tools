@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles — Visualiseur de Recettes de Cuisine</title>
+    <title>Recettes de cuisine · Outils Crownicles</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -300,32 +301,36 @@
 
         /* Level stars */
         .level-stars { letter-spacing: 1px; }
-    </style>
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🍳 Visualiseur de Recettes de Cuisine</h1>
-            <p class="subtitle">Explorez toutes les recettes, les slots de cuisson et les sources de découverte</p>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🍳</span>
+            <div class="tool-head__text">
+                <h1>Recettes de cuisine</h1>
+                <p>Toutes les recettes, les emplacements du four et les façons de les découvrir.</p>
+            </div>
         </header>
 
         <!-- GitHub Loader -->
-        <div class="github-section">
-            <div class="github-input-group">
-                <label for="repoOwner">👤 Propriétaire</label>
-                <input type="text" id="repoOwner" value="DraftBot-A-Discord-Adventure" placeholder="Owner">
+        <div class="github-section tool-panel">
+            <div class="github-input-group tool-field">
+                <label for="repoOwner">Propriétaire</label>
+                <input type="text" id="repoOwner" value="Crownicles" placeholder="Owner">
             </div>
-            <div class="github-input-group">
-                <label for="repoName">📁 Repository</label>
-                <input type="text" id="repoName" value="DraftBot" placeholder="Repo">
+            <div class="github-input-group tool-field">
+                <label for="repoName">Dépôt</label>
+                <input type="text" id="repoName" value="Crownicles" placeholder="Repo">
             </div>
-            <div class="github-input-group">
-                <label for="branchName">🌿 Branche</label>
-                <input type="text" id="branchName" value="cooking" placeholder="Branche">
+            <div class="github-input-group tool-field">
+                <label for="branchName">Branche</label>
+                <input type="text" id="branchName" value="develop" placeholder="Branche">
             </div>
-            <button class="github-load-btn" id="loadBtn" onclick="loadFromGithub()">
+            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGithub()">
                 <span class="loading-spinner" id="loadingSpinner"></span>
-                <span id="loadBtnText">🚀 Charger depuis GitHub</span>
+                <span id="loadBtnText">Charger depuis GitHub</span>
             </button>
             <div class="github-status" id="githubStatus"></div>
         </div>
@@ -336,7 +341,7 @@
             <div class="stats-bar" id="statsBar"></div>
 
             <!-- Tabs -->
-            <div class="tabs">
+            <div class="tabs tool-tabs">
                 <button class="tab-btn active" onclick="switchTab('recipes')">📋 Toutes les recettes</button>
                 <button class="tab-btn" onclick="switchTab('slots')">🔥 Slots de cuisson</button>
                 <button class="tab-btn" onclick="switchTab('discovery')">🔍 Sources de découverte</button>
@@ -366,8 +371,8 @@
 
         <!-- No data placeholder -->
         <div id="noData">
-            <div class="no-data">
-                <div class="no-data-icon">📂</div>
+            <div class="no-data tool-empty">
+                <div class="no-data-icon tool-empty__icon">📂</div>
                 <p>Chargez les données depuis GitHub pour commencer l'exploration</p>
             </div>
         </div>
@@ -569,7 +574,7 @@
             } finally {
                 btn.disabled = false;
                 spinner.style.display = 'none';
-                btnText.textContent = '🚀 Charger depuis GitHub';
+                btnText.textContent = 'Charger depuis GitHub';
             }
         }
 

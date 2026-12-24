@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visualiseur de Risque d'Expédition - Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Risque d’expédition · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--paper);
             --bg-secondary: var(--paper);
@@ -134,21 +135,24 @@
         .back-link:hover {
             color: var(--accent);
         }
-    </style>
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <a href="../index.html" class="back-link">← Retour à l'accueil</a>
+    <div class="container tool-page">
         
-        <header>
-            <h1>Visualiseur de Risque d'Expédition</h1>
-            <p class="description">Analyse de la distribution des risques par type de terrain (Transformation de Puissance)</p>
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🎲</span>
+            <div class="tool-head__text">
+                <h1>Risque d’expédition</h1>
+                <p>La distribution des risques selon le terrain, avec les formules exactes du jeu.</p>
+            </div>
         </header>
 
         <div class="card">
             <div class="controls">
                 <span>Visualisation basée sur les formules mathématiques exactes (Distribution de Puissance).</span>
-                <button class="btn" onclick="updateCharts()">Rafraîchir les graphiques</button>
+                <button class="btn tool-button tool-button--secondary tool-button--small" onclick="updateCharts()">Rafraîchir les graphiques</button>
             </div>
             <canvas id="riskChart"></canvas>
         </div>

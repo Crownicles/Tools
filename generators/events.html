@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 
 <head>
 	<meta charset="utf-8">
-	<title>Events generator</title>
-	<script src="../assets/js/tools.js?v=2"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Générateur d’événements · Outils Crownicles</title>
+	<script src="../assets/js/tools.js?v=3"></script>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
 		integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
 	<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="./css/code.css?v=2">
-	<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=2">
+    <link rel="stylesheet" href="./css/code.css?v=3">
+	<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=3">
 </head>
 
 <script>
@@ -233,76 +234,79 @@
 </script>
 
 <body>
-	<div class="container">
-		<div class="jumbotron">
-			<h1>Event generator</h1>
-			<p>Generate an event's json</p>
-		</div>
+	<div class="container tool-page">
+		<header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">📅</span>
+            <div class="tool-head__text">
+                <h1>Générateur d’événements</h1>
+                <p>Écrire le JSON d’un événement.</p>
+            </div>
+        </header>
 		<form>
             <div class="form-group">
-                <label for="map-id">map ID</label>
+                <label for="map-id">Identifiant du lieu</label>
                 <input type="number" class="form-control" id="map-id"
-					placeholder="Enter map ID of the event's location" oninput="changeForm()" autocomplete="off">
+					placeholder="Le lieu où l’événement arrive" oninput="changeForm()" autocomplete="off">
             </div>
 
 			<div class="form-group">
-				<label for="french-intro">French intro</label>
+				<label for="french-intro">Introduction en français</label>
 				<input type="text" class="form-control" id="french-intro"
-					placeholder="Enter french intro" oninput="changeForm()" autocomplete="off">
+					placeholder="Le texte en français" oninput="changeForm()" autocomplete="off">
 			</div>
 			<div class="form-group">
-				<label for="english-intro">English intro</label>
+				<label for="english-intro">Introduction en anglais</label>
 				<input type="text" class="form-control" id="english-intro"
-					placeholder="Enter english intro" oninput="changeForm()" autocomplete="off">
+					placeholder="Le texte en anglais" oninput="changeForm()" autocomplete="off">
 			</div>
 
             <br />
 
-            <h2>Event's choices</h2>
-            <p>add the event's various choices</p>
+            <h2>Les choix</h2>
+            <p>Ce que le joueur peut répondre.</p>
 
-			<table class="table text-center" id="choice-table">
+			<div class="table-responsive"><table class="table text-center" id="choice-table">
 				<thead>
 					<tr>
 						<th scope="col">Emote</th>
-						<th scope="col">French Description</th>
-						<th scope="col">English Description</th>
+						<th scope="col">Texte français</th>
+						<th scope="col">Texte anglais</th>
 					</tr>
 				</thead>
 				<tbody>
 				</tbody>
-			</table>
+			</table></div>
 
-            <button type="button" class="btn btn-info" onclick="addChoiceTableRow()" id="add-choice">Add a choice</button>
+            <button type="button" class="btn btn-info" onclick="addChoiceTableRow()" id="add-choice">Ajouter un choix</button>
 
             <br /><br /><br />
-            <h2>Event's outcomes</h2>
-            <p>add the outcomes to the choices</p>
+            <h2>Les issues</h2>
+            <p>Ce qui arrive après chaque choix.</p>
 
-			<table class="table text-center" id="outcome-table">
+			<div class="table-responsive"><table class="table text-center" id="outcome-table">
 				<thead>
 					<tr>
 						<th scope="col">Emote</th>
-						<th scope="col">French Text</th>
-						<th scope="col">English Text</th>
-                        <th scope="col">lostTime</th>
-                        <th scope="col">health</th>
-                        <th scope="col">effect</th>
-                        <th scope="col">money</th>
-                        <th scope="col">randomItem ?</th>
-                        <th scope="col">feast ?</th>
-                        <th scope="col">drank alcohol ?</th>
+						<th scope="col">Texte français</th>
+						<th scope="col">Texte anglais</th>
+                        <th scope="col">Temps perdu</th>
+                        <th scope="col">Vie</th>
+                        <th scope="col">Effet</th>
+                        <th scope="col">Argent</th>
+                        <th scope="col">Objet ?</th>
+                        <th scope="col">Festin ?</th>
+                        <th scope="col">Alcool ?</th>
 					</tr>
 				</thead>
 				<tbody>
 				</tbody>
-			</table>
+			</table></div>
 
-            <button type="button" class="btn btn-info" onclick="addOutcomeTableRow()" id="add-outcome">Add an outcome</button>
+            <button type="button" class="btn btn-info" onclick="addOutcomeTableRow()" id="add-outcome">Ajouter une issue</button>
 
 		</form>
 		<br /><br /><br />
-		<h2>Generated JSON</h2>
+		<h2>JSON obtenu</h2>
 		<br />
 		<pre><code id="json"></code></pre>
 	</div>

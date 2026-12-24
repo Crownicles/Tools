@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles — Explorateur de Villes</title>
+    <title>Villes · Outils Crownicles</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏘️</text></svg>">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -310,29 +311,35 @@
             .compare-grid { grid-template-columns: 1fr; }
             .two-col { grid-template-columns: 1fr; }
         }
-    </style>
+
+#statsBar:not(.hidden) ~ .tool-empty { display: none; }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🏘️ Explorateur de Villes</h1>
-            <p class="subtitle">Visualisez chaque ville et les services qu'elle propose</p>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🏘️</span>
+            <div class="tool-head__text">
+                <h1>Villes</h1>
+                <p>Chaque ville, ses boutiques, son auberge et ses services.</p>
+            </div>
         </header>
 
-        <div class="github-section">
-            <div class="github-input-group">
-                <label>Organisation / Utilisateur</label>
+        <div class="github-section tool-panel">
+            <div class="github-input-group tool-field">
+                <label>Propriétaire</label>
                 <input type="text" id="ghOwner" value="Crownicles" />
             </div>
-            <div class="github-input-group">
+            <div class="github-input-group tool-field">
                 <label>Dépôt</label>
                 <input type="text" id="ghRepo" value="Crownicles" />
             </div>
-            <div class="github-input-group">
+            <div class="github-input-group tool-field">
                 <label>Branche</label>
                 <input type="text" id="ghBranch" value="develop" />
             </div>
-            <button class="github-load-btn" id="loadBtn" onclick="loadFromGitHub()">
+            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGitHub()">
                 <span class="loading-spinner" id="spinner"></span>
                 Charger depuis GitHub
             </button>
@@ -341,13 +348,14 @@
 
         <div class="stats-bar hidden" id="statsBar"></div>
 
-        <div class="tabs hidden" id="tabsBar">
+        <div class="tabs hidden tool-tabs" id="tabsBar">
             <button class="tab-btn active" onclick="switchTab('overview')">🏘️ Vue d'ensemble</button>
             <button class="tab-btn" onclick="switchTab('compare')">⚖️ Comparaison</button>
             <button class="tab-btn" onclick="switchTab('inns')">🍺 Auberges</button>
             <button class="tab-btn" onclick="switchTab('shops')">🛒 Boutiques</button>
         </div>
 
+        <div class="tool-empty">Charge les données depuis GitHub pour voir les villes.</div>
         <div class="tab-content active" id="tab-overview"></div>
         <div class="tab-content" id="tab-compare"></div>
         <div class="tab-content" id="tab-inns"></div>
@@ -628,13 +636,13 @@
     // ----- Compare tab -----
     function renderCompare() {
         let html = `<div class="compare-header">
-            <div class="github-input-group">
+            <div class="github-input-group tool-field">
                 <label>Ville 1</label>
                 <select id="compare1" onchange="updateCompare()">
                     ${CITY_FILES.map((id, i) => `<option value="${id}" ${i === 0 ? 'selected' : ''}>${getCityName(id)}</option>`).join('')}
                 </select>
             </div>
-            <div class="github-input-group">
+            <div class="github-input-group tool-field">
                 <label>Ville 2</label>
                 <select id="compare2" onchange="updateCompare()">
                     ${CITY_FILES.map((id, i) => `<option value="${id}" ${i === 1 ? 'selected' : ''}>${getCityName(id)}</option>`).join('')}

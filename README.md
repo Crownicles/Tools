@@ -34,11 +34,27 @@ Ce repo présente différents outils pour travailler sur Crownicles
 Les outils partagent le style de [crownicles.com](https://crownicles.com) et de l'application, en clair et en sombre. Une nouvelle page n'a qu'à charger, dans son `<head>` et avant son propre style :
 
 ```html
-<link rel="stylesheet" href="../assets/css/tools.css">
-<script src="../assets/js/tools.js"></script>
+<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+<script src="../assets/js/tools.js?v=3"></script>
 ```
 
-Elle écrit ensuite ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `--line`, `--red`, `--green` et `--gold`, sans jamais les fixer. Un dessin (canvas, graphe) se refait à l'événement `themechange`.
+`tools.js` ajoute la barre du haut, avec le lien « Tous les outils » vers l'accueil et le choix du thème.
+
+La page écrit son propre style dans `@layer page { … }` : le style commun l'emporte ainsi toujours sur elle. Elle se construit avec ces classes :
+
+| Classe | Rôle |
+|---|---|
+| `tool-page` (`--narrow`) | Le contenu, centré, à la bonne largeur |
+| `tool-head` (`--app`) | L'en-tête : icône, titre, description. `--app` pour une carte ou un graphe en plein écran |
+| `tool-panel`, `tool-field` | Un panneau de réglages et ses champs, l'étiquette au-dessus |
+| `tool-button` (`--secondary`, `--small`, `--wide`) | Les boutons |
+| `tool-tabs` | Les onglets, celui qui est ouvert en `.active` |
+| `tool-search` | La recherche au-dessus d'une liste |
+| `tool-empty` | Le message avant le premier chargement |
+
+Elle écrit ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `--line`, `--red`, `--green` et `--gold`, sans jamais les fixer. Un dessin (canvas, graphe) se refait à l'événement `themechange`.
+
+Quand un fichier commun change, monter le numéro `?v=` dans les pages : les navigateurs gardent l'ancien dix minutes.
 
 ## Adresse du site
 

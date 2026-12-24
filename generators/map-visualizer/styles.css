@@ -1,3 +1,4 @@
+@layer page {
 * {
   box-sizing: border-box;
 }
@@ -171,4 +172,17 @@ input[type="file"] {
   #network {
     height: 60vh;
   }
+}
+
+body { display: flex; flex-direction: column; height: calc(100vh - var(--bar)); }
+main { flex: 1; min-height: 0; height: auto; }
+#controls h2 { font-size: 0.8rem; }
+.button-row button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 0.85rem; font-weight: 600; }
+button:hover { transform: none; box-shadow: none; }
+pre { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.status-message { color: var(--muted); border-color: var(--line); }
+@media (max-width: 960px) {
+	body { height: auto; }
+	#network { order: -1; flex: none; width: 100%; }
+}
 }

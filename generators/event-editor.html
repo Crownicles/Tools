@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles Event Editor</title>
+    <title>Éditeur d’événements · Outils Crownicles</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="css/event-editor.css?v=2">
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="css/event-editor.css?v=3">
 </head>
 <body>
 <div id="restoreBanner" class="restore-banner" style="display:none"></div>
-<div class="container">
-    <header>
-        <h1>Crownicles Event Editor</h1>
-        <p class="subtitle">Visualisez, éditez les big events et exportez un <code>.patch</code> appliquable sur la codebase</p>
-    </header>
+<div class="container tool-page">
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">📜</span>
+            <div class="tool-head__text">
+                <h1>Éditeur d’événements</h1>
+                <p>Voir et modifier les événements, puis exporter un <code>.patch</code> à appliquer au code du jeu.</p>
+            </div>
+        </header>
 
     <div class="panel collapsible-on-review">
         <div class="row">
@@ -24,14 +27,14 @@
                 <input type="text" id="repoOwner" value="Crownicles">
             </div>
             <div class="input-group">
-                <label for="repoName">Repository</label>
+                <label for="repoName">Dépôt</label>
                 <input type="text" id="repoName" value="Crownicles">
             </div>
             <div class="input-group">
                 <label for="branchName">Branche</label>
                 <input type="text" id="branchName" value="master">
             </div>
-            <button class="btn btn-primary" id="loadBtn" onclick="loadFromGithub()">
+            <button class="btn btn-primary tool-button" id="loadBtn" onclick="loadFromGithub()">
                 <span class="spinner" id="loadSpinner"></span>
                 <span id="loadBtnText">Charger depuis GitHub</span>
             </button>
@@ -93,7 +96,7 @@
                 <input type="checkbox" id="reviewToggle" onchange="toggleReviewMode(this.checked)">
                 Mode relecteur
             </label>
-            <button class="btn btn-primary" onclick="promptNewEvent()">Nouvel event</button>
+            <button class="btn btn-primary tool-button" onclick="promptNewEvent()">Nouvel event</button>
         </div>
         <details class="combo-fallback">
             <summary>Liste déroulante classique</summary>
@@ -120,6 +123,6 @@
 
 <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 
-<script src="js/event-editor.js?v=2"></script>
+<script src="js/event-editor.js?v=3"></script>
 </body>
 </html>

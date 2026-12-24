@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Food Probability Curve Simulator</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Recherche de nourriture · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+@layer page {
         body {
             font-family: var(--font);
             max-width: 1000px;
@@ -64,21 +65,32 @@
             line-height: 1.6;
             color: var(--ink);
         }
-    </style>
+
+.food-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--card-shadow); }
+        .controls { padding: 0; background: none; }
+        .formula { padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Pet Food Search Probability Simulator</h1>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🍖</span>
+            <div class="tool-head__text">
+                <h1>Recherche de nourriture</h1>
+                <p>La chance qu’un familier trouve à manger, selon le temps passé depuis son dernier repas.</p>
+            </div>
+        </header>
         
-        <div class="controls">
+        <div class="food-card"><div class="controls">
             <div class="control-group">
-                <label for="feedDelay">Pet Feed Delay (Multiplier)</label>
+                <label for="feedDelay">Délai entre deux repas (multiplicateur)</label>
                 <input type="range" id="feedDelay" min="1" max="10" step="1" value="1">
                 <span class="value-display" id="feedDelayVal">1x (0.5h cooldown)</span>
             </div>
 
             <div class="control-group">
-                <label for="petForce">Pet Force</label>
+                <label for="petForce">Force du familier</label>
                 <input type="range" id="petForce" min="1" max="30" step="1" value="30">
                 <span class="value-display" id="petForceVal">30</span>
             </div>
@@ -88,23 +100,24 @@
             <canvas id="probabilityChart"></canvas>
         </div>
 
+        </div>
         <div class="formula">
-            <strong>Logic:</strong><br>
-            t < feedDelay: 10% (Not hungry yet)<br>
-            feedDelay <= t <= 3 * feedDelay: 100% (Hungry & Motivated)<br>
-            t > 3 * feedDelay: Linear Decay (Starving)<br>
-            Decay Slope = Force * 0.003 (Force range: 1 — 30)<br>
-            Min Probability = 10%
+            <strong>Calcul</strong><br>
+            t < feedDelay: 10% (pas encore faim)<br>
+            feedDelay <= t <= 3 * feedDelay: 100% (faim, et motivé)<br>
+            t > 3 * feedDelay: baisse régulière (affamé)<br>
+            Pente = force * 0.003 (force de 1 — 30)<br>
+            Probabilité minimale = 10%
         </div>
 
         <div class="explanation">
-            <h3>How to read this chart:</h3>
+            <h3>Lire la courbe</h3>
             <ul>
-                <li><strong>X-Axis:</strong> Time since last fed (Hours).</li>
-                <li><strong>Y-Axis:</strong> Probability of finding food.</li>
-                <li><strong>Blue Line:</strong> The probability curve.</li>
-                <li><strong>Red Dashed Line:</strong> Feed Delay (Hungry Start).</li>
-                <li><strong>Green Dashed Line:</strong> 3x Feed Delay (Starving Start).</li>
+                <li><strong>En bas :</strong> le temps depuis le dernier repas, en heures.</li>
+                <li><strong>À gauche :</strong> la chance de trouver de la nourriture.</li>
+                <li><strong>Ligne bleue :</strong> la courbe de probabilité.</li>
+                <li><strong>Pointillés rouges :</strong> le familier commence à avoir faim.</li>
+                <li><strong>Pointillés verts :</strong> trois fois ce délai, il est affamé.</li>
             </ul>
         </div>
     </div>
@@ -131,7 +144,7 @@
             data: {
                 datasets: [
                     {
-                        label: 'Find Probability',
+                        label: 'Chance de trouver',
                         borderColor: 'rgb(75, 192, 192)',
                         backgroundColor: 'rgba(75, 192, 192, 0.1)',
                         borderWidth: 2,
@@ -141,7 +154,7 @@
                         data: []
                     },
                     {
-                        label: 'Hungry Start',
+                        label: 'Début de la faim',
                         borderColor: 'rgb(255, 99, 132)',
                         borderWidth: 2,
                         borderDash: [5, 5],
@@ -150,7 +163,7 @@
                         data: []
                     },
                     {
-                        label: 'Starving Start',
+                        label: 'Affamé',
                         borderColor: 'rgb(75, 192, 75)',
                         borderWidth: 2,
                         borderDash: [5, 5],
@@ -168,7 +181,7 @@
                         type: 'linear',
                         title: {
                             display: true,
-                            text: 'Time Since Last Fed (Hours)'
+                            text: 'Heures depuis le dernier repas'
                         },
                         min: 0,
                         max: 24
@@ -178,7 +191,7 @@
                         max: 1.1,
                         title: {
                             display: true,
-                            text: 'Probability'
+                            text: 'Probabilité'
                         }
                     }
                 },
@@ -187,7 +200,7 @@
                         mode: 'index',
                         intersect: false,
                         callbacks: {
-                            title: (items) => `Time: ${items[0].parsed.x.toFixed(1)}h`,
+                            title: (items) => `Temps : ${items[0].parsed.x.toFixed(1)}h`,
                             label: (item) => `${item.dataset.label}: ${(item.parsed.y * 100).toFixed(1)}%`
                         }
                     }

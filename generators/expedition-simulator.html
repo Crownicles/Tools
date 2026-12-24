@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulateur d'Expéditions - Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Simulateur d’expéditions · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--paper);
             --bg-secondary: var(--paper);
@@ -446,34 +447,48 @@
             color: var(--text-secondary);
             font-size: 14px;
         }
-    </style>
+
+h2 { padding: 0; border: 0; font-size: 20px; }
+        .card { border: 1px solid var(--line); }
+        select, input { border-width: 1px; }
+        input[type="range"] { padding: 0; border: 0; background: var(--line); }
+        .location-option { border: 1px solid var(--line); border-radius: 12px; }
+        .location-option:hover { border-color: var(--muted); }
+        .location-option.selected { border-color: var(--ink); background: var(--wash); box-shadow: inset 0 0 0 1px var(--ink); }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>🐾 Simulateur d'Expéditions de Familier</h1>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">📊</span>
+            <div class="tool-head__text">
+                <h1>Simulateur d’expéditions</h1>
+                <p>Envoyer un familier en expédition et voir ce qu’il en rapporte en moyenne.</p>
+            </div>
+        </header>
 
         <!-- Toast notification -->
         <div id="toast" class="toast">✅ Résultats calculés !</div>
 
         <!-- Section: Source des données -->
         <div class="card">
-            <h2>📦 Source des données</h2>
+            <h2>Source des données</h2>
             <div class="form-group">
                 <label for="branchSelect">Branche GitHub</label>
                 <select id="branchSelect">
-                    <option value="main">main</option>
-                    <option value="petexploration" selected>petexploration</option>
-                    <option value="develop">develop</option>
+                    <option value="master">master</option>
+                    <option value="develop" selected>develop</option>
                 </select>
             </div>
-            <button id="loadDataBtn">Charger les données des familiers</button>
+            <button id="loadDataBtn" class="tool-button">Charger les données des familiers</button>
             <div id="loadingStatus" class="loading hidden">Chargement des données</div>
             <div id="errorStatus" class="error hidden"></div>
         </div>
 
         <!-- Section: Configuration de l'expédition -->
         <div class="card" id="configSection">
-            <h2>⚙️ Configuration de l'expédition</h2>
+            <h2>Configuration de l'expédition</h2>
             
             <div class="grid-2">
                 <!-- Sélection du familier avec recherche -->
@@ -620,7 +635,7 @@
                 </div>
             </div>
 
-            <button id="calculateBtn">Calculer les résultats</button>
+            <button id="calculateBtn" class="tool-button">Calculer les résultats</button>
         </div>
 
         <!-- Section: Résultats -->

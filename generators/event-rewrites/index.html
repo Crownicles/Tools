@@ -4,18 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crownicles — Réécriture des big events</title>
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
-    <script src="../../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=3">
+    <script src="../../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-<header>
-    <div>
-        <h1>✍️ Réécriture des big events</h1>
+<header class="tool-head tool-head--app">
+    <span class="tool-head__icon" aria-hidden="true">✍️</span>
+    <div class="tool-head__text">
+        <h1>Réécriture des big events</h1>
         <p id="subtitle">Comparaison avant / après des big events réécrits.</p>
-    </div>
-    <div class="header-actions">
-        <a href="../../index.html" class="home">🏠 Outils</a>
     </div>
 </header>
 <main>
@@ -26,7 +24,7 @@
                 <label>Avant <input type="text" id="ghBase" list="ghBranches" placeholder="develop" autocomplete="off" spellcheck="false"></label>
                 <label>Après <input type="text" id="ghHead" list="ghBranches" placeholder="branche à comparer" autocomplete="off" spellcheck="false"></label>
                 <label class="check small"><input type="checkbox" id="ghAll"> Inclure les events identiques</label>
-                <button type="submit" id="ghLoad" class="btn">Comparer</button>
+                <button type="submit" id="ghLoad" class="btn tool-button tool-button--wide">Comparer</button>
                 <p id="ghStatus" class="muted small"></p>
                 <datalist id="ghBranches"></datalist>
             </form>
@@ -75,6 +73,6 @@
     <div id="content"></div>
 </main>
 <script src="github.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

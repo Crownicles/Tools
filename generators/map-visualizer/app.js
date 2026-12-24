@@ -36,7 +36,7 @@ function updateRateLimitFromHeaders(response) {
   const limit = response.headers.get("X-RateLimit-Limit");
   if (remaining === null || limit === null) return;
   const reset = response.headers.get("X-RateLimit-Reset");
-  let suffix = `API ${remaining}/${limit} requetes`;
+  let suffix = `API ${remaining}/${limit} requêtes`;
   if (reset) {
     const resetDate = new Date(parseInt(reset, 10) * 1000);
     const diffMinutes = Math.max(0, Math.ceil((resetDate - Date.now()) / 60000));
@@ -490,7 +490,7 @@ function updateUploadStatus() {
 
 function init() {
   try {
-    setGithubStatus("Aucune requete GitHub lancee.");
+    setGithubStatus("Aucune requête GitHub lancée.");
     updateUploadStatus();
     wireControls();
   } catch (error) {

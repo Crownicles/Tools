@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 	<meta charset="utf-8">
-	<title>Mission place to place variant generator</title>
-	<script src="../assets/js/tools.js?v=2"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Mission lieu à lieu · Outils Crownicles</title>
+	<script src="../assets/js/tools.js?v=3"></script>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-	<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=2">
+	<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=3">
 </head>
 
 <script>
@@ -20,26 +21,30 @@ function calculateVariant() {
 </script>
 
 <body>
-	<div class="container container-sm">
-		<div class="jumbotron">
-			<h1>Mission place to place variant generator</h1>
-		</div>
+	<div class="container container-sm tool-page">
+		<header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">📍</span>
+            <div class="tool-head__text">
+                <h1>Mission lieu à lieu</h1>
+                <p>Calculer le variant d’une mission qui va d’un lieu à un autre.</p>
+            </div>
+        </header>
 		<form>
 			<div class="form-group">
-				<label for="start-map">Start map ip (max: 1023)</label>
-				<input type="number" class="form-control" id="start-map" placeholder="Enter start map ip (max: 1023)" oninput="calculateVariant()" autocomplete="off">
+				<label for="start-map">Identifiant du départ (1023 au plus)</label>
+				<input type="number" class="form-control" id="start-map" placeholder="Lieu de départ" oninput="calculateVariant()" autocomplete="off">
 			</div>
 			<div class="form-group">
-				<label for="end-map">End map ip (max: 1023)</label>
-				<input type="number" class="form-control" id="end-map" placeholder="Enter end map ip (max: 1023)" oninput="calculateVariant()" autocomplete="off">
+				<label for="end-map">Identifiant de l’arrivée (1023 au plus)</label>
+				<input type="number" class="form-control" id="end-map" placeholder="Lieu d’arrivée" oninput="calculateVariant()" autocomplete="off">
 			</div>
 			<div class="form-group">
-				<label for="time-to-go">Time to do the travel (max: 1023)</label>
-				<input type="number" class="form-control" id="time-to-go" placeholder="Enter the time (max: 1023)" oninput="calculateVariant()" autocomplete="off">
+				<label for="time-to-go">Temps du trajet (1023 au plus)</label>
+				<input type="number" class="form-control" id="time-to-go" placeholder="Temps" oninput="calculateVariant()" autocomplete="off">
 			</div>
 			<div class="form-check">
 				<input type="checkbox" class="form-check-input" id="order-matter" onclick="calculateVariant()" autocomplete="off">
-				<label class="form-check-label" for="order-matter">The order matters</label>
+				<label class="form-check-label" for="order-matter">Le sens compte</label>
 			</div>
 		</form>
 		<br/><br/><br/>

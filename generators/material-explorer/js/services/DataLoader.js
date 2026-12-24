@@ -332,6 +332,6 @@ async function loadFromGithub() {
     finally {
         btn.disabled = false;
         spinner.style.display = 'none';
-        btnText.textContent = '🚀 Charger depuis GitHub';
+        btnText.textContent = 'Charger depuis GitHub';
     }
 }

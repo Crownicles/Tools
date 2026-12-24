@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="utf-8">
-    <title>Monster generator</title>
-    <script src="../assets/js/tools.js?v=2"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de monstres · Outils Crownicles</title>
+    <script src="../assets/js/tools.js?v=3"></script>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
         integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
     <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="./css/code.css?v=2">
-	<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=2">
+    <link rel="stylesheet" href="./css/code.css?v=3">
+	<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=3">
 </head>
 
 <script>
@@ -117,79 +118,78 @@
 </script>
 
 <body>
-    <div class="container">
-        <div class="jumbotron">
-            <h1>Monster generator</h1>
-            <p>Generate a monster's stats</p>
-        </div>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">👾</span>
+            <div class="tool-head__text">
+                <h1>Générateur de monstres</h1>
+                <p>Régler les statistiques d’un monstre et obtenir son JSON.</p>
+            </div>
+        </header>
         <div class="row align-items-start">
             <div class="col">
                 <form>
                     <div class="form-group">
-                        <label for="strength">Monster's global strength</label>
+                        <label for="strength">Force du monstre</label>
                         <br />
                         <select name="strength" id="strength" onchange="changeForm()" autocomplete="off">
-                            <option value="10">Weak</option>
-                            <option value="20" selected>Medium</option>
-                            <option value="30">Strong</option>
-                            <option value="40">Very strong</option>
-                            <option value="50">Final boss</option>
+                            <option value="10">Faible</option>
+                            <option value="20" selected>Moyen</option>
+                            <option value="30">Fort</option>
+                            <option value="40">Très fort</option>
+                            <option value="50">Boss final</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="materialLoot">Material loot IDs (comma or space separated)</label>
-                        <input type="text" class="form-control" id="materialLoot" placeholder="e.g. 14, 35, 68"
+                        <label for="materialLoot">Identifiants des matériaux (virgules ou espaces)</label>
+                        <input type="text" class="form-control" id="materialLoot" placeholder="14, 35, 68"
                             onInput="changeForm()" autocomplete="off">
                     </div>
                     <br />
                     <div class="form-group">
-                        <p>Points used: <strong id="pointsColor" style="color: var(--red)"><span id="pointsUsed">4</span>/<span
+                        <p>Points utilisés : <strong id="pointsColor" style="color: var(--red)"><span id="pointsUsed">4</span>/<span
                                     id="pointsMax">?</span></strong></p>
-                        <label for="fightpoints">⚡ Fight points: <strong><span
-                                    id="fightpointsrangeval">50</span>%</strong> of an average player's fight
-                            points</label>
+                        <label for="fightpoints">⚡ Énergie : <strong><span
+                                    id="fightpointsrangeval">50</span>%</strong> d’un joueur moyen</label>
                         <br />
                         <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="fightpoints"
                             onInput="updateFightPointsRangeValue(event)" autocomplete="off">
                         <br />
-                        <label for="attack">🗡️ Attack: <strong><span id="attackrangeval">50</span>%</strong> of an
-                            average player's attack</label>
+                        <label for="attack">🗡️ Attaque : <strong><span id="attackrangeval">50</span>%</strong> d’un joueur moyen</label>
                         <br />
                         <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="attack"
                             onInput="updateAttackRangeValue(event)" autocomplete="off">
                         <br />
-                        <label for="defense">🛡️ Defense: <strong><span id="defenserangeval">50</span>%</strong> of an
-                            average player's defense</label>
+                        <label for="defense">🛡️ Défense : <strong><span id="defenserangeval">50</span>%</strong> d’un joueur moyen</label>
                         <br />
                         <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="defense"
                             onInput="updateDefenseRangeValue(event)" autocomplete="off">
                         <br />
-                        <label for="speed">🚀 Speed: <strong><span id="speedrangeval">50</span>%</strong> of an average
-                            player's speed</label>
+                        <label for="speed">🚀 Vitesse : <strong><span id="speedrangeval">50</span>%</strong> d’un joueur moyen</label>
                         <br />
                         <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="speed"
                             onInput="updateSpeedRangeValue(event)" autocomplete="off">
                     </div>
             </div>
             <div class="col">
-                <h2>Stats</h2>
+                <h2>Statistiques</h2>
                 <br />
-                <table class="table text-center">
+                <div class="table-responsive"><table class="table text-center">
                     <thead>
                         <tr>
-                            <th scope="col">📔 Level</th>
-                            <th scope="col">⚡ Fight points</th>
-                            <th scope="col">🗡️ Attack</th>
-                            <th scope="col">🛡️ Defense</th>
-                            <th scope="col">🚀 Speed</th>
+                            <th scope="col">📔 Niveau</th>
+                            <th scope="col">⚡ Énergie</th>
+                            <th scope="col">🗡️ Attaque</th>
+                            <th scope="col">🛡️ Défense</th>
+                            <th scope="col">🚀 Vitesse</th>
                         </tr>
                     </thead>
                     <tbody id="stats">
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </div>
-        <h2>Generated JSON</h2>
+        <h2>JSON obtenu</h2>
         <br />
         <pre><code id="json"></code></pre>
     </div>

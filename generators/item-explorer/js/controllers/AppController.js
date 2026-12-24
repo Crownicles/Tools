@@ -276,9 +276,9 @@ class AppController {
         const totalCount = this.elements.rarityCheckboxes.length;
 
         if (selectedCount === 0) {
-            this.elements.raritySelectionText.textContent = 'None Selected';
+            this.elements.raritySelectionText.textContent = 'Aucune';
         } else if (selectedCount === totalCount) {
-            this.elements.raritySelectionText.textContent = 'All Selected';
+            this.elements.raritySelectionText.textContent = 'Toutes';
         } else if (selectedCount === 1) {
             const rarityValue = this.filters.rarities[0];
             const rarityName = CONSTANTS.RARITY_NAMES[parseInt(rarityValue)] || `Rarity ${rarityValue}`;

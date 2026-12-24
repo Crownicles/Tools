@@ -4,10 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tournament Results Explorer - Analyse des combats DraftBot</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Résultats de tournois · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         * {
             margin: 0;
             padding: 0;
@@ -226,37 +227,14 @@
             font-weight: bold;
         }
 
-        .search-container {
-            margin-bottom: 20px;
-        }
 
-        .search-box {
-            width: 100%;
-            padding: 15px 25px;
-            font-size: 18px;
-            border: 3px solid var(--line);
-            border-radius: 50px;
-            transition: all 0.3s ease;
-        }
 
-        .search-box:focus {
-            border-color: var(--ink);
-            box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 14%, transparent);
-        }
 
         .table-container {
             overflow-x: auto;
             margin-top: 20px;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: var(--paper);
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: var(--card-shadow);
-        }
 
         th {
             background: var(--wash);
@@ -298,9 +276,6 @@
             border-bottom: 1px solid var(--line);
         }
 
-        tr:nth-child(even) {
-            background: var(--wash);
-        }
 
         tr:hover {
             background: var(--wash);
@@ -448,12 +423,6 @@
             display: none;
         }
 
-        .no-data {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--muted);
-            font-size: 1.2em;
-        }
 
         .error {
             background: color-mix(in srgb, var(--red) 15%, var(--paper));
@@ -488,29 +457,44 @@
                 font-size: 0.9em;
             }
         }
-    </style>
+
+.table-container { overflow-x: auto; border-radius: var(--radius); }
+        table { width: 100%; background: var(--paper); border-radius: var(--radius); overflow: hidden; }
+        th { padding: 12px 16px; font-size: 12.5px; letter-spacing: 0.04em; }
+        td { padding: 10px 16px; }
+        th.sortable::after { content: " ↕"; }
+        th.sorted-asc::after, th.sorted-desc::after { color: var(--ink); }
+
+.tab-content { padding: 0; }
+        .stat-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+        .stat-card h3 { color: var(--muted); letter-spacing: 0.02em; text-transform: none; }
+}
+</style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🏆 Tournament Results Explorer</h1>
-            <p>Analysez les résultats des combats de tournoi - Winrates, matchups et statistiques</p>
-        </div>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🏆</span>
+            <div class="tool-head__text">
+                <h1>Résultats de tournois</h1>
+                <p>Les victoires et les affrontements, par familier et par classe, à partir d’un fichier CSV.</p>
+            </div>
+        </header>
 
-        <div class="controls">
+        <div class="controls tool-panel">
             <div class="control-row">
-                <div class="control-group">
-                    <label for="branch-select">Branche :</label>
+                <div class="control-group tool-field">
+                    <label for="branch-select">Branche</label>
                     <select id="branch-select">
                         <option value="master">master</option>
                         <option value="development">development</option>
                     </select>
                 </div>
-                <button id="load-metadata-btn">Charger les métadonnées</button>
+                <button id="load-metadata-btn" class="tool-button">Charger les métadonnées</button>
                 <div class="file-input-wrapper">
-                    <label for="csv-file" class="file-input-label" id="file-label">
-                        📁 Choisir un fichier CSV
+                    <label for="csv-file" class="file-input-label tool-button tool-button--secondary" id="file-label">
+                        Choisir un fichier CSV
                     </label>
                     <input type="file" id="csv-file" accept=".csv" disabled>
                 </div>
@@ -522,7 +506,7 @@
             <p id="loading-status">Chargement...</p>
         </div>
 
-        <div class="tabs" id="tabs" style="display: none;">
+        <div class="tabs tool-tabs" id="tabs" style="display: none;">
             <div class="tab active" data-tab="pets">🐾 Familiers</div>
             <div class="tab" data-tab="classes">🎓 Classes</div>
             <div class="tab" data-tab="overview">📊 Vue d'ensemble</div>
@@ -530,7 +514,7 @@
 
         <div id="pets-tab" class="tab-content active">
             <div class="search-container">
-                <input type="text" id="search-pets" class="search-box" placeholder="Rechercher un familier...">
+                <input type="text" id="search-pets" class="search-box tool-search" placeholder="Rechercher un familier...">
             </div>
             <div class="stats-overview" id="pets-stats"></div>
             <div class="table-container">
@@ -549,7 +533,7 @@
                     </thead>
                     <tbody id="pets-body"></tbody>
                 </table>
-                <div class="no-data" id="pets-no-data">
+                <div class="no-data tool-empty" id="pets-no-data">
                     Chargez un fichier CSV pour voir les résultats des familiers
                 </div>
             </div>
@@ -557,7 +541,7 @@
 
         <div id="classes-tab" class="tab-content">
             <div class="search-container">
-                <input type="text" id="search-classes" class="search-box" placeholder="Rechercher une classe...">
+                <input type="text" id="search-classes" class="search-box tool-search" placeholder="Rechercher une classe...">
             </div>
             <div class="stats-overview" id="classes-stats"></div>
             <div class="table-container">
@@ -576,7 +560,7 @@
                     </thead>
                     <tbody id="classes-body"></tbody>
                 </table>
-                <div class="no-data" id="classes-no-data">
+                <div class="no-data tool-empty" id="classes-no-data">
                     Chargez un fichier CSV pour voir les résultats des classes
                 </div>
             </div>
@@ -689,8 +673,8 @@
 
                     this.metadataLoaded = true;
                     this.elements.csvFile.disabled = false;
-                    this.elements.fileLabel.textContent = '📁 Choisir un fichier CSV de résultats';
-                    this.elements.fileLabel.style.background = '#d4edda';
+                    this.elements.fileLabel.textContent = 'Choisir un fichier CSV de résultats';
+                    this.elements.fileLabel.style.background = 'color-mix(in srgb, var(--green) 18%, var(--paper))';
                     this.showSuccess('Métadonnées chargées avec succès ! Vous pouvez maintenant charger un fichier CSV.');
                 } catch (error) {
                     console.error('Erreur lors du chargement des métadonnées:', error);
@@ -1335,9 +1319,9 @@ ${parseFloat(winrate) >= 55 ? `💪 ${classA} domine ce matchup !` : parseFloat(
             showSuccess(message) {
                 const successDiv = document.createElement('div');
                 successDiv.className = 'error';
-                successDiv.style.background = '#d4edda';
-                successDiv.style.color = '#155724';
-                successDiv.style.borderColor = '#c3e6cb';
+                successDiv.style.background = 'color-mix(in srgb, var(--green) 15%, var(--paper))';
+                successDiv.style.color = 'var(--green)';
+                successDiv.style.borderColor = 'color-mix(in srgb, var(--green) 40%, var(--line))';
                 successDiv.textContent = message;
                 const container = document.querySelector('.container');
                 container.appendChild(successDiv);

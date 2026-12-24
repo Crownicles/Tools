@@ -1,7 +1,13 @@
 /*
  * Le style commun des outils : les couleurs, la police et les formes du site officiel et de l'application.
  * Les pages n'utilisent que ces couleurs ; celles des graphiques et des catégories restent chez elles.
+ *
+ * Trois niveaux, du plus faible au plus fort :
+ * - « base » habille les éléments nus ;
+ * - « page » est le style propre à chaque outil, écrit dans « @layer page { … } » ;
+ * - le reste de ce fichier (barre, en-tête, panneaux, champs, boutons, onglets) l'emporte toujours.
  */
+@layer base, page;
 
 @font-face {
 	font-family: "Inter";
@@ -26,6 +32,7 @@
 	--card-shadow: 0 4px 12px rgba(11, 11, 12, 0.06);
 	--bar: 56px;
 	color-scheme: light;
+	accent-color: var(--ink);
 }
 
 :root[data-theme="dark"] {
@@ -49,12 +56,32 @@ html {
 	scroll-padding-top: calc(var(--bar) + 12px);
 }
 
-body,
-button,
-input,
-select,
-textarea {
-	font-family: var(--font);
+@layer base {
+	body,
+	button,
+	input,
+	select,
+	textarea {
+		font-family: var(--font);
+	}
+
+	body {
+		background: var(--wash);
+		color: var(--ink);
+		line-height: 1.5;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	table {
+		border-collapse: collapse;
+	}
+
+	button {
+		cursor: pointer;
+	}
 }
 
 body {
@@ -119,6 +146,40 @@ h2 {
 	font-weight: 500;
 }
 
+.tool-bar__all {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--pill);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.tool-bar__all:hover {
+	border-color: var(--muted);
+	background: var(--wash);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.tool-bar__all svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
 .tool-bar__theme {
 	display: flex;
 	align-items: center;
@@ -158,6 +219,454 @@ h2 {
 
 :root[data-theme="dark"] .tool-bar__sun {
 	display: block;
+}
+
+/* ---------- La page et son en-tête ---------- */
+
+body:has(> .tool-page) {
+	display: block;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tool-page {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 32px 20px 72px;
+	overflow: visible;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.tool-page--narrow {
+	max-width: 960px;
+}
+
+.tool-head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0 0 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--ink);
+	text-align: left;
+}
+
+.tool-head__icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 16px;
+	background: var(--paper);
+	box-shadow: var(--card-shadow);
+	font-size: 28px;
+	line-height: 1;
+}
+
+/* Certains emojis sont noirs. */
+:root[data-theme="dark"] .tool-head__icon {
+	background: #55555E;
+}
+
+.tool-head__text {
+	min-width: 0;
+}
+
+.tool-head h1 {
+	margin: 0;
+	color: var(--ink);
+	font-size: clamp(24px, 3vw, 32px);
+	font-weight: 800;
+	line-height: 1.12;
+	letter-spacing: -0.035em;
+	text-align: left;
+}
+
+.tool-head p {
+	max-width: 760px;
+	margin: 5px 0 0;
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.45;
+	opacity: 1;
+	text-wrap: pretty;
+}
+
+/* Les outils en plein écran (cartes, graphes) : l'en-tête est une bande, avec ses actions à droite. */
+.tool-head--app {
+	flex: none;
+	flex-wrap: wrap;
+	gap: 10px 14px;
+	margin: 0;
+	padding: 12px 20px;
+	border-bottom: 1px solid var(--line);
+	background: var(--paper);
+}
+
+.tool-head--app .tool-head__icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--wash);
+	box-shadow: none;
+	font-size: 20px;
+}
+
+.tool-head--app .tool-head__text {
+	flex: 1 1 260px;
+}
+
+.tool-head--app h1 {
+	font-size: 20px;
+}
+
+.tool-head--app p {
+	margin-top: 1px;
+	font-size: 13.5px;
+}
+
+/* ---------- Panneaux et champs ---------- */
+
+.tool-panel {
+	display: flex;
+	box-sizing: border-box;
+	flex-flow: row wrap;
+	align-items: flex-end;
+	justify-content: flex-start;
+	gap: 14px;
+	width: auto;
+	margin: 0 0 20px;
+	padding: 18px 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	box-shadow: var(--card-shadow);
+	text-align: left;
+}
+
+.tool-field {
+	display: flex;
+	flex: 0 1 220px;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+}
+
+.tool-field--wide {
+	flex: 1 1 260px;
+}
+
+.tool-field > label {
+	margin: 0;
+	color: var(--muted);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:is(.tool-field, .tool-panel) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	height: 42px;
+	margin: 0;
+	padding: 0 12px;
+	font-size: 15px;
+	text-align: left;
+}
+
+.tool-panel > select.branch-select {
+	width: 240px;
+}
+
+.tool-panel > :is(input[type="text"], input[type="search"]) {
+	flex: 1 1 240px;
+	width: auto;
+}
+
+/* Les champs ont les mêmes traits partout ; leur taille reste à la page, qui en a parfois des centaines. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"]),
+select,
+textarea {
+	border: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
+	border-radius: 10px;
+	background-color: var(--paper);
+	color: var(--ink);
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--muted) 60%, var(--line));
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):focus {
+	border-color: var(--ink);
+	outline: 0;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+:is(input, select, textarea):disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+input[type="file"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	color: var(--muted);
+	font-size: 13.5px;
+}
+
+input[type="file"]::file-selector-button {
+	min-height: 36px;
+	margin: 0 12px 0 0;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--pill);
+	background: var(--paper);
+	color: var(--ink);
+	font: 600 13.5px var(--font);
+	cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+	border-color: var(--muted);
+}
+
+/* Une rangée d'un ancien panneau : ses champs s'alignent avec les autres. */
+.tool-panel > .control-row {
+	display: contents;
+}
+
+/* La recherche au-dessus d'une liste. */
+input.tool-search {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 48px;
+	margin: 0 0 20px;
+	padding: 0 18px;
+	border-radius: var(--pill);
+	font-size: 16px;
+}
+
+/* ---------- Boutons et onglets ---------- */
+
+.tool-button {
+	display: inline-flex;
+	box-sizing: border-box;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: auto;
+	min-height: 42px;
+	margin: 0;
+	padding: 0 20px;
+	border: 1px solid var(--ink);
+	border-radius: var(--pill);
+	background: var(--ink);
+	box-shadow: none;
+	color: var(--paper);
+	font: 600 14.5px/1.2 var(--font);
+	letter-spacing: 0;
+	text-align: center;
+	text-decoration: none;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.tool-button:hover {
+	border-color: var(--ink);
+	background: var(--ink);
+	box-shadow: none;
+	color: var(--paper);
+	opacity: 0.85;
+	transform: none;
+}
+
+.tool-button--secondary {
+	border-color: var(--line);
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.tool-button--secondary:hover {
+	border-color: var(--muted);
+	background: var(--wash);
+	color: var(--ink);
+	opacity: 1;
+}
+
+.tool-button--wide {
+	width: 100%;
+}
+
+.tool-button--small {
+	min-height: 36px;
+	padding: 0 14px;
+	font-size: 13.5px;
+}
+
+.tool-button:disabled,
+.tool-button:disabled:hover {
+	border-color: var(--line);
+	background: var(--wash);
+	color: var(--muted);
+	opacity: 1;
+	cursor: not-allowed;
+}
+
+.tool-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 8px;
+	margin: 0 0 20px;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.tool-tabs > * {
+	flex: none;
+	min-width: 0;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 16px;
+	border: 1px solid var(--line);
+	border-radius: var(--pill);
+	background: var(--paper);
+	box-shadow: none;
+	color: var(--ink);
+	font: 600 14px/1.5 var(--font);
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.tool-tabs > *:hover {
+	border-color: var(--muted);
+	background: var(--paper);
+	color: var(--ink);
+	transform: none;
+}
+
+.tool-tabs > .active {
+	border-color: var(--ink);
+	background: var(--ink);
+	color: var(--paper);
+}
+
+/* ---------- Avant le premier chargement ---------- */
+
+.tool-empty {
+	padding: 64px 20px;
+	border: 1px dashed color-mix(in srgb, var(--muted) 45%, var(--line));
+	border-radius: var(--radius);
+	background: none;
+	box-shadow: none;
+	color: var(--muted);
+	font-size: 15px;
+	font-style: normal;
+	text-align: center;
+}
+
+.tool-empty p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 15px;
+}
+
+.tool-empty__icon {
+	margin: 0 0 10px;
+	font-size: 34px;
+	line-height: 1;
+	opacity: 1;
+}
+
+.hidden.tool-empty,
+.hidden.tool-tabs,
+.hidden.tool-panel,
+[hidden] {
+	display: none !important;
+}
+
+@media (max-width: 600px) {
+	.tool-bar {
+		gap: 6px;
+		padding: 0 12px;
+	}
+
+	.tool-bar__part {
+		display: none;
+	}
+
+	.tool-page {
+		padding: 22px 14px 56px;
+	}
+
+	.tool-head {
+		gap: 12px;
+	}
+
+	.tool-head:not(.tool-head--app) .tool-head__icon {
+		align-self: flex-start;
+		width: 46px;
+		height: 46px;
+		border-radius: 13px;
+		font-size: 23px;
+	}
+
+	.tool-panel {
+		padding: 16px;
+		align-items: stretch;
+	}
+
+	.tool-panel > :is(.tool-field, .tool-button, select.branch-select, input) {
+		flex: 1 1 100%;
+		width: 100%;
+	}
+
+	.tool-panel .control-row > :is(.tool-field, .tool-button, .file-input-wrapper, .file-input-wrapper > .tool-button) {
+		flex: 1 1 100%;
+		width: 100%;
+	}
+
+	/* Une seule ligne qui défile sous le doigt. */
+	.tool-tabs {
+		flex-wrap: nowrap;
+		margin-inline: -14px;
+		padding: 0 14px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
 }
 
 @media print {

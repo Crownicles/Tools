@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crownicles — Musiques et sons</title>
+<title>Musiques et sons · Outils Crownicles</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-<script src="../assets/js/tools.js?v=2"></script>
+<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+<script src="../assets/js/tools.js?v=3"></script>
 <style>
+@layer page {
 *{box-sizing:border-box}
 body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.45 var(--font)}
 main{max-width:640px;margin:auto;padding:32px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -43,12 +44,18 @@ li{margin:3px 0}
 #changelog article+article{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 #status{color:var(--red);font-size:14px}
 #status:empty{display:none}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Musiques et sons de Crownicles</h1>
-<p class="intro">Une musique par type de lieu. Chacune est faite de plusieurs passages qui s'enchaînent sans coupure : appuyez sur Écouter pour l'entendre en entier, ou sur un passage pour y aller directement. Une fois au bout, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
+<main class="tool-page tool-page--narrow">
+<header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🎵</span>
+            <div class="tool-head__text">
+                <h1>Musiques et sons</h1>
+                <p>Une musique par type de lieu, en plusieurs passages qui s’enchaînent sans coupure. Écouter la joue en entier ; un passage y va directement. Ensuite, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
+            </div>
+        </header>
 <section class="card" id="version" hidden>
 <div class="row"><label for="choice">Version écoutée</label><select id="choice"></select></div>
 <ul id="notes"></ul>

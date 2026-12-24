@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crownicles — Équilibrage Material Loot (15 catégories)</title>
+<title>Butin de matériaux · Outils Crownicles</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
-<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-<script src="../assets/js/tools.js?v=2"></script>
+<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+<script src="../assets/js/tools.js?v=3"></script>
 <style>
+@layer page {
 :root{
   --bg:var(--wash);--panel:var(--wash);--panel2:var(--paper);--border:var(--line);
   --text:var(--ink);--text-soft:var(--muted);--text-muted:var(--muted);
@@ -91,29 +92,36 @@ details{margin-top:6px}
 details summary{cursor:pointer;color:var(--accent);font-size:0.82rem;user-select:none}
 .legend{display:inline-flex;gap:10px;font-size:0.75rem;color:var(--text-muted);margin-left:6px}
 .legend span{display:flex;align-items:center;gap:4px}
+
+#beforeLoad:has(+ #main:not(.hidden)) { display: none; }
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>🧪 Équilibrage Material Loot — 15 catégories</h1>
-    <p class="subtitle">Visualise les pools de matériaux par catégorie, l'usage par matériau, et le coût d'upgrade complet de chaque item (branche <code>materialloot</code>).</p>
-  </header>
+<div class="container tool-page">
+  <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🎁</span>
+            <div class="tool-head__text">
+                <h1>Butin de matériaux</h1>
+                <p>Les matériaux de chaque catégorie, leur usage et le coût d’amélioration complet de chaque objet.</p>
+            </div>
+        </header>
 
-  <div class="gh-bar">
-    <div class="field"><label>Owner</label><input id="owner" value="Crownicles"></div>
-    <div class="field"><label>Repo</label><input id="repo" value="Crownicles"></div>
-    <div class="field"><label>Branche</label><input id="branch" value="materialloot"></div>
-    <button id="loadBtn">🚀 Charger depuis GitHub</button>
-    <button class="ghost" id="reloadBtn" style="display:none">🔄 Recharger</button>
+  <div class="gh-bar tool-panel">
+    <div class="field tool-field"><label>Propriétaire</label><input id="owner" value="Crownicles"></div>
+    <div class="field tool-field"><label>Dépôt</label><input id="repo" value="Crownicles"></div>
+    <div class="field tool-field"><label>Branche</label><input id="branch" value="develop"></div>
+    <button id="loadBtn" class="tool-button">Charger depuis GitHub</button>
+    <button class="ghost tool-button tool-button--secondary" id="reloadBtn" style="display:none">Recharger</button>
   </div>
 
   <div id="status"></div>
 
-  <div id="main" class="hidden">
+  <div class="tool-empty" id="beforeLoad">Charge les données depuis GitHub pour voir les catégories de matériaux.</div>
+<div id="main" class="hidden">
     <div class="stats" id="statsBar"></div>
 
-    <div class="tabs">
+    <div class="tabs tool-tabs">
       <button class="tab active" data-tab="cats">📚 Catégories (15)</button>
       <button class="tab" data-tab="mats">🧱 Matériaux</button>
       <button class="tab" data-tab="items">⚒️ Items</button>

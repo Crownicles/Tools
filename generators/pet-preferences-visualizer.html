@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Préférences d'Expédition des Familiers</title>
+    <title>Préférences des familiers · Outils Crownicles</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -297,14 +298,26 @@
         .stat-bar.disliked {
             background: var(--danger);
         }
-    </style>
+
+.controls { gap: 12px; }
+        .controls > input, .controls > select { flex: 1 1 200px; min-width: 0; }
+        .branch-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: 100%; }
+        .branch-row select { flex: 1 1 200px; min-width: 0; }
+        .terrain-filter { border-radius: var(--pill); background: var(--paper); color: var(--ink); }
+        .stat-bar-label { width: 74px; white-space: nowrap; }
+        @media (max-width: 600px) { .card { padding: 16px; } }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <a href="../index.html" class="back-link">← Retour à l'accueil</a>
+    <div class="container tool-page">
         
-        <header>
-            <h1>Préférences d'Expédition des Familiers</h1>
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🐾</span>
+            <div class="tool-head__text">
+                <h1>Préférences des familiers</h1>
+                <p>Les terrains que chaque familier aime ou déteste en expédition.</p>
+            </div>
         </header>
 
         <div class="card">
@@ -321,11 +334,11 @@
                     <option value="likesCount">Trier par Nb. Aimes (Décroissant)</option>
                     <option value="dislikesCount">Trier par Nb. Détestes (Décroissant)</option>
                 </select>
-                <div style="display: flex; gap: 10px; align-items: center; width: 100%;">
-                    <select id="branchSelect" style="flex: 2;">
+                <div class="branch-row">
+                    <select id="branchSelect">
                         <option value="">Chargement des branches...</option>
                     </select>
-                    <button id="loadGitHubData" class="btn-load" style="flex: 1;">
+                    <button id="loadGitHubData" class="btn-load tool-button">
                         <i class="fas fa-sync" id="loadIcon"></i> Charger
                     </button>
                 </div>
@@ -348,7 +361,7 @@
         </div>
     </div>
 
-    <script src="../assets/js/github-branches.js?v=2"></script>
+    <script src="../assets/js/github-branches.js?v=3"></script>
     <script>
         const PET_NAMES = {
             1: "🐶 Chien", 2: "🐩 Caniche", 20: "🦊 Renard", 28: "🐺 Loup",

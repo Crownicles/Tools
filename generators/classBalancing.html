@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Class Editor</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Équilibrage des classes · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         body {
             font-family: var(--font);
             margin: 20px;
@@ -31,44 +32,10 @@
             gap: 10px;
         }
         
-        .upload-section {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
         
-        .branch-section {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px;
-            background-color: var(--wash);
-            border-radius: 4px;
-            border: 1px solid #90CAF9;
-        }
         
-        .level-section {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
         
-        .toggles-section {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 10px;
-            background-color: var(--wash);
-            border-radius: 4px;
-            border: 1px solid var(--line);
-        }
         
-        .toggle-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
         
         .toggle-switch {
             position: relative;
@@ -115,10 +82,6 @@
             transform: translateX(26px);
         }
         
-        .download-section {
-            display: flex;
-            gap: 10px;
-        }
         
         input[type="file"] {
             padding: 8px;
@@ -315,53 +278,69 @@
             font-size: 11px;
             padding: 4px;
         }
-    </style>
+
+.upload-section, .download-section { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .upload-section { flex-basis: 100%; }
+        .toggles-section { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 42px; }
+        .toggle-group { display: flex; align-items: center; gap: 8px; }
+        .download-section { margin-left: auto; }
+        .status-message { border-radius: 10px; font-weight: 500; }
+        .table-container { overflow-x: auto; border-radius: var(--radius); }
+        @media (max-width: 600px) { .download-section { margin-left: 0; } }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Game Class Editor</h1>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">⚖️</span>
+            <div class="tool-head__text">
+                <h1>Équilibrage des classes</h1>
+                <p>Modifier les statistiques des classes et les comparer à la version du jeu.</p>
+            </div>
+        </header>
         
-        <div class="header">
+        <div class="header tool-panel">
             <div class="upload-section">
                 <input type="file" id="fileInput" multiple accept=".json">
-                <button onclick="loadFiles()">Load JSON Files</button>
-                <button class="btn-base" onclick="loadBaseVersions()">Load Base Versions</button>
+                <button class="tool-button tool-button--secondary" onclick="loadFiles()">Charger les fichiers</button>
+                <button class="tool-button" onclick="loadBaseVersions()">Charger la version du jeu</button>
             </div>
             
-            <div class="branch-section">
-                <label for="branchSelect">Branch:</label>
+            <div class="branch-section tool-field">
+                <label for="branchSelect">Branche</label>
                 <select id="branchSelect" onchange="changeBranch()">
                     <option value="main">Main</option>
                     <option value="dev">Development</option>
                 </select>
             </div>
             
-            <div class="level-section">
-                <label for="levelInput">Player Level:</label>
+            <div class="level-section tool-field">
+                <label for="levelInput">Niveau du joueur</label>
                 <input type="number" id="levelInput" value="1" min="1" max="100" onchange="updateCalculatedValues()">
             </div>
             
             <div class="toggles-section">
                 <div class="toggle-group">
-                    <label>Show Health:</label>
+                    <label>Vie</label>
                     <label class="toggle-switch">
                         <input type="checkbox" id="healthToggle" checked onchange="toggleColumns()">
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="toggle-group">
-                    <label>Show Breath:</label>
+                    <label>Souffle</label>
                     <label class="toggle-switch">
                         <input type="checkbox" id="breathToggle" checked onchange="toggleColumns()">
                         <span class="slider"></span>
                     </label>
                 </div>
-                <button class="btn-compare" onclick="compareWithBase()" id="compareBtn" disabled>Compare with Base</button>
+                <button class="tool-button tool-button--secondary" onclick="compareWithBase()" id="compareBtn" disabled>Comparer au jeu</button>
             </div>
             
             <div class="download-section">
-                <button onclick="downloadAll()" disabled id="downloadAllBtn">Download All</button>
-                <button onclick="downloadSelected()" disabled id="downloadSelectedBtn">Download Selected</button>
+                <button class="tool-button tool-button--secondary" onclick="downloadAll()" disabled id="downloadAllBtn">Tout télécharger</button>
+                <button class="tool-button tool-button--secondary" onclick="downloadSelected()" disabled id="downloadSelectedBtn">Télécharger la sélection</button>
             </div>
         </div>
         
@@ -371,28 +350,28 @@
             <table id="classTable" style="display: none;">
                 <thead>
                     <tr>
-                        <th>Class Name</th>
-                        <th>Attack</th>
-                        <th>Defense</th>
-                        <th>Speed</th>
-                        <th class="health-column">Health</th>
-                        <th>Fight Point</th>
-                        <th class="breath-column">Base Breath</th>
-                        <th class="breath-column">Breath Regen</th>
-                        <th class="breath-column">Max Breath</th>
+                        <th>Classe</th>
+                        <th>Attaque</th>
+                        <th>Défense</th>
+                        <th>Vitesse</th>
+                        <th class="health-column">Vie</th>
+                        <th>Énergie</th>
+                        <th class="breath-column">Souffle de départ</th>
+                        <th class="breath-column">Souffle par tour</th>
+                        <th class="breath-column">Souffle max</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="classTableBody">
                 </tbody>
             </table>
-            <div id="noDataMessage" class="no-data">
-                Upload JSON files or load base versions to begin editing
+            <div id="noDataMessage" class="no-data tool-empty">
+                Charge la version du jeu ou tes fichiers JSON pour commencer.
             </div>
         </div>
     </div>
 
-    <script src="../assets/js/github-branches.js?v=2"></script>
+    <script src="../assets/js/github-branches.js?v=3"></script>
     <script>
         // GitHub API configuration
         const GITHUB_API_BASE = 'https://api.github.com';
@@ -487,11 +466,11 @@
                 });
                 
                 currentBranch = branchSelect.value;
-                showStatus(`Loaded ${availableBranches.length} available branches`, 'success');
+                showStatus(`${availableBranches.length} branches trouvées`, 'success');
                 
             } catch (error) {
                 console.warn('Error loading branches:', error);
-                showStatus('Using default branch options', 'info');
+                showStatus('Branches par défaut', 'info');
             }
         }
 
@@ -501,11 +480,11 @@
             
             if (newBranch !== currentBranch) {
                 currentBranch = newBranch;
-                showStatus(`Switched to ${newBranch} branch`, 'info');
+                showStatus(`Branche ${newBranch}`, 'info');
                 
                 // Clear current data when switching branches
                 if (Object.keys(classData).length > 0 || Object.keys(baseClassData).length > 0) {
-                    showStatus('Branch changed. Please reload base versions to see data from the new branch.', 'info');
+                    showStatus('Branche changée : recharge la version du jeu pour voir ses données.', 'info');
                 }
             }
         }
@@ -552,7 +531,7 @@
 
         async function loadBaseVersions() {
             try {
-                showStatus(`Loading base versions from GitHub (${currentBranch} branch)...`, 'info');
+                showStatus(`Chargement depuis GitHub (${currentBranch})…`, 'info');
                 document.body.classList.add('loading');
                 
                 // Get list of class files from the selected branch
@@ -587,7 +566,7 @@
                 }
                 
                 document.body.classList.remove('loading');
-                showStatus(`Loaded ${Object.keys(classData).length} base class files from GitHub (${currentBranch} branch)`, 'success');
+                showStatus(`${Object.keys(classData).length} classes chargées depuis GitHub (${currentBranch})`, 'success');
                 
                 // Enable compare button
                 document.getElementById('compareBtn').disabled = false;
@@ -595,19 +574,19 @@
                 renderTable();
             } catch (error) {
                 document.body.classList.remove('loading');
-                showStatus(`Error loading base versions: ${error.message}`, 'error');
-                console.error('Error loading base versions:', error);
+                showStatus(`Échec du chargement : ${error.message}`, 'error');
+                console.error('Échec du chargement :', error);
             }
         }
 
         function compareWithBase() {
             if (Object.keys(baseClassData).length === 0) {
-                showStatus('No base versions loaded. Click "Load Base Versions" first.', 'error');
+                showStatus('Clique d’abord sur « Charger la version du jeu ».', 'error');
                 return;
             }
             
             if (Object.keys(classData).length === 0) {
-                showStatus('No current data to compare. Load some files first.', 'error');
+                showStatus('Rien à comparer : charge d’abord des fichiers.', 'error');
                 return;
             }
             
@@ -615,11 +594,11 @@
             const compareBtn = document.getElementById('compareBtn');
             
             if (isComparingWithBase) {
-                compareBtn.textContent = 'Stop Comparing';
-                compareBtn.style.backgroundColor = '#dc3545';
+                compareBtn.textContent = 'Arrêter de comparer';
+                compareBtn.style.backgroundColor = 'var(--wash)';
             } else {
-                compareBtn.textContent = 'Compare with Base';
-                compareBtn.style.backgroundColor = '#ffc107';
+                compareBtn.textContent = 'Comparer au jeu';
+                compareBtn.style.backgroundColor = '';
             }
             
             renderTable();
@@ -718,7 +697,7 @@
                             filesProcessed++;
                             
                             if (filesProcessed === files.length) {
-                                showStatus(`Loaded ${Object.keys(classData).length} class files`, 'success');
+                                showStatus(`${Object.keys(classData).length} classes chargées`, 'success');
                                 // Enable compare button if base data exists
                                 if (Object.keys(baseClassData).length > 0) {
                                     document.getElementById('compareBtn').disabled = false;
@@ -727,7 +706,7 @@
                             }
                         } catch (error) {
                             console.error('Error parsing JSON file:', file.name, error);
-                            showStatus(`Error parsing ${file.name}: ${error.message}`, 'error');
+                            showStatus(`Fichier ${file.name} illisible : ${error.message}`, 'error');
                         }
                     };
                     reader.readAsText(file);
@@ -741,15 +720,15 @@
             const headerRow = document.createElement('tr');
             headerRow.className = 'tier-column-header';
             headerRow.innerHTML = `
-                <td class="tier-column-header">Class Name</td>
-                <td class="tier-column-header">Attack</td>
-                <td class="tier-column-header">Defense</td>
-                <td class="tier-column-header">Speed</td>
-                <td class="tier-column-header health-column">Health</td>
-                <td class="tier-column-header">Fight Point</td>
-                <td class="tier-column-header breath-column">Base Breath</td>
-                <td class="tier-column-header breath-column">Breath Regen</td>
-                <td class="tier-column-header breath-column">Max Breath</td>
+                <td class="tier-column-header">Classe</td>
+                <td class="tier-column-header">Attaque</td>
+                <td class="tier-column-header">Défense</td>
+                <td class="tier-column-header">Vitesse</td>
+                <td class="tier-column-header health-column">Vie</td>
+                <td class="tier-column-header">Énergie</td>
+                <td class="tier-column-header breath-column">Souffle de départ</td>
+                <td class="tier-column-header breath-column">Souffle par tour</td>
+                <td class="tier-column-header breath-column">Souffle max</td>
                 <td class="tier-column-header">Actions</td>
             `;
             tableBody.appendChild(headerRow);
@@ -825,7 +804,7 @@
                 <td class="breath-column"><input type="number" class="table-input" value="${data.baseBreath}" onchange="updateRawValue(${classId}, 'baseBreath', this.value)"></td>
                 <td class="breath-column"><input type="number" class="table-input" value="${data.breathRegen}" onchange="updateRawValue(${classId}, 'breathRegen', this.value)"></td>
                 <td class="breath-column"><input type="number" class="table-input" value="${data.maxBreath}" onchange="updateRawValue(${classId}, 'maxBreath', this.value)"></td>
-                <td><button onclick="downloadSingle(${classId})">Download</button></td>
+                <td><button class="tool-button tool-button--secondary tool-button--small" onclick="downloadSingle(${classId})">Télécharger</button></td>
             `;
             
             // Calculated values row (now read-only)

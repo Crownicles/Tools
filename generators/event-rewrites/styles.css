@@ -1,3 +1,4 @@
+@layer page {
 * {
     box-sizing: border-box;
 }
@@ -786,4 +787,7 @@ pre {
     font-weight: 600;
     color: var(--green);
     white-space: nowrap;
+}
+
+#ghLoad { margin-top: 0; }
 }

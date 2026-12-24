@@ -1,3 +1,4 @@
+@layer page {
 /* Item Explorer Styles */
 body {
     font-family: var(--font);
@@ -779,4 +780,16 @@ tr:hover {
 
 .numeric-input {
     background: var(--wash);
+}
+
+.controls > div { width: 100%; }
+.actions-group, .filters-group { flex-wrap: wrap; justify-content: flex-start; }
+.actions-group .control-group { flex: 0 1 260px; min-width: 0; }
+.search-group input { max-width: none; }
+.color-toggle, .modifications-toggle { margin-left: 0; }
+@media (max-width: 600px) { .actions-group .control-group { flex-basis: 100%; } }
+
+.add-row-btn::before { content: none; }
+.add-type-buttons { display: flex; flex-wrap: wrap; justify-content: flex-start; max-width: none; margin: 0; }
+.add-row-container { text-align: left; }
 }

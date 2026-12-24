@@ -202,7 +202,7 @@
             console.error(err);
             setStatus(`❌ Erreur : ${err.message}`, "error");
         } finally {
-            btn.disabled = false; spinner.style.display = "none"; btnText.textContent = "🚀 Charger depuis GitHub";
+            btn.disabled = false; spinner.style.display = "none"; btnText.textContent = "Charger depuis GitHub";
         }
     }
 

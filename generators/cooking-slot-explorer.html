@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crownicles — Explorateur des Slots de Cuisine</title>
+<title>Emplacements du four · Outils Crownicles</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
-<link rel="stylesheet" href="../assets/css/tools.css?v=2">
-<script src="../assets/js/tools.js?v=2"></script>
+<link rel="stylesheet" href="../assets/css/tools.css?v=3">
+<script src="../assets/js/tools.js?v=3"></script>
 <style>
+@layer page {
 :root{
     --bg-primary:var(--wash); --bg-secondary:var(--paper); --bg-tertiary:var(--wash);
     --text-primary:var(--ink); --text-secondary:var(--muted); --text-muted:var(--muted);
@@ -154,21 +155,25 @@ tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .legend .li{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-secondary)}
 .legend .sw{width:14px;height:14px;border-radius:4px}
+}
 </style>
 </head>
 <body>
-<div class="container">
-    <header class="card">
-        <h1>🔥 Explorateur des Slots de Cuisine</h1>
-        <p class="subtitle">Rejoue l'algorithme de rotation du four (<span class="mono">CookingSlotRotation</span>) pour équilibrer les slots, la couverture des recettes et les grades</p>
-    </header>
+<div class="container tool-page">
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🔥</span>
+            <div class="tool-head__text">
+                <h1>Emplacements du four</h1>
+                <p>Rejoue la rotation du four (<code>CookingSlotRotation</code>) pour équilibrer les emplacements, la couverture des recettes et les grades.</p>
+            </div>
+        </header>
 
-    <div class="loader card">
-        <div class="fg"><label for="repoOwner">👤 Propriétaire</label><input type="text" id="repoOwner" value="Crownicles"></div>
-        <div class="fg"><label for="repoName">📁 Repository</label><input type="text" id="repoName" value="Crownicles"></div>
-        <div class="fg"><label for="branchName">🌿 Branche</label><input type="text" id="branchName" value="master"></div>
-        <button class="btn btn-primary" id="loadBtn"><span class="spinner" id="spinner"></span><span id="loadBtnText">🚀 Charger depuis GitHub</span></button>
-        <button class="btn btn-ghost" id="clearCacheBtn" title="Force un rechargement complet depuis le dépôt">🗑️ Vider le cache</button>
+    <div class="loader card tool-panel">
+        <div class="fg tool-field"><label for="repoOwner">Propriétaire</label><input type="text" id="repoOwner" value="Crownicles"></div>
+        <div class="fg tool-field"><label for="repoName">Dépôt</label><input type="text" id="repoName" value="Crownicles"></div>
+        <div class="fg tool-field"><label for="branchName">Branche</label><input type="text" id="branchName" value="master"></div>
+        <button class="btn btn-primary tool-button" id="loadBtn"><span class="spinner" id="spinner"></span><span id="loadBtnText">Charger depuis GitHub</span></button>
+        <button class="btn btn-ghost tool-button tool-button--secondary" id="clearCacheBtn" title="Force un rechargement complet depuis le dépôt">Vider le cache</button>
         <div class="status" id="status"></div>
         <div class="status warn" id="constStatus" style="display:none"></div>
     </div>
@@ -188,15 +193,15 @@ tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
                     </select><span class="hint" id="slotsHint"></span></div>
                 <div class="pf"><label for="pFurnace">Position du four</label>
                     <div class="pf-row">
-                        <button class="btn btn-ghost btn-sm" id="furnaceMinus">−</button>
+                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="furnaceMinus">−</button>
                         <input type="number" id="pFurnace" min="0" value="0">
-                        <button class="btn btn-ghost btn-sm" id="furnacePlus">+</button>
+                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="furnacePlus">+</button>
                     </div><span class="hint">+1 à chaque cuisson</span></div>
                 <div class="pf"><label for="pDate">Jour simulé</label>
                     <div class="pf-row">
-                        <button class="btn btn-ghost btn-sm" id="dayMinus">−</button>
+                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="dayMinus">−</button>
                         <input type="date" id="pDate">
-                        <button class="btn btn-ghost btn-sm" id="dayPlus">+</button>
+                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="dayPlus">+</button>
                     </div><span class="hint" id="daySeedHint"></span></div>
                 <div class="pf"><label for="pPlayerLevel">Niveau du joueur</label><input type="number" id="pPlayerLevel" min="1" max="200" value="40"><span class="hint" id="playerLevelHint"></span></div>
                 <div class="pf"><label for="pCampaign">Missions de campagne</label><input type="number" id="pCampaign" min="0" max="200" value="45"><span class="hint" id="campaignHint"></span></div>
@@ -212,18 +217,18 @@ tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
                 <div class="check"><input type="checkbox" id="pGuild" checked><label for="pGuild">Membre d'une guilde <span class="hint">(débloque les recettes de nourriture)</span></label></div>
             </div>
             <div class="profile-actions">
-                <button class="btn btn-ghost btn-sm" id="discAll">📖 Tout découvrir</button>
-                <button class="btn btn-ghost btn-sm" id="discNone">🔒 Recettes de base uniquement</button>
-                <button class="btn btn-ghost btn-sm" id="todayBtn">📅 Aujourd'hui</button>
+                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="discAll">📖 Tout découvrir</button>
+                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="discNone">🔒 Recettes de base uniquement</button>
+                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="todayBtn">📅 Aujourd'hui</button>
                 <span class="hint" id="discoveredHint"></span>
             </div>
         </div>
 
         <div class="stats" id="stats"></div>
 
-        <div class="tabs card">
+        <div class="tabs card tool-tabs">
             <button class="tab-btn active" data-tab="today">🔥 Slots du jour</button>
-            <button class="tab-btn" data-tab="rotation">🔄 Rotation</button>
+            <button class="tab-btn" data-tab="rotation">Rotation</button>
             <button class="tab-btn" data-tab="coverage">📊 Couverture &amp; équilibrage</button>
             <button class="tab-btn" data-tab="grades">🎓 Grades &amp; XP</button>
             <button class="tab-btn" data-tab="constants">⚙️ Constantes</button>
@@ -266,7 +271,7 @@ tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
                 <div class="profile-grid" style="margin-bottom:12px">
                     <div class="pf"><label for="covDays">Nombre de jours</label><input type="number" id="covDays" min="1" max="365" value="60"></div>
                     <div class="pf"><label for="covPos">Positions de four / jour</label><input type="number" id="covPos" min="1" max="200" value="20"></div>
-                    <div class="pf" style="justify-content:flex-end"><button class="btn btn-primary btn-sm" id="runCoverage">▶️ Lancer la simulation</button></div>
+                    <div class="pf" style="justify-content:flex-end"><button class="btn btn-primary btn-sm tool-button tool-button--small" id="runCoverage">▶️ Lancer la simulation</button></div>
                 </div>
                 <div id="coverageStats" class="stats"></div>
                 <div id="coverageCharts"></div>
@@ -308,16 +313,16 @@ tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
                 <h2>⚙️ Constantes d'équilibrage</h2>
                 <p class="desc">Valeurs lues depuis la codebase. Modifiez-les et appliquez pour voir l'impact sur toutes les simulations, sans toucher au code.</p>
                 <div class="profile-actions" style="margin-top:0;margin-bottom:14px">
-                    <button class="btn btn-primary btn-sm" id="applyConst">✅ Appliquer</button>
-                    <button class="btn btn-ghost btn-sm" id="resetConst">↩️ Réinitialiser</button>
-                    <button class="btn btn-ghost btn-sm" id="exportConst">💾 Exporter en JSON</button>
+                    <button class="btn btn-primary btn-sm tool-button tool-button--small" id="applyConst">✅ Appliquer</button>
+                    <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="resetConst">↩️ Réinitialiser</button>
+                    <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="exportConst">💾 Exporter en JSON</button>
                 </div>
                 <div class="const-grid" id="constGrid"></div>
             </div>
         </div>
     </div>
 
-    <div id="noData" class="card empty-state">
+    <div id="noData" class="card empty-state tool-empty">
         <div class="i">🍳</div>
         <p>Chargez les données depuis GitHub pour démarrer l'exploration</p>
     </div>
@@ -982,7 +987,7 @@ async function loadFromGithub() {
     } catch (err) {
         setStatus("❌ Erreur : " + err.message, "error");
     } finally {
-        btn.disabled = false; spinner.style.display = "none"; btnText.textContent = "🚀 Charger depuis GitHub";
+        btn.disabled = false; spinner.style.display = "none"; btnText.textContent = "Charger depuis GitHub";
     }
 }
 

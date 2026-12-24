@@ -4,15 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crownicles — Graphe du lore</title>
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
-    <script src="../../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=3">
+    <script src="../../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="styles.css?v=3">
     <script src="https://unpkg.com/vis-network@9.1.2/dist/vis-network.min.js"></script>
 </head>
 <body>
-<header>
-    <div>
-        <h1>📜 Graphe du lore de Crownicles</h1>
+<header class="tool-head tool-head--app">
+    <span class="tool-head__icon" aria-hidden="true">📜</span>
+    <div class="tool-head__text">
+        <h1>Graphe du lore de Crownicles</h1>
         <p id="subtitle">Personnages nommés, lieux et relations extraits des fichiers de langue (fr).</p>
     </div>
     <div class="header-actions">
@@ -20,11 +21,10 @@
             <option value="actuel">📖 Lore actuel (develop)</option>
             <option value="proposition">✨ Proposition de refonte</option>
         </select>
-        <button id="btnFit" title="Recentrer">🎯 Recentrer</button>
-        <button id="btnPhysics" title="Figer / animer la simulation">⏸️ Figer</button>
-        <button id="btnPng">🖼️ PNG</button>
-        <button id="btnJson">💾 JSON</button>
-        <a href="../../index.html" class="home">🏠 Outils</a>
+        <button class="tool-button tool-button--secondary tool-button--small" id="btnFit" title="Recentrer">Recentrer</button>
+        <button class="tool-button tool-button--secondary tool-button--small" id="btnPhysics" title="Figer / animer la simulation">⏸️ Figer</button>
+        <button class="tool-button tool-button--secondary tool-button--small" id="btnPng">PNG</button>
+        <button class="tool-button tool-button--secondary tool-button--small" id="btnJson">JSON</button>
     </div>
 </header>
 <main>
@@ -80,6 +80,6 @@
 </main>
 <script src="lore-data.js?v=2"></script>
 <script src="lore-proposal-data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

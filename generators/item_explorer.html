@@ -1,140 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles Item Explorer</title>
-    <link rel="stylesheet" href="css/item-explorer.css?v=2">
+    <title>Explorateur d’objets · Outils Crownicles</title>
+    <!-- Ancienne adresse de l'outil : ses fichiers sont maintenant dans item-explorer/. -->
+    <meta http-equiv="refresh" content="0; url=item-explorer/index.html">
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>Crownicles Item Explorer</h1>
-        
-        <div class="controls">
-            <div class="actions-group">
-                <div class="control-group">
-                    <select id="branch-select">
-                        <option value="master">master</option>
-                    </select>
-                </div>
-                
-                <button id="load-btn">Load Items</button>
-                <button id="save-btn" disabled>Save Data</button>
-                <input type="file" id="import-file" accept=".json" style="display: none;">
-                <button id="import-btn">Import Data</button>
-            </div>
-            
-            <div class="search-group">
-                <input type="text" id="search" class="search-box" placeholder="Search items...">
-            </div>
-            
-            <div class="filters-group">
-                <div class="control-group">
-                    <label for="rarity-filter">Rarity:</label>
-                    <select id="rarity-filter">
-                        <option value="all">All</option>
-                        <option value="0">Basic (0)</option>
-                        <option value="1">Common (1)</option>
-                        <option value="2">Uncommon (2)</option>
-                        <option value="3">Exotic (3)</option>
-                        <option value="4">Rare (4)</option>
-                        <option value="5">Special (5)</option>
-                        <option value="6">Epic (6)</option>
-                        <option value="7">Legendary (7)</option>
-                        <option value="8">Mythical (8)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group" id="nature-filter-container" style="display: none;">
-                    <label for="nature-filter">Nature:</label>
-                    <select id="nature-filter">
-                        <option value="all">All</option>
-                        <option value="0">None (0)</option>
-                        <option value="1">Health (1)</option>
-                        <option value="2">Speed (2)</option>
-                        <option value="3">Attack (3)</option>
-                        <option value="4">Defense (4)</option>
-                        <option value="5">Time Speedup (5)</option>
-                        <option value="6">Money (6)</option>
-                        <option value="7">Energy (7)</option>
-                    </select>
-                </div>
-                
-                <div class="color-toggle">
-                    <input type="checkbox" id="color-coding" />
-                    <label for="color-coding">Color Coding</label>
-                </div>
-            </div>
-        </div>
-        
-        <div class="color-legend" id="color-legend">
-            <strong>Color Legend:</strong>
-            <span class="legend-item stat-excellent">Top 20% (Excellent)</span>
-            <span class="legend-item stat-good">Top 40% (Good)</span>
-            <span class="legend-item stat-poor">Bottom 20% (Poor)</span>
-        </div>
-        
-        <div class="item-type-selector">
-            <button class="type-btn active" data-type="all">All Items</button>
-            <button class="type-btn" data-type="weapons">Weapons</button>
-            <button class="type-btn" data-type="armors">Armors</button>
-            <button class="type-btn" data-type="objects">Objects</button>
-            <button class="type-btn" data-type="potions">Potions</button>
-        </div>
-        
-        <div id="loading">
-            <div class="loader"></div>
-            <p id="loading-status">Loading items data...</p>
-            <div class="progress-bar">
-                <div id="progress" class="progress"></div>
-            </div>
-            <div id="api-status" class="api-status"></div>
-        </div>
-        
-        <div class="stats-display">
-            <div class="stat-card">
-                <h3>Items Loaded</h3>
-                <p>⚔️ Weapons: <span id="weapons-count">0</span></p>
-                <p>🛡️ Armors: <span id="armors-count">0</span></p>
-                <p>🧸 Objects: <span id="objects-count">0</span></p>
-                <p>⚗️ Potions: <span id="potions-count">0</span></p>
-                <p><strong>📊 Total: <span id="total-count">0</span></strong></p>
-            </div>
-            
-            <div class="stat-card">
-                <h3>Rarity Distribution</h3>
-                <div id="rarity-stats"></div>
-            </div>
-        </div>
-        
-        <div class="table-container">
-            <table id="items-table">
-                <thead>
-                    <tr>
-                        <th data-sort="id">ID</th>
-                        <th>Emoji</th>
-                        <th data-sort="name">Name</th>
-                        <th data-sort="rarity">Rarity</th>
-                        <th data-sort="type">Type</th>
-                        <th data-sort="rawAttack" data-column="rawAttack">Raw Attack</th>
-                        <th data-sort="rawDefense" data-column="rawDefense">Raw Defense</th>
-                        <th data-sort="attack" data-column="attack">Attack</th>
-                        <th data-sort="defense" data-column="defense">Defense</th>
-                        <th data-sort="speed" data-column="speed">Speed</th>
-                        <th data-sort="nature" data-column="nature">Nature</th>
-                        <th data-sort="power" data-column="power">Power</th>
-                        <th data-sort="tags">Tags</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Items will be populated here -->
-                </tbody>
-            </table>
-        </div>
+    <div class="tool-page">
+        <p>L’outil a déménagé : <a href="item-explorer/index.html">ouvrir l’explorateur d’objets</a>.</p>
     </div>
-
-    <!-- Scripts modulaires -->
-    <script type="module" src="js/item-explorer/app.js?v=2"></script>
 </body>
 </html>
-

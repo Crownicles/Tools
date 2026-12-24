@@ -1,18 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles Item Explorer</title>
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
-    <script src="../../assets/js/tools.js?v=2"></script>
-    <link rel="stylesheet" href="item-explorer.css?v=2">
+    <title>Explorateur d’objets · Outils Crownicles</title>
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=3">
+    <script src="../../assets/js/tools.js?v=3"></script>
+    <link rel="stylesheet" href="item-explorer.css?v=3">
 </head>
 <body>
-    <div class="container">
-        <h1>Crownicles Item Explorer</h1>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">⚔️</span>
+            <div class="tool-head__text">
+                <h1>Explorateur d’objets</h1>
+                <p>Comparer, filtrer et modifier les armes, armures, objets et potions.</p>
+            </div>
+        </header>
         
-        <div class="controls">
+        <div class="controls tool-panel">
             <div class="actions-group">
                 <div class="control-group">
                     <select id="branch-select">
@@ -20,28 +26,28 @@
                     </select>
                 </div>
                 
-                <button id="load-btn">Load Items</button>
-                <button id="save-btn" disabled>Save Data</button>
+                <button id="load-btn" class="tool-button">Charger les objets</button>
+                <button id="save-btn" class="tool-button tool-button--secondary" disabled>Enregistrer</button>
                 <input type="file" id="import-file" accept=".json" style="display: none;">
-                <button id="import-btn">Import Data</button>
+                <button id="import-btn" class="tool-button tool-button--secondary">Importer</button>
             </div>
             
             <div class="search-group">
-                <input type="text" id="search" class="search-box" placeholder="Search items...">
+                <input type="text" id="search" class="search-box" placeholder="Chercher un objet…">
             </div>
             
             <div class="filters-group">
                 <div class="control-group">
-                    <label>Rarity:</label>
+                    <label>Rareté</label>
                     <div class="rarity-filter-container">
                         <button class="rarity-toggle-btn" id="rarity-toggle-btn">
-                            <span id="rarity-selection-text">All Selected</span>
+                            <span id="rarity-selection-text">Toutes</span>
                             <span class="arrow">▼</span>
                         </button>
                         <div class="rarity-dropdown" id="rarity-dropdown">
                             <label class="rarity-option">
                                 <input type="checkbox" id="rarity-all" checked data-rarity="all">
-                                <span>All</span>
+                                <span>Toutes</span>
                             </label>
                             <label class="rarity-option">
                                 <input type="checkbox" id="rarity-0" checked data-rarity="0">
@@ -84,7 +90,7 @@
                 </div>
                 
                 <div class="control-group" id="nature-filter-container" style="display: none;">
-                    <label for="nature-filter">Nature:</label>
+                    <label for="nature-filter">Nature</label>
                     <select id="nature-filter">
                         <option value="all">All</option>
                         <option value="0">None (0)</option>
@@ -100,34 +106,34 @@
                 
                 <div class="color-toggle">
                     <input type="checkbox" id="color-coding" />
-                    <label for="color-coding">Color Coding</label>
+                    <label for="color-coding">Couleurs</label>
                 </div>
                 
                 <div class="modifications-toggle">
                     <input type="checkbox" id="highlight-modifications" />
-                    <label for="highlight-modifications">Highlight Modifications</label>
+                    <label for="highlight-modifications">Montrer mes modifications</label>
                 </div>
             </div>
         </div>
         
         <div class="color-legend" id="color-legend">
-            <strong>Color Legend:</strong>
-            <span class="legend-item stat-excellent">Top 20% (Excellent)</span>
-            <span class="legend-item stat-good">Top 40% (Good)</span>
-            <span class="legend-item stat-poor">Bottom 20% (Poor)</span>
+            <strong>Couleurs :</strong>
+            <span class="legend-item stat-excellent">Les 20 % meilleurs</span>
+            <span class="legend-item stat-good">Les 40 % meilleurs</span>
+            <span class="legend-item stat-poor">Les 20 % moins bons</span>
         </div>
         
-        <div class="item-type-selector">
-            <button class="type-btn active" data-type="all">All Items</button>
-            <button class="type-btn" data-type="weapons">Weapons</button>
-            <button class="type-btn" data-type="armors">Armors</button>
-            <button class="type-btn" data-type="objects">Objects</button>
+        <div class="item-type-selector tool-tabs">
+            <button class="type-btn active" data-type="all">Tout</button>
+            <button class="type-btn" data-type="weapons">Armes</button>
+            <button class="type-btn" data-type="armors">Armures</button>
+            <button class="type-btn" data-type="objects">Objets</button>
             <button class="type-btn" data-type="potions">Potions</button>
         </div>
         
         <div id="loading">
             <div class="loader"></div>
-            <p id="loading-status">Loading items data...</p>
+            <p id="loading-status">Chargement des objets…</p>
             <div class="progress-bar">
                 <div id="progress" class="progress"></div>
             </div>
@@ -136,32 +142,32 @@
         
         <div class="stats-display">
             <div class="stat-card">
-                <h3>Items Loaded</h3>
-                <p>⚔️ Weapons: <span id="weapons-count">0</span></p>
-                <p>🛡️ Armors: <span id="armors-count">0</span></p>
-                <p>🧸 Objects: <span id="objects-count">0</span></p>
-                <p>⚗️ Potions: <span id="potions-count">0</span></p>
-                <p><strong>📊 Total: <span id="total-count">0</span></strong></p>
+                <h3>Objets chargés</h3>
+                <p>⚔️ Armes : <span id="weapons-count">0</span></p>
+                <p>🛡️ Armures : <span id="armors-count">0</span></p>
+                <p>🧸 Objets : <span id="objects-count">0</span></p>
+                <p>⚗️ Potions : <span id="potions-count">0</span></p>
+                <p><strong>📊 Total : <span id="total-count">0</span></strong></p>
             </div>
             
             <div class="stat-card">
-                <h3>Rarity Distribution</h3>
+                <h3>Répartition par rareté</h3>
                 <div id="rarity-stats"></div>
             </div>
         </div>
         
         <div class="table-container">
             <div class="add-row-container">
-                <button class="add-row-btn" id="add-row-btn">
+                <button class="add-row-btn tool-button tool-button--secondary" id="add-row-btn">
                     Ajouter une ligne
                 </button>
                 
                 <!-- Boutons spécifiques pour "All Items" -->
                 <div class="add-type-buttons" id="add-type-buttons" style="display: none;">
-                    <button class="add-type-btn" data-type="weapons">➕ Ajouter une Weapon</button>
-                    <button class="add-type-btn" data-type="armors">➕ Ajouter une Armor</button>
-                    <button class="add-type-btn" data-type="objects">➕ Ajouter un Object</button>
-                    <button class="add-type-btn" data-type="potions">➕ Ajouter une Potion</button>
+                    <button class="add-type-btn tool-button tool-button--secondary" data-type="weapons">Ajouter une arme</button>
+                    <button class="add-type-btn tool-button tool-button--secondary" data-type="armors">Ajouter une armure</button>
+                    <button class="add-type-btn tool-button tool-button--secondary" data-type="objects">Ajouter un objet</button>
+                    <button class="add-type-btn tool-button tool-button--secondary" data-type="potions">Ajouter une potion</button>
                 </div>
             </div>
             <table id="items-table">
@@ -169,16 +175,16 @@
                     <tr>
                         <th data-sort="id">ID</th>
                         <th>Emoji</th>
-                        <th data-sort="name">Name</th>
-                        <th data-sort="rarity">Rarity</th>
+                        <th data-sort="name">Nom</th>
+                        <th data-sort="rarity">Rareté</th>
                         <th data-sort="type">Type</th>
-                        <th data-sort="rawAttack" data-column="rawAttack">Raw Attack</th>
-                        <th data-sort="rawDefense" data-column="rawDefense">Raw Defense</th>
-                        <th data-sort="attack" data-column="attack">Attack</th>
-                        <th data-sort="defense" data-column="defense">Defense</th>
-                        <th data-sort="speed" data-column="speed">Speed</th>
+                        <th data-sort="rawAttack" data-column="rawAttack">Attaque brute</th>
+                        <th data-sort="rawDefense" data-column="rawDefense">Défense brute</th>
+                        <th data-sort="attack" data-column="attack">Attaque</th>
+                        <th data-sort="defense" data-column="defense">Défense</th>
+                        <th data-sort="speed" data-column="speed">Vitesse</th>
                         <th data-sort="nature" data-column="nature">Nature</th>
-                        <th data-sort="power" data-column="power">Power</th>
+                        <th data-sort="power" data-column="power">Puissance</th>
                         <th data-sort="usages" data-column="usages">Usages</th>
                         <th data-sort="performance" data-column="performance">Performance</th>
                         <th data-sort="tags">Tags</th>
@@ -193,33 +199,33 @@
 
     <!-- Analysis legend -->
     <div class="analysis-legend" id="analysis-legend">
-        <strong>Performance Analysis Legend:</strong>
+        <strong>Notes de performance</strong>
         <div class="analysis-legend-grid">
             <div class="analysis-legend-item">
                 <div class="score-sample performance-score-s">S</div>
-                <span>🏆 Outstanding (Top 10%)</span>
+                <span>🏆 Exceptionnel (10 % meilleurs)</span>
             </div>
             <div class="analysis-legend-item">
                 <div class="score-sample performance-score-a">A</div>
-                <span>Excellent (Top 25%)</span>
+                <span>Excellent (25 % meilleurs)</span>
             </div>
             <div class="analysis-legend-item">
                 <div class="score-sample performance-score-b">B</div>
-                <span>Good (Above Average)</span>
+                <span>Bon (au-dessus de la moyenne)</span>
             </div>
             <div class="analysis-legend-item">
                 <div class="score-sample performance-score-c">C</div>
-                <span>Below Average</span>
+                <span>Sous la moyenne</span>
             </div>
             <div class="analysis-legend-item">
                 <div class="score-sample performance-score-d">D</div>
-                <span>⚠️ Poor (Bottom 25%)</span>
+                <span>⚠️ Faible (25 % moins bons)</span>
             </div>
         </div>
     </div>
 
     <!-- Scripts classiques (pas de modules) -->
-    <script src="../../assets/js/github-branches.js?v=2"></script>
+    <script src="../../assets/js/github-branches.js?v=3"></script>
     <script src="js/config/constants.js?v=2"></script>
     <script src="js/utils/DOMElements.js?v=2"></script>
     <script src="js/utils/ItemCalculator.js?v=2"></script>
@@ -230,9 +236,9 @@
     <script src="js/components/StatsManager.js?v=2"></script>
     <script src="js/components/StatAnalysis.js?v=2"></script>
     <script src="js/components/CellEditor.js?v=2"></script>
-    <script src="js/components/TableRenderer.js?v=2"></script>
-    <script src="js/controllers/AppController.js?v=2"></script>
-    <script src="js/app.js?v=2"></script>
+    <script src="js/components/TableRenderer.js?v=3"></script>
+    <script src="js/controllers/AppController.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
 </body>
 </html>
 

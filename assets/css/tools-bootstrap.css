@@ -6,15 +6,6 @@ body {
 	font-family: var(--font);
 }
 
-.jumbotron {
-	margin-top: 24px;
-	padding: 28px 32px;
-	border-radius: var(--radius);
-	background: var(--paper);
-	box-shadow: var(--card-shadow);
-}
-
-.jumbotron h1,
 h1 {
 	font-size: 2rem;
 	font-weight: 800;
@@ -125,4 +116,36 @@ pre code,
 
 .hljs-string {
 	color: color-mix(in srgb, var(--green) 80%, var(--ink));
+}
+
+.table-responsive .form-control {
+	min-width: 90px;
+}
+
+/* Les générateurs : le formulaire et le JSON, chacun dans son panneau. */
+.tool-page > form,
+.tool-page > .row {
+	margin: 0 0 24px;
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	box-shadow: var(--card-shadow);
+}
+
+.tool-page > br {
+	display: none;
+}
+
+.tool-page > h2 {
+	margin-top: 32px;
+}
+
+.tool-page input[type="range"] {
+	width: 100%;
+	max-width: 360px;
+}
+
+.tool-page pre {
+	min-height: 52px;
 }

@@ -1,3 +1,4 @@
+@layer page {
 * {
     box-sizing: border-box;
 }
@@ -246,4 +247,15 @@ header select {
     border-radius: 6px;
     padding: 6px 8px;
     width: auto;
+}
+
+body { display: flex; flex-direction: column; height: calc(100vh - var(--bar)); }
+main { flex: 1; min-height: 0; height: auto; }
+.header-actions { flex-wrap: wrap; }
+@media (max-width: 900px) {
+	body { height: auto; }
+	main { flex-direction: column; }
+	#controls, #details { width: 100%; border: 0; }
+	#graphWrap { order: -1; flex: none; height: 65vh; border-bottom: 1px solid var(--line); }
+}
 }

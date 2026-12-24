@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Économie du Jeu - Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Économie du jeu · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -299,35 +300,35 @@
             .stats-row { grid-template-columns: repeat(2, 1fr); }
             .tabs { flex-direction: column; }
         }
-    </style>
+}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <a href="../index.html" class="back-link">← Retour à l'accueil</a>
+<div class="container tool-page">
 
-    <header>
-        <h1>💰 Dashboard Économie du Jeu</h1>
-        <p class="subtitle">Analyse statique des fichiers de ressources — distribution des items, récompenses des missions, progression de la campagne, ligues et équilibrage global.</p>
-    </header>
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">💰</span>
+            <div class="tool-head__text">
+                <h1>Économie du jeu</h1>
+                <p>Les objets, les récompenses des missions, la campagne, les classes et les ligues, lus dans les fichiers du jeu.</p>
+            </div>
+        </header>
 
-    <div class="controls">
+    <div class="controls tool-panel">
         <select id="branch-select" class="branch-select">
             <option value="develop">develop</option>
         </select>
-        <button id="load-btn" class="btn" onclick="app.load()">🔄 Charger les données</button>
+        <button id="load-btn" class="btn tool-button" onclick="app.load()">Charger les données</button>
         <span id="rate-limit" class="rate-limit"></span>
     </div>
 
     <div id="content">
-        <div class="loading">
-            <div class="spinner"></div>
-            <div>Cliquez sur "Charger les données" pour analyser les ressources depuis GitHub...</div>
-        </div>
+        <div class="tool-empty">Cliquez sur "Charger les données" pour analyser les ressources depuis GitHub...</div>
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js?v=2"></script>
+<script src="../assets/js/github-branches.js?v=3"></script>
 <script>
 const OWNER = 'Crownicles';
 const REPO = 'Crownicles';
@@ -454,7 +455,7 @@ class GameEconomyDashboard {
                 <div class="stat-box"><div class="value">${totalCities}</div><div class="label">Villes</div></div>
             </div>
 
-            <div class="tabs" id="tabs">
+            <div class="tabs tool-tabs" id="tabs">
                 <button class="tab active" data-tab="items">⚔️ Items</button>
                 <button class="tab" data-tab="missions">🎯 Missions</button>
                 <button class="tab" data-tab="campaign">🏰 Campagne</button>
@@ -1208,12 +1209,12 @@ class GameEconomyDashboard {
                 container.querySelectorAll('.tier-pill').forEach(p => {
                     p.classList.remove('active');
                     p.style.background = 'transparent';
-                    p.style.color = '#94a3b8';
-                    p.style.borderColor = 'rgba(255,255,255,0.2)';
+                    p.style.color = 'var(--muted)';
+                    p.style.borderColor = 'var(--line)';
                 });
                 pill.classList.add('active');
                 pill.style.background = 'var(--accent)';
-                pill.style.color = '#000';
+                pill.style.color = 'var(--paper)';
                 pill.style.borderColor = 'var(--accent)';
                 selectedTier = pill.dataset.tier;
                 renderChartsForTier();

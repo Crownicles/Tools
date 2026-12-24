@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Équilibrage des Mini-Événements - Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Équilibrage des mini-événements · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -338,36 +339,36 @@
             .controls { flex-direction: column; align-items: stretch; }
             .search-box { width: 100%; }
         }
-    </style>
+}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <a href="../index.html" class="back-link">← Retour à l'accueil</a>
+<div class="container tool-page">
 
-    <header>
-        <h1>🎲 Équilibrage des Mini-Événements</h1>
-        <p class="subtitle">Analyse statique des fichiers JSON de configuration — distribution des raretés, probabilités théoriques et propriétés de chaque mini-événement.</p>
-    </header>
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">🎲</span>
+            <div class="tool-head__text">
+                <h1>Équilibrage des mini-événements</h1>
+                <p>La rareté, la probabilité et les propriétés de chaque mini-événement.</p>
+            </div>
+        </header>
 
-    <div class="controls">
+    <div class="controls tool-panel">
         <select id="branch-select" class="branch-select">
             <option value="develop">develop</option>
         </select>
-        <button id="load-btn" class="btn" onclick="app.load()">🔄 Charger</button>
+        <button id="load-btn" class="btn tool-button" onclick="app.load()">Charger</button>
         <input type="text" id="search" class="search-box" placeholder="Rechercher un événement...">
         <span id="rate-limit" class="rate-limit"></span>
     </div>
 
     <div id="content">
-        <div class="loading">
-            <div class="spinner"></div>
-            <div>Cliquez sur "Charger" pour récupérer les données depuis GitHub...</div>
-        </div>
+        <div class="tool-empty">Cliquez sur "Charger" pour récupérer les données depuis GitHub...</div>
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js?v=2"></script>
+<script src="../assets/js/github-branches.js?v=3"></script>
 <script>
 const OWNER = 'Crownicles';
 const REPO = 'Crownicles';

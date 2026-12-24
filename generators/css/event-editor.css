@@ -1,3 +1,4 @@
+@layer page {
         :root {
             --bg-primary: var(--wash);
             --bg-secondary: var(--paper);
@@ -1066,3 +1067,4 @@
             /* Event selector / combobox fill the row. */
             select#eventSelect { width: 100%; min-width: 0; }
         }
+}

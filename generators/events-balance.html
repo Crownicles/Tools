@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crownicles Events Balance</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Équilibrage des événements · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+@layer page {
         :root {
             --bg: var(--wash);
             --bg-card: var(--paper);
@@ -117,22 +118,26 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         code { background: var(--bg-soft); padding: 1px 6px; border-radius: 5px; font-size: .82rem; }
         a { color: var(--accent2); }
-    </style>
+}
+</style>
 </head>
 <body>
-<div class="container">
-    <header>
-        <h1>⚖️ Crownicles Events Balance</h1>
-        <p class="subtitle">Analyse d'équilibrage des big events : valeur du meilleur choix, rentabilité des routes, détection des events déséquilibrés</p>
-    </header>
+<div class="container tool-page">
+    <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">⚖️</span>
+            <div class="tool-head__text">
+                <h1>Équilibrage des événements</h1>
+                <p>La valeur du meilleur choix, la rentabilité des routes et les événements déséquilibrés.</p>
+            </div>
+        </header>
 
     <div class="card">
         <div class="row">
-            <div class="field">
-                <label for="branch-select">🌿 Branche</label>
+            <div class="field tool-field">
+                <label for="branch-select">Branche</label>
                 <select id="branch-select"><option value="develop">develop</option></select>
             </div>
-            <button class="btn" id="loadBtn" onclick="app.load()">🚀 Charger depuis GitHub</button>
+            <button class="btn tool-button" id="loadBtn" onclick="app.load()">Charger depuis GitHub</button>
             <div class="rate-limit" id="rate-limit"></div>
         </div>
         <details class="weights">
@@ -143,16 +148,16 @@
                 La partie liée au temps de trajet (commune à tous les events) est volontairement neutralisée pour comparer les events entre eux.
             </p>
             <div class="weights-grid" id="weights-grid"></div>
-            <button class="btn btn-ghost" style="margin-top:10px" onclick="app.resetWeights()">↺ Réinitialiser</button>
+            <button class="btn btn-ghost tool-button tool-button--secondary" style="margin-top:10px" onclick="app.resetWeights()">↺ Réinitialiser</button>
         </details>
     </div>
 
     <div id="content">
-        <div class="card"><div class="hint">Sélectionnez une branche puis chargez les données pour démarrer l'analyse.</div></div>
+        <div class="tool-empty"><div>Sélectionnez une branche puis chargez les données pour démarrer l'analyse.</div></div>
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js?v=2"></script>
+<script src="../assets/js/github-branches.js?v=3"></script>
 <script>
 const OWNER = "Crownicles";
 const REPO = "Crownicles";
@@ -442,7 +447,7 @@ class EventsBalanceApp {
         };
         const grid = document.getElementById("weights-grid");
         grid.innerHTML = Object.keys(DEFAULT_WEIGHTS).map(k => `
-            <div class="field">
+            <div class="field tool-field">
                 <label>${labels[k]}</label>
                 <input type="number" step="any" value="${this.weights[k]}" data-w="${k}" oninput="app.onWeight(this)">
             </div>`).join("");
@@ -476,7 +481,7 @@ class EventsBalanceApp {
                 <div class="stat-box"><div class="value">${Math.round(this.evStats.mean)}</div><div class="label">Valeur moyenne</div></div>
             </div>
 
-            <div class="tabs">
+            <div class="tabs tool-tabs">
                 <div class="tab ${this.tab === "events" ? "active" : ""}" onclick="app.setTab('events')">📋 Events</div>
                 <div class="tab ${this.tab === "charts" ? "active" : ""}" onclick="app.setTab('charts')">📊 Graphiques</div>
                 <div class="tab ${this.tab === "locations" ? "active" : ""}" onclick="app.setTab('locations')">🗺️ Routes & localisations</div>
@@ -623,7 +628,7 @@ class EventsBalanceApp {
                 <h3 style="margin-top:0">🗺️ Rentabilité par localisation (destination de voyage)</h3>
                 <p class="hint">La valeur estimée combine la moyenne de la « valeur meilleur choix » des events applicables et, pour les villes, les points de séjour estimés. Le séjour n'est pas une récompense d'arrivée : il dépend du temps réellement passé en ville.</p>
                 <div class="row" style="margin:10px 0">
-                    <div class="field">
+                    <div class="field tool-field">
                         <label for="cityStayMinutes">Séjour en ville estimé (minutes, maximum ${CITY_STAY_TIME_LIMIT_MINUTES})</label>
                         <input id="cityStayMinutes" type="number" min="0" max="${CITY_STAY_TIME_LIMIT_MINUTES}" value="${this.cityStayMinutes}" onchange="app.setCityStayMinutes(this.value)">
                     </div>
@@ -762,7 +767,7 @@ class EventsBalanceApp {
             <div class="card">
                 <h3 style="margin-top:0">🔁 Boucles de farm les plus rentables</h3>
                 <div class="row" style="margin-bottom:10px">
-                    <div class="field">
+                    <div class="field tool-field">
                         <label>Longueur max de boucle (lieux)</label>
                         <input type="number" min="2" max="8" value="${this.loopMaxLen}" oninput="app.setLoopMaxLen(this.value)">
                     </div>

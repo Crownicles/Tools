@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Convertisseur JSON vers CSV</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
-    <script src="../assets/js/tools.js?v=2"></script>
+    <title>Objets : JSON vers CSV · Outils Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=3">
+    <script src="../assets/js/tools.js?v=3"></script>
     <style>
+@layer page {
         * {
             box-sizing: border-box;
             font-family: var(--font);
@@ -102,13 +103,25 @@
             color: var(--muted);
             font-style: italic;
         }
-    </style>
+
+.file-input-container { align-items: center; }
+        .file-input-container p { margin: 0; color: var(--muted); }
+        .status { border-radius: 10px; }
+        .preview-container { border-radius: var(--radius); background: var(--paper); }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Convertisseur JSON vers CSV</h1>
+    <div class="container tool-page">
+        <header class="tool-head">
+            <span class="tool-head__icon" aria-hidden="true">📄</span>
+            <div class="tool-head__text">
+                <h1>Objets : JSON vers CSV</h1>
+                <p>Convertir les fichiers JSON des objets en un tableau pour Excel.</p>
+            </div>
+        </header>
         
-        <div class="file-input-container">
+        <div class="file-input-container tool-panel">
             <input type="file" id="fileInput" accept=".json" multiple>
             <p>Sélectionnez plusieurs fichiers JSON à convertir en CSV</p>
         </div>
@@ -130,8 +143,8 @@
             </table>
         </div>
         
-        <div style="text-align: center;">
-            <button id="downloadBtn" class="button" disabled>Télécharger CSV</button>
+        <div>
+            <button id="downloadBtn" class="button tool-button" disabled>Télécharger CSV</button>
         </div>
     </div>
 

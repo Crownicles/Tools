@@ -1,3 +1,4 @@
+@layer page {
 :root {
                 --surface: var(--wash);
         --accent: var(--ink);
@@ -31,7 +32,7 @@ button { cursor: pointer; }
     gap: 24px;
     background: var(--paper);
     color: var(--ink);
-    border-bottom: 5px solid #D5A84C;
+    border-bottom: 1px solid var(--line);
 }
 
 .brand-block, .source-controls, .section-heading, .map-actions, .table-filters {
@@ -130,7 +131,7 @@ h3 { margin-bottom: 8px; font-size: 16px; }
 }
 .zone-tab:first-child { border-left: 1px solid var(--line); }
 .zone-tab small { color: var(--muted); font-size: 10px; font-weight: 500; }
-.zone-tab.active { background: var(--green); color: var(--paper); }
+.zone-tab.active { background: var(--ink); color: var(--paper); }
 .zone-tab.active small { color: inherit; }
 
 main > section { padding: 36px clamp(18px, 4vw, 56px); }
@@ -248,9 +249,10 @@ code { padding: 2px 5px; border-radius: 3px; background: var(--wash); font-size:
     align-self: start;
     min-height: 320px;
     padding: 22px;
-    border-left: 5px solid #D5A84C;
-    background: var(--surface);
-    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: var(--card-shadow);
 }
 .selection-panel h2 { font-size: 28px; margin-bottom: 8px; }
 .selection-id { color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -333,7 +335,6 @@ tbody tr:hover { background: var(--wash); }
     .summary-stats { grid-template-columns: repeat(3, 1fr); }
     .summary-stat:nth-child(3) { border-right: 0; }
     .workspace { grid-template-columns: 1fr; }
-    .selection-panel { border-left-width: 1px; border-top: 5px solid #D5A84C; }
     .biome-row { grid-template-columns: 120px 1fr 62px 90px; }
     .biome-places { grid-column: 2 / -1; }
     .diagnostics-grid { grid-template-columns: 1fr 1fr; }
@@ -361,4 +362,11 @@ tbody tr:hover { background: var(--wash); }
     .coverage-meta { grid-column: auto; }
     .zone-tabs { padding: 0; }
     .zone-tab { min-width: 145px; }
+}
+
+.eyebrow { color: var(--muted); letter-spacing: 0.02em; text-transform: none; font-size: 12.5px; }
+.source-controls { align-items: flex-end; }
+.source-controls input { border-radius: 10px; }
+.summary-stats { border-radius: var(--radius); overflow: hidden; }
+@media (max-width: 720px) { .topbar { flex-direction: row; } }
 }
