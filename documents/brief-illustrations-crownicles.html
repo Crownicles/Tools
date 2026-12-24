@@ -29,7 +29,16 @@
     .decor { padding: 16px 18px; break-inside: avoid; }
     .second b { color: var(--ink); font-weight: 600; }
     .places { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+    .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.4; text-align: center; }
+    figcaption b { display: block; font-size: 15px; }
+    .crop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 14px; padding: 16px 18px; border-radius: var(--radius); background: var(--paper); box-shadow: var(--card-shadow); break-inside: avoid; }
+    .crop svg { display: block; width: 100%; border-radius: 10px; }
     @media (max-width: 640px) {
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crop { grid-template-columns: minmax(0, 1fr); }
       h1 { font-size: 32px; }
       .decors, .figures { grid-template-columns: minmax(0, 1fr); }
     }
@@ -37,17 +46,25 @@
       :root, :root[data-theme="dark"] { --ink: #0B0B0C; --muted: #55555A; --paper: #fff; --wash: #fff; --line: #DDDDE0; --brand: #B95E4B; color-scheme: light; }
       html, body { background: #fff; }
       body { font-size: 9.6pt; line-height: 1.42; }
-      main { max-width: none; padding: 0; }
+      main { max-width: none; padding: 0 1px; }
       h1 { font-size: 27pt; }
       h2 { margin-top: 20px; font-size: 16pt; break-after: avoid; }
       h3 { font-size: 11.5pt; }
       h3 span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .lead { font-size: 12pt; }
       .places { font-size: 8.4pt; }
-      .figures div, .decor, .rules { border: 1px solid var(--line); box-shadow: none; }
+      .figures div, .decor, .rules, .crop { border: 1px solid var(--line); box-shadow: none; }
       .decor { padding: 11px 13px; }
       .decors, .figures { gap: 9px; }
-      .islands { break-before: page; margin-top: 0; }
+      .crop { break-before: page; margin-top: 0; }
+      .figures { margin-top: 14px; }
+      .figures div { padding: 9px 14px; }
+      .figures b { font-size: 19pt; }
+      .rules { margin-top: 8px; padding-top: 10px; padding-bottom: 10px; }
+      .rules li { margin: 3px 0; }
+      .screens { gap: 12px; margin-top: 12px; }
+      figcaption { font-size: 8.6pt; }
+      figcaption b { font-size: 10pt; }
     }
   </style>
 </head>
@@ -62,15 +79,38 @@
       <div><b>54</b>lieux du jeu couverts</div>
     </div>
 
+    <h2>À quoi ça ressemblera</h2>
+    <p class="note">L'appli d'aujourd'hui, avec des dessins provisoires faits pour l'exemple. Ils montrent la place de l'image, pas le style attendu.</p>
+    <div class="screens">
+      <figure><img src="images/ecran-route.webp" width="620" height="1342" alt="L'écran « En voyage » de l'appli, avec un dessin en haut"><figcaption><b>En voyage</b>Décor 1, la route</figcaption></figure>
+      <figure><img src="images/ecran-evenement.webp" width="620" height="1342" alt="L'écran « Un événement » de l'appli, avec un dessin en haut"><figcaption><b>Un événement</b>Décor 4, l'eau douce</figcaption></figure>
+      <figure><img src="images/ecran-ville.webp" width="620" height="1342" alt="L'écran « En ville » de l'appli, avec un dessin en haut"><figcaption><b>En ville</b>Décor 9, la ville</figcaption></figure>
+      <figure><img src="images/ecran-ile.webp" width="620" height="1342" alt="L'écran « En expédition » de l'appli, avec un dessin en haut"><figcaption><b>En expédition</b>Décor 15, l'île glacée</figcaption></figure>
+    </div>
+
     <h2>Ce qu'il faut savoir</h2>
     <ul class="rules">
       <li><b>Un seul dessin par décor suffit.</b> Il sert à tous les lieux écrits en bas de sa fiche. Le deuxième est facultatif.</li>
       <li><b>Des lieux, sans personnages.</b> Pas de héros, de monstre ni d'animal au premier plan : le texte du jeu raconte les rencontres.</li>
-      <li><b>Le ton :</b> chaleureux sur le continent, dangereux sur les îles, jamais lugubre partout. Le style de <a href="https://crownicles.com">crownicles.com</a> sert de repère.</li>
+      <li><b>Le ton :</b> chaleureux sur le continent, dangereux sur les îles, sans tourner au lugubre. Le style de <a href="https://crownicles.com">crownicles.com</a> sert de repère.</li>
       <li><b>Le format :</b> paysage 3:2, au moins 2400 × 1600 pixels. L'essentiel reste au centre, car l'image sera parfois recadrée en bandeau ou en carré sur un téléphone.</li>
       <li><b>Aucun texte</b> dans l'image, ni logo, ni bouton. Les enseignes et les panneaux restent vides.</li>
       <li><b>Pour commencer :</b> la route, la forêt et le village. On valide le style ensemble sur ces trois-là avant de continuer.</li>
     </ul>
+
+    <div class="crop">
+      <svg viewBox="0 0 1200 800" role="img" aria-label="Un dessin en 3:2, avec le bandeau et le carré que l'application y découpe">
+        <image href="images/decor-provisoire-route.svg" width="1200" height="800"/>
+        <path d="M0 0H1200V800H0Z M0 100H1200V700H0Z" fill="#0B0B0C" fill-opacity="0.42" fill-rule="evenodd"/>
+        <rect x="6" y="100" width="1188" height="600" fill="none" stroke="#fff" stroke-width="8"/>
+        <rect x="200" y="6" width="800" height="788" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="26 18"/>
+      </svg>
+      <div>
+        <h3>Un dessin, plusieurs cadrages</h3>
+        <p>On livre l'image entière, en 3:2. L'appli y découpera un bandeau (trait plein) en haut des écrans, et parfois un carré (pointillés).</p>
+        <p class="note">Ce qui compte tient donc dans la zone commune, au milieu. Les bords peuvent disparaître : on y met du ciel, de l'herbe, des feuillages.</p>
+      </div>
+    </div>
 
     <section>
       <h2>Le continent</h2>
@@ -146,7 +186,7 @@
     </section>
 
     <section>
-      <h2 class="islands">Les îles</h2>
+      <h2>Les îles</h2>
       <p class="note">Trois expéditions dangereuses, chacune avec ses couleurs : rouge et noir, blanc et bleu, turquoise et noir.</p>
       <div class="decors">
         <article class="decor">
