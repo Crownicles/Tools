@@ -25,6 +25,9 @@
 	--red: #C2413C;
 	--green: #2F8049;
 	--gold: #9A6B14;
+	--green-wash: #EAF5EE;
+	--red-wash: #FBEDEC;
+	--gold-wash: #FAF3E3;
 	--brand: #B95E4B;
 	--font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	--radius: 14px;
@@ -44,6 +47,9 @@
 	--red: #E8716C;
 	--green: #5DBE7B;
 	--gold: #DDAE55;
+	--green-wash: #17291E;
+	--red-wash: #321B1A;
+	--gold-wash: #2E2616;
 	--brand: #D98370;
 	--card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 	color-scheme: dark;
@@ -470,6 +476,384 @@ input.tool-search {
 	padding: 0 18px;
 	border-radius: var(--pill);
 	font-size: 16px;
+}
+
+/* Une flèche dessinée : celle du navigateur colle au bord et change d'un système à l'autre. */
+select:not([multiple], [size]) {
+	padding-right: 34px;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8A90' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 10px center;
+	background-size: 16px;
+	text-overflow: ellipsis;
+}
+
+:is(.tool-field, .tool-panel) select:not([multiple], [size]) {
+	padding-right: 34px;
+}
+
+input[type="range"] {
+	height: 24px;
+	margin: 0;
+	appearance: none;
+	background: none;
+	cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+	height: 6px;
+	border-radius: var(--pill);
+	background: color-mix(in srgb, var(--muted) 30%, var(--line));
+}
+
+input[type="range"]::-moz-range-track {
+	height: 6px;
+	border-radius: var(--pill);
+	background: color-mix(in srgb, var(--muted) 30%, var(--line));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+	width: 20px;
+	height: 20px;
+	margin-top: -7px;
+	appearance: none;
+	border: 3px solid var(--paper);
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: 0 1px 4px rgba(11, 11, 12, 0.35);
+}
+
+input[type="range"]::-moz-range-thumb {
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border: 3px solid var(--paper);
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: 0 1px 4px rgba(11, 11, 12, 0.35);
+}
+
+/* Une case et son texte, à la hauteur des champs. */
+.tool-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 42px;
+	margin: 0;
+	color: var(--ink);
+	font-size: 14.5px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.tool-check input {
+	flex: none;
+	width: 17px;
+	height: 17px;
+	margin: 0;
+}
+
+/* ---------- Messages ---------- */
+
+.tool-message {
+	margin: 0 0 20px;
+	padding: 12px 16px;
+	border: 0;
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--muted) 12%, var(--paper));
+	color: var(--ink);
+	font-size: 14.5px;
+	text-align: left;
+}
+
+.tool-panel > .tool-message {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.tool-message--success {
+	background: var(--green-wash);
+	color: var(--green);
+}
+
+.tool-message--error {
+	background: var(--red-wash);
+	color: var(--red);
+}
+
+.tool-message--loading::before {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	margin-right: 10px;
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	vertical-align: -2px;
+	content: "";
+	animation: tool-spin 0.8s linear infinite;
+}
+
+@keyframes tool-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+/* ---------- Contenu : cartes, chiffres, tableaux, étiquettes ---------- */
+
+.tool-title {
+	margin: 32px 0 14px;
+	color: var(--ink);
+	font-size: 22px;
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+	text-align: left;
+}
+
+.tool-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--column, 280px)), 1fr));
+	gap: 14px;
+	margin: 0 0 20px;
+}
+
+.tool-card {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 18px 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	box-shadow: var(--card-shadow);
+	color: var(--ink);
+	text-align: left;
+}
+
+.tool-page > .tool-card {
+	margin-bottom: 20px;
+}
+
+:is(a, button).tool-card {
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+:is(a, button).tool-card:hover {
+	border-color: var(--muted);
+}
+
+.tool-card > :is(h2, h3):first-child {
+	margin: 0 0 12px;
+	font-size: 17px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+
+.tool-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px;
+	margin: 0 0 20px;
+}
+
+.tool-stat {
+	min-width: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	color: var(--muted);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: left;
+}
+
+.tool-stat strong {
+	display: block;
+	overflow-wrap: anywhere;
+	color: var(--ink);
+	font-size: 24px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.25;
+}
+
+/* Le cadre défile, pas la page. Ajouter --tall pour garder l'en-tête sous les yeux d'une longue liste. */
+.tool-table {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 0 0 20px;
+	overflow: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	-webkit-overflow-scrolling: touch;
+}
+
+.tool-card > .tool-table:last-child {
+	margin-bottom: 0;
+}
+
+.tool-table--tall {
+	max-height: min(75vh, 900px);
+}
+
+.tool-table > table {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: none;
+	color: var(--ink);
+	font-size: 14px;
+	text-align: left;
+}
+
+.tool-table th,
+.tool-table td {
+	padding: 10px 14px;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	vertical-align: middle;
+}
+
+.tool-table tbody > tr:last-child > * {
+	border-bottom: 0;
+}
+
+.tool-table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--paper);
+	color: var(--muted);
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-align: left;
+	text-transform: none;
+	white-space: nowrap;
+}
+
+.tool-table :is(th, td).num {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* Une colonne qui se trie : <th aria-sort="…"><button>Nom</button></th>. */
+.tool-table th > button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.tool-table th > button:hover,
+.tool-table th[aria-sort="ascending"],
+.tool-table th[aria-sort="descending"] {
+	color: var(--ink);
+}
+
+.tool-table th[aria-sort="ascending"] > button::after {
+	content: " ↑";
+}
+
+.tool-table th[aria-sort="descending"] > button::after {
+	content: " ↓";
+}
+
+@media (hover: hover) {
+	.tool-table tbody tr:hover > td {
+		background-color: color-mix(in srgb, var(--muted) 7%, var(--paper));
+	}
+}
+
+.tool-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 10px;
+	border: 0;
+	border-radius: var(--pill);
+	background: color-mix(in srgb, var(--muted) 14%, var(--paper));
+	color: var(--ink);
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.45;
+	white-space: nowrap;
+}
+
+.tool-badge--green {
+	background: var(--green-wash);
+	color: var(--green);
+}
+
+.tool-badge--red {
+	background: var(--red-wash);
+	color: var(--red);
+}
+
+.tool-badge--gold {
+	background: var(--gold-wash);
+	color: var(--gold);
+}
+
+/* Du code ou un résultat à copier. */
+.tool-code {
+	box-sizing: border-box;
+	max-width: 100%;
+	max-height: 60vh;
+	margin: 0 0 20px;
+	padding: 16px 18px;
+	overflow: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+	color: var(--ink);
+	font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	text-align: left;
+	white-space: pre;
+	tab-size: 2;
+}
+
+.tool-details {
+	margin: 0 0 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+}
+
+.tool-panel > .tool-details {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.tool-details > summary {
+	padding: 14px 18px;
+	color: var(--ink);
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tool-details > :not(summary) {
+	margin-inline: 18px;
+}
+
+.tool-details > :last-child:not(summary) {
+	margin-bottom: 18px;
 }
 
 /* ---------- Boutons et onglets ---------- */

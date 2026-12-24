@@ -34,8 +34,8 @@ Ce repo présente différents outils pour travailler sur Crownicles
 Les outils partagent le style de [crownicles.com](https://crownicles.com) et de l'application, en clair et en sombre. Une nouvelle page n'a qu'à charger, dans son `<head>` et avant son propre style :
 
 ```html
-<link rel="stylesheet" href="../assets/css/tools.css?v=3">
-<script src="../assets/js/tools.js?v=3"></script>
+<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+<script src="../assets/js/tools.js?v=4"></script>
 ```
 
 `tools.js` ajoute la barre du haut, avec le lien « Tous les outils » vers l'accueil et le choix du thème.
@@ -50,9 +50,20 @@ La page écrit son propre style dans `@layer page { … }` : le style commun l'e
 | `tool-button` (`--secondary`, `--small`, `--wide`) | Les boutons |
 | `tool-tabs` | Les onglets, celui qui est ouvert en `.active` |
 | `tool-search` | La recherche au-dessus d'une liste |
-| `tool-empty` | Le message avant le premier chargement |
+| `tool-empty` | Le message quand il n'y a rien à montrer |
+| `tool-message` (`--loading`, `--success`, `--error`) | L'état d'un chargement ou une erreur |
+| `tool-title` | Le titre d'une section |
+| `tool-grid`, `tool-card` | Une grille de cartes (largeur minimale dans `--column`) |
+| `tool-stats`, `tool-stat` | Une rangée de chiffres clés |
+| `tool-table` (`--tall`) | Le cadre d'un tableau, qui défile à la place de la page ; `num` aligne une colonne de nombres |
+| `tool-badge` (`--green`, `--red`, `--gold`) | Une étiquette |
+| `tool-check` | Une case à cocher et son texte |
+| `tool-code` | Du code ou un résultat à copier |
+| `tool-details` | Une section repliable |
 
 Elle écrit ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `--line`, `--red`, `--green` et `--gold`, sans jamais les fixer. Un dessin (canvas, graphe) se refait à l'événement `themechange`.
+
+`tools.js` donne aussi `Tools.escape`, `Tools.message`, `Tools.copy` et `Tools.download`. Les fichiers du jeu se lisent avec `assets/js/game-data.js` : `GameData.branchPicker` remplit le choix de la branche, `GameData.json` et `GameData.jsonFolder` lisent un fichier ou un dossier, sans épuiser le quota de GitHub.
 
 Quand un fichier commun change, monter le numéro `?v=` dans les pages : les navigateurs gardent l'ancien dix minutes.
 
