@@ -3,313 +3,1060 @@
 
 <head>
 	<meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Générateur d’événements · Outils Crownicles</title>
-	<script src="../assets/js/tools.js?v=4"></script>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
-		integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-	<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-	<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="./css/code.css?v=3">
 	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
+		@layer page {
+			.layout {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				gap: 24px;
+			}
+
+			.choices {
+				display: grid;
+				gap: 16px;
+				margin-bottom: 16px;
+			}
+
+			.reset {
+				margin-top: 20px;
+			}
+
+			.card-head,
+			.outcome-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 14px;
+			}
+
+			.card-head h3,
+			.outcome-head h4 {
+				margin: 0 auto 0 0;
+				letter-spacing: -0.02em;
+			}
+
+			.card-head h3 {
+				font-size: 18px;
+			}
+
+			.outcome-head h4 {
+				font-size: 15px;
+			}
+
+			.fields {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field, 130px)), 1fr));
+				gap: 14px;
+			}
+
+			.fields + .fields {
+				margin-top: 14px;
+			}
+
+			.texts {
+				--field: 260px;
+			}
+
+			.choice-names {
+				grid-template-columns: 90px minmax(0, 1fr);
+			}
+
+			textarea {
+				box-sizing: border-box;
+				width: 100%;
+				min-height: 84px;
+				padding: 10px 12px;
+				font-size: 15px;
+				line-height: 1.45;
+				resize: vertical;
+			}
+
+			textarea.short {
+				min-height: 44px;
+			}
+
+			.outcome {
+				margin-top: 20px;
+				padding-top: 18px;
+				border-top: 1px solid var(--line);
+			}
+
+			.end-card > .outcome:first-child {
+				margin-top: 0;
+				padding-top: 0;
+				border-top: 0;
+			}
+
+			.wide {
+				grid-column: span 2;
+			}
+
+			.checks {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px 20px;
+				margin: 8px 0;
+			}
+
+			.outcome .tool-details {
+				margin: 10px 0 0;
+			}
+
+			.outcome .tool-details > summary {
+				padding: 10px 14px;
+				font-size: 14px;
+			}
+
+			.pair {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 6px;
+			}
+
+			.pair--date {
+				grid-template-columns: 70px minmax(0, 1fr);
+			}
+
+			.pair-title {
+				margin: 0;
+				padding: 0;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			fieldset {
+				min-width: 0;
+				margin: 0;
+				padding: 0;
+				border: 0;
+			}
+
+			fieldset .pair {
+				margin-top: 6px;
+			}
+
+			.hint {
+				margin: 0 0 14px;
+				color: var(--muted);
+				font-size: 14px;
+			}
+
+			.path {
+				margin: 0 0 12px;
+				color: var(--muted);
+				font-size: 13.5px;
+				overflow-wrap: anywhere;
+			}
+
+			.output {
+				min-width: 0;
+			}
+
+			.output .tool-tabs {
+				margin-bottom: 12px;
+			}
+
+			.output .tool-code {
+				margin-bottom: 0;
+			}
+
+			.output-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				margin-bottom: 12px;
+			}
+
+			.output-head h2 {
+				margin: 0;
+				font-size: 18px;
+				letter-spacing: -0.02em;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-bottom: 12px;
+			}
+
+			.problems {
+				margin: 0 0 14px;
+				padding: 0;
+				list-style: none;
+				font-size: 14px;
+			}
+
+			.problems li {
+				padding: 5px 0;
+				border-bottom: 1px solid var(--line);
+				color: var(--muted);
+			}
+
+			.problems button {
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--ink);
+				text-align: left;
+				text-decoration: underline;
+				text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent);
+				text-underline-offset: 3px;
+			}
+
+			.problems button:hover {
+				text-decoration-color: currentColor;
+			}
+
+			@media (min-width: 1080px) {
+				.layout {
+					grid-template-columns: minmax(0, 1fr) 440px;
+					align-items: start;
+				}
+
+				/* Le résultat reste sous les yeux pendant qu'on écrit. */
+				.output {
+					position: sticky;
+					top: calc(var(--bar) + 20px);
+					display: flex;
+					flex-direction: column;
+					max-height: calc(100vh - var(--bar) - 40px);
+				}
+
+				.output > * {
+					flex: none;
+				}
+
+				.output .tool-code {
+					flex: 0 1 auto;
+					min-height: 140px;
+				}
+			}
+		}
+	</style>
 </head>
 
-<script>
-	window.addEventListener("DOMContentLoaded", () => {
-		addChoiceTableRow();
-	});
+<body>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">📅</span>
+			<div class="tool-head__text">
+				<h1>Générateur d’événements</h1>
+				<p>Écris un nouvel événement de A à Z et récupère ses fichiers, au format actuel du jeu. Pour reprendre un événement qui existe déjà, va dans l’<a href="event-editor.html">éditeur d’événements</a>.</p>
+			</div>
+		</header>
 
-	const possible_effects = {
-		NONE : "",
-		SLEEPING : ":sleeping:", 
-		DRUNK : ":zany_face:", 
-		FROZEN: ":cold_face:",
-		HURT : ":head_bandage:",
-		SICK : ":sick:",
-		LOCKED : ":lock:",
-		INJURED : ":dizzy_face:",
-		STARVING : ":drooling_face:",
-		CONFOUNDED : ":confounded:",
-		LOST : ":face_with_monocle:",
-		SCARED : ":scream:"
-	};
+		<div class="tool-message" id="status" hidden></div>
 
-	function getBoolInput() {
-		const input = document.createElement("input");
-		input.setAttribute("type", "checkbox");
-		input.setAttribute("class","form-control")
-		input.setAttribute("oninput", "changeForm()");
-		return input;
-	}
+		<div class="layout">
+			<form id="form" autocomplete="off">
+				<section class="tool-panel">
+					<div class="tool-field">
+						<label for="branch">Branche du jeu</label>
+						<select id="branch"></select>
+					</div>
+					<div class="tool-field">
+						<label for="event-id">Numéro de l’événement</label>
+						<input type="number" id="event-id" data-path="id" min="1" step="1">
+					</div>
+					<div class="tool-field tool-field--wide">
+						<label for="place">Lieu où il arrive</label>
+						<select id="place" data-path="place"></select>
+					</div>
+				</section>
+				<div id="fields"></div>
+				<div class="reset"><button type="button" class="tool-button tool-button--secondary tool-button--small" data-action="reset">Tout effacer</button></div>
+			</form>
 
-	function getNumberInput() {
-		const input = document.createElement("input");
-		input.setAttribute("type", "number");
-		input.setAttribute("class", "form-control");
-		input.setAttribute("step", "1");
-		input.setAttribute("oninput", "changeForm()");
-		return input;
-	}
+			<section class="output tool-card" aria-labelledby="output-title">
+				<div class="output-head">
+					<h2 id="output-title">Résultat</h2>
+					<span id="progress" role="status"></span>
+				</div>
+				<ul class="problems" id="problems"></ul>
+				<div class="tool-tabs" id="tabs"></div>
+				<p class="path" id="path"></p>
+				<div class="actions">
+					<button type="button" class="tool-button tool-button--small" id="copy">Copier</button>
+					<button type="button" class="tool-button tool-button--secondary tool-button--small" id="download"></button>
+				</div>
+				<pre class="tool-code" id="code" tabindex="0" aria-label="Contenu à copier"></pre>
+			</section>
+		</div>
+	</main>
 
-    function getTextInput() {
-		const input = document.createElement("input");
-		input.setAttribute("type", "text");
-		input.setAttribute("class", "form-control");
-		input.setAttribute("oninput", "changeForm()");
-		return input;
-	}
+	<script>
+		"use strict";
 
-	function getEffectsSelect() {
-		const select = document.createElement("select");
-		for (var e of Object.keys(possible_effects)) {
-			var option = document.createElement("option");
-			option.setAttribute("value",e);
-			option.text = e;
-			select.appendChild(option);
-		}
-		select.setAttribute("onchange","changeForm()");
-		return select;
-	}
+		const DRAFT_KEY = "event-generator-draft";
+		const CONTINENT = "continent1";
+		const SHOWN_PROBLEMS = 5;
+		const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+		const RARITIES = ["Commun", "Peu commun", "Exotique", "Rare", "Spécial", "Épique", "Légendaire", "Mythique"];
 
-	function getDeleteButton(onclick) {
-		const button = document.createElement("button");
-		button.setAttribute("type", "button");
-		button.setAttribute("class", "btn btn-danger");
-		button.setAttribute("onclick", onclick);
-		const span = document.createElement("span");
-		span.setAttribute("aria-hidden", "true");
-		span.textContent = "×";
-		button.appendChild(span);
-		return button;
-	}
+		/*
+		 * Les altérations qu'une issue peut donner. Une activité bloque le joueur, une affection le laisse voyager.
+		 * « Occupé » n'y est pas : c'est l'effet du temps perdu. Les durées viennent de Lib/src/types/Effect.ts.
+		 */
+		const EFFECTS = [
+			{ id: "sleeping", name: "😴 Endormi", activity: true, withLostTime: true },
+			{ id: "feetHurt", name: "🦶 Mal aux pieds", activity: true },
+			{ id: "jailed", name: "🔒 Enfermé", activity: true },
+			{ id: "fished", name: "🐟 Pêche", activity: true },
+			{ id: "working", name: "👨‍🔧 Au travail", activity: true },
+			{ id: "confounded", name: "😖 Étourdi" },
+			{ id: "hurt", name: "🤕 Blessé" },
+			{ id: "injured", name: "😵 Gravement blessé" },
+			{ id: "sick", name: "🤢 Malade" },
+			{ id: "drunk", name: "🤪 Ivre" },
+			{ id: "freezing", name: "🥶 Gelé" },
+			{ id: "burning", name: "🥵 Brûlé" },
+			{ id: "soaked", name: "💧 Trempé" },
+			{ id: "starving", name: "🤤 Affamé" },
+			{ id: "scared", name: "😱 Effrayé" },
+			{ id: "lost", name: "🧐 Perdu" },
+			{ id: "wellFed", name: "🍗 Repu" }
+		];
 
-	function addChoiceTableRow() {
-		const table = document.getElementById("choice-table");
-		const rowsCount = table.rows.length;
-		const tr = table.insertRow(rowsCount);
-		tr.insertCell(0).appendChild(getTextInput());
-		tr.insertCell(1).appendChild(getTextInput());
-        tr.insertCell(2).appendChild(getTextInput());
-		tr.insertCell(3).appendChild(getDeleteButton("removeTableTow(this, 'choice-table')"));
-		changeForm();
-	}
+		// Nombres d'une issue, dans l'ordre du fichier. « modern » : pas encore connu des branches d'avant les conditions
+		const AMOUNTS = [
+			{ key: "health", label: "Vie" },
+			{ key: "money", label: "Argent" },
+			{ key: "karma", label: "Karma", modern: true }
+		];
+		const EXTRA_AMOUNTS = [
+			{ key: "energy", label: "Énergie de combat" },
+			{ key: "gems", label: "Gemmes" },
+			{ key: "tokens", label: "Jetons" },
+			{ key: "bonusExperience", label: "Expérience en plus" },
+			{ key: "bonusPoints", label: "Points en plus" }
+		];
+		const RANGES = [
+			{ key: "level", label: "Niveau" },
+			{ key: "karma", label: "Karma" },
+			{ key: "health", label: "Vie" },
+			{ key: "energyPercent", label: "Énergie (%)" },
+			{ key: "attack", label: "Attaque" },
+			{ key: "defense", label: "Défense" },
+			{ key: "speed", label: "Vitesse" },
+			{ key: "money", label: "Argent porté" },
+			{ key: "cookingLevel", label: "Niveau de cuisine" }
+		];
+		const EQUIPMENT = [["", "Peu importe"], ["weapon", "Une arme en main"], ["heavyArmor", "Une armure lourde"], ["light", "Rien de lourd"]];
+		const TAGS = [
+			{ key: "bigFeast", label: "Festin" },
+			{ key: "drinkAlcohol", label: "Boit de l’alcool" },
+			{ key: "moneyUsage", label: "Argent dépensé par le joueur (achat, amende, pari)" }
+		];
 
-    function addOutcomeTableRow() {
-		const table = document.getElementById("outcome-table");
-		const rowsCount = table.rows.length;
-		const tr = table.insertRow(rowsCount);
-		tr.insertCell(0).appendChild(getTextInput());
-		tr.insertCell(1).appendChild(getTextInput());
-        tr.insertCell(2).appendChild(getTextInput());
-        tr.insertCell(3).appendChild(getNumberInput());
-        tr.insertCell(4).appendChild(getNumberInput());
-        tr.insertCell(5).appendChild(getEffectsSelect());
-        tr.insertCell(6).appendChild(getNumberInput());
-        tr.insertCell(7).appendChild(getBoolInput());
-        tr.insertCell(8).appendChild(getBoolInput());
-        tr.insertCell(9).appendChild(getBoolInput());
-        tr.insertCell(10).appendChild(getDeleteButton("removeTableTow(this, 'outcome-table')"));
+		const $ = id => document.getElementById(id);
+		const { escape } = Tools;
 
-		changeForm();
-	}
+		let nextUid = 1;
+		const newOutcome = () => ({ uid: nextUid++, fr: "", en: "", emoji: "", effect: "", lostTime: "", item: "", rarityMin: "", rarityMax: "", equipment: "", amounts: {}, tags: {}, ranges: {} });
+		const newChoice = () => ({ uid: nextUid++, emoji: "", key: "", fr: "", en: "", outcomes: [newOutcome()] });
+		const newEvent = () => ({
+			id: "", place: "", level: "", oncePer: "", fromDay: "", fromMonth: "", toDay: "", toMonth: "", fr: "", en: "",
+			choices: [newChoice(), newChoice()],
+			end: { outcomes: [newOutcome()] }
+		});
 
-	function removeTableTow(button, elem) {
-		const table = document.getElementById(elem);
-		table.deleteRow(button.parentNode.parentNode.rowIndex);
-		changeForm();
-	}
+		let draft = readDraft() ?? newEvent();
+		let tab = "event";
+		let game = { ids: [], places: {}, minutes: new Map(), modern: true };
+		let loading = 0;
 
-	function changeForm() {
-		document.getElementById("json").textContent = generateJson();
-		hljs.highlightAll();
-	}
-
-	function generateJson() {
-		const obj = {};
-
-        obj.triggers = [{"mapId": Number(document.getElementById("map-id").value)}]
-
-		obj.translations = {};
-		obj.translations.fr = {};
-		obj.translations.fr = document.getElementById("french-intro").value;
-		obj.translations.en = {};
-		obj.translations.en = document.getElementById("english-intro").value;
-
-        const choices = document.getElementById("choice-table");
-        const outcomes = document.getElementById("outcome-table");
-
-        obj.possibilities = {};
-
-        const choices_emotes = [];
-
-        for (let i = 1; i < choices.rows.length; i++) {
-            let curr = choices.rows[i];
-
-            choices_emotes.push(curr.cells[0].firstChild.value);
-
-            obj.possibilities[curr.cells[0].firstChild.value] = {
-                "translations" : {
-                    "fr" : curr.cells[1].firstChild.value,
-                    "en" : curr.cells[2].firstChild.value
-                },
-                "outcomes" : []
-            };
-        }
-
-        obj.possibilities["end"] = {"outcomes" : []};
-
-        for (let i = 1; i < outcomes.rows.length; i++) {
-            let curr = outcomes.rows[i];
-            let emote = curr.cells[0].firstChild.value;
-
-            let outcome = {
-				"translations" : {
-					"fr" : curr.cells[1].firstChild.value,
-					"en" : curr.cells[2].firstChild.value
+		function readDraft() {
+			try {
+				const stored = JSON.parse(localStorage.getItem(DRAFT_KEY));
+				if (!Array.isArray(stored?.choices) || !Array.isArray(stored.end?.outcomes)) {
+					return null;
 				}
-			};
-
-			outcome = analyze_outcome(outcome, curr);
-
-            if (choices_emotes.includes(emote)) {
-                obj.possibilities[emote].outcomes.push(outcome);
-            } else {
-                obj.possibilities["end"].outcomes.push(outcome);
-            }
-        }
-        
-		return JSON.stringify(obj, undefined, '\t');
-	}
-
-	function analyze_outcome(outcome, curr) {
-		
-		let lostTime = curr.cells[3].firstChild.value;
-			
-		if (lostTime > 0) {
-			outcome.lostTime = parseInt(lostTime);
-			outcome.effect = ":clock2:";
-		} else {
-			let effect = curr.cells[5].firstChild.value;
-			if (Object.keys(possible_effects).includes(effect)) {
-				if (effect != "NONE")
-				outcome.effect = possible_effects[effect];
+				nextUid = Math.max(...[stored.end, ...stored.choices].flatMap(choice => [choice.uid ?? 0, ...choice.outcomes.map(outcome => outcome.uid)])) + 1;
+				return stored;
+			}
+			catch {
+				return null;
 			}
 		}
 
-		let health = curr.cells[4].firstChild.value;
-
-		if (health != 0) {
-			outcome.health = parseInt(health);
+		function saveDraft() {
+			try {
+				localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+			}
+			catch {
+				// Sans stockage, le brouillon disparaît avec la page.
+			}
 		}
 
-		let money = curr.cells[6].firstChild.value;
+		/* ---------- Le jeu ---------- */
 
-		if (money != 0) {
-			outcome.money = parseInt(money);
+		async function load(branch) {
+			const request = ++loading;
+			Tools.message($("status"), "Lecture des lieux et des événements du jeu…", "loading");
+			try {
+				const [files, models, effects, outcome] = await Promise.all([
+					GameData.list(branch, "Core/resources/events"),
+					GameData.json(branch, "Lang/fr/models.json"),
+					GameData.text(branch, "Lib/src/types/Effect.ts"),
+					GameData.text(branch, "Core/src/data/events/PossibilityOutcome.ts")
+				]);
+				if (request !== loading) {
+					return;
+				}
+				game = {
+					ids: files.map(path => Number.parseInt(path.split("/").pop(), 10)),
+					places: Object.fromEntries(Object.entries(models.map_locations).map(([id, place]) => [id, place.name])),
+					minutes: new Map([...effects.matchAll(/new Effect\("(\w+)", "[^"]*", (\d+)/g)].map(([, id, minutes]) => [id, Number(minutes)])),
+					modern: /\brequirements\?:/.test(outcome)
+				};
+				Tools.message($("status"), game.modern ? "" : "Cette branche ne connaît encore ni le karma, ni les conditions des issues : ils n’apparaissent pas ici.");
+			}
+			catch (error) {
+				if (request !== loading) {
+					return;
+				}
+				game = { ids: [], places: {}, minutes: new Map(), modern: true };
+				Tools.message($("status"), `Les données du jeu n’ont pas pu être lues : ${error.message} Tu peux quand même écrire. `, "error");
+				const retry = document.createElement("button");
+				retry.type = "button";
+				retry.className = "tool-button tool-button--secondary tool-button--small";
+				retry.textContent = "Réessayer";
+				retry.addEventListener("click", () => load(branch));
+				$("status").append(retry);
+			}
+			render();
 		}
 
-		let randomItem = curr.cells[7].firstChild;
+		const suggestedId = () => game.ids.length ? String(Math.max(...game.ids) + 1) : "";
+		const eventId = () => draft.id || suggestedId() || "0";
+		const effectsOfBranch = () => EFFECTS.filter(effect => !game.minutes.size || game.minutes.has(effect.id));
 
-		if (randomItem.checked) {
-			outcome.randomItem = {};
+		function duration(minutes) {
+			const hours = Math.floor(minutes / 60);
+			const rest = minutes % 60;
+			return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
 		}
 
-		let feast = curr.cells[8].firstChild;
-		let alcohol = curr.cells[9].firstChild;
+		/* ---------- Le formulaire ---------- */
 
-		if (feast.checked || alcohol.checked) {
-			outcome.tags = []
+		const options = (list, value) => list.map(([id, name]) => `<option value="${escape(id)}"${String(id) === String(value) ? " selected" : ""}>${escape(name)}</option>`).join("");
+
+		const field = (path, label, value, attributes = 'type="text"') => `
+			<div class="tool-field">
+				<label for="${path}">${label}</label>
+				<input id="${path}" data-path="${path}" value="${escape(value)}" ${attributes}>
+			</div>`;
+
+		const number = (path, label, value, attributes = "") => field(path, label, value, `type="number" step="1" ${attributes}`);
+
+		const select = (path, label, content, { attributes = "", wide = false } = {}) => `
+			<div class="tool-field${wide ? " wide" : ""}"${attributes}>
+				<label for="${path}">${label}</label>
+				<select id="${path}" data-path="${path}">${content}</select>
+			</div>`;
+
+		const texts = (path, item, label, short = false) => `
+			<div class="fields texts">
+				${[["fr", "français"], ["en", "anglais"]].map(([language, name]) => `
+				<div class="tool-field">
+					<label for="${path}${language}">${label} en ${name}</label>
+					<textarea id="${path}${language}" data-path="${path}${language}" lang="${language}"${short ? ' class="short" rows="1"' : ""}>${escape(item[language])}</textarea>
+				</div>`).join("")}
+			</div>`;
+
+		const pair = (title, content, kind = "") => `
+			<fieldset>
+				<legend class="pair-title">${title}</legend>
+				<div class="pair ${kind}">${content}</div>
+			</fieldset>`;
+
+		const datePair = (title, name) => pair(title, `
+			<div class="tool-field"><input type="number" min="1" max="31" step="1" data-path="${name}Day" value="${escape(draft[`${name}Day`])}" placeholder="Jour" aria-label="${title}, jour"></div>
+			<div class="tool-field"><select data-path="${name}Month" aria-label="${title}, mois">${options([["", "Mois"], ...MONTHS.map((month, index) => [index + 1, month])], draft[`${name}Month`])}</select></div>`, "pair--date");
+
+		function effectOptions(value) {
+			const effects = effectsOfBranch();
+			const entries = list => options(list.map(effect => [effect.id, effect.name + (game.minutes.has(effect.id) ? ` · ${duration(game.minutes.get(effect.id))}` : "")]), value);
+			const unknown = value && !effects.some(effect => effect.id === value) ? options([[value, `${value} (absente de cette branche)`]], value) : "";
+			return `<option value="">Aucune</option>${unknown}${game.modern
+				? `<optgroup label="Bloquent le joueur">${entries(effects.filter(effect => effect.activity))}</optgroup>
+					<optgroup label="Le laissent voyager">${entries(effects.filter(effect => !effect.activity))}</optgroup>`
+				: entries(effects)}`;
 		}
-		if (feast.checked) {
-			outcome.tags.push("bigFeast");
+
+		function details(uid, title, count, content) {
+			return `<details class="tool-details" data-uid="${uid}">
+				<summary>${title}<span data-count="${uid}">${count ? ` · ${count}` : ""}</span></summary>
+				<div class="fields">${content}</div>
+			</details>`;
 		}
-		if (alcohol.checked) {
-			outcome.tags.push("drinkAlcohol");
+
+		const extraCount = outcome => EXTRA_AMOUNTS.filter(({ key }) => integer(outcome.amounts[key])).length;
+		const conditionCount = outcome => Object.keys(requirements(outcome)).length;
+
+		function outcomeForm(outcome, path, index, isEnd, total) {
+			const conditions = RANGES.map(({ key, label }) => pair(label, ["min", "max"].map(side => `
+				<div class="tool-field"><input type="number" step="1" data-path="${path}ranges.${key}.${side}" value="${escape(outcome.ranges[key]?.[side])}" placeholder="${side}" aria-label="${label}, ${side === "min" ? "minimum" : "maximum"}"></div>`).join(""))).join("")
+				+ select(`${path}equipment`, "Équipement porté", options(EQUIPMENT, outcome.equipment), { wide: true });
+			return `<div class="outcome">
+				<div class="outcome-head">
+					<h4>Issue ${index + 1}</h4>
+					<button type="button" class="tool-button tool-button--secondary tool-button--small" data-action="copy-outcome" data-target="${path}" aria-label="Dupliquer l’issue ${index + 1}">Dupliquer</button>
+					${total > 1 ? `<button type="button" class="tool-button tool-button--secondary tool-button--small" data-action="remove-outcome" data-target="${path}" aria-label="Supprimer l’issue ${index + 1}">Supprimer</button>` : ""}
+				</div>
+				${texts(path, outcome, "Ce qui se passe,")}
+				<div class="fields">
+					${isEnd ? field(`${path}emoji`, "Émoji", outcome.emoji) : ""}
+					${select(`${path}effect`, "Altération", effectOptions(outcome.effect), { wide: true })}
+					${number(`${path}lostTime`, "Temps perdu (min)", outcome.lostTime, 'min="0"')}
+					${AMOUNTS.filter(amount => game.modern || !amount.modern).map(({ key, label }) => number(`${path}amounts.${key}`, label, outcome.amounts[key], 'placeholder="0"')).join("")}
+					${select(`${path}item`, "Objet reçu", options([["", "Aucun"], ["any", "Au hasard"], ["0", "Une arme"], ["1", "Une armure"], ["2", "Une potion"], ["3", "Un objet"]], outcome.item))}
+					${[["rarityMin", "Rareté minimale"], ["rarityMax", "Rareté maximale"]].map(([key, label]) => select(`${path}${key}`, label, options([["", "Libre"], ...RARITIES.map((name, rarity) => [rarity + 1, name])], outcome[key]), { attributes: ` data-item="${path}"${outcome.item ? "" : " hidden"}` })).join("")}
+				</div>
+				<div class="checks">
+					${TAGS.map(({ key, label }) => `<label class="tool-check"${key === "moneyUsage" ? ` data-spending="${path}"${integer(outcome.amounts.money) < 0 ? "" : " hidden"}` : ""}><input type="checkbox" data-path="${path}tags.${key}"${outcome.tags[key] ? " checked" : ""}> ${label}</label>`).join("")}
+				</div>
+				${details(`extra-${outcome.uid}`, "Autres gains et pertes", extraCount(outcome), EXTRA_AMOUNTS.map(({ key, label }) => number(`${path}amounts.${key}`, label, outcome.amounts[key], 'placeholder="0"')).join(""))}
+				${game.modern ? details(`conditions-${outcome.uid}`, "Réserver à certains joueurs", conditionCount(outcome), conditions) : ""}
+			</div>`;
 		}
 
-		return outcome;
-	}
+		const outcomesForm = (choice, path, isEnd) => `
+			${choice.outcomes.map((outcome, index) => outcomeForm(outcome, `${path}outcomes.${index}.`, index, isEnd, choice.outcomes.length)).join("")}
+			<div class="outcome"><button type="button" class="tool-button tool-button--secondary tool-button--small" data-action="add-outcome" data-target="${path}">Ajouter une issue</button></div>`;
 
-</script>
+		const choiceForm = (choice, index) => `
+			<section class="tool-card">
+				<div class="card-head">
+					<h3>Choix ${index + 1}</h3>
+					${draft.choices.length > 1 ? `<button type="button" class="tool-button tool-button--secondary tool-button--small" data-action="remove-choice" data-target="${index}" aria-label="Supprimer le choix ${index + 1}">Supprimer</button>` : ""}
+				</div>
+				${texts(`choices.${index}.`, choice, "Texte du bouton", true)}
+				<div class="fields choice-names">
+					${field(`choices.${index}.emoji`, "Émoji", choice.emoji)}
+					${field(`choices.${index}.key`, "Nom dans le code", choice.key, `type="text" spellcheck="false" placeholder="${escape(automaticKey(choice, index))}"`)}
+				</div>
+				${outcomesForm(choice, `choices.${index}.`, false)}
+			</section>`;
 
-<body>
-	<div class="container tool-page">
-		<header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📅</span>
-            <div class="tool-head__text">
-                <h1>Générateur d’événements</h1>
-                <p>Écrire le JSON d’un événement.</p>
-            </div>
-        </header>
-		<form>
-            <div class="form-group">
-                <label for="map-id">Identifiant du lieu</label>
-                <input type="number" class="form-control" id="map-id"
-					placeholder="Le lieu où l’événement arrive" oninput="changeForm()" autocomplete="off">
-            </div>
+		function render() {
+			const opened = new Set([...document.querySelectorAll("details[open]")].map(element => element.dataset.uid));
+			$("event-id").value = draft.id;
+			$("event-id").placeholder = suggestedId();
+			const places = Object.entries(game.places);
+			const byName = list => options(list.sort((a, b) => a[1].localeCompare(b[1], "fr")), draft.place);
+			const known = !draft.place || draft.place === "continent" || game.places[draft.place];
+			$("place").innerHTML = `
+				${options([["", "Choisis un lieu"], ["continent", "Partout sur le continent"]], draft.place)}
+				${known ? "" : options([[draft.place, `Lieu n° ${draft.place}`]], draft.place)}
+				<optgroup label="Continent">${byName(places.filter(([id]) => Number(id) < 1000))}</optgroup>
+				<optgroup label="Îles">${byName(places.filter(([id]) => Number(id) >= 1000))}</optgroup>`;
 
-			<div class="form-group">
-				<label for="french-intro">Introduction en français</label>
-				<input type="text" class="form-control" id="french-intro"
-					placeholder="Le texte en français" oninput="changeForm()" autocomplete="off">
-			</div>
-			<div class="form-group">
-				<label for="english-intro">Introduction en anglais</label>
-				<input type="text" class="form-control" id="english-intro"
-					placeholder="Le texte en anglais" oninput="changeForm()" autocomplete="off">
-			</div>
+			$("fields").innerHTML = `
+				<details class="tool-details" data-uid="trigger">
+					<summary>Quand il peut arriver<span data-count="trigger"></span></summary>
+					<div class="fields" style="--field: 240px">
+						${number("level", "À partir du niveau", draft.level, 'min="1"')}
+						${select("oncePer", "Pour un même joueur", options([["", "Sans limite"], ["day", "Une fois par jour"], ["week", "Une fois par semaine"], ["month", "Une fois par mois"], ["year", "Une fois par an"]], draft.oncePer))}
+						${datePair("Du", "from")}
+						${datePair("Au", "to")}
+					</div>
+				</details>
+				<section class="tool-card">
+					<div class="card-head"><h3>Introduction</h3></div>
+					${texts("", draft, "La scène,")}
+				</section>
+				<h2 class="tool-title">Les choix du joueur</h2>
+				<p class="hint">Chaque choix mène au hasard à l’une de ses issues, parmi celles que le joueur peut avoir. Les combats, familiers, matériaux et destinations s’ajoutent ensuite à la main dans le fichier de l’événement.</p>
+				<div class="choices">${draft.choices.map(choiceForm).join("")}</div>
+				<button type="button" class="tool-button" data-action="add-choice">Ajouter un choix</button>
+				<h2 class="tool-title">Si le joueur ne répond pas</h2>
+				<p class="hint">Il en faut toujours une issue ouverte à tous : elle sert aussi quand un choix n’en a plus aucune.</p>
+				<section class="tool-card end-card">${outcomesForm(draft.end, "end.", true)}</section>`;
+			document.querySelectorAll("details[data-uid]").forEach(element => {
+				element.open = opened.has(element.dataset.uid);
+			});
+			document.querySelectorAll("textarea").forEach(grow);
+			update();
+		}
 
-            <br />
+		/** Une zone de texte montre toujours tout son texte. */
+		function grow(area) {
+			area.style.height = "auto";
+			area.style.height = `${area.scrollHeight + 2}px`;
+		}
 
-            <h2>Les choix</h2>
-            <p>Ce que le joueur peut répondre.</p>
+		/* ---------- Les fichiers ---------- */
 
-			<div class="table-responsive"><table class="table text-center" id="choice-table">
-				<thead>
-					<tr>
-						<th scope="col">Emote</th>
-						<th scope="col">Texte français</th>
-						<th scope="col">Texte anglais</th>
-					</tr>
-				</thead>
-				<tbody>
-				</tbody>
-			</table></div>
+		/** Le nombre entier d'un champ, undefined s'il est vide. */
+		function integer(value) {
+			const parsed = Number.parseInt(value, 10);
+			return Number.isNaN(parsed) ? undefined : parsed;
+		}
 
-            <button type="button" class="btn btn-info" onclick="addChoiceTableRow()" id="add-choice">Ajouter un choix</button>
+		/** Un nom de choix tiré de son texte : « Clear the way. » devient clearTheWay. */
+		function automaticKey(choice, index) {
+			const words = (choice.en || choice.fr).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+			const key = words.slice(0, 3).map((word, position) => position ? word[0].toUpperCase() + word.slice(1) : word).join("");
+			return /^[a-z]/.test(key) && key !== "end" ? key : `choice${index + 1}`;
+		}
 
-            <br /><br /><br />
-            <h2>Les issues</h2>
-            <p>Ce qui arrive après chaque choix.</p>
+		const choiceKey = (choice, index) => choice.key.trim() || automaticKey(choice, index);
 
-			<div class="table-responsive"><table class="table text-center" id="outcome-table">
-				<thead>
-					<tr>
-						<th scope="col">Emote</th>
-						<th scope="col">Texte français</th>
-						<th scope="col">Texte anglais</th>
-                        <th scope="col">Temps perdu</th>
-                        <th scope="col">Vie</th>
-                        <th scope="col">Effet</th>
-                        <th scope="col">Argent</th>
-                        <th scope="col">Objet ?</th>
-                        <th scope="col">Festin ?</th>
-                        <th scope="col">Alcool ?</th>
-					</tr>
-				</thead>
-				<tbody>
-				</tbody>
-			</table></div>
+		function range(min, max) {
+			const result = {};
+			if (integer(min) !== undefined) {
+				result.min = integer(min);
+			}
+			if (integer(max) !== undefined) {
+				result.max = integer(max);
+			}
+			return Object.keys(result).length ? result : undefined;
+		}
 
-            <button type="button" class="btn btn-info" onclick="addOutcomeTableRow()" id="add-outcome">Ajouter une issue</button>
+		function requirements(outcome) {
+			const result = {};
+			if (!game.modern) {
+				return result;
+			}
+			for (const { key } of RANGES) {
+				const bounds = range(outcome.ranges[key]?.min, outcome.ranges[key]?.max);
+				if (bounds) {
+					result[key] = bounds;
+				}
+			}
+			if (outcome.equipment) {
+				result.equipment = [outcome.equipment];
+			}
+			return result;
+		}
 
-		</form>
-		<br /><br /><br />
-		<h2>JSON obtenu</h2>
-		<br />
-		<pre><code id="json"></code></pre>
-	</div>
+		const outcomeTags = outcome => TAGS.filter(({ key }) => outcome.tags[key] && (key !== "moneyUsage" || integer(outcome.amounts.money) < 0)).map(({ key }) => key);
+
+		function outcomeData(outcome) {
+			const data = {};
+			const asked = requirements(outcome);
+			if (Object.keys(asked).length) {
+				data.requirements = asked;
+			}
+			const lostTime = integer(outcome.lostTime);
+			// Du temps perdu sans autre altération : le joueur est occupé
+			const effect = outcome.effect || (lostTime > 0 ? "occupied" : "");
+			if (effect) {
+				data.effect = effect;
+			}
+			if (lostTime > 0) {
+				data.lostTime = lostTime;
+			}
+			for (const { key, modern } of [...AMOUNTS, ...EXTRA_AMOUNTS]) {
+				if (integer(outcome.amounts[key]) && (game.modern || !modern)) {
+					data[key] = integer(outcome.amounts[key]);
+				}
+			}
+			if (outcome.item) {
+				const rarity = range(outcome.rarityMin, outcome.rarityMax);
+				data.randomItem = { ...outcome.item === "any" ? {} : { category: Number(outcome.item) }, ...rarity ? { rarity } : {} };
+			}
+			if (outcomeTags(outcome).length) {
+				data.tags = outcomeTags(outcome);
+			}
+			return data;
+		}
+
+		const hasDates = () => [draft.fromDay, draft.fromMonth, draft.toDay, draft.toMonth].some(Boolean);
+
+		/** Le jeu compare le jour et le mois séparément : une période sur plusieurs mois demande un déclencheur par mois. */
+		function periods() {
+			const [fromDay, fromMonth, toDay, toMonth] = [draft.fromDay, draft.fromMonth, draft.toDay, draft.toMonth].map(integer);
+			if (!fromDay || !fromMonth || !toDay || !toMonth) {
+				return [undefined];
+			}
+			const date = (month, from, to) => ({ month: { from: month, to: month }, day: { from, to } });
+			if (fromMonth === toMonth) {
+				return [date(fromMonth, fromDay, toDay)];
+			}
+			const result = [date(fromMonth, fromDay, 31)];
+			for (let month = fromMonth % 12 + 1; month !== toMonth; month = month % 12 + 1) {
+				result.push({ month: { from: month, to: month } });
+			}
+			return [...result, date(toMonth, 1, toDay)];
+		}
+
+		function triggers() {
+			const level = integer(draft.level);
+			return periods().map(date => ({
+				...draft.place && draft.place !== "continent" ? { mapId: Number(draft.place) } : {},
+				...draft.place === "continent" ? { mapAttributes: [CONTINENT] } : {},
+				// Le jeu demande un niveau strictement supérieur à celui du fichier
+				...level > 1 ? { level: level - 1 } : {},
+				...date ? { date } : {},
+				...draft.oncePer ? { oncePer: draft.oncePer } : {}
+			}));
+		}
+
+		/** Les choix puis « end », sous la forme commune à tous les fichiers. */
+		const possibilities = build => Object.fromEntries([
+			...draft.choices.map((choice, index) => [choiceKey(choice, index), build(choice, false)]),
+			["end", build(draft.end, true)]
+		]);
+
+		const byIndex = (outcomes, build) => Object.fromEntries(outcomes.map((outcome, index) => [index, build(outcome)]));
+
+		const eventData = () => ({ possibilities: possibilities(choice => ({ outcomes: byIndex(choice.outcomes, outcomeData) })), triggers: triggers() });
+
+		const languageData = language => ({
+			text: draft[language].trim(),
+			possibilities: possibilities((choice, isEnd) => ({
+				...isEnd ? {} : { text: choice[language].trim() },
+				outcomes: byIndex(choice.outcomes, outcome => outcome[language].trim())
+			}))
+		});
+
+		const json = data => `${JSON.stringify(data, null, 2)}\n`;
+
+		/** L'événement tel qu'il s'insère dans Lang/<langue>/events.json, sans les accolades du fichier. */
+		const languageSnippet = language => json({ [eventId()]: languageData(language) }).split("\n").slice(1, -2).join("\n");
+
+		/** Les clés sont triées, comme dans CrowniclesIcons.ts. */
+		function iconsSnippet() {
+			const end = draft.end.outcomes.map((outcome, index) => `${index}: ${JSON.stringify(outcome.emoji.trim())}`);
+			const lines = [
+				...draft.choices.map((choice, index) => [choiceKey(choice, index), JSON.stringify(choice.emoji.trim())]),
+				["end", end.length > 1 ? `{\n\t\t\t\t${end.join(",\n\t\t\t\t")}\n\t\t\t}` : `{ ${end[0]} }`]
+			].sort(([a], [b]) => a < b ? -1 : 1);
+			return `\t\t${eventId()}: {\n${lines.map(([key, value]) => `\t\t\t${key}: ${value}`).join(",\n")}\n\t\t}`;
+		}
+
+		/**
+		 * Glisse l'événement dans le texte du fichier, dont les numéros sont triés comme des mots (1, 10, 11, 2…).
+		 * Relire puis réécrire le JSON les remettrait dans l'ordre des nombres, et tout le fichier paraîtrait modifié.
+		 */
+		function insertEvent(file, id, snippet) {
+			const events = [...file.matchAll(/^ {2}"(\d+)": \{/gm)];
+			if (events.some(([, known]) => known === id)) {
+				throw new Error(`l’événement ${id} existe déjà.`);
+			}
+			const next = events.find(([, known]) => known > id);
+			const result = next
+				? `${file.slice(0, next.index)}${snippet},\n${file.slice(next.index)}`
+				: file.replace(/\n\}\s*$/, () => `,\n${snippet}\n}\n`);
+			JSON.parse(result);
+			return result;
+		}
+
+		const languageTab = (language, name) => ({
+			name,
+			path: `Lang/${language}/events.json`,
+			help: "copie ce bloc dans le fichier, ou télécharge le fichier entier avec l’événement ajouté.",
+			content: () => languageSnippet(language),
+			download: "Télécharger le fichier complet",
+			async file() {
+				const id = eventId();
+				const snippet = languageSnippet(language);
+				return insertEvent(await GameData.text($("branch").value, `Lang/${language}/events.json`), id, snippet);
+			}
+		});
+
+		const TABS = {
+			event: {
+				name: "Événement",
+				path: () => `Core/resources/events/${eventId()}.json`,
+				help: "un nouveau fichier.",
+				content: () => json(eventData()),
+				download: "Télécharger",
+				file: () => json(eventData())
+			},
+			fr: languageTab("fr", "Français"),
+			en: languageTab("en", "Anglais"),
+			icons: {
+				name: "Émojis",
+				path: "Lib/src/CrowniclesIcons.ts",
+				help: "à ajouter dans « events ».",
+				content: iconsSnippet
+			}
+		};
+
+		const pathOf = ({ path }) => typeof path === "function" ? path() : path;
+
+		/* ---------- Ce qui manque ---------- */
+
+		const EMOJI = /\p{Extended_Pictographic}/u;
+
+		function textProblems(add, item, path, where, what) {
+			const missing = [["fr", "français"], ["en", "anglais"]].filter(([language]) => !item[language].trim());
+			if (missing.length) {
+				add(path + missing[0][0], `${where} : ${what} en ${missing.map(([, name]) => name).join(" et en ")}`);
+			}
+			for (const language of ["fr", "en"]) {
+				if (EMOJI.test(item[language])) {
+					add(path + language, `${where} : pas d’émoji dans les textes du jeu`);
+				}
+			}
+		}
+
+		function outcomeProblems(add, outcome, path, where) {
+			textProblems(add, outcome, path, where, "le texte");
+			const effect = EFFECTS.find(({ id }) => id === outcome.effect);
+			if (effect && !effectsOfBranch().includes(effect)) {
+				add(`${path}effect`, `${where} : cette altération n’existe pas sur cette branche`);
+			}
+			else if (effect && integer(outcome.lostTime) > 0 && !(game.modern && (effect.withLostTime || !effect.activity))) {
+				add(`${path}lostTime`, `${where} : cette altération a sa propre durée, le temps perdu est ignoré`);
+			}
+			if (integer(outcome.rarityMin) > integer(outcome.rarityMax)) {
+				add(`${path}rarityMin`, `${where} : la rareté minimale dépasse la maximale`);
+			}
+			if (!game.modern) {
+				return;
+			}
+			for (const { key, label } of RANGES) {
+				if (integer(outcome.ranges[key]?.min) > integer(outcome.ranges[key]?.max)) {
+					add(`${path}ranges.${key}.min`, `${where} : ${label.toLowerCase()}, le minimum dépasse le maximum`);
+				}
+			}
+			// Les tests du jeu l'exigent dès que le texte français parle de l'armure du joueur
+			if (/votre (?:lourde )?armure/i.test(outcome.fr) && outcome.equipment !== "heavyArmor") {
+				add(`${path}equipment`, `${where} : le texte parle de « votre armure », réserve l’issue à ceux qui portent une armure lourde`);
+			}
+		}
+
+		function periodProblem() {
+			if (!hasDates()) {
+				return "";
+			}
+			const [fromDay, fromMonth, toDay, toMonth] = [draft.fromDay, draft.fromMonth, draft.toDay, draft.toMonth].map(integer);
+			if (!fromDay || !fromMonth || !toDay || !toMonth) {
+				return "La période : il faut deux dates complètes";
+			}
+			// 2024 est bissextile : le 29 février est accepté
+			const exists = (day, month) => day >= 1 && day <= new Date(2024, month, 0).getDate();
+			if (!exists(fromDay, fromMonth) || !exists(toDay, toMonth)) {
+				return "La période : cette date n’existe pas";
+			}
+			return fromMonth === toMonth && fromDay > toDay ? "La période : la fin précède le début" : "";
+		}
+
+		function findProblems() {
+			const problems = [];
+			const add = (path, text) => problems.push({ path, text });
+
+			if (!draft.id && !game.ids.length) {
+				add("id", "Le numéro de l’événement");
+			}
+			else if (!/^[1-9]\d*$/.test(eventId())) {
+				add("id", "Le numéro doit être un entier positif");
+			}
+			else if (game.ids.includes(Number(eventId()))) {
+				add("id", `L’événement ${eventId()} existe déjà sur cette branche`);
+			}
+			if (!draft.place) {
+				add("place", "Le lieu où il arrive");
+			}
+			if (periodProblem()) {
+				add("fromDay", periodProblem());
+			}
+			textProblems(add, draft, "", "Introduction", "le texte");
+
+			const keys = draft.choices.map(choiceKey);
+			draft.choices.forEach((choice, index) => {
+				const path = `choices.${index}.`;
+				const where = `Choix ${index + 1}`;
+				textProblems(add, choice, path, where, "le bouton");
+				if (!EMOJI.test(choice.emoji)) {
+					add(`${path}emoji`, `${where} : l’émoji`);
+				}
+				if (!/^[a-z][A-Za-z0-9]*$/.test(keys[index]) || keys[index] === "end") {
+					add(`${path}key`, `${where} : le nom dans le code s’écrit comme « cutTree », et « end » est réservé`);
+				}
+				else if (keys.indexOf(keys[index]) !== index) {
+					add(`${path}key`, `${where} : un autre choix s’appelle déjà « ${keys[index]} »`);
+				}
+				choice.outcomes.forEach((outcome, position) => outcomeProblems(add, outcome, `${path}outcomes.${position}.`, `${where}, issue ${position + 1}`));
+			});
+
+			draft.end.outcomes.forEach((outcome, position) => {
+				const path = `end.outcomes.${position}.`;
+				const where = `Sans réponse, issue ${position + 1}`;
+				outcomeProblems(add, outcome, path, where);
+				if (!EMOJI.test(outcome.emoji)) {
+					add(`${path}emoji`, `${where} : l’émoji`);
+				}
+			});
+			if (!draft.end.outcomes.some(outcome => !conditionCount(outcome) && !outcomeTags(outcome).includes("moneyUsage"))) {
+				add("end.outcomes.0.fr", "Sans réponse : il faut une issue ouverte à tous, sans condition ni argent dépensé");
+			}
+			return problems;
+		}
+
+		/* ---------- Le résultat ---------- */
+
+		function update() {
+			const problems = findProblems();
+			$("progress").className = `tool-badge ${problems.length ? "tool-badge--gold" : "tool-badge--green"}`;
+			$("progress").textContent = problems.length ? `${problems.length} à compléter` : "Prêt";
+			$("problems").hidden = !problems.length;
+			$("problems").innerHTML = problems.slice(0, SHOWN_PROBLEMS).map(({ path, text }) => `<li><button type="button" data-focus="${escape(path)}">${escape(text)}</button></li>`).join("")
+				+ (problems.length > SHOWN_PROBLEMS ? `<li>et ${problems.length - SHOWN_PROBLEMS} de plus</li>` : "");
+
+			const current = TABS[tab];
+			$("tabs").innerHTML = Object.entries(TABS).map(([id, { name }]) => `<button type="button" data-tab="${id}" class="${id === tab ? "active" : ""}" aria-pressed="${id === tab}">${name}</button>`).join("");
+			$("path").innerHTML = `<code>${escape(pathOf(current))}</code> : ${current.help}`;
+			$("code").textContent = current.content();
+			$("download").hidden = !current.file;
+			$("download").textContent = current.download ?? "";
+
+			const triggerCount = [draft.level, draft.oncePer, hasDates()].filter(Boolean).length;
+			setCount("trigger", triggerCount);
+			for (const outcome of [...draft.choices, draft.end].flatMap(choice => choice.outcomes)) {
+				setCount(`extra-${outcome.uid}`, extraCount(outcome));
+				setCount(`conditions-${outcome.uid}`, conditionCount(outcome));
+			}
+		}
+
+		function setCount(uid, count) {
+			const element = document.querySelector(`[data-count="${uid}"]`);
+			if (element) {
+				element.textContent = count ? ` · ${count}` : "";
+			}
+		}
+
+		/* ---------- Les gestes ---------- */
+
+		/** L'objet du brouillon au bout d'un chemin comme « choices.0.outcomes.1. ». */
+		const at = path => path.split(".").filter(Boolean).reduce((value, key) => value[key] ??= {}, draft);
+
+		function focusField(path) {
+			const target = document.querySelector(`[data-path="${path}"]`);
+			target.closest("details")?.setAttribute("open", "");
+			target.focus({ preventScroll: true });
+			target.scrollIntoView({ block: "center" });
+		}
+
+		$("form").addEventListener("input", ({ target }) => {
+			const path = target.dataset.path;
+			if (!path) {
+				return;
+			}
+			const parent = path.slice(0, path.lastIndexOf(".") + 1);
+			const key = path.slice(parent.length);
+			at(parent)[key] = target.type === "checkbox" ? target.checked : target.value;
+
+			if (target.matches("textarea")) {
+				grow(target);
+			}
+			if (key === "item") {
+				document.querySelectorAll(`[data-item="${parent}"]`).forEach(element => {
+					element.hidden = !target.value;
+				});
+			}
+			if (key === "money" && parent.endsWith("amounts.")) {
+				document.querySelector(`[data-spending="${parent.replace(/amounts\.$/, "")}"]`).hidden = !(integer(target.value) < 0);
+			}
+			const choice = /^choices\.(\d+)\.(fr|en)$/.exec(path);
+			if (choice) {
+				document.querySelector(`[data-path="choices.${choice[1]}.key"]`).placeholder = automaticKey(draft.choices[choice[1]], Number(choice[1]));
+			}
+			saveDraft();
+			update();
+		});
+
+		const isEmpty = item => !/[^\s]/.test([item, ...item.outcomes ?? []].map(({ fr, en, emoji }) => [fr, en, emoji].join("")).join(""));
+
+		const ACTIONS = {
+			"add-choice"() {
+				draft.choices.push(newChoice());
+				return `choices.${draft.choices.length - 1}.fr`;
+			},
+			"remove-choice"(index) {
+				if (isEmpty(draft.choices[index]) || confirm(`Supprimer le choix ${Number(index) + 1} et ses issues ?`)) {
+					draft.choices.splice(index, 1);
+				}
+			},
+			"add-outcome"(path) {
+				const { outcomes } = at(path);
+				outcomes.push(newOutcome());
+				return `${path}outcomes.${outcomes.length - 1}.fr`;
+			},
+			"copy-outcome"(path) {
+				const [, parent, index] = /^(.*outcomes)\.(\d+)\.$/.exec(path);
+				at(parent).splice(Number(index) + 1, 0, { ...structuredClone(at(path)), uid: nextUid++ });
+				return `${parent}.${Number(index) + 1}.fr`;
+			},
+			"remove-outcome"(path) {
+				const [, parent, index] = /^(.*outcomes)\.(\d+)\.$/.exec(path);
+				if (isEmpty(at(path)) || confirm(`Supprimer l’issue ${Number(index) + 1} ?`)) {
+					at(parent).splice(index, 1);
+				}
+			},
+			reset() {
+				if (confirm("Effacer tout l’événement et repartir de zéro ?")) {
+					draft = newEvent();
+					scrollTo(0, 0);
+				}
+			}
+		};
+
+		$("form").addEventListener("click", ({ target }) => {
+			const button = target.closest("[data-action]");
+			if (!button) {
+				return;
+			}
+			const focus = ACTIONS[button.dataset.action](button.dataset.target);
+			saveDraft();
+			render();
+			if (focus) {
+				focusField(focus);
+			}
+		});
+		$("form").addEventListener("submit", event => event.preventDefault());
+
+		$("problems").addEventListener("click", ({ target }) => {
+			const button = target.closest("[data-focus]");
+			if (button) {
+				focusField(button.dataset.focus);
+			}
+		});
+
+		$("tabs").addEventListener("click", ({ target }) => {
+			const button = target.closest("[data-tab]");
+			if (button) {
+				tab = button.dataset.tab;
+				update();
+				$("code").scrollTop = 0;
+				$("tabs").querySelector(".active").focus();
+			}
+		});
+
+		$("copy").addEventListener("click", ({ currentTarget }) => Tools.copy(TABS[tab].content(), currentTarget));
+
+		$("download").addEventListener("click", async ({ currentTarget }) => {
+			currentTarget.disabled = true;
+			const name = pathOf(TABS[tab]).split("/").pop();
+			try {
+				Tools.download(name, await TABS[tab].file());
+			}
+			catch (error) {
+				Tools.message($("status"), `Le fichier n’a pas pu être préparé : ${error.message}`, "error");
+				$("status").scrollIntoView({ block: "center" });
+			}
+			finally {
+				currentTarget.disabled = false;
+			}
+		});
+
+		const branch = GameData.branchPicker($("branch"), { onChange: load });
+		render();
+		load(branch);
+	</script>
 </body>
 
 </html>

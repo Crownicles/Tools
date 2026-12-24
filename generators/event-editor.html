@@ -1,128 +1,59 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Éditeur d’événements · Outils Crownicles</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="css/event-editor.css?v=3">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Éditeur d’événements · Outils Crownicles</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<link rel="stylesheet" href="css/event-editor.css?v=4">
 </head>
 <body>
-<div id="restoreBanner" class="restore-banner" style="display:none"></div>
-<div class="container tool-page">
-    <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📜</span>
-            <div class="tool-head__text">
-                <h1>Éditeur d’événements</h1>
-                <p>Voir et modifier les événements, puis exporter un <code>.patch</code> à appliquer au code du jeu.</p>
-            </div>
-        </header>
+<main class="tool-page">
+	<header class="tool-head">
+		<span class="tool-head__icon" aria-hidden="true">📜</span>
+		<div class="tool-head__text">
+			<h1>Éditeur d’événements</h1>
+			<p>Écris et modifie les événements du jeu : textes, choix, résultats et emojis. Tes changements s’exportent dans un patch à appliquer au code.</p>
+		</div>
+	</header>
 
-    <div class="panel collapsible-on-review">
-        <div class="row">
-            <div class="input-group">
-                <label for="repoOwner">Propriétaire</label>
-                <input type="text" id="repoOwner" value="Crownicles">
-            </div>
-            <div class="input-group">
-                <label for="repoName">Dépôt</label>
-                <input type="text" id="repoName" value="Crownicles">
-            </div>
-            <div class="input-group">
-                <label for="branchName">Branche</label>
-                <input type="text" id="branchName" value="master">
-            </div>
-            <button class="btn btn-primary tool-button" id="loadBtn" onclick="loadFromGithub()">
-                <span class="spinner" id="loadSpinner"></span>
-                <span id="loadBtnText">Charger depuis GitHub</span>
-            </button>
-            <div class="sep"></div>
-            <button class="btn btn-export" id="exportBtn" onclick="exportPatch()" disabled>
-                Exporter (.patch)
-            </button>
-        </div>
-        <div class="file-inputs" style="margin-top:14px">
-            <div class="file-box" id="box-texts">
-                <label for="fileTexts"><strong>Textes</strong></label>
-                <div class="file-name">Lang/fr/events.json</div>
-                <input type="file" id="fileTexts" accept=".json" onchange="onLocalFile('texts', this)">
-            </div>
-            <div class="file-box" id="box-icons">
-                <label for="fileIcons"><strong>Emojis</strong></label>
-                <div class="file-name">Lib/src/CrowniclesIcons.ts</div>
-                <input type="file" id="fileIcons" accept=".ts" onchange="onLocalFile('icons', this)">
-            </div>
-            <div class="file-box" id="box-effects">
-                <label for="fileEffects"><strong>Effets (optionnel)</strong></label>
-                <div class="file-name">Core/resources/events/*.json (multi-sélection)</div>
-                <input type="file" id="fileEffects" accept=".json" multiple onchange="onLocalEffects(this)">
-            </div>
-        </div>
-        <p class="hint" style="margin:10px 0 0">
-            Astuce : par défaut les fichiers d'effets sont chargés à la volée depuis GitHub lorsqu'un event est sélectionné.
-            En mode local, chargez les fichiers <code>events/*.json</code> dont vous avez besoin.
-        </p>
-        <div class="status" id="status"></div>
-    </div>
+	<section class="tool-panel toolbar" aria-label="Branche et export">
+		<div class="tool-field">
+			<label for="branch">Branche du jeu</label>
+			<select id="branch"></select>
+		</div>
+		<p class="toolbar__state" id="changeState" role="status"></p>
+		<button class="tool-button tool-button--secondary" id="showChanges" type="button" hidden>Voir les changements</button>
+		<button class="tool-button" id="export" type="button" hidden>Exporter le patch</button>
+	</section>
 
-    <div id="actionBar" class="action-bar" style="display:none">
-        <div class="action-bar-left">
-            <span id="actionBarRepo" class="action-bar-repo"></span>
-            <span id="actionBarStatus" class="action-bar-pill"></span>
-        </div>
-        <div class="action-bar-middle">
-            <span id="actionBarCount" class="action-bar-count"></span>
-        </div>
-        <div class="action-bar-right">
-            <button class="btn btn-mini" id="actionBarPreview" onclick="showDiffPreview()">Aperçu du diff</button>
-            <button class="btn btn-export" id="actionBarExport" onclick="exportPatch()">Exporter</button>
-        </div>
-    </div>
+	<div class="tool-message" id="message" hidden></div>
 
-    <div class="panel" id="selectorPanel" style="display:none">
-        <div class="row selector-row">
-            <div class="input-group input-group--search">
-                <label for="eventCombo">Rechercher / sélectionner un event</label>
-                <div class="combo-wrapper">
-                    <input type="text" id="eventCombo" role="combobox" aria-expanded="false"
-                           aria-autocomplete="list" aria-controls="eventComboList" autocomplete="off"
-                           placeholder="Rechercher un event (id, titre, texte, mapId)...">
-                    <ul id="eventComboList" role="listbox" aria-label="Résultats de recherche d'events" hidden></ul>
-                </div>
-            </div>
-            <label class="review-toggle">
-                <input type="checkbox" id="reviewToggle" onchange="toggleReviewMode(this.checked)">
-                Mode relecteur
-            </label>
-            <button class="btn btn-primary tool-button" onclick="promptNewEvent()">Nouvel event</button>
-        </div>
-        <details class="combo-fallback">
-            <summary>Liste déroulante classique</summary>
-            <div class="row" style="margin-top:10px">
-                <div class="input-group" style="flex:1">
-                    <label for="eventSelect">Sélection (liste native)</label>
-                    <select id="eventSelect" onchange="onSelectEvent(this.value)"></select>
-                </div>
-                <div class="input-group">
-                    <label for="filterText">🔎 Filtrer la liste</label>
-                    <input type="text" id="filterText" placeholder="texte ou id..." oninput="populateEventSelect(this.value)">
-                </div>
-            </div>
-        </details>
-    </div>
+	<div class="workspace" id="workspace" hidden>
+		<aside class="events" aria-label="Événements">
+			<input class="tool-search" id="search" type="search" placeholder="Numéro, lieu ou texte" aria-label="Chercher un événement" autocomplete="off">
+			<div class="events__filters">
+				<label class="tool-check"><input type="checkbox" id="onlyChanged"> Modifiés seulement</label>
+				<button class="tool-button tool-button--secondary tool-button--small" id="newEvent" type="button">Nouvel événement</button>
+			</div>
+			<div class="events__list" id="list"></div>
+		</aside>
+		<section class="editor" id="editor" aria-label="Événement ouvert" tabindex="-1"></section>
+	</div>
 
-    <div class="panel" id="eventPanel">
-        <div class="placeholder">
-            <div class="ico">📂</div>
-            <p>Chargez les données puis sélectionnez un event pour commencer.</p>
-        </div>
-    </div>
-</div>
+	<details class="tool-details" id="localFiles" hidden>
+		<summary>Partir des fichiers de ton ordinateur</summary>
+		<p>Si ton clone du jeu a des changements qui ne sont pas encore sur GitHub, choisis ces fichiers : ils remplacent ceux de la branche, et le patch s’applique alors à ton clone. Sont reconnus <code>Lang/fr/events.json</code>, <code>Lib/src/CrowniclesIcons.ts</code> et les fichiers numérotés de <code>Core/resources/events</code>.</p>
+		<input type="file" id="localInput" accept=".json,.ts" multiple aria-label="Fichiers du jeu sur ton ordinateur">
+	</details>
+</main>
 
-<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+<dialog class="dialog" id="dialog"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 
-<script src="js/event-editor.js?v=3"></script>
+<script src="js/event-editor.js?v=4"></script>
 </body>
 </html>

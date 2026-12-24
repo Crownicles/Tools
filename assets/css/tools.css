@@ -775,7 +775,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (hover: hover) {
-	.tool-table tbody tr:hover > td {
+	.tool-table tbody tr:hover > :is(td, th) {
 		background-color: color-mix(in srgb, var(--muted) 7%, var(--paper));
 	}
 }

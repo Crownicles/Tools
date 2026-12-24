@@ -7,158 +7,160 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚒️</text></svg>">
     <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
     <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="material-explorer.css?v=3">
+    <link rel="stylesheet" href="material-explorer.css?v=4">
 </head>
 <body>
-    <div class="container tool-page">
+    <main class="tool-page">
         <header class="tool-head">
             <span class="tool-head__icon" aria-hidden="true">⚒️</span>
             <div class="tool-head__text">
                 <h1>Matériaux</h1>
-                <p>Les matériaux, leurs sources, leurs usages et les améliorations d’objets.</p>
+                <p>Où trouver chaque matériau, à quoi il sert, et ce que coûte l’amélioration de chaque objet.</p>
+            </div>
+            <div class="tool-field branch">
+                <label for="branch">Branche du jeu</label>
+                <select id="branch"></select>
             </div>
         </header>
 
-        <div class="github-section tool-panel">
-            <div class="github-input-group tool-field">
-                <label>Propriétaire</label>
-                <input type="text" id="repoOwner" value="Crownicles" placeholder="Owner">
-            </div>
-            <div class="github-input-group tool-field">
-                <label>Dépôt</label>
-                <input type="text" id="repoName" value="Crownicles" placeholder="Repo">
-            </div>
-            <div class="github-input-group tool-field">
-                <label>Branche</label>
-                <input type="text" id="branchName" value="develop" placeholder="Branche">
-            </div>
-            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGithub()">
-                <span class="loading-spinner" id="loadingSpinner"></span>
-                <span id="loadBtnText">Charger depuis GitHub</span>
-            </button>
-            <div class="github-status" id="githubStatus"></div>
-        </div>
+        <div id="status" class="tool-message" hidden></div>
+        <button id="retry" class="tool-button" type="button" hidden>Réessayer</button>
 
-        <div id="noData" class="tool-empty">
-
-            <p>Cliquez sur "Charger depuis GitHub" pour commencer.</p>
-        </div>
-
-        <div id="mainContent" class="hidden">
-            <div id="statsBar" class="stats-bar"></div>
-
-            <div class="tabs tool-tabs">
-                <button class="tab-btn active" onclick="switchTab('catalog')">📋 Catalogue</button>
-                <button class="tab-btn" onclick="switchTab('compare')">⚖️ Comparer</button>
-                <button class="tab-btn" onclick="switchTab('sources')">Sources</button>
-                <button class="tab-btn" onclick="switchTab('upgrades')">🔨 Upgrades</button>
-                <button class="tab-btn" onclick="switchTab('bossloot')">🐉 Boss Loot</button>
-                <button class="tab-btn" onclick="switchTab('expedloot')">🗺️ Expedition Loot</button>
-                <button class="tab-btn" onclick="switchTab('itemupgrade')">⚒️ Coût Item</button>
+        <div id="content" hidden>
+            <div class="tool-tabs" role="tablist" aria-label="Vues">
+                <button type="button" role="tab" id="tab-materiaux" aria-controls="view-materiaux">Matériaux</button>
+                <button type="button" role="tab" id="tab-sources" aria-controls="view-sources">Sources</button>
+                <button type="button" role="tab" id="tab-besoins" aria-controls="view-besoins">Besoins</button>
+                <button type="button" role="tab" id="tab-objets" aria-controls="view-objets">Coût d’un objet</button>
+                <button type="button" role="tab" id="tab-boss" aria-controls="view-boss">Boss</button>
+                <button type="button" role="tab" id="tab-biomes" aria-controls="view-biomes">Biomes</button>
+                <button type="button" role="tab" id="tab-comparer" aria-controls="view-comparer">Comparer</button>
             </div>
 
-            <!-- Catalog tab -->
-            <div class="tab-content active" id="tab-catalog">
+            <!-- Les trois premières vues montrent la même liste filtrée. -->
+            <form id="filters" class="tool-panel">
+                <div class="tool-field tool-field--wide">
+                    <label for="search">Recherche</label>
+                    <input type="search" id="search" placeholder="Nom ou numéro" autocomplete="off">
+                </div>
                 <div class="filters">
-                    <input type="text" id="materialSearch" placeholder="🔍 Rechercher un matériau..." oninput="filterMaterials()">
-                    <div id="typeFilters"></div>
-                    <div id="rarityFilters"></div>
-                </div>
-                <div class="materials-grid" id="materialsGrid"></div>
-            </div>
-
-            <!-- Compare tab -->
-            <div class="tab-content" id="tab-compare">
-                <div class="compare-panel">
-                    <div class="compare-header">
-                        <h3>⚖️ Comparer des matériaux</h3>
-                        <div>
-                            <select class="compare-select" id="compareSelect" multiple size="6"></select>
-                            <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">Ctrl+Click pour sélectionner plusieurs matériaux</p>
-                        </div>
+                    <div class="tool-field">
+                        <label for="type">Type</label>
+                        <select id="type"></select>
                     </div>
-                    <button class="github-load-btn tool-button" style="margin-bottom:16px" onclick="renderCompare()">Comparer la sélection</button>
-                    <div class="compare-grid" id="compareGrid"></div>
+                    <div class="tool-field">
+                        <label for="rarity">Rareté</label>
+                        <select id="rarity"></select>
+                    </div>
+                    <div class="tool-field">
+                        <label for="source">Source</label>
+                        <select id="source">
+                            <option value="">Toutes</option>
+                            <option value="boss">Boss</option>
+                            <option value="biome">Biome</option>
+                            <option value="compost">Compost</option>
+                            <option value="recipe">Recette</option>
+                            <option value="event">Événement</option>
+                            <option value="none">Aucune</option>
+                        </select>
+                    </div>
+                    <div class="tool-field">
+                        <label for="use">Usage</label>
+                        <select id="use">
+                            <option value="">Tous</option>
+                            <option value="upgrade">Amélioration</option>
+                            <option value="recipe">Recette</option>
+                            <option value="event">Événement</option>
+                            <option value="other">Autre</option>
+                            <option value="none">Aucun</option>
+                        </select>
+                    </div>
                 </div>
+            </form>
+            <p id="count" class="note" role="status"></p>
+            <div id="no-result" class="tool-empty" hidden>
+                <p>Aucun matériau ne correspond.</p>
+                <button id="reset" class="tool-button tool-button--secondary tool-button--small" type="button">Effacer les filtres</button>
             </div>
 
-            <!-- Sources tab -->
-            <div class="tab-content" id="tab-sources">
-                <h3 style="margin-bottom:16px;color:var(--accent-secondary);">🌿 Sources d'obtention des matériaux</h3>
-                <table class="source-table" id="sourceTable">
-                    <thead>
-                        <tr>
-                            <th>Matériau</th>
-                            <th>Type</th>
-                            <th>Rareté</th>
-                            <th>Compost (plante)</th>
-                            <th>Craft (recette)</th>
-                            <th>Boss PVE</th>
-                            <th>Expédition</th>
-                        </tr>
-                    </thead>
-                    <tbody id="sourceTableBody"></tbody>
-                </table>
-            </div>
+            <section id="view-materiaux" role="tabpanel" aria-labelledby="tab-materiaux" hidden>
+                <div id="materials" class="tool-grid"></div>
+            </section>
 
-            <!-- Upgrades tab -->
-            <div class="tab-content" id="tab-upgrades">
-                <h3 style="margin-bottom:16px;color:var(--accent-secondary);">🔨 Utilisation dans les upgrades d'items</h3>
-                <p style="margin-bottom:16px;color:var(--text-secondary);">Chaque item utilise des matériaux du même type pour ses upgrades (niveaux 1-5). La sélection est pseudo-aléatoire par item+niveau. Cliquez sur "▶" pour voir les détails par matériau.</p>
-                <div id="upgradesContent"></div>
-            </div>
+            <section id="view-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+                <div class="tool-table tool-table--tall">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Matériau</th>
+                                <th>Boss</th>
+                                <th>Biomes</th>
+                                <th>Compost</th>
+                                <th>Recettes</th>
+                                <th>Événements</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sources"></tbody>
+                    </table>
+                </div>
+                <details class="tool-details">
+                    <summary>Les sources qui ne visent pas un matériau précis</summary>
+                    <ul id="other-sources"></ul>
+                </details>
+            </section>
 
-            <!-- Boss Loot tab -->
-            <div class="tab-content" id="tab-bossloot">
-                <h3 style="margin-bottom:16px;color:var(--accent-secondary);">🐉 Loot des boss PVE</h3>
-                <p style="margin-bottom:16px;color:var(--text-secondary);">Chaque monstre des îles PVE possède sa propre table de loot de matériaux (<code>materialLoot</code> de son fichier). Lors d'une victoire, 8-18 unités sont droppées aléatoirement, pondérées par rareté (commun 60%, peu commun 30%, rare 10%).</p>
-                <div id="bossLootContent"></div>
-            </div>
+            <section id="view-besoins" role="tabpanel" aria-labelledby="tab-besoins" hidden>
+                <div class="tool-table tool-table--tall">
+                    <table>
+                        <thead id="needs-head"></thead>
+                        <tbody id="needs"></tbody>
+                    </table>
+                </div>
+                <p class="note">Quantités pour améliorer chaque arme et chaque armure une fois, du niveau 0 au niveau 5.</p>
+            </section>
 
-            <!-- Expedition Loot tab -->
-            <div class="tab-content" id="tab-expedloot">
-                <h3 style="margin-bottom:16px;color:var(--accent-secondary);">🗺️ Loot d'expédition</h3>
-                <p style="margin-bottom:16px;color:var(--text-secondary);">Chaque biome possède une table de loot de matériaux (<code>Core/resources/biomes</code>), partagée avec l'event de découverte de matériaux. Un lieu peut déclarer plusieurs biomes. Le nombre de drops dépend de l'indice de récompense (1-5 drops), pondérés par rareté (commun 60%, peu commun 30%, rare 10%). Minimum reward index de 1 requis.</p>
-                <div id="expedLootContent"></div>
-            </div>
+            <section id="view-objets" class="items" role="tabpanel" aria-labelledby="tab-objets" hidden>
+                <div class="items__side">
+                    <form id="item-filters">
+                        <div class="tool-field">
+                            <label for="item-search">Arme ou armure</label>
+                            <input type="search" id="item-search" placeholder="Nom ou numéro" autocomplete="off">
+                        </div>
+                        <div class="tool-field">
+                            <label for="item-kind">Montrer</label>
+                            <select id="item-kind">
+                                <option value="">Armes et armures</option>
+                                <option value="weapon">Armes</option>
+                                <option value="armor">Armures</option>
+                            </select>
+                        </div>
+                    </form>
+                    <div id="item-list" class="items__list"></div>
+                </div>
+                <article id="item" class="tool-card items__detail"></article>
+            </section>
 
-            <!-- Item Upgrade Cost tab -->
-            <div class="tab-content" id="tab-itemupgrade">
-                <h3 style="margin-bottom:8px;color:var(--accent-secondary);">⚒️ Coût en matériaux des upgrades d'un item</h3>
-                <p style="margin-bottom:16px;color:var(--text-secondary);">Recherchez une arme ou une armure et visualisez les matériaux nécessaires pour chaque niveau d'upgrade (1 → 5), ainsi que le coût total cumulé.</p>
-                <div id="itemUpgradeContent"></div>
-            </div>
+            <section id="view-boss" role="tabpanel" aria-labelledby="tab-boss" hidden></section>
+
+            <section id="view-biomes" role="tabpanel" aria-labelledby="tab-biomes" hidden></section>
+
+            <section id="view-comparer" role="tabpanel" aria-labelledby="tab-comparer" hidden>
+                <div class="tool-panel">
+                    <div class="tool-field tool-field--wide">
+                        <label for="compare-add">Ajouter un matériau</label>
+                        <select id="compare-add"></select>
+                    </div>
+                    <button id="compare-clear" class="tool-button tool-button--secondary" type="button">Tout retirer</button>
+                </div>
+                <div id="compare"></div>
+            </section>
         </div>
-    </div>
+    </main>
 
-    <!-- Configuration & state -->
-    <script src="js/config/constants.js?v=2"></script>
-    <script src="js/state.js?v=2"></script>
+    <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
-    <!-- Services -->
-    <script src="js/services/GithubFetcher.js?v=2"></script>
-    <script src="js/services/BossLootLoader.js?v=2"></script>
-    <script src="js/services/DataLoader.js?v=3"></script>
-
-    <!-- Indexes -->
-    <script src="js/indexes/UsageIndex.js?v=2"></script>
-    <script src="js/indexes/UpgradeIndex.js?v=2"></script>
-    <script src="js/indexes/ItemUpgradeIndex.js?v=2"></script>
-
-    <!-- Helpers -->
-    <script src="js/utils/lookups.js?v=2"></script>
-
-    <!-- Tabs -->
-    <script src="js/tabs/CatalogTab.js?v=2"></script>
-    <script src="js/tabs/CompareTab.js?v=2"></script>
-    <script src="js/tabs/SourcesTab.js?v=2"></script>
-    <script src="js/tabs/UpgradesTab.js?v=2"></script>
-    <script src="js/tabs/BossLootTab.js?v=2"></script>
-    <script src="js/tabs/ExpeditionLootTab.js?v=2"></script>
-    <script src="js/tabs/ItemUpgradeTab.js?v=2"></script>
-
-    <!-- Orchestration -->
-    <script src="js/Renderer.js?v=3"></script>
-    <script src="js/app.js?v=3"></script>
+    <script src="../../assets/js/game-data.js?v=4"></script>
+    <script src="js/game.js?v=1"></script>
+    <script src="js/app.js?v=4"></script>
 </body>
 </html>

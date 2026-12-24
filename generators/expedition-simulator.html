@@ -1,1452 +1,1206 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulateur d’expéditions · Outils Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Simulateur d’expéditions · Outils Crownicles</title>
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
 @layer page {
-        :root {
-            --bg-primary: var(--paper);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--paper);
-            --accent: var(--ink);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --success: var(--green);
-            --warning: var(--gold);
-            --danger: var(--red);
-            --info: #3B82F6;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--accent);
-            text-shadow: none;
-        }
-
-        h2 {
-            color: var(--accent);
-            margin-bottom: 15px;
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 5px;
-        }
-
-        .card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: var(--card-shadow);
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 10px 15px;
-            border-radius: 8px;
-            border: 2px solid var(--bg-tertiary);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        select:focus, input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-
-        button {
-            background: var(--accent);
-            color: var(--paper);
-            padding: 12px 30px;
-            border: none;
-            border-radius: var(--pill);
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            display: block;
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--card-shadow);
-        }
-
-        button:disabled {
-            background: var(--text-secondary);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid var(--bg-tertiary);
-        }
-
-        th {
-            background: var(--bg-tertiary);
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        tr:hover {
-            background: color-mix(in srgb, #E94560 10%, transparent);
-        }
-
-        .stat-value {
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-
-        .success-rate {
-            color: var(--success);
-        }
-
-        .partial-rate {
-            color: var(--warning);
-        }
-
-        .failure-rate {
-            color: var(--danger);
-        }
-
-        .info-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: var(--radius);
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .badge-success { background: var(--success); color: var(--paper); }
-        .badge-warning { background: var(--warning); color: var(--paper); }
-        .badge-danger { background: var(--danger); color: var(--paper); }
-        .badge-info { background: var(--info); color: var(--ink); }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: var(--text-secondary);
-        }
-
-        .loading::after {
-            content: '';
-            animation: dots 1.5s infinite;
-        }
-
-        @keyframes dots {
-            0%, 20% { content: '.'; }
-            40% { content: '..'; }
-            60%, 100% { content: '...'; }
-        }
-
-        .error {
-            background: color-mix(in srgb, var(--red) 20%, transparent);
-            border: 1px solid var(--danger);
-            padding: 15px;
-            border-radius: 8px;
-            color: var(--danger);
-        }
-
-        .slider-container {
-            position: relative;
-            padding-top: 5px;
-        }
-
-        .slider-value {
-            position: absolute;
-            right: 0;
-            top: -5px;
-            background: var(--accent); color: var(--paper);
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-        }
-
-        input[type="range"] {
-            -webkit-appearance: none;
-            height: 8px;
-            border-radius: 4px;
-            background: var(--bg-tertiary);
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--accent);
-            cursor: pointer;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .checkbox-group input[type="checkbox"] {
-            width: auto;
-            accent-color: var(--accent);
-        }
-
-        .pet-info {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-
-        .pet-stat {
-            background: var(--bg-tertiary);
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 12px;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .progress-bar-inner {
-            height: 100%;
-            display: flex;
-        }
-
-        .progress-success {
-            background: var(--success);
-        }
-
-        .progress-partial {
-            background: var(--warning);
-        }
-
-        .progress-failure {
-            background: var(--danger);
-        }
-
-        .results-section {
-            margin-top: 30px;
-        }
-
-        /* Searchable select styles */
-        .searchable-select-container {
-            position: relative;
-        }
-
-        .pet-search-input {
-            width: 100%;
-            padding: 10px 15px;
-            border-radius: 8px;
-            border: 2px solid var(--bg-tertiary);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        .pet-search-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .pet-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            max-height: 300px;
-            overflow-y: auto;
-            background: var(--bg-primary);
-            border: 2px solid var(--bg-tertiary);
-            border-top: none;
-            border-radius: 0 0 8px 8px;
-            z-index: 1000;
-            display: none;
-        }
-
-        .pet-dropdown.show {
-            display: block;
-        }
-
-        .pet-option {
-            padding: 10px 15px;
-            cursor: pointer;
-            transition: background 0.2s;
-            border-bottom: 1px solid var(--bg-tertiary);
-        }
-
-        .pet-option:hover, .pet-option.selected {
-            background: var(--bg-tertiary);
-        }
-
-        .pet-option:last-child {
-            border-bottom: none;
-        }
-
-        .pet-option-name {
-            font-weight: 500;
-        }
-
-        .pet-option-stats {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .no-results {
-            padding: 15px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-
-        /* Toast notification */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--success);
-            color: var(--paper);
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-weight: 600;
-            box-shadow: var(--card-shadow);
-            z-index: 9999;
-            opacity: 0;
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
-
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-
-        /* Location type selector */
-        .location-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .location-option {
-            padding: 10px;
-            border: 2px solid var(--bg-tertiary);
-            border-radius: 8px;
-            background: var(--bg-primary);
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .location-option:hover {
-            border-color: var(--accent);
-        }
-
-        .location-option.selected {
-            border-color: var(--accent);
-            background: color-mix(in srgb, var(--ink) 20%, transparent);
-        }
-
-        .location-option .icon {
-            font-size: 24px;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .location-option .name {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        /* Duration inputs */
-        .duration-inputs {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .duration-input-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .duration-input-group input {
-            width: 70px;
-            text-align: center;
-        }
-
-        .duration-input-group span {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-h2 { padding: 0; border: 0; font-size: 20px; }
-        .card { border: 1px solid var(--line); }
-        select, input { border-width: 1px; }
-        input[type="range"] { padding: 0; border: 0; background: var(--line); }
-        .location-option { border: 1px solid var(--line); border-radius: 12px; }
-        .location-option:hover { border-color: var(--muted); }
-        .location-option.selected { border-color: var(--ink); background: var(--wash); box-shadow: inset 0 0 0 1px var(--ink); }
+	.branch {
+		flex: 0 0 220px;
+		margin-left: auto;
+	}
+
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+		align-items: start;
+		gap: 20px;
+	}
+
+	.settings {
+		display: grid;
+		gap: 22px;
+	}
+
+	.settings fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.settings legend {
+		margin-bottom: 8px;
+		padding: 0;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.tool-field > label.valued {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.valued output {
+		color: var(--ink);
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hint {
+		margin: 6px 0 0;
+		color: var(--muted);
+		font-size: 13px;
+		line-height: 1.45;
+	}
+
+	.tool-field > .hint {
+		margin: 0;
+	}
+
+	/* Le choix du familier */
+	.picker {
+		position: relative;
+	}
+
+	.picker ul {
+		position: absolute;
+		z-index: 20;
+		top: calc(100% + 6px);
+		right: 0;
+		left: 0;
+		max-height: 330px;
+		margin: 0;
+		padding: 6px;
+		overflow-y: auto;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--paper);
+		box-shadow: 0 12px 32px rgba(11, 11, 12, 0.18);
+		list-style: none;
+	}
+
+	.picker li {
+		display: grid;
+		grid-template-columns: 26px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 10px;
+		border-radius: 9px;
+		font-size: 14.5px;
+		cursor: pointer;
+	}
+
+	.picker li small {
+		color: var(--muted);
+		font-size: 12.5px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.picker li[aria-selected="true"] {
+		background: var(--wash);
+	}
+
+	.picker li.none {
+		display: block;
+		color: var(--muted);
+		cursor: default;
+	}
+
+	/* Les lieux */
+	.places {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.place {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		gap: 2px;
+		min-height: 82px;
+		box-sizing: border-box;
+		padding: 10px 4px 8px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 1.3;
+		text-align: center;
+		cursor: pointer;
+	}
+
+	.place:hover {
+		border-color: var(--muted);
+	}
+
+	.place:has(:checked) {
+		border-color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink);
+	}
+
+	.place:has(:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	.place input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.place__icon {
+		font-size: 22px;
+		line-height: 1.2;
+	}
+
+	.place small {
+		font-size: 11.5px;
+	}
+
+	.liked {
+		color: var(--green);
+	}
+
+	.disliked {
+		color: var(--red);
+	}
+
+	.duration {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10px;
+	}
+
+	.draw {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	/* Les résultats */
+	.outcome__bar {
+		display: flex;
+		gap: 3px;
+		height: 18px;
+		margin: 0 0 14px;
+		overflow: hidden;
+		border-radius: var(--pill);
+	}
+
+	.outcome__bar span {
+		min-width: 0;
+		transition: flex-grow 0.2s ease;
+	}
+
+	.outcome__legend {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		margin: 0;
+	}
+
+	.outcome__legend dt {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	.outcome__legend dt::before {
+		flex: none;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--tone);
+		content: "";
+	}
+
+	.outcome__legend dd {
+		margin: 2px 0 0;
+		font-size: 26px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 750;
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+	}
+
+	.outcome {
+		margin-bottom: 20px;
+	}
+
+	.compare + .hint {
+		margin: -8px 0 20px;
+	}
+
+	.outcome .hint {
+		margin-top: 14px;
+	}
+
+	.rewards td:first-child {
+		white-space: nowrap;
+	}
+
+	.rewards .main {
+		font-weight: 700;
+	}
+
+	.rewards :is(td, th):not(:first-child, .main) {
+		color: var(--muted);
+	}
+
+	.loot {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px;
+		margin: 0 0 20px;
+	}
+
+	.chances {
+		margin: 0;
+		padding: 0;
+		font-size: 14px;
+		list-style: none;
+	}
+
+	.chances li {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 6px 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.chances li:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	.chances small {
+		color: var(--muted);
+	}
+
+	.chances span:last-child {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.chances .hint {
+		display: block;
+		margin: 0;
+	}
+
+	.compare button.name {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+	}
+
+	.compare td {
+		white-space: nowrap;
+	}
+
+	.compare button.name:hover {
+		text-decoration: underline;
+	}
+
+	.compare tr[aria-current] > td {
+		background: var(--wash);
+	}
+
+	.compare .best {
+		font-weight: 700;
+	}
+
+	.sums {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+
+	.sums h3 {
+		margin: 0 0 4px;
+		font-size: 14px;
+	}
+
+	.sums .total {
+		font-weight: 700;
+	}
+
+	.glance {
+		display: none;
+	}
+
+	@media (max-width: 1180px) {
+		.loot {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 960px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		/* Sur un téléphone, les réglages cachent les résultats : l'essentiel reste sous les yeux. */
+		.glance {
+			position: sticky;
+			z-index: 10;
+			bottom: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			padding: 11px 18px;
+			border-radius: var(--pill);
+			background: var(--ink);
+			color: var(--paper);
+			font-size: 14px;
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
+			text-decoration: none;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.tool-head {
+			flex-wrap: wrap;
+		}
+
+		.tool-head__text {
+			flex: 1 1 0;
+		}
+
+		.branch {
+			flex-basis: 100%;
+		}
+
+		.sums {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.outcome__legend dd {
+			font-size: 21px;
+		}
+
+		.outcome__legend dt {
+			font-size: 12px;
+		}
+
+		.tool-table :is(th, td) {
+			padding-inline: 10px;
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📊</span>
-            <div class="tool-head__text">
-                <h1>Simulateur d’expéditions</h1>
-                <p>Envoyer un familier en expédition et voir ce qu’il en rapporte en moyenne.</p>
-            </div>
-        </header>
-
-        <!-- Toast notification -->
-        <div id="toast" class="toast">✅ Résultats calculés !</div>
-
-        <!-- Section: Source des données -->
-        <div class="card">
-            <h2>Source des données</h2>
-            <div class="form-group">
-                <label for="branchSelect">Branche GitHub</label>
-                <select id="branchSelect">
-                    <option value="master">master</option>
-                    <option value="develop" selected>develop</option>
-                </select>
-            </div>
-            <button id="loadDataBtn" class="tool-button">Charger les données des familiers</button>
-            <div id="loadingStatus" class="loading hidden">Chargement des données</div>
-            <div id="errorStatus" class="error hidden"></div>
-        </div>
-
-        <!-- Section: Configuration de l'expédition -->
-        <div class="card" id="configSection">
-            <h2>Configuration de l'expédition</h2>
-            
-            <div class="grid-2">
-                <!-- Sélection du familier avec recherche -->
-                <div class="form-group">
-                    <label>Familier à envoyer</label>
-                    <div class="searchable-select-container">
-                        <input type="text" id="petSearchInput" class="pet-search-input" placeholder="Chargez d'abord les données..." disabled>
-                        <div id="petDropdown" class="pet-dropdown"></div>
-                        <input type="hidden" id="selectedPetId" value="">
-                    </div>
-                    <div id="petInfo" class="pet-info hidden">
-                        <span class="pet-stat">Force: <strong id="petForce">-</strong></span>
-                        <span class="pet-stat">Vitesse: <strong id="petSpeed">-</strong></span>
-                        <span class="pet-stat">Rareté: <strong id="petRarity">-</strong></span>
-                    </div>
-                </div>
-
-                <!-- Points d'amour du familier -->
-                <div class="form-group">
-                    <label for="lovePoints">Points d'amour du familier (0-110)</label>
-                    <div class="slider-container">
-                        <span class="slider-value" id="lovePointsValue">100</span>
-                        <input type="range" id="lovePoints" min="0" max="110" value="100">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Type d'expédition (lieu) -->
-            <div class="form-group">
-                <label>Type d'expédition (lieu)</label>
-                <div class="location-grid" id="locationGrid">
-                    <div class="location-option selected" data-location="plains">
-                        <span class="icon">🌾</span>
-                        <span class="name">Plaines</span>
-                    </div>
-                    <div class="location-option" data-location="forest">
-                        <span class="icon">🌲</span>
-                        <span class="name">Forêt</span>
-                    </div>
-                    <div class="location-option" data-location="mountain">
-                        <span class="icon">⛰️</span>
-                        <span class="name">Montagne</span>
-                    </div>
-                    <div class="location-option" data-location="desert">
-                        <span class="icon">🏜️</span>
-                        <span class="name">Désert</span>
-                    </div>
-                    <div class="location-option" data-location="swamp">
-                        <span class="icon">🐸</span>
-                        <span class="name">Marais</span>
-                    </div>
-                    <div class="location-option" data-location="coast">
-                        <span class="icon">🏖️</span>
-                        <span class="name">Côte</span>
-                    </div>
-                    <div class="location-option" data-location="ruins">
-                        <span class="icon">🏛️</span>
-                        <span class="name">Ruines</span>
-                    </div>
-                    <div class="location-option" data-location="cave">
-                        <span class="icon">🕳️</span>
-                        <span class="name">Caverne</span>
-                    </div>
-                </div>
-                <small id="locationInfo" style="color: var(--text-secondary); margin-top: 10px; display: block;">
-                    Bonus: Argent ×1, XP ×1.5, Points ×1
-                </small>
-            </div>
-
-            <div class="grid-3">
-                <!-- Richesse -->
-                <div class="form-group">
-                    <label for="wealthRate">Richesse (0.0 - 2.0)</label>
-                    <div class="slider-container">
-                        <span class="slider-value" id="wealthRateValue">1.0</span>
-                        <input type="range" id="wealthRate" min="0" max="200" value="100" step="1">
-                    </div>
-                    <small id="wealthCategory" style="color: var(--text-secondary);">Catégorie: Modestes</small>
-                </div>
-
-                <!-- Dangerosité -->
-                <div class="form-group">
-                    <label for="riskRate">Dangerosité (0 - 100)</label>
-                    <div class="slider-container">
-                        <span class="slider-value" id="riskRateValue">30</span>
-                        <input type="range" id="riskRate" min="0" max="100" value="30">
-                    </div>
-                    <small id="riskCategory" style="color: var(--text-secondary);">Catégorie: Peu risqué</small>
-                </div>
-
-                <!-- Difficulté du terrain -->
-                <div class="form-group">
-                    <label for="difficulty">Difficulté du terrain (0 - 100)</label>
-                    <div class="slider-container">
-                        <span class="slider-value" id="difficultyValue">30</span>
-                        <input type="range" id="difficulty" min="0" max="100" value="30">
-                    </div>
-                    <small id="difficultyCategory" style="color: var(--text-secondary);">Catégorie: Accessible</small>
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <!-- Durée de l'expédition -->
-                <div class="form-group">
-                    <label>Durée de l'expédition</label>
-                    <div class="duration-inputs">
-                        <div class="duration-input-group">
-                            <input type="number" id="durationDays" min="0" max="3" value="0">
-                            <span>jours</span>
-                        </div>
-                        <div class="duration-input-group">
-                            <input type="number" id="durationHours" min="0" max="23" value="1">
-                            <span>heures</span>
-                        </div>
-                        <div class="duration-input-group">
-                            <input type="number" id="durationMinutes" min="0" max="59" value="0">
-                            <span>min</span>
-                        </div>
-                    </div>
-                    <small id="durationDisplay" style="color: var(--text-secondary); margin-top: 5px; display: block;">= 60 minutes au total</small>
-                </div>
-
-                <!-- Options -->
-                <div class="form-group">
-                    <label>Options</label>
-                    <div class="checkbox-group">
-                        <input type="checkbox" id="hasCloneTalisman">
-                        <label for="hasCloneTalisman" style="margin-bottom: 0; cursor: pointer;">
-                            Possède déjà le Talisman de Clonage
-                        </label>
-                    </div>
-                    <div class="checkbox-group" style="margin-top: 10px;">
-                        <input type="checkbox" id="hasCloneTalismanBonus">
-                        <label for="hasCloneTalismanBonus" style="margin-bottom: 0; cursor: pointer;">
-                            Expédition avec bonus Talisman de Clonage
-                        </label>
-                    </div>
-                    <div class="checkbox-group" style="margin-top: 10px;">
-                        <input type="checkbox" id="hasFood" checked>
-                        <label for="hasFood" style="margin-bottom: 0; cursor: pointer;">
-                            A assez de provisions
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <button id="calculateBtn" class="tool-button">Calculer les résultats</button>
-        </div>
-
-        <!-- Section: Résultats -->
-        <div class="card results-section" id="resultsSection">
-            <h2>📊 Résultats de l'estimation</h2>
-
-            <!-- Tableau récapitulatif de l'expédition -->
-            <h3 style="margin: 20px 0 10px 0; color: var(--info);">📋 Récapitulatif de l'expédition</h3>
-            <table id="summaryTable">
-                <thead>
-                    <tr>
-                        <th>Paramètre</th>
-                        <th>Valeur</th>
-                        <th>Catégorie</th>
-                    </tr>
-                </thead>
-                <tbody id="summaryBody">
-                    <tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">Cliquez sur "Calculer les résultats"</td></tr>
-                </tbody>
-            </table>
-
-            <!-- Barre de progression des taux -->
-            <h3 style="margin: 30px 0 10px 0; color: var(--info);">🎯 Taux de succès</h3>
-            <div class="progress-bar">
-                <div class="progress-bar-inner" id="successBar">
-                    <div class="progress-success" style="width: 0%"></div>
-                    <div class="progress-partial" style="width: 0%"></div>
-                    <div class="progress-failure" style="width: 0%"></div>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px;">
-                <span class="success-rate">🟢 Succès total: <span id="totalSuccessRate">-</span></span>
-                <span class="partial-rate">🟡 Succès partiel: <span id="partialSuccessRate">-</span></span>
-                <span class="failure-rate">🔴 Échec: <span id="failureRate">-</span></span>
-            </div>
-
-            <!-- Tableau des récompenses estimées -->
-            <h3 style="margin: 30px 0 10px 0; color: var(--info);">💰 Récompenses estimées</h3>
-            <table id="rewardsTable">
-                <thead>
-                    <tr>
-                        <th>Récompense</th>
-                        <th>Estimation (succès total)</th>
-                        <th>Estimation (succès partiel)</th>
-                    </tr>
-                </thead>
-                <tbody id="rewardsBody">
-                    <tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">Cliquez sur "Calculer les résultats"</td></tr>
-                </tbody>
-            </table>
-
-            <!-- Tableau des chances d'items -->
-            <h3 style="margin: 30px 0 10px 0; color: var(--info);">🎁 Chances d'items et talisman</h3>
-            <table id="itemsTable">
-                <thead>
-                    <tr>
-                        <th>Élément</th>
-                        <th>Chance / Valeur</th>
-                    </tr>
-                </thead>
-                <tbody id="itemsBody">
-                    <tr><td colspan="2" style="text-align: center; color: var(--text-secondary);">Cliquez sur "Calculer les résultats"</td></tr>
-                </tbody>
-            </table>
-
-            <!-- Tableau des effets sur l'amour -->
-            <h3 style="margin: 30px 0 10px 0; color: var(--info);">💕 Effets sur les points d'amour</h3>
-            <table id="loveTable">
-                <thead>
-                    <tr>
-                        <th>Résultat</th>
-                        <th>Changement d'amour</th>
-                        <th>Probabilité</th>
-                    </tr>
-                </thead>
-                <tbody id="loveBody">
-                    <tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">Cliquez sur "Calculer les résultats"</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-
-    <script>
-        // Constants (mirroring ExpeditionConstants from the TypeScript code)
-        const ExpeditionConstants = {
-            DURATION: {
-                MIN_MINUTES: 10,
-                MAX_MINUTES: 3 * 24 * 60 // 3 days
-            },
-            RISK_RATE: { MIN: 0, MAX: 100 },
-            DIFFICULTY: { MIN: 0, MAX: 100 },
-            WEALTH_RATE: { MIN: 0.0, MAX: 2.0 },
-            RISK_DISPLAY_CATEGORIES: {
-                VERY_LOW: { MAX: 15, NAME: "veryLow" },
-                LOW: { MAX: 30, NAME: "low" },
-                MEDIUM: { MAX: 50, NAME: "medium" },
-                HIGH: { MAX: 70, NAME: "high" },
-                VERY_HIGH: { MAX: 100, NAME: "veryHigh" }
-            },
-            DIFFICULTY_DISPLAY_CATEGORIES: {
-                TRIVIAL: { MAX: 20, NAME: "trivial" },
-                EASY: { MAX: 40, NAME: "easy" },
-                MODERATE: { MAX: 60, NAME: "moderate" },
-                CHALLENGING: { MAX: 80, NAME: "challenging" },
-                TREACHEROUS: { MAX: 100, NAME: "treacherous" }
-            },
-            REWARD_DISPLAY_CATEGORIES: {
-                MEAGER: { MAX: 1, NAME: "meager" },
-                MODEST: { MAX: 3, NAME: "modest" },
-                SUBSTANTIAL: { MAX: 5, NAME: "substantial" },
-                BOUNTIFUL: { MAX: 7, NAME: "bountiful" },
-                LEGENDARY: { MAX: 9, NAME: "legendary" }
-            },
-            REWARD_TABLES: {
-                MONEY: [50, 120, 235, 435, 710, 1300, 2100, 3200, 4200, 5000],
-                EXPERIENCE: [50, 150, 350, 600, 950, 1400, 1950, 2550, 3000, 3500],
-                POINTS: [6, 20, 75, 145, 210, 340, 420, 585, 650, 710]
-            },
-            FOOD_CONSUMPTION: [1, 3, 5, 6, 8, 10, 12, 15, 25, 32],
-            WEALTH_RATE_REWARD_INDEX_BONUS: 0.30,
-            EFFECTIVE_RISK_FORMULA: {
-                DIFFICULTY_DIVISOR: 3,
-                LOVE_DIVISOR: 10
-            },
-            NO_FOOD_RISK_MULTIPLIER: 3,
-            LOVE_CHANGES: {
-                TOTAL_FAILURE: -10,
-                TOTAL_SUCCESS: 5
-            },
-            CLONE_TALISMAN: {
-                BASE_DROP_CHANCE: 0.5,
-                REWARD_INDEX_BONUS_PER_POINT: 0.5,
-                BONUS_EXPEDITION_MULTIPLIER: 10
-            },
-            ITEM_REWARD: {
-                MIN_RARITY_OFFSET: 3,
-                MIN_RARITY_FLOOR: 1,
-                MAX_RARITY_BY_REWARD_INDEX: [5, 5, 6, 7, 8, 8, 8, 8, 8, 8]
-            },
-            SPEED_DURATION_MODIFIER: {
-                MIN_SPEED: 0,
-                MAX_SPEED: 30,
-                MAX_SPEED_MULTIPLIER: 0.70,
-                MIN_SPEED_MULTIPLIER: 1.20
-            },
-            LOCATION_REWARD_WEIGHTS: {
-                forest: { money: 0.8, experience: 1.3, points: 0.9 },
-                mountain: { money: 1.9, experience: 1, points: 0.3 },
-                desert: { money: 0.6, experience: 0.4, points: 1.5 },
-                swamp: { money: 0.4, experience: 1, points: 1.6 },
-                ruins: { money: 1.7, experience: 1, points: 0.5 },
-                cave: { money: 2.2, experience: 0.5, points: 0.2 },
-                plains: { money: 1, experience: 1, points: 1 },
-                coast: { money: 1.2, experience: 0.7, points: 0.8 }
-            }
-        };
-
-        // Translations (from Lang/fr/commands.json)
-        const translations = {
-            riskCategories: {
-                veryLow: "Paisible",
-                low: "Peu risqué",
-                medium: "Modéré",
-                high: "Dangereux",
-                veryHigh: "Périlleux"
-            },
-            difficultyCategories: {
-                trivial: "Aisé",
-                easy: "Accessible",
-                moderate: "Exigeant",
-                challenging: "Ardu",
-                treacherous: "Impitoyable"
-            },
-            rewardCategories: {
-                meager: "Maigres",
-                modest: "Modestes",
-                substantial: "Correctes",
-                bountiful: "Abondantes",
-                legendary: "Exceptionnelles"
-            },
-            itemRarities: [
-                "Basique",
-                "Commun",
-                "Peu commun",
-                "Exotique",
-                "Rare",
-                "Spécial",
-                "Épique",
-                "Légendaire",
-                "Mythique"
-            ],
-            // Rareté des pets: 1=Commun à 6=Légendaire (le max est 6, pas 7!)
-            petRarities: [
-                "Aucun",      // 0
-                "Commun",     // 1
-                "Peu commun", // 2
-                "Rare",       // 3
-                "Spécial",    // 4
-                "Épique",     // 5
-                "Légendaire"  // 6
-            ],
-            locationNames: {
-                plains: "Plaines",
-                forest: "Forêt",
-                mountain: "Montagne",
-                desert: "Désert",
-                swamp: "Marais",
-                coast: "Côte",
-                ruins: "Ruines",
-                cave: "Caverne"
-            }
-        };
-
-        // Pet data storage
-        let petsData = {};
-        let petNames = {};
-        let petsArray = []; // For searchable select
-        let selectedLocation = "plains";
-
-        // DOM Elements
-        const branchSelect = document.getElementById('branchSelect');
-        const loadDataBtn = document.getElementById('loadDataBtn');
-        const loadingStatus = document.getElementById('loadingStatus');
-        const errorStatus = document.getElementById('errorStatus');
-        const petSearchInput = document.getElementById('petSearchInput');
-        const petDropdown = document.getElementById('petDropdown');
-        const selectedPetIdInput = document.getElementById('selectedPetId');
-        const calculateBtn = document.getElementById('calculateBtn');
-        const locationGrid = document.getElementById('locationGrid');
-        const locationInfo = document.getElementById('locationInfo');
-
-        // Slider elements
-        const sliders = {
-            lovePoints: { element: document.getElementById('lovePoints'), display: document.getElementById('lovePointsValue') },
-            wealthRate: { element: document.getElementById('wealthRate'), display: document.getElementById('wealthRateValue'), category: document.getElementById('wealthCategory') },
-            riskRate: { element: document.getElementById('riskRate'), display: document.getElementById('riskRateValue'), category: document.getElementById('riskCategory') },
-            difficulty: { element: document.getElementById('difficulty'), display: document.getElementById('difficultyValue'), category: document.getElementById('difficultyCategory') }
-        };
-
-        // Duration inputs
-        const durationInputs = {
-            days: document.getElementById('durationDays'),
-            hours: document.getElementById('durationHours'),
-            minutes: document.getElementById('durationMinutes'),
-            display: document.getElementById('durationDisplay')
-        };
-
-        // Helper functions
-        function getRiskCategoryName(riskRate) {
-            const cats = ExpeditionConstants.RISK_DISPLAY_CATEGORIES;
-            if (riskRate <= cats.VERY_LOW.MAX) return cats.VERY_LOW.NAME;
-            if (riskRate <= cats.LOW.MAX) return cats.LOW.NAME;
-            if (riskRate <= cats.MEDIUM.MAX) return cats.MEDIUM.NAME;
-            if (riskRate <= cats.HIGH.MAX) return cats.HIGH.NAME;
-            return cats.VERY_HIGH.NAME;
-        }
-
-        function getDifficultyCategoryName(difficulty) {
-            const cats = ExpeditionConstants.DIFFICULTY_DISPLAY_CATEGORIES;
-            if (difficulty <= cats.TRIVIAL.MAX) return cats.TRIVIAL.NAME;
-            if (difficulty <= cats.EASY.MAX) return cats.EASY.NAME;
-            if (difficulty <= cats.MODERATE.MAX) return cats.MODERATE.NAME;
-            if (difficulty <= cats.CHALLENGING.MAX) return cats.CHALLENGING.NAME;
-            return cats.TREACHEROUS.NAME;
-        }
-
-        function getRewardCategoryName(rewardIndex) {
-            const cats = ExpeditionConstants.REWARD_DISPLAY_CATEGORIES;
-            if (rewardIndex <= cats.MEAGER.MAX) return cats.MEAGER.NAME;
-            if (rewardIndex <= cats.MODEST.MAX) return cats.MODEST.NAME;
-            if (rewardIndex <= cats.SUBSTANTIAL.MAX) return cats.SUBSTANTIAL.NAME;
-            if (rewardIndex <= cats.BOUNTIFUL.MAX) return cats.BOUNTIFUL.NAME;
-            return cats.LEGENDARY.NAME;
-        }
-
-        function getWealthCategoryName(wealthRate) {
-            if (wealthRate <= 0.5) return "meager";
-            if (wealthRate <= 1.0) return "modest";
-            if (wealthRate <= 1.5) return "substantial";
-            return "legendary";
-        }
-
-        function formatDuration(minutes) {
-            if (minutes < 60) return `${minutes} min`;
-            if (minutes < 1440) {
-                const hours = Math.floor(minutes / 60);
-                const mins = minutes % 60;
-                return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
-            }
-            const days = Math.floor(minutes / 1440);
-            const hours = Math.floor((minutes % 1440) / 60);
-            return hours > 0 ? `${days}j ${hours}h` : `${days}j`;
-        }
-
-        function calculateLinearScore(value, min, max) {
-            const percentage = (value - min) / (max - min);
-            return percentage * 3;
-        }
-
-        function calculateRewardIndex(duration, riskRate, difficulty, wealthRate) {
-            const durationScore = calculateLinearScore(
-                duration,
-                ExpeditionConstants.DURATION.MIN_MINUTES,
-                ExpeditionConstants.DURATION.MAX_MINUTES
-            );
-            const riskScore = calculateLinearScore(
-                riskRate,
-                ExpeditionConstants.RISK_RATE.MIN,
-                ExpeditionConstants.RISK_RATE.MAX
-            );
-            const difficultyScore = calculateLinearScore(
-                difficulty,
-                ExpeditionConstants.DIFFICULTY.MIN,
-                ExpeditionConstants.DIFFICULTY.MAX
-            );
-
-            const baseIndex = (durationScore * 3) + riskScore + difficultyScore;
-            const wealthRateMultiplier = 1 + (wealthRate - 1) * ExpeditionConstants.WEALTH_RATE_REWARD_INDEX_BONUS;
-            const adjustedIndex = baseIndex * wealthRateMultiplier;
-
-            return Math.max(0, Math.min(9, Math.round(adjustedIndex)));
-        }
-
-        function calculateEffectiveRisk(riskRate, difficulty, petForce, lovePoints, hasFood) {
-            let effectiveRisk = riskRate
-                + difficulty / ExpeditionConstants.EFFECTIVE_RISK_FORMULA.DIFFICULTY_DIVISOR
-                - petForce
-                - lovePoints / ExpeditionConstants.EFFECTIVE_RISK_FORMULA.LOVE_DIVISOR;
-
-            if (!hasFood) {
-                effectiveRisk *= ExpeditionConstants.NO_FOOD_RISK_MULTIPLIER;
-            }
-
-            return Math.max(0, Math.min(100, effectiveRisk));
-        }
-
-        function calculateCloneTalismanChance(rewardIndex, hasCloneTalisman, hasBonus) {
-            if (hasCloneTalisman) return 0;
-
-            let dropChance = ExpeditionConstants.CLONE_TALISMAN.BASE_DROP_CHANCE
-                + rewardIndex * ExpeditionConstants.CLONE_TALISMAN.REWARD_INDEX_BONUS_PER_POINT;
-
-            if (hasBonus) {
-                dropChance *= ExpeditionConstants.CLONE_TALISMAN.BONUS_EXPEDITION_MULTIPLIER;
-            }
-
-            return dropChance;
-        }
-
-        function calculateItemRarityRange(rewardIndex) {
-            const minRarity = Math.max(
-                ExpeditionConstants.ITEM_REWARD.MIN_RARITY_FLOOR,
-                rewardIndex - ExpeditionConstants.ITEM_REWARD.MIN_RARITY_OFFSET
-            );
-            const maxRarity = ExpeditionConstants.ITEM_REWARD.MAX_RARITY_BY_REWARD_INDEX[rewardIndex];
-            return { minRarity, maxRarity };
-        }
-
-        function calculateBaseRewards(rewardIndex, locationType) {
-            const locationWeights = ExpeditionConstants.LOCATION_REWARD_WEIGHTS[locationType] || { money: 1, experience: 1, points: 1 };
-            return {
-                money: Math.round(ExpeditionConstants.REWARD_TABLES.MONEY[rewardIndex] * locationWeights.money),
-                experience: Math.round(ExpeditionConstants.REWARD_TABLES.EXPERIENCE[rewardIndex] * locationWeights.experience),
-                points: Math.round(ExpeditionConstants.REWARD_TABLES.POINTS[rewardIndex] * locationWeights.points)
-            };
-        }
-
-        function calculateSpeedModifier(petSpeed) {
-            const speedRange = ExpeditionConstants.SPEED_DURATION_MODIFIER.MAX_SPEED - ExpeditionConstants.SPEED_DURATION_MODIFIER.MIN_SPEED;
-            const speedProgress = (petSpeed - ExpeditionConstants.SPEED_DURATION_MODIFIER.MIN_SPEED) / speedRange;
-            const multiplierRange = ExpeditionConstants.SPEED_DURATION_MODIFIER.MIN_SPEED_MULTIPLIER - ExpeditionConstants.SPEED_DURATION_MODIFIER.MAX_SPEED_MULTIPLIER;
-            return ExpeditionConstants.SPEED_DURATION_MODIFIER.MIN_SPEED_MULTIPLIER - (speedProgress * multiplierRange);
-        }
-
-        // Update slider displays
-        function updateSliderDisplays() {
-            // Love points
-            sliders.lovePoints.display.textContent = sliders.lovePoints.element.value;
-
-            // Wealth rate
-            const wealthRate = parseInt(sliders.wealthRate.element.value) / 100;
-            sliders.wealthRate.display.textContent = wealthRate.toFixed(2);
-            const wealthCat = getWealthCategoryName(wealthRate);
-            sliders.wealthRate.category.textContent = `Catégorie: ${translations.rewardCategories[wealthCat] || wealthCat}`;
-
-            // Risk rate
-            const riskRate = parseInt(sliders.riskRate.element.value);
-            sliders.riskRate.display.textContent = riskRate;
-            const riskCat = getRiskCategoryName(riskRate);
-            sliders.riskRate.category.textContent = `Catégorie: ${translations.riskCategories[riskCat]}`;
-
-            // Difficulty
-            const difficulty = parseInt(sliders.difficulty.element.value);
-            sliders.difficulty.display.textContent = difficulty;
-            const diffCat = getDifficultyCategoryName(difficulty);
-            sliders.difficulty.category.textContent = `Catégorie: ${translations.difficultyCategories[diffCat]}`;
-        }
-
-        // Get total duration in minutes
-        function getTotalDurationMinutes() {
-            const days = parseInt(durationInputs.days.value) || 0;
-            const hours = parseInt(durationInputs.hours.value) || 0;
-            const minutes = parseInt(durationInputs.minutes.value) || 0;
-            return (days * 24 * 60) + (hours * 60) + minutes;
-        }
-
-        // Update duration display
-        function updateDurationDisplay() {
-            const total = getTotalDurationMinutes();
-            const clamped = Math.max(ExpeditionConstants.DURATION.MIN_MINUTES, Math.min(ExpeditionConstants.DURATION.MAX_MINUTES, total));
-            
-            let displayText = `= ${clamped} minutes au total`;
-            if (clamped !== total) {
-                displayText += ` (limité: min ${ExpeditionConstants.DURATION.MIN_MINUTES} min, max 3 jours)`;
-            }
-            durationInputs.display.textContent = displayText;
-        }
-
-        // Add event listeners to sliders
-        Object.values(sliders).forEach(slider => {
-            slider.element.addEventListener('input', updateSliderDisplays);
-        });
-
-        // Add event listeners to duration inputs
-        Object.values(durationInputs).forEach(input => {
-            if (input.tagName === 'INPUT') {
-                input.addEventListener('input', updateDurationDisplay);
-            }
-        });
-        durationInputs.days.addEventListener('input', updateDurationDisplay);
-        durationInputs.hours.addEventListener('input', updateDurationDisplay);
-        durationInputs.minutes.addEventListener('input', updateDurationDisplay);
-
-        // Location selection
-        function updateLocationInfo() {
-            const weights = ExpeditionConstants.LOCATION_REWARD_WEIGHTS[selectedLocation];
-            let infoText = `Bonus: Argent ×${weights.money}, XP ×${weights.experience}, Points ×${weights.points}`;
-            locationInfo.textContent = infoText;
-        }
-
-        locationGrid.querySelectorAll('.location-option').forEach(option => {
-            option.addEventListener('click', () => {
-                locationGrid.querySelectorAll('.location-option').forEach(o => o.classList.remove('selected'));
-                option.classList.add('selected');
-                selectedLocation = option.dataset.location;
-                updateLocationInfo();
-            });
-        });
-
-        // Searchable pet select
-        function renderPetDropdown(filter = '') {
-            const filterLower = filter.toLowerCase();
-            const filtered = petsArray.filter(pet => 
-                pet.name.toLowerCase().includes(filterLower) ||
-                translations.petRarities[pet.rarity]?.toLowerCase().includes(filterLower)
-            );
-
-            if (filtered.length === 0) {
-                petDropdown.innerHTML = '<div class="no-results">Aucun familier trouvé</div>';
-            } else {
-                petDropdown.innerHTML = filtered.map(pet => `
-                    <div class="pet-option" data-id="${pet.id}">
-                        <div class="pet-option-name">${pet.name}</div>
-                        <div class="pet-option-stats">Rareté: ${translations.petRarities[pet.rarity] || pet.rarity} | Force: ${pet.force} | Vitesse: ${pet.speed}</div>
-                    </div>
-                `).join('');
-
-                // Add click handlers
-                petDropdown.querySelectorAll('.pet-option').forEach(option => {
-                    option.addEventListener('click', () => selectPet(option.dataset.id));
-                });
-            }
-        }
-
-        function selectPet(petId) {
-            const pet = petsData[petId];
-            if (!pet) return;
-
-            selectedPetIdInput.value = petId;
-            petSearchInput.value = petNames[petId]?.male || `Familier #${petId}`;
-            petDropdown.classList.remove('show');
-
-            // Update pet info display
-            const petInfo = document.getElementById('petInfo');
-            document.getElementById('petForce').textContent = pet.force;
-            document.getElementById('petSpeed').textContent = pet.speed;
-            document.getElementById('petRarity').textContent = translations.petRarities[pet.rarity] || pet.rarity;
-            petInfo.classList.remove('hidden');
-        }
-
-        petSearchInput.addEventListener('focus', () => {
-            renderPetDropdown(petSearchInput.value);
-            petDropdown.classList.add('show');
-        });
-
-        petSearchInput.addEventListener('input', () => {
-            renderPetDropdown(petSearchInput.value);
-            petDropdown.classList.add('show');
-        });
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!petSearchInput.contains(e.target) && !petDropdown.contains(e.target)) {
-                petDropdown.classList.remove('show');
-            }
-        });
-
-        // Load pet data from GitHub
-        async function loadPetData() {
-            const branch = branchSelect.value;
-            loadingStatus.classList.remove('hidden');
-            errorStatus.classList.add('hidden');
-            loadDataBtn.disabled = true;
-
-            try {
-                // Load pet names from French translations
-                const langUrl = `https://raw.githubusercontent.com/Crownicles/Crownicles/${branch}/Lang/fr/models.json`;
-                const langResponse = await fetch(langUrl);
-                if (!langResponse.ok) throw new Error(`Failed to load translations: ${langResponse.status}`);
-                const langData = await langResponse.json();
-
-                // Extract pet names
-                petNames = {};
-                Object.keys(langData.pets || {}).forEach(key => {
-                    const match = key.match(/^(\d+)_(male|female)$/);
-                    if (match) {
-                        const id = match[1];
-                        const gender = match[2];
-                        if (!petNames[id]) petNames[id] = {};
-                        petNames[id][gender] = langData.pets[key];
-                    }
-                });
-
-                // Load pet data
-                petsData = {};
-                const petIds = Array.from({ length: 102 }, (_, i) => i); // 0 to 101
-
-                // Load all pet data in parallel
-                const petPromises = petIds.map(async (id) => {
-                    const url = `https://raw.githubusercontent.com/Crownicles/Crownicles/${branch}/Core/resources/pets/${id}.json`;
-                    try {
-                        const response = await fetch(url);
-                        if (response.ok) {
-                            const data = await response.json();
-                            petsData[id] = data;
-                        }
-                    } catch (e) {
-                        // Pet doesn't exist, skip
-                    }
-                });
-
-                await Promise.all(petPromises);
-
-                // Build pets array for searchable select
-                petsArray = [];
-                Object.keys(petsData).sort((a, b) => parseInt(a) - parseInt(b)).forEach(id => {
-                    if (id === '0' || petsData[id].rarity === 0) return; // Skip "no pet"
-                    const pet = petsData[id];
-                    const name = petNames[id]?.male || `Familier #${id}`;
-                    petsArray.push({
-                        id,
-                        name,
-                        rarity: pet.rarity,
-                        force: pet.force,
-                        speed: pet.speed
-                    });
-                });
-
-                petSearchInput.disabled = false;
-                petSearchInput.placeholder = "Rechercher un familier...";
-                loadingStatus.classList.add('hidden');
-                loadDataBtn.textContent = '✓ Données chargées';
-
-            } catch (error) {
-                console.error('Error loading data:', error);
-                errorStatus.textContent = `Erreur: ${error.message}`;
-                errorStatus.classList.remove('hidden');
-                loadingStatus.classList.add('hidden');
-                loadDataBtn.disabled = false;
-            }
-        }
-
-        // Calculate results
-        function calculateResults() {
-            const petId = selectedPetIdInput.value;
-            if (!petId || !petsData[petId]) {
-                alert('Veuillez sélectionner un familier.');
-                return;
-            }
-
-            const pet = petsData[petId];
-            const lovePoints = parseInt(sliders.lovePoints.element.value);
-            const wealthRate = parseInt(sliders.wealthRate.element.value) / 100;
-            const riskRate = parseInt(sliders.riskRate.element.value);
-            const difficulty = parseInt(sliders.difficulty.element.value);
-            const duration = Math.max(ExpeditionConstants.DURATION.MIN_MINUTES, Math.min(ExpeditionConstants.DURATION.MAX_MINUTES, getTotalDurationMinutes()));
-            const hasCloneTalisman = document.getElementById('hasCloneTalisman').checked;
-            const hasCloneTalismanBonus = document.getElementById('hasCloneTalismanBonus').checked;
-            const hasFood = document.getElementById('hasFood').checked;
-
-            // Calculate metrics
-            const rewardIndex = calculateRewardIndex(duration, riskRate, difficulty, wealthRate);
-            const effectiveRisk = calculateEffectiveRisk(riskRate, difficulty, pet.force, lovePoints, hasFood);
-            const speedModifier = calculateSpeedModifier(pet.speed);
-            const adjustedDuration = Math.round(duration * speedModifier);
-
-            // Calculate success rates
-            const failureRate = effectiveRisk / 100;
-            const totalSuccessRate = (1 - failureRate) * (1 - failureRate);
-            const partialSuccessRate = (1 - failureRate) * failureRate;
-
-            // Calculate rewards with location bonus
-            const baseRewards = calculateBaseRewards(rewardIndex, selectedLocation);
-            const foodCost = ExpeditionConstants.FOOD_CONSUMPTION[rewardIndex];
-
-            // Calculate clone talisman chance
-            const cloneTalismanChance = calculateCloneTalismanChance(rewardIndex, hasCloneTalisman, hasCloneTalismanBonus);
-            
-            // Calculate weighted talisman chance (only on success - total or partial)
-            const successRate = totalSuccessRate + partialSuccessRate;
-            const weightedTalismanChance = cloneTalismanChance * successRate;
-
-            // Calculate item rarity range
-            const itemRarity = calculateItemRarityRange(rewardIndex);
-
-            // Update summary table
-            const summaryBody = document.getElementById('summaryBody');
-            const riskCatName = getRiskCategoryName(riskRate);
-            const diffCatName = getDifficultyCategoryName(difficulty);
-            const rewardCatName = getRewardCategoryName(rewardIndex);
-            const wealthCatName = getWealthCategoryName(wealthRate);
-
-            summaryBody.innerHTML = `
-                <tr>
-                    <td>Familier</td>
-                    <td>${petNames[petId]?.male || `#${petId}`}</td>
-                    <td><span class="info-badge badge-info">Force: ${pet.force} | Vitesse: ${pet.speed}</span></td>
-                </tr>
-                <tr>
-                    <td>Points d'amour</td>
-                    <td>${lovePoints}</td>
-                    <td>-</td>
-                </tr>
-                <tr>
-                    <td>Type d'expédition</td>
-                    <td>${translations.locationNames[selectedLocation]}</td>
-                    <td><span class="info-badge badge-info">Lieu</span></td>
-                </tr>
-                <tr>
-                    <td>Richesse</td>
-                    <td>${wealthRate.toFixed(2)}</td>
-                    <td><span class="info-badge badge-info">${translations.rewardCategories[wealthCatName] || wealthCatName}</span></td>
-                </tr>
-                <tr>
-                    <td>Dangerosité</td>
-                    <td>${riskRate}%</td>
-                    <td><span class="info-badge ${riskRate > 50 ? 'badge-danger' : riskRate > 30 ? 'badge-warning' : 'badge-success'}">${translations.riskCategories[riskCatName]}</span></td>
-                </tr>
-                <tr>
-                    <td>Difficulté du terrain</td>
-                    <td>${difficulty}%</td>
-                    <td><span class="info-badge ${difficulty > 60 ? 'badge-danger' : difficulty > 40 ? 'badge-warning' : 'badge-success'}">${translations.difficultyCategories[diffCatName]}</span></td>
-                </tr>
-                <tr>
-                    <td>Durée (base)</td>
-                    <td>${formatDuration(duration)}</td>
-                    <td>-</td>
-                </tr>
-                <tr>
-                    <td>Durée (ajustée vitesse)</td>
-                    <td>${formatDuration(adjustedDuration)}</td>
-                    <td><span class="info-badge ${speedModifier < 1 ? 'badge-success' : 'badge-warning'}">×${speedModifier.toFixed(2)}</span></td>
-                </tr>
-                <tr>
-                    <td>Index de récompense</td>
-                    <td>${rewardIndex}/9</td>
-                    <td><span class="info-badge badge-info">${translations.rewardCategories[rewardCatName]}</span></td>
-                </tr>
-                <tr>
-                    <td>Provisions requises</td>
-                    <td>${foodCost} rations</td>
-                    <td><span class="info-badge ${hasFood ? 'badge-success' : 'badge-danger'}">${hasFood ? 'OK' : 'Manquantes (×3 risque)'}</span></td>
-                </tr>
-                <tr>
-                    <td>Risque effectif</td>
-                    <td>${effectiveRisk.toFixed(1)}%</td>
-                    <td><span class="info-badge ${effectiveRisk > 50 ? 'badge-danger' : effectiveRisk > 30 ? 'badge-warning' : 'badge-success'}">${effectiveRisk > 50 ? 'Élevé' : effectiveRisk > 30 ? 'Modéré' : 'Faible'}</span></td>
-                </tr>
-            `;
-
-            // Update success bar
-            const successBar = document.getElementById('successBar');
-            successBar.innerHTML = `
-                <div class="progress-success" style="width: ${totalSuccessRate * 100}%"></div>
-                <div class="progress-partial" style="width: ${partialSuccessRate * 100}%"></div>
-                <div class="progress-failure" style="width: ${failureRate * 100}%"></div>
-            `;
-            document.getElementById('totalSuccessRate').textContent = `${(totalSuccessRate * 100).toFixed(1)}%`;
-            document.getElementById('partialSuccessRate').textContent = `${(partialSuccessRate * 100).toFixed(1)}%`;
-            document.getElementById('failureRate').textContent = `${(failureRate * 100).toFixed(1)}%`;
-
-            // Update rewards table
-            const rewardsBody = document.getElementById('rewardsBody');
-            const locationWeights = ExpeditionConstants.LOCATION_REWARD_WEIGHTS[selectedLocation];
-            rewardsBody.innerHTML = `
-                <tr>
-                    <td>💰 Argent <small>(×${locationWeights.money})</small></td>
-                    <td class="stat-value">${baseRewards.money.toLocaleString()}</td>
-                    <td class="stat-value">${Math.round(baseRewards.money / 2).toLocaleString()}</td>
-                </tr>
-                <tr>
-                    <td>⭐ Points <small>(×${locationWeights.points})</small></td>
-                    <td class="stat-value">${baseRewards.points.toLocaleString()}</td>
-                    <td class="stat-value">${Math.round(baseRewards.points / 2).toLocaleString()}</td>
-                </tr>
-                <tr>
-                    <td>✨ Expérience <small>(×${locationWeights.experience})</small></td>
-                    <td class="stat-value">${baseRewards.experience.toLocaleString()}</td>
-                    <td class="stat-value">${Math.round(baseRewards.experience / 2).toLocaleString()}</td>
-                </tr>
-            `;
-
-            // Update items table
-            const itemsBody = document.getElementById('itemsBody');
-            itemsBody.innerHTML = `
-                <tr>
-                    <td>🎁 Rareté item obtenu</td>
-                    <td>
-                        <span class="info-badge badge-info">${translations.itemRarities[itemRarity.minRarity]}</span>
-                        à
-                        <span class="info-badge badge-info">${translations.itemRarities[itemRarity.maxRarity]}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td>🔮 Chance Talisman de Clonage (si succès)</td>
-                    <td>
-                        <span class="stat-value ${cloneTalismanChance > 0 ? 'success-rate' : 'failure-rate'}">
-                            ${hasCloneTalisman ? 'Déjà possédé' : `${cloneTalismanChance.toFixed(2)}%`}
-                        </span>
-                        ${hasCloneTalismanBonus && !hasCloneTalisman ? '<span class="info-badge badge-success">Bonus ×10!</span>' : ''}
-                    </td>
-                </tr>
-                <tr>
-                    <td>🔮 Chance Talisman pondérée (avec taux de succès)</td>
-                    <td>
-                        <span class="stat-value ${weightedTalismanChance > 0 ? 'partial-rate' : 'failure-rate'}">
-                            ${hasCloneTalisman ? 'Déjà possédé' : `${weightedTalismanChance.toFixed(3)}%`}
-                        </span>
-                        <small style="color: var(--text-secondary);">(chance réelle par expédition)</small>
-                    </td>
-                </tr>
-                <tr>
-                    <td>📦 Obtention d'un item</td>
-                    <td><span class="info-badge badge-success">100% (si succès)</span></td>
-                </tr>
-            `;
-
-            // Update love table
-            const loveBody = document.getElementById('loveBody');
-            const loveGainSuccess = ExpeditionConstants.LOVE_CHANGES.TOTAL_SUCCESS;
-            const loveLossFailure = ExpeditionConstants.LOVE_CHANGES.TOTAL_FAILURE;
-            
-            // Calculate expected love change
-            const expectedLoveChange = (totalSuccessRate * loveGainSuccess) + (failureRate * loveLossFailure);
-            
-            loveBody.innerHTML = `
-                <tr>
-                    <td class="success-rate">🟢 Succès total</td>
-                    <td><span class="stat-value success-rate">+${loveGainSuccess} points d'amour</span></td>
-                    <td>${(totalSuccessRate * 100).toFixed(1)}%</td>
-                </tr>
-                <tr>
-                    <td class="partial-rate">🟡 Succès partiel</td>
-                    <td><span class="stat-value partial-rate">±0 points d'amour</span></td>
-                    <td>${(partialSuccessRate * 100).toFixed(1)}%</td>
-                </tr>
-                <tr>
-                    <td class="failure-rate">🔴 Échec total</td>
-                    <td><span class="stat-value failure-rate">${loveLossFailure} points d'amour</span></td>
-                    <td>${(failureRate * 100).toFixed(1)}%</td>
-                </tr>
-                <tr style="background: var(--bg-tertiary);">
-                    <td><strong>📊 Espérance mathématique</strong></td>
-                    <td><span class="stat-value ${expectedLoveChange >= 0 ? 'success-rate' : 'failure-rate'}">${expectedLoveChange >= 0 ? '+' : ''}${expectedLoveChange.toFixed(2)} points/expédition</span></td>
-                    <td>-</td>
-                </tr>
-            `;
-
-            // Show toast notification
-            showToast('✅ Résultats calculés !');
-        }
-
-        // Event listeners
-        loadDataBtn.addEventListener('click', loadPetData);
-        calculateBtn.addEventListener('click', calculateResults);
-
-        // Toast notification function
-        function showToast(message = '✅ Résultats calculés !') {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2000);
-        }
-
-        // Initialize slider displays and location info
-        updateSliderDisplays();
-        updateLocationInfo();
-        updateDurationDisplay();
-    </script>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">🗺️</span>
+			<div class="tool-head__text">
+				<h1>Simulateur d’expéditions</h1>
+				<p>Choisis un familier et une expédition : tu vois ses chances de réussir et ce qu’il en rapporte en moyenne.</p>
+			</div>
+			<div class="branch">
+				<div class="tool-field">
+					<label for="branch">Branche du jeu</label>
+					<select id="branch"></select>
+				</div>
+			</div>
+		</header>
+
+		<div id="message" class="tool-message" hidden></div>
+
+		<div class="layout" id="simulator" hidden>
+			<form class="tool-card settings" id="settings" autocomplete="off">
+				<div class="tool-field">
+					<label for="pet">Familier</label>
+					<div class="picker">
+						<input id="pet" type="text" role="combobox" aria-expanded="false" aria-controls="petList" aria-autocomplete="list">
+						<ul id="petList" role="listbox" aria-label="Familiers" hidden></ul>
+					</div>
+					<p class="hint" id="petHint"></p>
+				</div>
+
+				<div class="tool-field">
+					<label for="love" class="valued">Points d’amour <output id="loveValue" for="love"></output></label>
+					<input id="love" type="range" min="20" max="110" value="100">
+				</div>
+
+				<fieldset>
+					<legend>Lieu</legend>
+					<div class="places" id="places"></div>
+					<p class="hint" id="placeHint"></p>
+				</fieldset>
+
+				<fieldset>
+					<legend>Durée annoncée</legend>
+					<div class="duration">
+						<div class="tool-field"><label for="days">Jours</label><input id="days" type="number" inputmode="numeric" min="0" max="3" value="1"></div>
+						<div class="tool-field"><label for="hours">Heures</label><input id="hours" type="number" inputmode="numeric" min="0" max="72" value="0"></div>
+						<div class="tool-field"><label for="minutes">Minutes</label><input id="minutes" type="number" inputmode="numeric" min="0" max="59" value="0"></div>
+					</div>
+					<p class="hint" id="durationHint"></p>
+				</fieldset>
+
+				<div class="tool-field">
+					<label for="risk" class="valued">Dangerosité <output id="riskValue" for="risk"></output></label>
+					<input id="risk" type="range" min="0" max="100" value="30">
+				</div>
+				<div class="tool-field">
+					<label for="difficulty" class="valued">Difficulté du terrain <output id="difficultyValue" for="difficulty"></output></label>
+					<input id="difficulty" type="range" min="0" max="100" value="30">
+				</div>
+				<div class="tool-field">
+					<label for="wealth" class="valued">Richesse du lieu <output id="wealthValue" for="wealth"></output></label>
+					<input id="wealth" type="range" min="0" max="200" value="100">
+				</div>
+
+				<div class="tool-field">
+					<label for="bonus">Bonus de l’expédition</label>
+					<select id="bonus">
+						<option value="">Aucun</option>
+						<option value="talisman"></option>
+						<option value="tokens"></option>
+					</select>
+				</div>
+
+				<div>
+					<label class="tool-check"><input id="food" type="checkbox" checked> Toutes les provisions sont là</label><br>
+					<label class="tool-check"><input id="ownsTalisman" type="checkbox"> J’ai déjà le Talisman de Clonage</label>
+					<div id="iridescentRow"><label class="tool-check"><input id="iridescent" type="checkbox"> Familier iridescent</label></div>
+				</div>
+
+				<fieldset>
+					<legend>Tirer une expédition au hasard, comme le jeu</legend>
+					<div class="draw">
+						<button class="tool-button tool-button--secondary tool-button--small" type="button" data-draw="SHORT">Courte</button>
+						<button class="tool-button tool-button--secondary tool-button--small" type="button" data-draw="MEDIUM">Moyenne</button>
+						<button class="tool-button tool-button--secondary tool-button--small" type="button" data-draw="LONG">Lointaine</button>
+					</div>
+					<p class="hint">Change la durée, la dangerosité, la difficulté et la richesse. Le lieu reste le même.</p>
+				</fieldset>
+
+				<a class="glance" href="#results" id="glance"></a>
+			</form>
+
+			<div id="results">
+				<div class="outcome"><section class="tool-card">
+					<h2>Chances de réussir</h2>
+					<div class="outcome__bar" aria-hidden="true">
+						<span id="barTotal" style="background:var(--green)"></span>
+						<span id="barPartial" style="background:var(--gold)"></span>
+						<span id="barFailure" style="background:var(--red)"></span>
+					</div>
+					<dl class="outcome__legend">
+						<div><dt style="--tone:var(--green)">Réussite totale</dt><dd id="total"></dd></div>
+						<div><dt style="--tone:var(--gold)">Réussite partielle</dt><dd id="partial"></dd></div>
+						<div><dt style="--tone:var(--red)">Échec</dt><dd id="failure"></dd></div>
+					</dl>
+					<p class="hint" id="outcomeHint"></p>
+				</section></div>
+
+				<div class="tool-stats">
+					<div class="tool-stat"><strong id="rewardLevel"></strong><span id="rewardName"></span></div>
+					<div class="tool-stat"><strong id="realDuration"></strong><span id="realDurationHint"></span></div>
+					<div class="tool-stat"><strong id="foodCost"></strong>Provisions à emporter</div>
+				</div>
+
+				<h2 class="tool-title">Ce qu’il rapporte</h2>
+				<div class="tool-table rewards">
+					<table>
+						<thead><tr><th>Butin</th><th class="num main">Moyenne</th><th class="num">Totale</th><th class="num">Partielle</th><th class="num">Échec</th></tr></thead>
+						<tbody id="rewards"></tbody>
+					</table>
+				</div>
+
+				<div class="loot">
+					<section class="tool-card">
+						<h3>Rareté de l’équipement</h3>
+						<ul class="chances" id="items"></ul>
+					</section>
+					<section class="tool-card">
+						<h3>Matériaux du lieu</h3>
+						<ul class="chances" id="materials"></ul>
+					</section>
+				</div>
+
+				<h2 class="tool-title">Le même voyage ailleurs</h2>
+				<div class="tool-table compare">
+					<table>
+						<thead><tr><th>Lieu</th><th>Goût</th><th class="num">Échec</th><th class="num">Argent</th><th class="num">Expérience</th><th class="num">Points</th></tr></thead>
+						<tbody id="compare"></tbody>
+					</table>
+				</div>
+				<p class="hint">Gains moyens, échecs compris, avec le même familier et les mêmes réglages. Le meilleur de chaque colonne est en gras.</p>
+
+				<details class="tool-details">
+					<summary>Le détail du calcul</summary>
+					<div class="sums">
+						<section><h3>Le risque d’échec</h3><ul class="chances" id="riskSum"></ul></section>
+						<section><h3>Le niveau de butin</h3><ul class="chances" id="rewardSum"></ul></section>
+					</div>
+					<p class="hint">Le jeu tire ce risque deux fois : d’abord pour l’échec, puis pour savoir si la réussite n’est que partielle. Les bénédictions en cours ne sont pas comptées.</p>
+				</details>
+			</div>
+		</div>
+	</main>
+
+	<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const { escape } = Tools;
+const PLACES = ["plains", "coast", "forest", "desert", "mountain", "swamp", "ruins", "cave"];
+const WEALTH_NAMES = { poor: "Pauvre", modest: "Modeste", rich: "Riche", legendary: "Légendaire" };
+const PREFERENCES = {
+	LIKED: { name: "Aime", tone: "liked" },
+	NEUTRAL: { name: "Neutre", tone: "" },
+	DISLIKED: { name: "N’aime pas", tone: "disliked" }
+};
+const MATERIAL_RARITIES = [null, "COMMON", "UNCOMMON", "RARE"];
+
+/* ---------- La lecture des règles, dans le code du jeu ---------- */
+
+/** Lit la valeur écrite en TypeScript qui commence à cet endroit : un objet, un tableau ou un nombre. */
+function readLiteral(source, start) {
+	const token = /"(?:[^"\\]|\\.)*"|\/\*[\s\S]*?\*\/|\/\/.*| as const\b|(daysToMinutes|hoursToMinutes)\(as\w+\((\d+)\)\)|([\d.]+) \/ ([\d.]+)|(?:\[[\w.]*?(\w+)\]|(\w+))\s*:|[\s\S]/gy;
+	token.lastIndex = start;
+	let depth = 0;
+	let json = "";
+	for (let match; (match = token.exec(source));) {
+		const [text, unit, amount, dividend, divisor, computedKey, key] = match;
+		if (text.startsWith("//") || text.startsWith("/*") || text === " as const") {
+			continue;
+		}
+		if (depth === 0 && text === ";") {
+			break;
+		}
+		if (unit) {
+			json += amount * (unit === "daysToMinutes" ? 1440 : 60);
+		}
+		else if (dividend) {
+			json += dividend / divisor;
+		}
+		else if (computedKey ?? key) {
+			json += `"${computedKey ?? key}":`;
+		}
+		else {
+			json += text;
+			depth += "{[".includes(text) ? 1 : "}]".includes(text) ? -1 : 0;
+			if (depth === 0 && "}]".includes(text)) {
+				break;
+			}
+		}
+	}
+	return JSON.parse(json.replace(/,(\s*[}\]])/g, "$1"));
+}
+
+function readConstant(source, name) {
+	const declaration = new RegExp(`(?:const|readonly) ${name}\\b[^={]*=\\s*`).exec(source);
+	if (!declaration) {
+		throw new Error(`La règle ${name} n'est plus dans le code des expéditions de cette branche.`);
+	}
+	return readLiteral(source, declaration.index + declaration[0].length);
+}
+
+/** Un groupe d'icônes du jeu. Le type est écrit avant les valeurs : c'est la dernière occurrence qui compte. */
+function readIcons(source, name) {
+	const label = `\n\t${name}: `;
+	return readLiteral(source, source.lastIndexOf(label) + label.length);
+}
+
+async function readGame(branch, onProgress) {
+	const text = path => GameData.text(branch, path);
+	const json = path => GameData.json(branch, path);
+	const constants = "Lib/src/constants";
+	const sky = `${constants}/SkyConstants.ts`;
+	const progress = { pets: [0, 0], materials: [0, 0] };
+	const folder = (name, path) => GameData.jsonFolder(branch, path, (done, total) => {
+		progress[name] = [done, total];
+		onProgress(progress.pets[0] + progress.materials[0], progress.pets[1] + progress.materials[1]);
+	});
+	const [expedition, preferences, tokens, loot, items, icons, skySource, commands, models, itemTexts, pets, materials, biomes] = await Promise.all([
+		text(`${constants}/ExpeditionConstants.ts`),
+		text(`${constants}/PetExpeditionPreferences.ts`),
+		text(`${constants}/TokensConstants.ts`),
+		text(`${constants}/MaterialLootConstants.ts`),
+		text(`${constants}/ItemConstants.ts`),
+		text("Lib/src/CrowniclesIcons.ts"),
+		GameData.paths(branch).then(paths => (paths.includes(sky) ? text(sky) : "")),
+		json("Lang/fr/commands.json"),
+		json("Lang/fr/models.json"),
+		json("Lang/fr/items.json"),
+		folder("pets", "Core/resources/pets"),
+		folder("materials", "Core/resources/materials"),
+		Promise.all(PLACES.map(place => json(`Core/resources/biomes/${place}.json`)))
+	]);
+
+	const rules = Object.fromEntries([
+		"DURATION", "DURATION_RANGES", "RISK_DISPLAY_CATEGORIES", "WEALTH_DISPLAY_CATEGORIES", "REWARD_DISPLAY_CATEGORIES",
+		"DIFFICULTY_DISPLAY_CATEGORIES", "COMPONENT_SCORE", "DIFFICULTY", "RISK_RATE", "REQUIREMENTS", "LOVE_CHANGES", "ITEM_REWARD",
+		"EFFECTIVE_RISK_FORMULA", "NO_FOOD_RISK_MULTIPLIER", "SPEED_DURATION_MODIFIER", "REWARD_TABLES", "FOOD_CONSUMPTION",
+		"WEALTH_RATE_REWARD_INDEX_BONUS", "NEUTRAL_WEALTH_RATE", "REWARD_INDEX", "PARTIAL_SUCCESS_PENALTY_DIVISOR",
+		"LOCATION_REWARD_WEIGHTS", "MATERIAL_LOOT", "TERRAIN_DIFFICULTY", "CLONE_TALISMAN", "BONUS_TOKENS"
+	].map(name => [name, readConstant(expedition, name)]));
+	for (const name of [
+		"PET_PREFERENCE_REWARD_MULTIPLIERS", "DISLIKED_SHORT_EXPEDITION_FAILURE_BONUS", "LIKED_EXPEDITION_FAILURE_REDUCTION",
+		"DISLIKED_EXPEDITION_DURATION_THRESHOLD_MINUTES", "PET_EXPEDITION_PREFERENCES"
+	]) {
+		rules[name] = readConstant(preferences, name);
+	}
+	rules.TOKENS = readConstant(tokens, "EXPEDITION");
+	rules.RARITY_WEIGHTS = readConstant(loot, "RARITY_WEIGHTS");
+	rules.ITEM_RARITY = readConstant(items, "RARITY").GENERATOR;
+	// Les familiers iridescents n'existent pas sur toutes les branches.
+	rules.IRIDESCENT_RISK_REDUCTION = skySource ? readConstant(skySource, "IRIDESCENT_RISK_REDUCTION") : 0;
+
+	const petIcons = readIcons(icons, "pets");
+	const materialIcons = readIcons(icons, "materials");
+	const rarities = itemTexts.rarities.map(name => name.replace(/\{emote:[^}]*\}\s*/, ""));
+	const materialsById = new Map(materials.map(({ id, data }) => [Number(id), {
+		name: `${materialIcons[id] ?? ""} ${models.materials[id] ?? `Matériau ${id}`}`.trim(),
+		rarity: data.rarity
+	}]));
+	return {
+		rules,
+		rarities,
+		texts: commands.petExpedition,
+		materialRarities: models.materialRarityNames,
+		icons: readIcons(icons, "expedition"),
+		places: Object.fromEntries(PLACES.map((place, index) => [place, {
+			name: models.biomes[place],
+			materials: biomes[index].materialLoot.map(id => materialsById.get(id)).filter(Boolean)
+		}])),
+		pets: pets.filter(({ data }) => data.rarity > 0).map(({ id, data }) => ({
+			id: Number(id),
+			name: models.pets[`${id}_male`] ?? `Familier ${id}`,
+			female: models.pets[`${id}_female`] ?? "",
+			icon: petIcons[id]?.emoteMale ?? "",
+			rarity: rarities[data.rarity],
+			force: data.force,
+			speed: data.speed
+		})).sort((a, b) => a.name.localeCompare(b.name, "fr"))
+	};
+}
+
+/* ---------- Les règles : ExpeditionRewardCalculator.ts et ExpeditionService.ts ---------- */
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function preferenceOf(pet, place) {
+	const tastes = game.rules.PET_EXPEDITION_PREFERENCES[pet.id];
+	return tastes?.liked.includes(place) ? "LIKED" : tastes?.disliked.includes(place) ? "DISLIKED" : "NEUTRAL";
+}
+
+function rewardLevel({ duration, risk, difficulty, wealth }) {
+	const { DURATION, RISK_RATE, DIFFICULTY, COMPONENT_SCORE, REWARD_INDEX, NEUTRAL_WEALTH_RATE, WEALTH_RATE_REWARD_INDEX_BONUS } = game.rules;
+	const score = (value, min, max) => COMPONENT_SCORE.MIN + (COMPONENT_SCORE.MAX - COMPONENT_SCORE.MIN) * clamp((value - min) / (max - min), 0, 1);
+	const parts = {
+		duration: score(duration, DURATION.MIN_MINUTES, DURATION.MAX_MINUTES) * REWARD_INDEX.DURATION_WEIGHT,
+		risk: score(risk, RISK_RATE.MIN, RISK_RATE.MAX),
+		difficulty: score(difficulty, DIFFICULTY.MIN, DIFFICULTY.MAX),
+		wealth: NEUTRAL_WEALTH_RATE + (wealth - NEUTRAL_WEALTH_RATE) * WEALTH_RATE_REWARD_INDEX_BONUS
+	};
+	const raw = Math.round((parts.duration + parts.risk + parts.difficulty) * parts.wealth) - REWARD_INDEX.BASE_OFFSET;
+	return { level: clamp(raw, REWARD_INDEX.MIN, REWARD_INDEX.MAX), raw, parts };
+}
+
+/** Le risque d'échec, et chaque étape qui y mène : [libellé, valeur affichée]. */
+function failureRisk(options, realDuration, preference) {
+	const { rules } = game;
+	const { DIFFICULTY_DIVISOR, LOVE_DIVISOR } = rules.EFFECTIVE_RISK_FORMULA;
+	const { pet, risk, difficulty, love, food, iridescent } = options;
+	const steps = [
+		["Dangerosité", number(risk)],
+		["Difficulté du terrain", signed(difficulty / DIFFICULTY_DIVISOR)],
+		["Force du familier", signed(-pet.force)],
+		["Points d’amour", signed(-love / LOVE_DIVISOR)]
+	];
+	let value = risk + difficulty / DIFFICULTY_DIVISOR - pet.force - love / LOVE_DIVISOR;
+	const add = (label, amount) => {
+		value += amount;
+		steps.push([label, signed(amount)]);
+	};
+	if (!food) {
+		value *= rules.NO_FOOD_RISK_MULTIPLIER;
+		steps.push(["Provisions manquantes", `×${number(rules.NO_FOOD_RISK_MULTIPLIER)}`]);
+	}
+	if (preference === "LIKED") {
+		add("Il aime ce lieu", -rules.LIKED_EXPEDITION_FAILURE_REDUCTION);
+	}
+	if (preference === "DISLIKED" && realDuration < rules.DISLIKED_EXPEDITION_DURATION_THRESHOLD_MINUTES) {
+		add(`Lieu qu’il n’aime pas, moins de ${duration(rules.DISLIKED_EXPEDITION_DURATION_THRESHOLD_MINUTES)}`, rules.DISLIKED_SHORT_EXPEDITION_FAILURE_BONUS);
+	}
+	if (iridescent) {
+		add("Familier iridescent", -rules.IRIDESCENT_RISK_REDUCTION);
+	}
+	return { risk: clamp(value, 0, 100) / 100, value, steps };
+}
+
+/** La moyenne des jetons : le jeu ajoute au hasard une valeur entre MIN inclus et MAX exclu. */
+function averageTokens(level, realDuration, tripled) {
+	const { TOKENS, BONUS_TOKENS } = game.rules;
+	let tokens = level - TOKENS.REWARD_INDEX_OFFSET;
+	tokens -= realDuration < TOKENS.SHORT_DURATION_THRESHOLD_MINUTES ? TOKENS.SHORT_DURATION_MALUS : 0;
+	tokens -= level === 0 ? TOKENS.LOW_REWARD_INDEX_MALUS : 0;
+	tokens *= tripled ? BONUS_TOKENS.MULTIPLIER : 1;
+	const minimum = tripled ? BONUS_TOKENS.MIN_BONUS_TOKEN_REWARD : BONUS_TOKENS.MIN_TOKEN_REWARD;
+	let sum = 0;
+	for (let boost = BONUS_TOKENS.RANDOM_BOOST_MIN; boost < BONUS_TOKENS.RANDOM_BOOST_MAX; boost++) {
+		sum += Math.max(minimum, tokens + boost);
+	}
+	return sum / (BONUS_TOKENS.RANDOM_BOOST_MAX - BONUS_TOKENS.RANDOM_BOOST_MIN);
+}
+
+function talismanChance(level, { ownsTalisman, bonus }) {
+	const { CLONE_TALISMAN } = game.rules;
+	if (ownsTalisman || bonus === "tokens") {
+		return 0;
+	}
+	return (CLONE_TALISMAN.BASE_DROP_CHANCE + level * CLONE_TALISMAN.REWARD_INDEX_BONUS_PER_POINT)
+		* (bonus === "talisman" ? CLONE_TALISMAN.BONUS_EXPEDITION_MULTIPLIER : 1) / 100;
+}
+
+function simulate(options) {
+	const { rules } = game;
+	const preference = preferenceOf(options.pet, options.place);
+	const speed = rules.SPEED_DURATION_MODIFIER.BASE_MULTIPLIER - options.pet.speed * rules.SPEED_DURATION_MODIFIER.REDUCTION_PER_SPEED_POINT;
+	const realDuration = Math.round(options.duration * speed);
+	// Le niveau de butin suit la durée annoncée ; le risque et les jetons, la durée réelle, une fois la vitesse comptée.
+	const reward = rewardLevel(options);
+	const { level } = reward;
+	const failure = failureRisk(options, realDuration, preference);
+	const chances = {
+		total: (1 - failure.risk) ** 2,
+		partial: (1 - failure.risk) * failure.risk,
+		failure: failure.risk
+	};
+
+	const weights = rules.LOCATION_REWARD_WEIGHTS[options.place];
+	const divisor = rules.PARTIAL_SUCCESS_PENALTY_DIVISOR;
+	const multiplier = rules.PET_PREFERENCE_REWARD_MULTIPLIERS[preference];
+	const gain = (total, partial, failed = 0) => ({
+		total, partial, failure: failed,
+		average: total * chances.total + partial * chances.partial + failed * chances.failure
+	});
+	const currency = kind => {
+		const base = Math.round(rules.REWARD_TABLES[kind.toUpperCase()][level] * weights[kind]);
+		return gain(Math.round(base * multiplier), Math.round(Math.round(base / divisor) * multiplier));
+	};
+	const tokens = averageTokens(level, realDuration, options.bonus === "tokens");
+	const drops = level < rules.MATERIAL_LOOT.MIN_REWARD_INDEX_FOR_MATERIAL_LOOT ? 0 : rules.MATERIAL_LOOT.DROPS_BY_REWARD_INDEX[level];
+	const liked = preference === "LIKED";
+	const { LOVE_CHANGES } = rules;
+	return {
+		preference, speed, realDuration, reward, level, failure, chances,
+		gains: {
+			money: currency("money"),
+			experience: currency("experience"),
+			points: currency("points"),
+			tokens: gain(tokens, tokens),
+			materials: gain(drops, drops && Math.max(1, Math.round(drops / divisor))),
+			items: gain(1, 1),
+			talisman: gain(talismanChance(level, options), 0),
+			love: gain(
+				LOVE_CHANGES.TOTAL_SUCCESS * (liked ? LOVE_CHANGES.LIKED_EXPEDITION_MULTIPLIER : 1),
+				liked ? LOVE_CHANGES.PARTIAL_SUCCESS : 0,
+				LOVE_CHANGES.TOTAL_FAILURE
+			)
+		}
+	};
+}
+
+/** La chance de chaque rareté d'équipement : ItemUtils.ts tire entre deux bornes, dans des seuils cumulés. */
+function itemChances(level) {
+	const { ITEM_REWARD, ITEM_RARITY } = game.rules;
+	const min = Math.max(ITEM_REWARD.MIN_RARITY_FLOOR, level - ITEM_REWARD.MIN_RARITY_OFFSET);
+	const max = ITEM_REWARD.MAX_RARITY_BY_REWARD_INDEX[level];
+	const threshold = rarity => (rarity < 1 ? 0 : ITEM_RARITY.VALUES[rarity - 1]);
+	const range = threshold(max) - threshold(min - 1);
+	return Array.from({ length: max - min + 1 }, (_, index) => {
+		const rarity = min + index;
+		return { name: game.rarities[rarity], chance: (threshold(rarity) - threshold(rarity - 1)) / range };
+	});
+}
+
+function materialChances(place) {
+	const { materials } = game.places[place];
+	const weight = material => game.rules.RARITY_WEIGHTS[MATERIAL_RARITIES[material.rarity]] ?? 0;
+	const total = materials.reduce((sum, material) => sum + weight(material), 0);
+	return materials
+		.map(material => ({ ...material, chance: weight(material) / total }))
+		.sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name, "fr"));
+}
+
+/* ---------- L'affichage ---------- */
+
+function number(value, digits = 1) {
+	return value.toLocaleString("fr-FR", { maximumFractionDigits: digits }).replace("-", "−");
+}
+const signed = (value, digits) => (value > 0 ? "+" : "") + number(value, digits);
+const percent = (value, digits = 1) => `${number(value * 100, digits)} %`;
+/** Une moyenne se lit sans virgule dès qu'elle est grande. */
+const average = value => number(value, Math.abs(value) >= 100 ? 0 : 1);
+
+function duration(minutes) {
+	const days = Math.floor(minutes / 1440);
+	const hours = Math.floor(minutes % 1440 / 60);
+	const rest = minutes % 60;
+	return [days && `${days} j`, hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ") || "0 min";
+}
+
+function category(categories, value) {
+	return Object.values(categories).find(({ MAX }) => value <= MAX)?.NAME ?? Object.values(categories).at(-1).NAME;
+}
+
+let game = null;
+let pet = null;
+
+const placeInput = () => document.querySelector("[name=place]:checked");
+
+function announcedDuration() {
+	const field = id => Math.max(0, Math.trunc(Number($(id).value)) || 0);
+	return field("days") * 1440 + field("hours") * 60 + field("minutes");
+}
+
+function readSettings() {
+	const { MIN_MINUTES, MAX_MINUTES } = game.rules.DURATION;
+	return {
+		pet,
+		place: placeInput().value,
+		love: Number($("love").value),
+		duration: clamp(announcedDuration(), MIN_MINUTES, MAX_MINUTES),
+		risk: Number($("risk").value),
+		difficulty: Number($("difficulty").value),
+		wealth: Number($("wealth").value) / 100,
+		bonus: $("bonus").value,
+		food: $("food").checked,
+		ownsTalisman: $("ownsTalisman").checked,
+		iridescent: $("iridescent").checked && game.rules.IRIDESCENT_RISK_REDUCTION > 0
+	};
+}
+
+function writeDuration(minutes) {
+	$("days").value = Math.floor(minutes / 1440);
+	$("hours").value = Math.floor(minutes % 1440 / 60);
+	$("minutes").value = minutes % 60;
+}
+
+/** Les lieux, avec ce que le familier choisi en pense. */
+function drawPlaces() {
+	const chosen = placeInput()?.value ?? PLACES[0];
+	$("places").innerHTML = PLACES.map(place => {
+		const { name, tone } = PREFERENCES[preferenceOf(pet, place)];
+		return `<label class="place">
+			<input type="radio" name="place" value="${place}"${place === chosen ? " checked" : ""}>
+			<span class="place__icon" aria-hidden="true">${escape(game.icons.locations[place])}</span>
+			${escape(game.places[place].name)}
+			${tone ? `<small class="${tone}">${name}</small>` : ""}
+		</label>`;
+	}).join("");
+}
+
+function drawSettings(options, result) {
+	const { rules, texts } = game;
+	const weights = rules.LOCATION_REWARD_WEIGHTS[options.place];
+	$("petHint").textContent = `Force ${pet.force} · Vitesse ${pet.speed} · ${pet.rarity}`;
+	$("loveValue").textContent = options.love;
+	const median = Math.round(100 * 0.5 ** (1 / rules.TERRAIN_DIFFICULTY[options.place].skewFactor));
+	$("placeHint").textContent = `Argent ×${number(weights.money)}, expérience ×${number(weights.experience)}, points ×${number(weights.points)}. `
+		+ `Ici, le jeu tire une dangerosité de plus de ${median} une fois sur deux.`;
+	const { MIN_MINUTES, MAX_MINUTES } = rules.DURATION;
+	$("durationHint").textContent = `${announcedDuration() === options.duration ? "" : `Comptée comme ${duration(options.duration)}. `}Entre ${duration(MIN_MINUTES)} et ${duration(MAX_MINUTES)}.`;
+	$("riskValue").textContent = `${options.risk} · ${texts.riskCategories[category(rules.RISK_DISPLAY_CATEGORIES, options.risk)]}`;
+	$("difficultyValue").textContent = `${options.difficulty} · ${texts.terrainCategories[category(rules.DIFFICULTY_DISPLAY_CATEGORIES, options.difficulty)]}`;
+	$("wealthValue").textContent = `${WEALTH_NAMES[category(rules.WEALTH_DISPLAY_CATEGORIES, options.wealth)]} · butin ${options.wealth === 1 ? "inchangé" : `${signed((result.reward.parts.wealth - 1) * 100, 0)} %`}`;
+	const owned = $("ownsTalisman").checked;
+	const talismanOption = $("bonus").options[1];
+	talismanOption.textContent = `Talisman de Clonage : chance ×${rules.CLONE_TALISMAN.BONUS_EXPEDITION_MULTIPLIER}`;
+	talismanOption.disabled = owned;
+	$("bonus").options[2].textContent = `Jetons ×${rules.BONUS_TOKENS.MULTIPLIER}`;
+}
+
+const chanceRow = (name, value, className = "") => `<li class="${className}"><span>${name}</span><span>${value}</span></li>`;
+
+function drawRewards(options, { gains }) {
+	const currency = value => number(value, 0);
+		const talisman = value => (value ? percent(value, 2) : "—");
+	const rows = [
+		["💰 Argent", gains.money, average, currency],
+		["⭐ Expérience", gains.experience, average, currency],
+		["🏅 Points", gains.points, average, currency],
+		["🪙 Jetons", gains.tokens, average, number],
+		["🧱 Matériaux", gains.materials, average, currency],
+		["🎁 Équipement", gains.items, value => number(value, 2), currency],
+		["🧬 Talisman de Clonage", gains.talisman, options.ownsTalisman ? () => "déjà trouvé" : talisman, talisman],
+		["💕 Points d’amour", gains.love, value => signed(value), value => signed(value)]
+	];
+	$("rewards").innerHTML = rows.map(([name, gain, mean, exact]) => `<tr>
+		<td>${name}</td><td class="num main">${mean(gain.average)}</td>
+		<td class="num">${exact(gain.total)}</td><td class="num">${exact(gain.partial)}</td><td class="num">${exact(gain.failure)}</td>
+	</tr>`).join("");
+}
+
+function drawComparison(options) {
+	const results = PLACES.map(place => ({ place, ...simulate({ ...options, place }) }));
+	const kinds = ["money", "experience", "points"];
+	const best = Object.fromEntries(kinds.map(kind => [kind, Math.max(...results.map(({ gains }) => gains[kind].average))]));
+	$("compare").innerHTML = results.map(({ place, preference, chances, gains }) => {
+		const { name, tone } = PREFERENCES[preference];
+		return `<tr${place === options.place ? " aria-current=\"true\"" : ""}>
+			<td><button class="name" type="button" data-place="${place}">${escape(game.icons.locations[place])} ${escape(game.places[place].name)}</button></td>
+			<td><span class="${tone}">${name}</span></td>
+			<td class="num">${percent(chances.failure)}</td>
+			${kinds.map(kind => `<td class="num${best[kind] > 0 && gains[kind].average === best[kind] ? " best" : ""}">${average(gains[kind].average)}</td>`).join("")}
+		</tr>`;
+	}).join("");
+}
+
+function drawSums({ failure, reward, level }) {
+	const { rules } = game;
+	const row = ([name, value]) => chanceRow(escape(name), value);
+	$("riskSum").innerHTML = failure.steps.map(row).join("")
+		+ chanceRow(failure.value < 0 || failure.value > 100 ? `Total ${number(failure.value)}, ramené entre 0 et 100` : "Total", percent(failure.risk), "total");
+	const { parts, raw } = reward;
+	$("rewardSum").innerHTML = [
+		["Durée annoncée", number(parts.duration, 2)],
+		["Dangerosité", signed(parts.risk, 2)],
+		["Difficulté du terrain", signed(parts.difficulty, 2)],
+		["Richesse du lieu", `×${number(parts.wealth, 2)}`],
+		["Arrondi, puis équilibrage", number(-rules.REWARD_INDEX.BASE_OFFSET)]
+	].map(row).join("") + chanceRow(raw === level ? "Total" : `Total ${number(raw)}, ramené entre ${rules.REWARD_INDEX.MIN} et ${rules.REWARD_INDEX.MAX}`, level, "total");
+}
+
+function update() {
+	if (!game || !pet) {
+		return;
+	}
+	if ($("ownsTalisman").checked && $("bonus").value === "talisman") {
+		$("bonus").value = "";
+	}
+	const options = readSettings();
+	const result = simulate(options);
+	const { chances, level, speed, preference } = result;
+	const { rules, texts } = game;
+	drawSettings(options, result);
+
+	for (const [id, chance] of [["Total", chances.total], ["Partial", chances.partial], ["Failure", chances.failure]]) {
+		$(`bar${id}`).style.flex = `${chance * 100} 0 0`;
+		$(`bar${id}`).hidden = chance === 0;
+		$(id.toLowerCase()).textContent = percent(chance);
+	}
+	const taste = {
+		LIKED: `${pet.name} aime ce lieu : il rapporte tout le butin, et ${rules.LIKED_EXPEDITION_FAILURE_REDUCTION} points de risque en moins.`,
+		NEUTRAL: `Ce lieu laisse ${pet.name} indifférent : il rapporte ${percent(rules.PET_PREFERENCE_REWARD_MULTIPLIERS.NEUTRAL, 0)} de l’argent, de l’expérience et des points.`,
+		DISLIKED: `${pet.name} n’aime pas ce lieu : il ne rapporte que ${percent(rules.PET_PREFERENCE_REWARD_MULTIPLIERS.DISLIKED, 0)} de l’argent, de l’expérience et des points.`
+	};
+	$("outcomeHint").textContent = taste[preference];
+
+	$("rewardLevel").textContent = `${level} / ${rules.REWARD_INDEX.MAX}`;
+	$("rewardName").textContent = `Niveau de butin · récompenses ${texts.rewardCategories[category(rules.REWARD_DISPLAY_CATEGORIES, level)].toLowerCase()}`;
+	$("realDuration").textContent = duration(result.realDuration);
+	const change = Math.round((speed - 1) * 100);
+	$("realDurationHint").textContent = `Durée réelle · ${change ? `${signed(change)} % avec sa vitesse` : "sa vitesse n’y change rien"}`;
+	const food = rules.FOOD_CONSUMPTION[level];
+	$("foodCost").textContent = `${food} ration${food > 1 ? "s" : ""}`;
+
+	drawRewards(options, result);
+	$("items").innerHTML = itemChances(level).map(({ name, chance }) => chanceRow(escape(name), percent(chance, chance < 0.01 ? 2 : 1))).join("");
+	$("materials").innerHTML = result.gains.materials.total
+		? materialChances(options.place).map(({ name, rarity, chance }) => chanceRow(`${escape(name)} <small>${escape(game.materialRarities[rarity])}</small>`, percent(chance))).join("")
+		: `<li class="hint">Aucun matériau à ce niveau de butin : il en faut au moins ${rules.MATERIAL_LOOT.MIN_REWARD_INDEX_FOR_MATERIAL_LOOT}.</li>`;
+	drawComparison(options);
+	drawSums(result);
+	$("glance").innerHTML = `<span>Échec ${percent(chances.failure)}</span><span>💰 ${average(result.gains.money.average)}</span><span>⭐ ${average(result.gains.experience.average)}</span><span>🏅 ${average(result.gains.points.average)}</span>`;
+}
+
+/* ---------- Le choix du familier ---------- */
+
+const petInput = $("pet");
+const petList = $("petList");
+let activeOption = 0;
+
+const plain = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function openPets(search = "") {
+	if (!search) {
+		// Le familier choisi reste écrit en gris : on cherche tout de suite, sans rien effacer.
+		petInput.value = "";
+		petInput.placeholder = `${pet.icon} ${pet.name}`.trim();
+	}
+	const words = plain(search).split(/\s+/).filter(Boolean);
+	const found = game.pets.filter(({ name, female, rarity }) => {
+		const text = plain(`${name} ${female} ${rarity}`);
+		return words.every(word => text.includes(word));
+	});
+	petList.innerHTML = found.map(({ id, icon, name, force, speed, rarity }, index) =>
+		`<li role="option" id="petOption${index}" data-pet="${id}"><span aria-hidden="true">${escape(icon)}</span><span>${escape(name)}</span><small>${escape(rarity)} · F ${force} · V ${speed}</small></li>`
+	).join("") || "<li class=\"none\">Aucun familier ne correspond.</li>";
+	petList.hidden = false;
+	petInput.setAttribute("aria-expanded", "true");
+	activate(Math.max(0, search ? 0 : found.findIndex(({ id }) => id === pet.id)));
+}
+
+function activate(index) {
+	const options = petList.querySelectorAll("[role=option]");
+	petInput.removeAttribute("aria-activedescendant");
+	if (!options.length) {
+		return;
+	}
+	activeOption = (index + options.length) % options.length;
+	options.forEach((option, position) => option.setAttribute("aria-selected", position === activeOption));
+	petInput.setAttribute("aria-activedescendant", options[activeOption].id);
+	const option = options[activeOption];
+	// Sans scrollIntoView, qui ferait aussi défiler la page.
+	petList.scrollTop = clamp(petList.scrollTop, option.offsetTop + option.offsetHeight - petList.clientHeight, option.offsetTop);
+}
+
+function closePets() {
+	petList.hidden = true;
+	petInput.setAttribute("aria-expanded", "false");
+	petInput.removeAttribute("aria-activedescendant");
+	petInput.value = pet ? `${pet.icon} ${pet.name}`.trim() : "";
+	if (document.activeElement === petInput) {
+		// La prochaine frappe remplace le nom au lieu de s'y ajouter.
+		petInput.select();
+	}
+}
+
+function choosePet(id) {
+	pet = game.pets.find(candidate => candidate.id === id) ?? game.pets[0];
+	closePets();
+	drawPlaces();
+	update();
+}
+
+petInput.addEventListener("focus", () => openPets());
+petInput.addEventListener("click", () => petList.hidden && openPets());
+petInput.addEventListener("input", () => openPets(petInput.value));
+petInput.addEventListener("blur", closePets);
+petInput.addEventListener("keydown", event => {
+	if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+		event.preventDefault();
+		if (petList.hidden) {
+			openPets();
+		}
+		else {
+			activate(activeOption + (event.key === "ArrowDown" ? 1 : -1));
+		}
+	}
+	else if (event.key === "Enter") {
+		event.preventDefault();
+		const option = !petList.hidden && petList.querySelectorAll("[role=option]")[activeOption];
+		if (option) {
+			choosePet(Number(option.dataset.pet));
+		}
+	}
+	else if (event.key === "Escape") {
+		closePets();
+	}
+});
+// Garde le champ actif : sa perte de focus fermerait la liste avant le clic.
+petList.addEventListener("mousedown", event => event.preventDefault());
+petList.addEventListener("click", event => {
+	const option = event.target.closest("[data-pet]");
+	if (option) {
+		choosePet(Number(option.dataset.pet));
+	}
+});
+
+/* ---------- Les autres réglages ---------- */
+
+function drawExpedition(range) {
+	const { rules } = game;
+	const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+	const { MIN, MAX } = rules.DURATION_RANGES[range];
+	writeDuration(integer(MIN, MAX));
+	$("risk").value = Math.round(100 * Math.random() ** (1 / rules.TERRAIN_DIFFICULTY[placeInput().value].skewFactor));
+	$("difficulty").value = integer(rules.DIFFICULTY.MIN, rules.DIFFICULTY.MAX);
+	$("wealth").value = integer(0, 200);
+	update();
+}
+
+$("settings").addEventListener("submit", event => event.preventDefault());
+$("settings").addEventListener("input", event => {
+	if (event.target !== petInput) {
+		update();
+	}
+});
+for (const id of ["days", "hours", "minutes"]) {
+	// En quittant le champ, 90 minutes deviennent 1 h 30, et la durée revient dans ses limites.
+	$(id).addEventListener("change", () => {
+		writeDuration(readSettings().duration);
+		update();
+	});
+}
+$("settings").addEventListener("click", event => {
+	const button = event.target.closest("[data-draw]");
+	if (button) {
+		drawExpedition(button.dataset.draw);
+	}
+});
+$("compare").addEventListener("click", event => {
+	const place = event.target.closest("[data-place]")?.dataset.place;
+	if (place) {
+		document.querySelector(`[name=place][value=${place}]`).checked = true;
+		update();
+		$("compare").querySelector(`[data-place=${place}]`).focus({ preventScroll: true });
+	}
+});
+
+/* ---------- Le chargement ---------- */
+
+let loading = 0;
+
+async function load(branch) {
+	const turn = ++loading;
+	Tools.message($("message"), "Lecture des règles et des familiers…", "loading");
+	try {
+		const read = await readGame(branch, (done, total) => {
+			if (turn === loading) {
+				$("message").textContent = `Lecture des règles et des familiers… ${done} / ${total}`;
+			}
+		});
+		if (turn !== loading) {
+			return;
+		}
+		game = read;
+		$("love").min = game.rules.REQUIREMENTS.MIN_LOVE_POINTS;
+		$("iridescentRow").hidden = !game.rules.IRIDESCENT_RISK_REDUCTION;
+		for (const button of document.querySelectorAll("[data-draw]")) {
+			const { MIN, MAX } = game.rules.DURATION_RANGES[button.dataset.draw];
+			button.title = `De ${duration(MIN)} à ${duration(MAX)}`;
+		}
+		choosePet(pet?.id ?? 1);
+		$("simulator").hidden = false;
+		Tools.message($("message"), "");
+	}
+	catch (error) {
+		if (turn === loading) {
+			console.error(error);
+			$("simulator").hidden = true;
+			Tools.message($("message"), `Impossible de lire cette branche. ${error.message}`, "error");
+		}
+	}
+}
+
+load(GameData.branchPicker($("branch"), { onChange: load }));
+	</script>
 </body>
 </html>

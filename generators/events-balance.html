@@ -1,880 +1,1380 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Équilibrage des événements · Outils Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Équilibrage des événements · Outils Crownicles</title>
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+	<style>
 @layer page {
-        :root {
-            --bg: var(--wash);
-            --bg-card: var(--paper);
-            --bg-soft: var(--paper);
-            --text: var(--ink);
-            --text-muted: var(--muted);
-            --border: var(--line);
-            --accent: var(--ink);
-            --accent2: color-mix(in srgb, var(--ink) 80%, var(--paper));
-            --good: var(--green);
-            --warn: var(--gold);
-            --danger: var(--red);
-            --info: #3B82F6;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; background: var(--wash); color: var(--text);
-            font-family: var(--font);
-            line-height: 1.5;
-        }
-        .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
-        header { text-align: center; margin-bottom: 18px; }
-        header h1 { margin: 0 0 4px; font-size: 1.9rem; }
-        .subtitle { color: var(--text-muted); margin: 0; }
+	/* Les cinq verdicts, dans les graphiques et la légende. */
+	:root {
+		--verdict-vhigh: var(--gold);
+		--verdict-high: color-mix(in srgb, var(--gold) 50%, var(--paper));
+		--verdict-ok: var(--green);
+		--verdict-low: color-mix(in srgb, var(--red) 50%, var(--paper));
+		--verdict-vlow: var(--red);
+	}
 
-        .card {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
-        }
-        .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
-        .field { display: flex; flex-direction: column; gap: 4px; }
-        .field label { font-size: .78rem; color: var(--text-muted); font-weight: 600; }
-        .field input, .field select {
-            padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-            background: var(--bg-soft); color: var(--text); font-size: .92rem; min-width: 150px;
-        }
-        button.btn {
-            padding: 10px 20px; border: none; border-radius: var(--pill); cursor: pointer;
-            font-weight: 600; color: var(--paper); font-size: .95rem;
-            background: var(--ink);
-            transition: transform .15s ease;
-        }
-        button.btn:hover:not(:disabled) { transform: translateY(-2px); }
-        button.btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-ghost { background: var(--bg-soft); border: 1px solid var(--border); }
+	.fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 14px;
+		align-items: end;
+	}
 
-        .rate-limit { font-size: .76rem; color: var(--text-muted); margin-left: auto; }
+	.hint {
+		max-width: 820px;
+		margin: 0 0 16px;
+		color: var(--muted);
+		font-size: 14px;
+		text-wrap: pretty;
+	}
 
-        .loading { text-align: center; padding: 50px; color: var(--text-muted); }
-        .spinner {
-            width: 36px; height: 36px; margin: 0 auto 14px;
-            border: 3px solid var(--border); border-top-color: var(--accent);
-            border-radius: 50%; animation: spin .8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 12px;
+	}
 
-        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
-        .stat-box .value { font-size: 1.6rem; font-weight: 700; }
-        .stat-box .label { font-size: .76rem; color: var(--text-muted); }
+	.setting {
+		display: flex;
+		margin-bottom: 16px;
+	}
 
-        .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-        .tab {
-            padding: 9px 16px; border-radius: 999px; cursor: pointer;
-            background: var(--bg-card); border: 1px solid var(--border);
-            color: var(--text-muted); font-weight: 600; font-size: .88rem;
-        }
-        .tab.active { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+	.filters .tool-search {
+		flex: 1 1 280px;
+	}
 
-        .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .chart-wide { grid-column: 1 / -1; }
-        @media (max-width: 1000px) { .chart-grid { grid-template-columns: 1fr; } }
-        canvas { max-height: 360px; }
+	.filters > select {
+		flex: 0 1 200px;
+		min-width: 0;
+		height: 48px;
+		margin-bottom: 20px;
+		padding: 0 14px;
+		border-radius: var(--pill);
+		font-size: 14.5px;
+	}
 
-        table { width: 100%; border-collapse: collapse; font-size: .86rem; }
-        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { cursor: pointer; user-select: none; color: var(--text-muted); position: sticky; top: 0; background: var(--bg-card); white-space: nowrap; }
-        th:hover { color: var(--text); }
-        tr:hover td { background: var(--bg-soft); }
-        .num { text-align: right; font-variant-numeric: tabular-nums; }
+	.details-actions {
+		display: flex;
+		margin-top: 16px;
+	}
 
-        .flag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
-        .flag.ok { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--good); }
-        .flag.high { background: color-mix(in srgb, #F59E0B 20%, transparent); color: var(--warn); }
-        .flag.vhigh { background: color-mix(in srgb, #EF4444 20%, transparent); color: var(--danger); }
-        .flag.low { background: color-mix(in srgb, #3B82F6 20%, transparent); color: var(--info); }
-        .flag.vlow { background: color-mix(in srgb, #8B5CF6 25%, transparent); color: var(--accent2); }
-        .flag.special { background: color-mix(in srgb, var(--ink) 20%, transparent); color: var(--text-muted); }
+	/* La première colonne des événements : le numéro, puis le début du texte, sur deux lignes. */
+	.event-link {
+		display: block;
+		width: 100%;
+		min-width: 230px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		text-align: left;
+	}
 
-        .table-scroll { max-height: 620px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+	.event-link b {
+		display: block;
+		font-size: 12.5px;
+		color: var(--muted);
+		font-weight: 600;
+	}
 
-        details.weights { margin-top: 12px; }
-        details.weights summary { cursor: pointer; font-weight: 600; color: var(--text-muted); }
-        .weights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
-        .weights-grid .field input { min-width: 0; width: 100%; }
+	.clamp {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
 
-        .hint { font-size: .8rem; color: var(--text-muted); }
-        .pane { display: none; }
-        .pane.active { display: block; }
+	.clickable tbody tr {
+		cursor: pointer;
+	}
 
-        .search-bar { margin-bottom: 12px; }
-        .search-bar input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); color: var(--text); }
+	.event-link:hover .clamp {
+		text-decoration: underline;
+	}
 
-        .breakdown { font-size: .8rem; color: var(--text-muted); }
-        .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--text-muted); margin-top: 8px; }
-        .legend span { display: inline-flex; align-items: center; gap: 5px; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-        code { background: var(--bg-soft); padding: 1px 6px; border-radius: 5px; font-size: .82rem; }
-        a { color: var(--accent2); }
+	.choice {
+		min-width: 130px;
+	}
+
+	.faint {
+		color: var(--muted);
+	}
+
+	.charts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.charts .wide {
+		grid-column: 1 / -1;
+	}
+
+	.charts .hint {
+		margin: -6px 0 12px;
+		font-size: 13px;
+	}
+
+	.canvas {
+		position: relative;
+		height: 280px;
+	}
+
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 16px;
+		margin-bottom: 16px;
+		color: var(--muted);
+		font-size: 13px;
+	}
+
+	.legend span::before {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 6px;
+		border-radius: 50%;
+		background: var(--dot);
+		content: "";
+	}
+
+	dialog {
+		box-sizing: border-box;
+		width: min(820px, calc(100vw - 24px));
+		max-width: none;
+		max-height: calc(100dvh - 32px);
+		padding: 24px;
+		overflow: auto;
+		overscroll-behavior: contain;
+		border: 1px solid var(--line);
+		border-radius: 18px;
+		background: var(--paper);
+		color: var(--ink);
+	}
+
+	dialog::backdrop {
+		background: rgba(0, 0, 0, 0.45);
+	}
+
+	.sheet-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.sheet-head h2 {
+		margin: 0;
+		font-size: 22px;
+	}
+
+	.sheet-head .tool-badge {
+		margin-right: auto;
+	}
+
+	.sheet-text {
+		margin: 0 0 12px;
+	}
+
+	.choice-box {
+		padding: 16px 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.choice-box h3 {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		margin: 0;
+		font-size: 16px;
+	}
+
+	.choice-box h3 strong {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.choice-box p {
+		margin: 4px 0 10px;
+		color: var(--muted);
+		font-size: 13.5px;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.outcomes {
+		margin-top: 12px;
+		font-size: 14px;
+	}
+
+	.outcomes summary {
+		color: var(--muted);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.outcomes li {
+		margin: 12px 0;
+	}
+
+	.outcomes ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.outcomes .chips {
+		margin-top: 6px;
+	}
+
+	@media (max-width: 800px) {
+		.charts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.fields {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.filters .tool-search {
+			flex-basis: 100%;
+		}
+
+		.filters > select {
+			flex: 1 1 0;
+		}
+
+		dialog {
+			padding: 18px;
+		}
+
+		.event-link {
+			min-width: 170px;
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-<div class="container tool-page">
-    <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">⚖️</span>
-            <div class="tool-head__text">
-                <h1>Équilibrage des événements</h1>
-                <p>La valeur du meilleur choix, la rentabilité des routes et les événements déséquilibrés.</p>
-            </div>
-        </header>
+<div class="tool-page">
+	<header class="tool-head">
+		<span class="tool-head__icon" aria-hidden="true">⚖️</span>
+		<div class="tool-head__text">
+			<h1>Équilibrage des événements</h1>
+			<p>Ce que rapporte chaque événement si on y fait le meilleur choix, les lieux et les boucles les plus rentables.</p>
+		</div>
+	</header>
 
-    <div class="card">
-        <div class="row">
-            <div class="field tool-field">
-                <label for="branch-select">Branche</label>
-                <select id="branch-select"><option value="develop">develop</option></select>
-            </div>
-            <button class="btn tool-button" id="loadBtn" onclick="app.load()">Charger depuis GitHub</button>
-            <div class="rate-limit" id="rate-limit"></div>
-        </div>
-        <details class="weights">
-            <summary>⚙️ Pondération du modèle de valeur (avancé)</summary>
-            <p class="hint" style="margin:8px 0 0">
-                La « valeur » d'une sortie combine ses gains/pertes en une unité commune. Les leviers spécifiques aux events
-                (argent, points bonus, XP bonus, PV, énergie, gemmes, objet/familier, temps perdu, effets, oneshot) sont pondérés ci-dessous.
-                La partie liée au temps de trajet (commune à tous les events) est volontairement neutralisée pour comparer les events entre eux.
-            </p>
-            <div class="weights-grid" id="weights-grid"></div>
-            <button class="btn btn-ghost tool-button tool-button--secondary" style="margin-top:10px" onclick="app.resetWeights()">↺ Réinitialiser</button>
-        </details>
-    </div>
+	<div class="tool-panel">
+		<div class="tool-field">
+			<label for="branch">Branche du jeu</label>
+			<select id="branch"></select>
+		</div>
+		<div class="tool-field">
+			<label for="preset">Joueur de référence</label>
+			<select id="preset"></select>
+		</div>
+		<label class="tool-check"><input type="checkbox" id="seasonal"> Compter les événements de saison dans les lieux</label>
+		<details class="tool-details">
+			<summary>Régler le joueur</summary>
+			<p class="hint">Les issues d'un choix dépendent du joueur&nbsp;: seules celles dont il remplit les conditions sont tirées au sort. L'attaque, la défense et la vitesse se calculent avec le niveau, la classe et l'équipement&nbsp;; tu peux les corriger ensuite. Le joueur n'a ni badge, ni enchantement, ni souvenir d'un événement passé.</p>
+			<div class="fields" id="player-fields"></div>
+		</details>
+		<details class="tool-details">
+			<summary>Régler la valeur de chaque gain</summary>
+			<p class="hint">Tout est ramené à une même unité&nbsp;: 1 point vaut 1 pièce. Ces poids sont une estimation, pas une règle du jeu. Le score et l'argent du trajet, les mêmes pour tous les événements, ne sont pas comptés.</p>
+			<div class="fields" id="weight-fields"></div>
+			<div class="details-actions">
+				<button type="button" class="tool-button tool-button--secondary tool-button--small" id="reset-weights">Remettre les valeurs de départ</button>
+			</div>
+		</details>
+	</div>
 
-    <div id="content">
-        <div class="tool-empty"><div>Sélectionnez une branche puis chargez les données pour démarrer l'analyse.</div></div>
-    </div>
+	<div id="message" class="tool-message" hidden></div>
+
+	<main id="results" hidden>
+		<div class="tool-stats" id="stats"></div>
+
+		<div class="tool-tabs" role="tablist" aria-label="Vues">
+			<button type="button" role="tab" id="tab-events" aria-controls="pane-events">Événements</button>
+			<button type="button" role="tab" id="tab-charts" aria-controls="pane-charts">Graphiques</button>
+			<button type="button" role="tab" id="tab-places" aria-controls="pane-places">Lieux et routes</button>
+			<button type="button" role="tab" id="tab-loops" aria-controls="pane-loops">Boucles</button>
+		</div>
+
+		<section id="pane-events" role="tabpanel" aria-labelledby="tab-events">
+			<div class="filters">
+				<input type="search" class="tool-search" id="search" placeholder="Chercher un numéro, un texte, un choix…" aria-label="Chercher un événement">
+				<select id="verdict-filter" aria-label="Équilibrage"></select>
+				<select id="place-filter" aria-label="Lieu"></select>
+			</div>
+			<div id="events-table"></div>
+			<p class="hint" id="events-help"></p>
+		</section>
+
+		<section id="pane-charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
+			<div class="legend" id="legend"></div>
+			<div class="charts">
+				<div class="tool-card"><h2>Répartition des valeurs</h2><div class="canvas"><canvas id="chart-values" role="img" aria-label="Nombre d'événements par tranche de valeur"></canvas></div></div>
+				<div class="tool-card"><h2>Équilibrage</h2><div class="canvas"><canvas id="chart-verdicts" role="img" aria-label="Nombre d'événements par verdict"></canvas></div></div>
+				<div class="tool-card wide"><h2>Valeur du meilleur choix, événement par événement</h2><p class="hint">Les valeurs extrêmes sont coupées au bord du graphique. Clique sur une barre pour ouvrir sa fiche.</p><div class="canvas"><canvas id="chart-events" role="img" aria-label="Valeur du meilleur choix de chaque événement"></canvas></div></div>
+				<div class="tool-card wide"><h2>Bien choisir compte-t-il ?</h2><p class="hint">Plus un point est haut, plus le mauvais choix coûte cher. Plus il est à droite, plus le bon choix rapporte.</p><div class="canvas"><canvas id="chart-stakes" role="img" aria-label="Valeur du meilleur choix et perte en cas de mauvais choix"></canvas></div></div>
+			</div>
+		</section>
+
+		<section id="pane-places" role="tabpanel" aria-labelledby="tab-places" hidden>
+			<h2 class="tool-title">Lieux</h2>
+			<p class="hint">La valeur d'une arrivée est la moyenne des événements qui peuvent y être tirés, en faisant toujours le meilleur choix. En ville, on peut ajouter les points gagnés en y restant.</p>
+			<div class="setting">
+				<div class="tool-field">
+					<label for="stay">Séjour en ville (minutes)</label>
+					<input type="number" id="stay" min="0" max="1000" step="10" value="60">
+				</div>
+			</div>
+			<div id="places-table"></div>
+			<h2 class="tool-title">Routes</h2>
+			<p class="hint">La valeur de l'arrivée, rapportée à la durée du trajet. Le séjour en ville n'est pas compté, ni les îles.</p>
+			<div id="routes-table"></div>
+		</section>
+
+		<section id="pane-loops" role="tabpanel" aria-labelledby="tab-loops" hidden>
+			<p class="hint">Les circuits qui ramènent au départ, classés par ce que leurs événements rapportent par heure de trajet. Le demi-tour et le retour dans la ville qu'on vient de quitter sont interdits, sauf dans une impasse, comme dans le jeu.</p>
+			<div class="setting">
+				<div class="tool-field">
+					<label for="loop-size">Lieux par boucle, au plus</label>
+					<select id="loop-size"></select>
+				</div>
+			</div>
+			<div id="loops-table"></div>
+			<p class="hint" id="loops-help"></p>
+		</section>
+	</main>
 </div>
 
-<script src="../assets/js/github-branches.js?v=4"></script>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+
 <script>
-const OWNER = "Crownicles";
-const REPO = "Crownicles";
-const EVENTS_PATH = "Core/resources/events";
-const MAPLINKS_PATH = "Core/resources/mapLinks";
-const MAPLOCATIONS_PATH = "Core/resources/mapLocations";
-const EVENTS_TEXT_PATH = "Lang/fr/events.json";
-const MODELS_PATH = "Lang/fr/models.json";
+"use strict";
 
-// Effect base durations (minutes) from Lib/src/types/Effect.ts
-const EFFECT_TIME = {
-    none: 0, occupied: 0, sleeping: 180, drunk: 240, freezing: 60, feetHurt: 110,
-    hurt: 300, sick: 330, jailed: 1440, injured: 660, starving: 50, confounded: 40,
-    scared: 15, lost: 270, fished: 5, dead: 16666667
-};
-const EFFECT_LABEL = {
-    none: "Aucun", occupied: "Occupé", sleeping: "Endormi", drunk: "Ivre", freezing: "Gelé",
-    feetHurt: "Pieds blessés", hurt: "Blessé", sick: "Malade", jailed: "Emprisonné",
-    injured: "Gravement blessé", starving: "Affamé", confounded: "Confus", scared: "Effrayé",
-    lost: "Perdu", fished: "Pêché", dead: "Mort"
-};
-// XP constants from Lib/src/constants/BigEventConstants.ts
-const XP = { BASE: 172, HEALTH_BONUS: 230, RANDOM_ITEM_BONUS: 345, MONEY_BONUS: 115,
-    OCCUPIED_PENALTY: 125, SLEEPING_STARVING_PENALTY: 130, CONFOUNDED_PENALTY: 140 };
-const CITY_MAP_LOCATION_TYPE = "ci";
-const CITY_STAY_TIME_LIMIT_MINUTES = 1000;
-const CITY_STAY_BONUS_POINT_TIME_DIVIDER = 6;
+const $ = id => document.getElementById(id);
+const escape = Tools.escape;
 
-// Default value-model weights (1 unit ≈ "1 point of player value")
-const DEFAULT_WEIGHTS = {
-    money: 1,            // per coin
-    bonusPoints: 1,      // per score point
-    xp: 0.15,            // per xp point
-    health: 12,          // per HP
-    energy: 1.5,         // per energy point
-    gems: 30,            // per gem
-    lostTimeMin: 0.5,    // cost per minute of lost time/effect
-    randomItem: 250,     // estimated value of a random item
-    randomPet: 400,      // estimated value of a random pet
-    givePet: 400,        // estimated value of a given pet
-    oneshot: 4000        // death penalty (subtracted)
+// Ce que dit le jeu, avec le fichier qui le prouve.
+const END_POSSIBILITY = "end"; // ReportConstants.END_POSSIBILITY_ID : le joueur n'a pas répondu
+const STAY_LIMIT = 1000; // ReportConstants.TIME_LIMIT
+const STAY_BONUS_DIVIDER = 6; // Constants.REPORT.BONUS_POINT_TIME_DIVIDER
+const FORGE_MULTIPLIERS = [1, 1.05, 1.1, 1.16, 1.23, 1.32]; // ItemConstants.UPGRADE_LEVEL_STATS_MULTIPLIER
+
+// Ce que chaque effet retire à l'expérience de base (PossibilityOutcome.ts). Un effet absent d'ici la supprime.
+const EXPERIENCE_PENALTIES = {
+	none: null,
+	wellFed: null,
+	occupied: "OCCUPIED_PENALTY",
+	sleeping: "SLEEPING_STARVING_PENALTY",
+	starving: "SLEEPING_STARVING_PENALTY",
+	confounded: "CONFOUNDED_PENALTY",
+	soaked: "CONFOUNDED_PENALTY"
 };
 
-class EventsBalanceApp {
-    constructor() {
-        this.weights = { ...DEFAULT_WEIGHTS };
-        this.events = [];          // [{id, data, text, possibilities:[...], bestChoice, ...}]
-        this.locations = {};       // id -> {type, attribute, name}
-        this.links = [];           // [{id, startMap, endMap, tripDuration}]
-        this.models = {};
-        this.charts = {};
-        this.tab = "events";
-        this.sortCol = "bestEV";
-        this.sortDir = "desc";
-        this.search = "";
-        this.loopMaxLen = 8;       // max number of locations in a farming loop
-        this.cityStayMinutes = 60;
-        this.renderWeights();
-        this.loadBranches();
-    }
+// L'attaque médiane des armes, et la défense médiane des armures, de chaque rareté (develop, décembre 2026).
+const GEAR = [
+	["Basique", 1, 1], ["Commun", 6, 6], ["Peu commun", 12, 12], ["Exotique", 24, 22], ["Rare", 41, 41],
+	["Spécial", 73, 67], ["Épique", 96, 104], ["Légendaire", 145, 169], ["Mythique", 188, 174]
+];
 
-    // ---------------- loading ----------------
-    async loadBranches() {
-        try {
-            const branches = await fetchAllBranches(OWNER, REPO, res => this.trackRate(res));
-            const sel = document.getElementById("branch-select");
-            sel.innerHTML = branches.map(b =>
-                `<option value="${b.name}" ${b.name === "develop" ? "selected" : ""}>${b.name}</option>`
-            ).join("");
-        } catch (e) { console.warn("branches", e); }
-    }
+const PRESETS = {
+	beginner: { label: "Débutant, niveau 15", level: 15, classId: 0, gear: 1, forge: 0, money: 500, cookingLevel: 0 },
+	regular: { label: "Confirmé, niveau 50", level: 50, classId: 3, gear: 4, forge: 1, money: 5000, cookingLevel: 20 },
+	veteran: { label: "Vétéran, niveau 100", level: 100, classId: 18, gear: 7, forge: 3, money: 20000, cookingLevel: 50 }
+};
 
-    trackRate(res) {
-        const r = res.headers.get("X-RateLimit-Remaining");
-        const l = res.headers.get("X-RateLimit-Limit");
-        if (r !== null) document.getElementById("rate-limit").textContent = `API GitHub : ${r}/${l} requêtes restantes`;
-    }
+const PLAYER_FIELDS = {
+	level: { label: "Niveau", min: 1, max: 300 },
+	classId: { label: "Classe" },
+	gear: { label: "Rareté de l'équipement" },
+	forge: { label: "Niveau de forge", min: 0, max: 5 },
+	attack: { label: "Attaque", min: 0 },
+	defense: { label: "Défense", min: 0 },
+	speed: { label: "Vitesse", min: 0 },
+	health: { label: "Points de vie", min: 1 },
+	energyPercent: { label: "Énergie (%)", min: 0, max: 100 },
+	karma: { label: "Karma (−100 à 100)", min: -100, max: 100 },
+	money: { label: "Argent", min: 0 },
+	cookingLevel: { label: "Niveau de cuisine", min: 0 },
+	petId: { label: "Familier" },
+	materials: { label: "Matériaux demandés" }
+};
+const STAT_SOURCES = ["level", "classId", "gear", "forge"];
 
-    async listDir(branch, path) {
-        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${branch}`);
-        this.trackRate(res);
-        const files = await res.json();
-        if (!Array.isArray(files)) throw new Error(`Listing impossible pour ${path} (limite API atteinte ?)`);
-        return files.filter(f => f.name.endsWith(".json"));
-    }
+// Tout ce que compte la valeur d'une issue. cost : la quantité est une perte. chip : le texte d'une quantité moyenne.
+const GAINS = {
+	money: { label: "Une pièce", weight: 1, chip: n => `${signed(n)} pièces` },
+	points: { label: "Un point de score", weight: 1, chip: n => `${signed(n)} points` },
+	xp: { label: "Un point d'expérience", weight: 0.15, chip: n => `${signed(n)} XP` },
+	health: { label: "Un point de vie", weight: 12, chip: n => `${signed(n, 1)} PV` },
+	energy: { label: "Un point d'énergie", weight: 1.5, chip: n => `${signed(n)} énergie` },
+	gems: { label: "Une gemme", weight: 30, chip: n => `${signed(n, 1)} gemmes` },
+	tokens: { label: "Un jeton", weight: 375, chip: n => `${signed(n, 1)} jetons` }, // ShopConstants.TOKEN_PRICE
+	item: { label: "Un objet", weight: 250, chip: (n, sure) => sure ? "Un objet" : `Objet : ${percent(n)}` },
+	pet: { label: "Un familier", weight: 400, chip: (n, sure) => sure ? "Un familier" : `Familier : ${percent(n)}` },
+	material: { label: "Un matériau", weight: 133, chip: n => `${signed(n, 1)} matériau` }, // ShopConstants.MATERIAL_MERCHANT_PRICE_PER_UNIT
+	food: { label: "Une ration pour la guilde", weight: 250, chip: n => `${signed(n, 1)} ration` }, // GuildDomainConstants.SHOP_PRICES.FOOD
+	petLove: { label: "Un point d'amour du familier", weight: 5, chip: n => `${signed(n, 1)} amour` },
+	karma: { label: "Un point de karma", weight: 0, chip: n => `${signed(n, 1)} karma` },
+	blocked: { label: "Une minute perdue", weight: 0.5, cost: true, chip: n => n > 0 ? `${duration(n)} perdues` : `${duration(-n)} gagnées` },
+	ailment: { label: "Une minute d'affection", weight: 0.1, cost: true, chip: n => `Affection : ${duration(n)}` },
+	death: { label: "Une mort", weight: 4000, cost: true, chip: (n, sure) => sure ? "Mort" : `Mort : ${percent(n)}` }
+};
 
-    async load() {
-        const branch = document.getElementById("branch-select").value;
-        const content = document.getElementById("content");
-        document.getElementById("loadBtn").disabled = true;
-        content.innerHTML = `<div class="card"><div class="loading"><div class="spinner"></div>Chargement des events, routes et localisations...</div></div>`;
-        try {
-            const rawBase = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${branch}`;
-            const [eventFiles, linkFiles, locFiles] = await Promise.all([
-                this.listDir(branch, EVENTS_PATH),
-                this.listDir(branch, MAPLINKS_PATH),
-                this.listDir(branch, MAPLOCATIONS_PATH)
-            ]);
+const VERDICTS = {
+	vhigh: { label: "Trop généreux", badge: "tool-badge--gold" },
+	high: { label: "Généreux", badge: "tool-badge--gold" },
+	ok: { label: "Équilibré", badge: "tool-badge--green" },
+	low: { label: "Dur", badge: "tool-badge--red" },
+	vlow: { label: "Trop dur", badge: "tool-badge--red" },
+	special: { label: "Hors tirage", badge: "" }
+};
 
-            const fetchJson = (path) => fetch(`${rawBase}/${path}`).then(r => r.json());
+const ATTRIBUTE_NAMES = { continent1: "Tout le continent", pve_island_entry: "Pontons des îles" };
 
-            const [eventsData, linksData, locsData, textData, models] = await Promise.all([
-                Promise.all(eventFiles.map(f => fetchJson(`${EVENTS_PATH}/${f.name}`).then(d => ({ id: f.name.replace(".json", ""), data: d })))),
-                Promise.all(linkFiles.map(f => fetchJson(`${MAPLINKS_PATH}/${f.name}`).then(d => ({ id: f.name.replace(".json", ""), ...d })))),
-                Promise.all(locFiles.map(f => fetchJson(`${MAPLOCATIONS_PATH}/${f.name}`).then(d => ({ id: f.name.replace(".json", ""), ...d })))),
-                fetchJson(EVENTS_TEXT_PATH).catch(() => ({})),
-                fetchJson(MODELS_PATH).catch(() => ({}))
-            ]);
+let game = null; // les fichiers de la branche
+let events = [];
+let baseline = { median: 0, spread: 1 };
+let player = {};
+let winRate = 50;
+let weights = defaultWeights();
+let loading = 0;
+let charts = [];
+const sorts = {
+	events: { key: "value", desc: true },
+	places: { key: "total", desc: true },
+	routes: { key: "hourly", desc: true },
+	loops: { key: "hourly", desc: true }
+};
 
-            this.models = models;
-            this.texts = textData;
-            this.links = linksData;
-            this.locations = {};
-            locsData.forEach(l => {
-                this.locations[l.id] = {
-                    ...l,
-                    name: models.map_locations?.[l.id]?.name || `Lieu ${l.id}`,
-                    typeName: models.map_types?.[l.type]?.name || l.type
-                };
-            });
+/* ---------- Écriture des nombres ---------- */
 
-            this.processEvents(eventsData);
-            this.render();
-        } catch (err) {
-            content.innerHTML = `<div class="card" style="color:var(--danger)">❌ Erreur : ${err.message}</div>`;
-        } finally {
-            document.getElementById("loadBtn").disabled = false;
-        }
-    }
-
-    // ---------------- value model ----------------
-    // XP gained by an outcome, replicating PossibilityOutcome.applyOutcomeExperience
-    computeXp(o) {
-        let xp = XP.BASE
-            + ((o.health ?? 0) > 0 ? XP.HEALTH_BONUS : 0)
-            + (o.randomItem ? XP.RANDOM_ITEM_BONUS : 0)
-            + ((o.money ?? 0) > 0 ? XP.MONEY_BONUS : 0);
-        switch (o.effect ?? "none") {
-            case "occupied": xp -= XP.OCCUPIED_PENALTY; break;
-            case "sleeping": case "starving": xp -= XP.SLEEPING_STARVING_PENALTY; break;
-            case "confounded": xp -= XP.CONFOUNDED_PENALTY; break;
-            case "none": break;
-            default: xp = 0; // any other effect kills the base xp
-        }
-        if ((o.health ?? 0) < 0 || o.oneshot === true || xp < 0) xp = 0;
-        xp += o.bonusExperience ?? 0;
-        return xp;
-    }
-
-    lostTimeOf(o) {
-        const eff = o.effect ?? "none";
-        const extra = (eff === "occupied" || eff === "none") ? 0 : (EFFECT_TIME[eff] ?? 0);
-        return (o.lostTime ?? 0) + extra;
-    }
-
-    // Composite "player value" of a single outcome
-    outcomeValue(o) {
-        const w = this.weights;
-        if (o.oneshot === true) {
-            // Death dominates; still counts time/loss but mostly the penalty
-            return -w.oneshot;
-        }
-        let v = 0;
-        v += (o.money ?? 0) * w.money;
-        v += (o.bonusPoints ?? 0) * w.bonusPoints;
-        v += this.computeXp(o) * w.xp;
-        v += (o.health ?? 0) * w.health;
-        v += (o.energy ?? 0) * w.energy;
-        v += (o.gems ?? 0) * w.gems;
-        v -= this.lostTimeOf(o) * w.lostTimeMin;
-        if (o.randomItem) v += w.randomItem;
-        if (o.randomPet) v += w.randomPet;
-        if (o.givePet) v += w.givePet;
-        return v;
-    }
-
-    // Sub-metric sums for an outcome (raw, for breakdown displays)
-    outcomeMetrics(o) {
-        return {
-            money: o.money ?? 0,
-            bonusPoints: o.bonusPoints ?? 0,
-            xp: this.computeXp(o),
-            health: o.health ?? 0,
-            energy: o.energy ?? 0,
-            gems: o.gems ?? 0,
-            lostTime: this.lostTimeOf(o),
-            item: o.randomItem ? 1 : 0,
-            pet: (o.randomPet || o.givePet) ? 1 : 0,
-            oneshot: o.oneshot === true ? 1 : 0
-        };
-    }
-
-    processEvents(eventsData) {
-        this.events = eventsData.map(({ id, data }) => {
-            const txt = this.texts?.[id] || {};
-            const possEntries = Object.entries(data.possibilities || {});
-            const possibilities = possEntries.map(([name, poss]) => {
-                const outcomes = Object.entries(poss.outcomes || {}).map(([okey, o]) => ({
-                    key: okey, value: this.outcomeValue(o), metrics: this.outcomeMetrics(o), raw: o
-                }));
-                // uniform pick => mean
-                const ev = outcomes.length ? outcomes.reduce((s, x) => s + x.value, 0) / outcomes.length : 0;
-                const min = outcomes.length ? Math.min(...outcomes.map(x => x.value)) : 0;
-                const max = outcomes.length ? Math.max(...outcomes.map(x => x.value)) : 0;
-                const variance = outcomes.length ? outcomes.reduce((s, x) => s + (x.value - ev) ** 2, 0) / outcomes.length : 0;
-                const isDefault = !txt?.possibilities?.[name]?.text;
-                return { name, isDefault, outcomes, ev, min, max, std: Math.sqrt(variance), hasCondition: !!poss.condition };
-            });
-
-            const choices = possibilities.filter(p => !p.isDefault);
-            const defaults = possibilities.filter(p => p.isDefault);
-            const pool = choices.length ? choices : possibilities; // if only default exists, use it
-            const best = pool.reduce((a, b) => (b.ev > a.ev ? b : a), pool[0]);
-            const worst = pool.reduce((a, b) => (b.ev < a.ev ? b : a), pool[0]);
-            const defaultEV = defaults.length ? defaults.reduce((s, p) => s + p.ev, 0) / defaults.length : null;
-
-            // Triggers.
-            // Empty triggers [] => event is NEVER picked randomly; only reachable via `nextEvent` (special/story/reward events).
-            // Global random event => has >=1 trigger with no mapId. Location event => >=1 trigger with a mapId.
-            const triggers = data.triggers || [];
-            const mapIds = [...new Set(triggers.filter(t => t.mapId != null).map(t => t.mapId))];
-            const isNextEventOnly = triggers.length === 0;
-            const isGlobal = !isNextEventOnly && triggers.some(t => t.mapId == null);
-            const levels = triggers.map(t => t.level).filter(v => v != null);
-            const mapAttributes = [...new Set(triggers.flatMap(t => t.mapAttributes || []))];
-            const dateRestricted = triggers.some(t => t.date);
-
-            return {
-                id, data,
-                text: (txt.text || "").replace(/\{emote:[^}]+\}/g, "").trim(),
-                possibilities, choices, defaults,
-                bestEV: best ? best.ev : 0,
-                bestName: best ? best.name : "—",
-                worstEV: worst ? worst.ev : 0,
-                defaultEV,
-                bestRisk: best ? best.std : 0,
-                regret: best && worst ? best.ev - worst.ev : 0, // punishment for a bad choice
-                nbChoices: choices.length,
-                nbOutcomes: possibilities.reduce((s, p) => s + p.outcomes.length, 0),
-                mapIds, isGlobal, isNextEventOnly, levels, mapAttributes, dateRestricted,
-                tags: data.tags || []
-            };
-        });
-
-        // Baseline = only normal random events (exclude nextEvent-only special/reward events that aren't randomly drawn).
-        const normal = this.events.filter(e => !e.isNextEventOnly);
-        const evs = normal.map(e => e.bestEV);
-        const mean = evs.reduce((s, v) => s + v, 0) / (evs.length || 1);
-        const std = Math.sqrt(evs.reduce((s, v) => s + (v - mean) ** 2, 0) / (evs.length || 1)) || 1;
-        const median = this.median(evs);
-        // Robust scale via MAD (median absolute deviation), insensitive to extreme outliers.
-        const mad = this.median(evs.map(v => Math.abs(v - median)));
-        const robustStd = (1.4826 * mad) || std || 1;
-        this.evStats = { mean, std, median, robustStd, ...this.quartiles(evs) };
-        this.events.forEach(e => {
-            e.z = (e.bestEV - median) / robustStd; // robust z-score
-            e.flag = e.isNextEventOnly ? { cls: "special", label: "Spécial (nextEvent)" } : this.flagFor(e.z);
-        });
-    }
-
-    median(arr) { const s = [...arr].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
-    quartiles(arr) {
-        const s = [...arr].sort((a, b) => a - b);
-        const q = p => { const i = (s.length - 1) * p; const lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
-        const q1 = q(0.25), q3 = q(0.75); return { q1, q3, iqr: q3 - q1 };
-    }
-    flagFor(z) {
-        if (z > 2) return { cls: "vhigh", label: "Trop rentable" };
-        if (z > 1) return { cls: "high", label: "Rentable" };
-        if (z < -2) return { cls: "vlow", label: "Trop punitif" };
-        if (z < -1) return { cls: "low", label: "Punitif" };
-        return { cls: "ok", label: "Équilibré" };
-    }
-
-    // event pool applicable at a location id (only events actually drawn randomly there)
-    eventsAtLocation(locId) {
-        return this.events.filter(e => !e.isNextEventOnly && (e.isGlobal || e.mapIds.includes(Number(locId)) || e.mapIds.includes(locId)));
-    }
-
-    // ---------------- weights UI ----------------
-    renderWeights() {
-        const labels = {
-            money: "💰 Argent (par pièce)", bonusPoints: "🏆 Points bonus", xp: "✨ XP (par point)",
-            health: "❤️ PV", energy: "⚡ Énergie", gems: "💎 Gemmes", lostTimeMin: "⏱️ Coût/min perdue",
-            randomItem: "🎁 Objet aléatoire", randomPet: "🐾 Familier aléatoire", givePet: "🐾 Familier donné",
-            oneshot: "💀 Pénalité de mort"
-        };
-        const grid = document.getElementById("weights-grid");
-        grid.innerHTML = Object.keys(DEFAULT_WEIGHTS).map(k => `
-            <div class="field tool-field">
-                <label>${labels[k]}</label>
-                <input type="number" step="any" value="${this.weights[k]}" data-w="${k}" oninput="app.onWeight(this)">
-            </div>`).join("");
-    }
-    onWeight(input) {
-        const k = input.dataset.w;
-        const v = parseFloat(input.value);
-        if (!Number.isNaN(v)) {
-            this.weights[k] = v;
-            if (this.events.length) { this.processEvents(this.events.map(e => ({ id: e.id, data: e.data }))); this.render(); }
-        }
-    }
-    resetWeights() { this.weights = { ...DEFAULT_WEIGHTS }; this.renderWeights(); if (this.events.length) { this.processEvents(this.events.map(e => ({ id: e.id, data: e.data }))); this.render(); } }
-
-    // ---------------- rendering ----------------
-    render() {
-        const content = document.getElementById("content");
-        const balanced = this.events.filter(e => e.flag.cls === "ok").length;
-        const tooHigh = this.events.filter(e => e.flag.cls === "vhigh" || e.flag.cls === "high").length;
-        const tooLow = this.events.filter(e => e.flag.cls === "vlow" || e.flag.cls === "low").length;
-        const globalCount = this.events.filter(e => e.isGlobal).length;
-
-        content.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${this.events.length}</div><div class="label">Events</div></div>
-                <div class="stat-box"><div class="value">${globalCount}</div><div class="label">Events globaux</div></div>
-                <div class="stat-box"><div class="value">${Object.keys(this.locations).length}</div><div class="label">Localisations</div></div>
-                <div class="stat-box"><div class="value" style="color:var(--good)">${balanced}</div><div class="label">Équilibrés</div></div>
-                <div class="stat-box"><div class="value" style="color:var(--warn)">${tooHigh}</div><div class="label">Trop rentables</div></div>
-                <div class="stat-box"><div class="value" style="color:var(--info)">${tooLow}</div><div class="label">Trop punitifs</div></div>
-                <div class="stat-box"><div class="value">${Math.round(this.evStats.mean)}</div><div class="label">Valeur moyenne</div></div>
-            </div>
-
-            <div class="tabs tool-tabs">
-                <div class="tab ${this.tab === "events" ? "active" : ""}" onclick="app.setTab('events')">📋 Events</div>
-                <div class="tab ${this.tab === "charts" ? "active" : ""}" onclick="app.setTab('charts')">📊 Graphiques</div>
-                <div class="tab ${this.tab === "locations" ? "active" : ""}" onclick="app.setTab('locations')">🗺️ Routes & localisations</div>
-            </div>
-
-            <div class="pane ${this.tab === "events" ? "active" : ""}" id="pane-events"></div>
-            <div class="pane ${this.tab === "charts" ? "active" : ""}" id="pane-charts"></div>
-            <div class="pane ${this.tab === "locations" ? "active" : ""}" id="pane-locations"></div>
-        `;
-        this.renderEventsPane();
-        this.renderLocationsPane();
-        if (this.tab === "charts") this.renderCharts();
-    }
-
-    setTab(t) {
-        this.tab = t;
-        document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
-        document.querySelectorAll(".pane").forEach(el => el.classList.remove("active"));
-        event.target.classList.add("active");
-        document.getElementById(`pane-${t}`).classList.add("active");
-        if (t === "charts") this.renderCharts();
-    }
-
-    sortBy(col) {
-        if (this.sortCol === col) this.sortDir = this.sortDir === "asc" ? "desc" : "asc";
-        else { this.sortCol = col; this.sortDir = "desc"; }
-        this.renderEventsPane();
-    }
-
-    renderEventsPane() {
-        const pane = document.getElementById("pane-events");
-        if (!pane) return;
-        const dir = this.sortDir === "asc" ? 1 : -1;
-        let rows = [...this.events];
-        if (this.search) {
-            const s = this.search;
-            rows = rows.filter(e => `${e.id} ${e.text} ${e.bestName} ${e.tags.join(" ")}`.toLowerCase().includes(s));
-        }
-        rows.sort((a, b) => {
-            let va = a[this.sortCol], vb = b[this.sortCol];
-            if (typeof va === "string") return va.localeCompare(vb) * dir;
-            return ((va ?? 0) - (vb ?? 0)) * dir;
-        });
-
-        const head = (col, label) => `<th onclick="app.sortBy('${col}')">${label}${this.sortCol === col ? (this.sortDir === "asc" ? " ▲" : " ▼") : ""}</th>`;
-        pane.innerHTML = `
-            <div class="card">
-                <div class="search-bar"><input placeholder="🔎 Filtrer par id, texte, choix, tag..." value="${this.search}" oninput="app.search=this.value.toLowerCase();app.renderEventsPane()"></div>
-                <div class="legend">
-                    <span><span class="dot" style="background:var(--good)"></span>Équilibré (|z|≤1)</span>
-                    <span><span class="dot" style="background:var(--warn)"></span>Rentable (z&gt;1)</span>
-                    <span><span class="dot" style="background:var(--danger)"></span>Trop rentable (z&gt;2)</span>
-                    <span><span class="dot" style="background:var(--info)"></span>Punitif (z&lt;-1)</span>
-                    <span><span class="dot" style="background:var(--accent2)"></span>Trop punitif (z&lt;-2)</span>
-                    <span><span class="dot" style="background:var(--text-muted)"></span>Spécial (nextEvent, hors baseline)</span>
-                </div>
-                <div class="table-scroll" style="margin-top:10px">
-                <table>
-                    <thead><tr>
-                        ${head("id", "ID")}
-                        <th>Texte</th>
-                        ${head("bestEV", "Valeur meilleur choix")}
-                        ${head("z", "Écart (z)")}
-                        <th>Équilibrage</th>
-                        ${head("regret", "Punition mauvais choix")}
-                        ${head("bestRisk", "Risque (σ)")}
-                        ${head("defaultEV", "Valeur défaut")}
-                        ${head("nbChoices", "Choix")}
-                        <th>Portée</th>
-                    </tr></thead>
-                    <tbody>
-                        ${rows.map(e => `
-                            <tr>
-                                <td><strong>${e.id}</strong></td>
-                                <td title="${this.esc(e.text)}">${this.esc(e.text.slice(0, 60))}${e.text.length > 60 ? "…" : ""}</td>
-                                <td class="num"><strong>${Math.round(e.bestEV)}</strong> <span class="breakdown">(${this.esc(e.bestName)})</span></td>
-                                <td class="num">${e.z.toFixed(2)}</td>
-                                <td><span class="flag ${e.flag.cls}">${e.flag.label}</span></td>
-                                <td class="num">${Math.round(e.regret)}</td>
-                                <td class="num">${Math.round(e.bestRisk)}</td>
-                                <td class="num">${e.defaultEV == null ? "—" : Math.round(e.defaultEV)}</td>
-                                <td class="num">${e.nbChoices}</td>
-                                <td>${e.isNextEventOnly ? "✨ Spécial" : e.isGlobal ? "🌍 Global" : "📍 " + e.mapIds.length + " lieu(x)"}${e.levels.length ? " ·niv≥" + Math.min(...e.levels) : ""}${e.dateRestricted ? " ·📅" : ""}</td>
-                            </tr>`).join("")}
-                    </tbody>
-                </table>
-                </div>
-                <p class="hint" style="margin-top:8px">
-                    <strong>Valeur meilleur choix</strong> = valeur attendue de la possibilité optimale (moyenne de ses sorties, tirées uniformément).
-                    <strong>Punition mauvais choix</strong> = écart entre le meilleur et le pire choix (incite-t-il à bien choisir ?).
-                    <strong>Risque (σ)</strong> = variabilité interne du meilleur choix.
-                </p>
-            </div>`;
-    }
-
-    renderLocationsPane() {
-        const pane = document.getElementById("pane-locations");
-        if (!pane) return;
-
-        // location-level metrics: expected value when arriving (uniform random among pool)
-        const locStats = Object.entries(this.locations).map(([id, loc]) => {
-            const pool = this.eventsAtLocation(id);
-            const evs = pool.map(e => e.bestEV);
-            const avg = evs.length ? evs.reduce((s, v) => s + v, 0) / evs.length : 0;
-            const worstAvg = pool.length ? pool.reduce((s, e) => s + e.worstEV, 0) / pool.length : 0;
-            const cityStayPoints = loc.type === CITY_MAP_LOCATION_TYPE
-                ? this.estimateCityStayPoints(this.cityStayMinutes)
-                : 0;
-            const valueWithStay = avg + cityStayPoints * this.weights.bonusPoints;
-            return {
-                id, ...loc, poolSize: pool.length, avgBestEV: avg, avgWorstEV: worstAvg,
-                cityStayPoints, valueWithStay, localCount: pool.filter(e => !e.isGlobal).length
-            };
-        }).filter(l => l.poolSize > 0);
-
-        const avgs = locStats.map(l => l.valueWithStay);
-        const mean = avgs.reduce((s, v) => s + v, 0) / (avgs.length || 1);
-        const std = Math.sqrt(avgs.reduce((s, v) => s + (v - mean) ** 2, 0) / (avgs.length || 1)) || 1;
-        locStats.forEach(l => { l.z = (l.valueWithStay - mean) / std; l.flag = this.flagForLoc(l.z); });
-        locStats.sort((a, b) => b.valueWithStay - a.valueWithStay);
-
-        // route table: each maplink => destination location profitability
-        const routes = this.links
-            .filter(l => this.locations[l.endMap])
-            .map(l => {
-                const dest = locStats.find(s => s.id == l.endMap);
-                const origin = this.locations[l.startMap];
-                return {
-                    id: l.id, startMap: l.startMap, endMap: l.endMap,
-                    originName: origin?.name || `Lieu ${l.startMap}`,
-                    destName: this.locations[l.endMap]?.name || `Lieu ${l.endMap}`,
-                    tripDuration: l.tripDuration,
-                    avgBestEV: dest ? dest.valueWithStay : null,
-                    cityStayPoints: dest ? dest.cityStayPoints : 0,
-                    flag: dest ? dest.flag : null,
-                    poolSize: dest ? dest.poolSize : 0
-                };
-            })
-            .filter(r => r.avgBestEV != null)
-            .sort((a, b) => b.avgBestEV - a.avgBestEV);
-
-        pane.innerHTML = `
-            <div class="card">
-                <h3 style="margin-top:0">🗺️ Rentabilité par localisation (destination de voyage)</h3>
-                <p class="hint">La valeur estimée combine la moyenne de la « valeur meilleur choix » des events applicables et, pour les villes, les points de séjour estimés. Le séjour n'est pas une récompense d'arrivée : il dépend du temps réellement passé en ville.</p>
-                <div class="row" style="margin:10px 0">
-                    <div class="field tool-field">
-                        <label for="cityStayMinutes">Séjour en ville estimé (minutes, maximum ${CITY_STAY_TIME_LIMIT_MINUTES})</label>
-                        <input id="cityStayMinutes" type="number" min="0" max="${CITY_STAY_TIME_LIMIT_MINUTES}" value="${this.cityStayMinutes}" onchange="app.setCityStayMinutes(this.value)">
-                    </div>
-                    <div class="hint" style="align-self:center">≈ ${Math.round(this.estimateCityStayPoints(this.cityStayMinutes))} points de séjour pour une ville, bonus aléatoire moyen inclus. Les effets qui suspendent le décompte ne sont pas modélisés.</div>
-                </div>
-                <div class="table-scroll" style="margin-top:10px">
-                <table>
-                    <thead><tr>
-                        <th>Lieu</th><th>Type</th><th>Attribut</th>
-                        <th class="num">Valeur events</th><th class="num">Points séjour</th><th class="num">Valeur estimée</th>
-                        <th class="num">Écart (z)</th><th>Équilibrage</th>
-                        <th class="num">Events (dont locaux)</th><th class="num">Pire cas events</th>
-                    </tr></thead>
-                    <tbody>
-                        ${locStats.map(l => `
-                            <tr>
-                                <td><strong>${this.esc(l.name)}</strong> <span class="breakdown">#${l.id}</span></td>
-                                <td>${this.esc(l.typeName || "")}</td>
-                                <td>${this.esc(l.attribute || "")}</td>
-                                <td class="num"><strong>${Math.round(l.avgBestEV)}</strong></td>
-                                <td class="num">${l.cityStayPoints ? Math.round(l.cityStayPoints) : "—"}</td>
-                                <td class="num"><strong>${Math.round(l.valueWithStay)}</strong></td>
-                                <td class="num">${l.z.toFixed(2)}</td>
-                                <td><span class="flag ${l.flag.cls}">${l.flag.label}</span></td>
-                                <td class="num">${l.poolSize} <span class="breakdown">(${l.localCount})</span></td>
-                                <td class="num">${Math.round(l.avgWorstEV)}</td>
-                            </tr>`).join("")}
-                    </tbody>
-                </table>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 style="margin-top:0">🛣️ Routes (mapLinks) classées par rentabilité de destination</h3>
-                <div class="table-scroll">
-                <table>
-                    <thead><tr>
-                        <th>Route</th><th class="num">Durée (min)</th><th class="num">Points séjour</th><th class="num">Valeur dest.</th><th>Équilibrage</th><th class="num">Pool events</th>
-                    </tr></thead>
-                    <tbody>
-                        ${routes.map(r => `
-                            <tr>
-                                <td>${this.esc(r.originName)} → <strong>${this.esc(r.destName)}</strong></td>
-                                <td class="num">${r.tripDuration}</td>
-                                <td class="num">${r.cityStayPoints ? Math.round(r.cityStayPoints) : "—"}</td>
-                                <td class="num"><strong>${Math.round(r.avgBestEV)}</strong></td>
-                                <td><span class="flag ${r.flag.cls}">${r.flag.label}</span></td>
-                                <td class="num">${r.poolSize}</td>
-                            </tr>`).join("")}
-                    </tbody>
-                </table>
-                </div>
-            </div>
-
-            ${this.renderLoopsSection()}`;
-    }
-
-    estimateCityStayPoints(minutes) {
-        const cappedMinutes = Math.min(Math.max(Math.floor(Number(minutes) || 0), 0), CITY_STAY_TIME_LIMIT_MINUTES);
-        const maximumBonus = Math.floor(cappedMinutes / CITY_STAY_BONUS_POINT_TIME_DIVIDER);
-        return cappedMinutes + maximumBonus / 2;
-    }
-
-    setCityStayMinutes(value) {
-        const minutes = Number(value);
-        if (!Number.isFinite(minutes) || minutes < 0) return;
-        this.cityStayMinutes = Math.min(Math.floor(minutes), CITY_STAY_TIME_LIMIT_MINUTES);
-        this.renderLocationsPane();
-    }
-
-    // ---- Most profitable farming loops (cycles in the mapLinks graph) ----
-    // Build adjacency from mapLinks, enumerate simple directed cycles up to loopMaxLen,
-    // and rank them by value-per-minute = sum(avgBestEV of visited locations) / sum(tripDuration).
-    // The travel-time score itself (~1 pt/min for every loop) is constant and omitted, so ranking is unaffected.
-    //
-    // Game rule (Maps.getNextPlayerAvailableMaps): the player can NEVER go back to the location they
-    // came from, UNLESS it is the only available exit (dead-end). An immediate U-turn (next === prev)
-    // only occurs in a 2-location loop A→B→A; for cycles of 3+ distinct locations, prev and next are
-    // always different so no U-turn happens. Therefore a 2-loop is only followable when BOTH locations
-    // are mutual dead-ends (each one's only outgoing link points back to the other).
-    findLoops(maxLen, avgEVByLoc) {
-        const adj = {};
-        this.links.forEach(l => { (adj[l.startMap] ||= []).push({ to: l.endMap, dur: l.tripDuration }); });
-        const outNeighbors = id => (adj[id] || []).map(e => e.to);
-        // A 2-loop [a,b] is allowed only if a's sole outgoing target (excluding b) set is empty and same for b.
-        const isMutualDeadEnd = (a, b) =>
-            outNeighbors(a).filter(t => t !== b).length === 0
-            && outNeighbors(b).filter(t => t !== a).length === 0;
-
-        const nodes = [...new Set(this.links.flatMap(l => [l.startMap, l.endMap]))].sort((a, b) => a - b);
-        const loops = [];
-        let explored = 0;
-        const CAP = 500000;
-        for (const start of nodes) {
-            const dfs = (cur, path, dur, val) => {
-                if (explored > CAP) return;
-                explored++;
-                for (const e of (adj[cur] || [])) {
-                    if (e.to === start && path.length >= 2) {
-                        // Closing the cycle. Reject U-turn 2-loops unless both are dead-ends.
-                        if (path.length === 2 && !isMutualDeadEnd(path[0], path[1])) continue;
-                        const totalDur = dur + e.dur;
-                        if (totalDur > 0) loops.push({ path: [...path], dur: totalDur, val, yieldPerMin: val / totalDur });
-                    } else if (e.to > start && !path.includes(e.to) && path.length < maxLen) {
-                        dfs(e.to, [...path, e.to], dur + e.dur, val + (avgEVByLoc[e.to] || 0));
-                    }
-                }
-            };
-            dfs(start, [start], 0, avgEVByLoc[start] || 0);
-        }
-        return loops.sort((a, b) => b.yieldPerMin - a.yieldPerMin);
-    }
-
-    setLoopMaxLen(v) {
-        const n = parseInt(v, 10);
-        if (!Number.isNaN(n) && n >= 2 && n <= 8) {
-            this.loopMaxLen = n;
-            this.renderLocationsPane();
-        }
-    }
-
-    renderLoopsSection() {
-        // avgBestEV per location across the whole graph (0 if no event pool there)
-        const avgEVByLoc = {};
-        const graphNodes = [...new Set(this.links.flatMap(l => [l.startMap, l.endMap]))];
-        graphNodes.forEach(id => {
-            const pool = this.eventsAtLocation(id);
-            avgEVByLoc[id] = pool.length ? pool.reduce((s, e) => s + e.bestEV, 0) / pool.length : 0;
-        });
-
-        const loops = this.findLoops(this.loopMaxLen, avgEVByLoc);
-        const top = loops.slice(0, 40);
-        const nameOf = id => this.locations[id]?.name || `Lieu ${id}`;
-
-        return `
-            <div class="card">
-                <h3 style="margin-top:0">🔁 Boucles de farm les plus rentables</h3>
-                <div class="row" style="margin-bottom:10px">
-                    <div class="field tool-field">
-                        <label>Longueur max de boucle (lieux)</label>
-                        <input type="number" min="2" max="8" value="${this.loopMaxLen}" oninput="app.setLoopMaxLen(this.value)">
-                    </div>
-                    <div class="hint" style="align-self:center">
-                        ${loops.length} cycle(s) détecté(s) dans le graphe des routes.
-                    </div>
-                </div>
-                <p class="hint">
-                    Une boucle est un cycle de voyages où le joueur revient à son point de départ. Le <strong>rendement/min</strong> =
-                    valeur event cumulée des lieux visités ÷ durée totale du cycle. C'est le meilleur indicateur de farm :
-                    une boucle courte vers des lieux généreux ressort en haut. Le score lié au temps de trajet (~1 pt/min, identique partout) est ignoré car il ne change pas le classement.
-                    Conformément à la règle du jeu, le <strong>demi-tour est interdit</strong> (on ne peut pas repartir vers le lieu d'où l'on vient) : les boucles de 2 lieux ne sont gardées que pour les culs-de-sac réciproques.
-                </p>
-                <div class="table-scroll">
-                <table>
-                    <thead><tr>
-                        <th class="num">Rendement/min</th><th class="num">Lieux</th><th class="num">Durée totale</th>
-                        <th class="num">Valeur/tour</th><th>Boucle</th>
-                    </tr></thead>
-                    <tbody>
-                        ${top.map((l, i) => `
-                            <tr>
-                                <td class="num"><strong style="color:${i === 0 ? "var(--good)" : "inherit"}">${l.yieldPerMin.toFixed(2)}</strong></td>
-                                <td class="num">${l.path.length}</td>
-                                <td class="num">${l.dur}</td>
-                                <td class="num">${Math.round(l.val)}</td>
-                                <td>${l.path.map(n => this.esc(nameOf(n))).join(" → ")} ↩</td>
-                            </tr>`).join("")}
-                    </tbody>
-                </table>
-                </div>
-                ${loops.length === 0 ? `<p class="hint">Aucune boucle trouvée (graphe de routes non chargé ?).</p>` : ""}
-            </div>`;
-    }
-
-    flagForLoc(z) {
-        if (z > 1.5) return { cls: "vhigh", label: "Trop rentable" };
-        if (z > 0.6) return { cls: "high", label: "Rentable" };
-        if (z < -1.5) return { cls: "vlow", label: "Trop hostile" };
-        if (z < -0.6) return { cls: "low", label: "Hostile" };
-        return { cls: "ok", label: "Équilibré" };
-    }
-
-    renderCharts() {
-        const pane = document.getElementById("pane-charts");
-        if (!pane) return;
-        pane.innerHTML = `
-            <div class="chart-grid">
-                <div class="card"><h3 style="margin-top:0">Distribution des valeurs (meilleur choix)</h3><canvas id="c-dist"></canvas></div>
-                <div class="card"><h3 style="margin-top:0">Répartition de l'équilibrage</h3><canvas id="c-flags"></canvas></div>
-                <div class="card chart-wide"><h3 style="margin-top:0">Valeur du meilleur choix par event (trié)</h3><canvas id="c-bars"></canvas></div>
-                <div class="card chart-wide"><h3 style="margin-top:0">Valeur du meilleur choix vs punition du mauvais choix</h3><canvas id="c-scatter"></canvas></div>
-            </div>`;
-        Object.values(this.charts).forEach(c => c.destroy());
-        this.charts = {};
-
-        // Charts compare only normal random events (special nextEvent-only events would skew the scale).
-        const normalEvents = this.events.filter(e => !e.isNextEventOnly);
-
-        // histogram of bestEV
-        const evs = normalEvents.map(e => e.bestEV);
-        const minV = Math.min(...evs), maxV = Math.max(...evs);
-        const bins = 18; const w = (maxV - minV) / bins || 1;
-        const hist = new Array(bins).fill(0);
-        evs.forEach(v => { let i = Math.floor((v - minV) / w); if (i >= bins) i = bins - 1; if (i < 0) i = 0; hist[i]++; });
-        this.charts.dist = new Chart(document.getElementById("c-dist"), {
-            type: "bar",
-            data: { labels: hist.map((_, i) => Math.round(minV + i * w)), datasets: [{ label: "Nb events", data: hist, backgroundColor: "#6366f1" }] },
-            options: { plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "Valeur meilleur choix" } } } }
-        });
-
-        // flags doughnut
-        const counts = { "Trop punitif": 0, "Punitif": 0, "Équilibré": 0, "Rentable": 0, "Trop rentable": 0 };
-        normalEvents.forEach(e => counts[e.flag.label]++);
-        this.charts.flags = new Chart(document.getElementById("c-flags"), {
-            type: "doughnut",
-            data: { labels: Object.keys(counts), datasets: [{ data: Object.values(counts), backgroundColor: ["#8b5cf6", "#3b82f6", "#22c55e", "#f59e0b", "#ef4444"] }] }
-        });
-
-        // sorted bars
-        const sorted = [...normalEvents].sort((a, b) => b.bestEV - a.bestEV);
-        this.charts.bars = new Chart(document.getElementById("c-bars"), {
-            type: "bar",
-            data: {
-                labels: sorted.map(e => "#" + e.id),
-                datasets: [{ label: "Valeur meilleur choix", data: sorted.map(e => Math.round(e.bestEV)),
-                    backgroundColor: sorted.map(e => ({ vhigh: "#ef4444", high: "#f59e0b", ok: "#22c55e", low: "#3b82f6", vlow: "#8b5cf6" }[e.flag.cls])) }]
-            },
-            options: { plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: ctx => this.esc(sorted[ctx.dataIndex].text.slice(0, 50)) } } } }
-        });
-
-        // scatter EV vs regret
-        this.charts.scatter = new Chart(document.getElementById("c-scatter"), {
-            type: "scatter",
-            data: { datasets: [{ label: "Events", data: normalEvents.map(e => ({ x: Math.round(e.bestEV), y: Math.round(e.regret), id: e.id })),
-                backgroundColor: normalEvents.map(e => ({ vhigh: "#ef4444", high: "#f59e0b", ok: "#22c55e", low: "#3b82f6", vlow: "#8b5cf6", special: "#94a3b8" }[e.flag.cls])) }] },
-            options: {
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `#${ctx.raw.id} — valeur ${ctx.raw.x}, punition ${ctx.raw.y}` } } },
-                scales: { x: { title: { display: true, text: "Valeur meilleur choix" } }, y: { title: { display: true, text: "Punition mauvais choix" } } }
-            }
-        });
-    }
-
-    esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function number(value, digits = 0) {
+	// « + 0 » efface le zéro négatif des arrondis.
+	return (Number(value.toFixed(digits)) + 0).toLocaleString("fr-FR", { maximumFractionDigits: digits }).replace("-", "−");
 }
 
-const app = new EventsBalanceApp();
+function signed(value, digits = 0) {
+	return (Number(value.toFixed(digits)) > 0 ? "+" : "") + number(value, digits);
+}
+
+function percent(ratio) {
+	return `${number(ratio * 100, ratio < 0.1 ? 1 : 0)} %`;
+}
+
+function duration(minutes) {
+	const total = Math.round(minutes);
+	const hours = Math.floor(total / 60);
+	if (!hours) {
+		return `${total} min`;
+	}
+	return total % 60 ? `${hours} h ${String(total % 60).padStart(2, "0")}` : `${hours} h`;
+}
+
+function plain(text) {
+	return (text ?? "")
+		.replace(/\{command:([^}]+)\}/g, "/$1")
+		.replace(/\{+[^}]*\}+/g, "")
+		.replace(/\*\*/g, "")
+		.replace(/ {2,}/g, " ")
+		.trim();
+}
+
+const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+
+function median(values) {
+	const sorted = [...values].sort((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	if (!sorted.length) {
+		return 0;
+	}
+	return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function badge(verdict) {
+	return `<span class="tool-badge ${VERDICTS[verdict].badge}">${VERDICTS[verdict].label}</span>`;
+}
+
+/* ---------- Lecture du jeu ---------- */
+
+/**
+ * Durée des effets, et s'ils occupent le joueur (activité) ou l'accompagnent sans l'arrêter (affection).
+ * Avant les affections, tous les effets bloquaient : sans « slot » dans le code, l'effet est une activité.
+ */
+function parseEffects(source) {
+	const effects = {};
+	for (const block of source.split("public static readonly ").slice(1)) {
+		const [, id, minutes] = block.match(/new Effect\("(\w+)", "[^"]*", (\d+)[,)]/) ?? [];
+		if (id) {
+			effects[id] = {
+				minutes: Number(minutes),
+				affection: block.includes("ALTERATION_SLOTS.AFFECTION"),
+				beneficial: /beneficial: true/.test(block)
+			};
+		}
+	}
+	return effects;
+}
+
+function parseExperience(source) {
+	const block = source.slice(source.indexOf("EXPERIENCE"));
+	return Object.fromEntries([...block.matchAll(/(\w+): (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
+}
+
+async function load(branch) {
+	const id = ++loading;
+	const message = $("message");
+	const progress = {};
+	const folder = async name => {
+		const files = await GameData.jsonFolder(branch, `Core/resources/${name}`, (done, total) => {
+			progress[name] = [done, total];
+			if (id === loading) {
+				const [read, all] = Object.values(progress).reduce((sum, part) => [sum[0] + part[0], sum[1] + part[1]], [0, 0]);
+				Tools.message(message, `Lecture du jeu : ${read} fichiers sur ${all}…`, "loading");
+			}
+		});
+		return new Map(files.map(file => [Number(file.id), file.data]).filter(([key]) => !Number.isNaN(key)));
+	};
+	const cities = async () => (await GameData.jsonFolder(branch, "Core/resources/cities")).map(file => file.data);
+
+	$("results").hidden = true;
+	Tools.message(message, "Lecture du jeu…", "loading");
+	try {
+		const [eventFiles, links, places, classes, pets, cityFiles, texts, models, effects, constants] = await Promise.all([
+			folder("events"), folder("mapLinks"), folder("mapLocations"), folder("classes"), folder("pets"), cities(),
+			GameData.json(branch, "Lang/fr/events.json"),
+			GameData.json(branch, "Lang/fr/models.json"),
+			GameData.text(branch, "Lib/src/types/Effect.ts"),
+			GameData.text(branch, "Lib/src/constants/BigEventConstants.ts")
+		]);
+		// Une autre branche a été choisie entre-temps.
+		if (id !== loading) {
+			return;
+		}
+		game = {
+			events: eventFiles,
+			links: [...links.values()],
+			places, classes, pets, texts, models,
+			cityOf: new Map(cityFiles.flatMap((city, index) => (city.maps ?? []).map(map => [map, index]))),
+			effects: parseEffects(effects),
+			experience: parseExperience(constants)
+		};
+		fillGameChoices();
+		$("results").hidden = false;
+		Tools.message(message, unknownEffects());
+		analyse();
+	}
+	catch (error) {
+		if (id === loading) {
+			// Les autres dossiers finissent de se lire : leur avancement ne doit pas effacer l'erreur.
+			loading++;
+			Tools.message(message, `Impossible de lire le jeu. ${error.message}`, "error");
+		}
+	}
+}
+
+/** Un effet dont la durée ne se lit pas compte pour zéro : autant le dire. */
+function unknownEffects() {
+	const names = new Set();
+	for (const event of game.events.values()) {
+		for (const possibility of Object.values(event.possibilities)) {
+			for (const { effect } of Object.values(possibility.outcomes)) {
+				if (effect && !game.effects[effect]) {
+					names.add(effect);
+				}
+			}
+		}
+	}
+	return names.size ? `Durée inconnue, comptée pour zéro : ${[...names].join(", ")}.` : "";
+}
+
+const placeName = id => game.models.map_locations?.[id]?.name || `Lieu n° ${id}`;
+const petName = id => game.models.pets?.[`${id}_male`] || `Familier n° ${id}`;
+
+/* ---------- Le joueur de référence ---------- */
+
+/** Les caractéristiques que donnent la classe, le niveau (Class.ts) et l'équipement. */
+function computeStats() {
+	const playerClass = game.classes.get(player.classId);
+	const { level, forge } = player;
+	const fromClass = base => Math.round(base + base / 100 * level / 4 * level / 10);
+	const [, weapon, armor] = GEAR[player.gear];
+	const multiplier = FORGE_MULTIPLIERS[forge];
+	player.attack = fromClass(playerClass.attack) + Math.round(weapon * multiplier);
+	player.defense = fromClass(playerClass.defense) + Math.round(armor * multiplier);
+	player.speed = fromClass(playerClass.speed);
+	player.health = playerClass.health + level;
+}
+
+function applyPreset(name) {
+	const { label, ...values } = PRESETS[name];
+	player = { petId: 0, materials: 0, karma: 0, energyPercent: 100, ...values };
+	if (!game.classes.has(player.classId)) {
+		player.classId = [...game.classes.keys()][0];
+	}
+	computeStats();
+	writePlayer();
+}
+
+function writePlayer() {
+	for (const key of Object.keys(PLAYER_FIELDS)) {
+		$(`player-${key}`).value = player[key];
+	}
+	$("player-winRate").value = winRate;
+}
+
+const optionList = entries => entries.map(([value, text]) => `<option value="${escape(value)}">${escape(text)}</option>`).join("");
+
+function numberField(id, label, value, { min = "", max = "", step = 1 } = {}) {
+	return `<div class="tool-field"><label for="${id}">${escape(label)}</label>
+		<input type="number" id="${id}" value="${value}" min="${min}" max="${max}" step="${step}"></div>`;
+}
+
+function drawSettings() {
+	const choices = {
+		classId: [],
+		petId: [],
+		gear: GEAR.map(([name], index) => [index, name]),
+		materials: [[0, "Il n'en a pas"], [1, "Il en a assez"]]
+	};
+	$("player-fields").innerHTML = Object.entries(PLAYER_FIELDS).map(([key, field]) => choices[key]
+		? `<div class="tool-field"><label for="player-${key}">${field.label}</label><select id="player-${key}">${optionList(choices[key])}</select></div>`
+		: numberField(`player-${key}`, field.label, "", field)).join("")
+		+ numberField("player-winRate", "Combats gagnés (%)", winRate, { min: 0, max: 100 });
+	$("weight-fields").innerHTML = Object.entries(GAINS)
+		.map(([key, gain]) => numberField(`weight-${key}`, gain.cost ? `${gain.label} (coût)` : gain.label, weights[key], { step: "any" })).join("");
+	$("preset").innerHTML = optionList([...Object.entries(PRESETS).map(([key, preset]) => [key, preset.label]), ["custom", "Personnalisé"]]);
+	$("preset").value = "regular";
+	$("verdict-filter").innerHTML = optionList([["", "Tous les équilibrages"], ...Object.entries(VERDICTS).map(([key, verdict]) => [key, verdict.label])]);
+	$("loop-size").innerHTML = optionList([3, 4, 5, 6, 7, 8, 9, 10].map(size => [size, `${size} lieux`]));
+	$("loop-size").value = 8;
+	$("legend").innerHTML = Object.entries(VERDICTS).filter(([key]) => key !== "special")
+		.map(([key, verdict]) => `<span style="--dot: var(--verdict-${key})">${verdict.label}</span>`).join("");
+}
+
+/** Les classes, les familiers et les lieux changent avec la branche ; le joueur réglé, lui, reste. */
+function fillGameChoices() {
+	const byName = (a, b) => a[1].localeCompare(b[1], "fr");
+	$("player-classId").innerHTML = optionList([...game.classes.keys()].map(id => [id, game.models.classes?.[id] || `Classe n° ${id}`]).sort(byName));
+	$("player-petId").innerHTML = optionList([[0, "Aucun"], ...[...game.pets.keys()].filter(id => id !== 0).map(id => [id, petName(id)]).sort(byName)]);
+	const placeFilter = $("place-filter").value;
+	const placesWithEvents = [...game.places.keys()].filter(id => [...game.events.values()].some(event => isTiedTo(event, id)));
+	$("place-filter").innerHTML = optionList([["", "Tous les lieux"], ...placesWithEvents.map(id => [id, placeName(id)]).sort(byName)]);
+	$("place-filter").value = placesWithEvents.includes(Number(placeFilter)) ? placeFilter : "";
+
+	const preset = $("preset").value;
+	if (preset === "custom" && game.classes.has(player.classId) && (player.petId === 0 || game.pets.has(player.petId))) {
+		writePlayer();
+	}
+	else {
+		$("preset").value = preset === "custom" ? "regular" : preset;
+		applyPreset($("preset").value);
+	}
+}
+
+/* ---------- Ce que le joueur peut obtenir ---------- */
+
+const inRange = (range, value) => !range || (value >= (range.min ?? -Infinity) && value <= (range.max ?? Infinity));
+
+/**
+ * Les conditions d'une issue (OutcomeRequirements.ts). Le joueur de référence n'a ni badge, ni enchantement,
+ * ni arme particulière, et n'a laissé aucune trace dans un événement passé.
+ */
+function canGet(outcome) {
+	if (outcome.consumeMaterials && !player.materials) {
+		return false;
+	}
+	const needs = outcome.requirements;
+	if (!needs) {
+		return true;
+	}
+	const pet = player.petId ? game.pets.get(player.petId) : null;
+	const ranges = ["level", "karma", "health", "attack", "defense", "speed", "energyPercent", "money", "cookingLevel"];
+	return ranges.every(key => inRange(needs[key], player[key]))
+		&& inRange(needs.weaponLevel, player.forge)
+		&& inRange(needs.armorLevel, player.forge)
+		&& (!needs.validClassIds || needs.validClassIds.includes(player.classId))
+		&& (needs.equipment ?? []).every(carries)
+		&& (needs.hasPet === undefined || needs.hasPet === Boolean(pet))
+		&& (!needs.validPetTypeIds || needs.validPetTypeIds.includes(player.petId))
+		&& !(pet && needs.excludedPetTypeIds?.includes(player.petId))
+		&& (!needs.petRarity || Boolean(pet) && inRange(needs.petRarity, pet.rarity))
+		&& (!needs.petTags || needs.petTags.some(tag => pet?.tags?.includes(tag)))
+		&& (!needs.materials || inRange(needs.materials.quantity ?? { min: 1 }, player.materials ? Infinity : 0))
+		&& !needs.badges && !needs.enchantment && !needs.weaponTags
+		&& needs.introVariant === undefined && !needs.traces?.length && needs.campaignCurrentMissionId === undefined;
+}
+
+/** Ce que le texte dit que le joueur porte (OutcomeEquipment.ts) : l'armure lourde vient ici de sa classe. */
+function carries(equipment) {
+	const heavy = Boolean(game.classes.get(player.classId).tags?.includes("armored"));
+	return { weapon: true, heavyArmor: heavy, light: !heavy }[equipment] ?? false;
+}
+
+/* ---------- La valeur d'une issue ---------- */
+
+/** Temps bloqué et temps sous affection (TravelTime.getEffectDuration, OutcomeEffect.ts). */
+function effectCost({ effect: id, lostTime = 0 }) {
+	const effect = game.effects[id];
+	if (!effect) {
+		return { blocked: 0, ailment: 0 };
+	}
+	if (effect.affection) {
+		return { blocked: lostTime, ailment: effect.beneficial ? 0 : effect.minutes };
+	}
+	// « Occupé » dure le temps écrit dans l'issue, « endormi » aussi s'il y en a un ; les autres ont leur propre durée.
+	const custom = id === "occupied" || (id === "sleeping" && lostTime > 0);
+	return { blocked: custom ? lostTime : effect.minutes, ailment: 0 };
+}
+
+/** PossibilityOutcome.getBaseExperience, plus le bonus de l'issue. */
+function experienceOf(outcome) {
+	const { experience } = game;
+	const bonus = outcome.bonusExperience ?? 0;
+	const penalty = EXPERIENCE_PENALTIES[outcome.effect ?? "none"];
+	if (penalty === undefined || outcome.health < 0 || outcome.oneshot) {
+		return bonus;
+	}
+	return bonus + Math.max(0, experience.BASE
+		+ (outcome.health > 0 ? experience.HEALTH_BONUS : 0)
+		+ (outcome.randomItem ? experience.RANDOM_ITEM_BONUS : 0)
+		+ (outcome.money > 0 ? experience.MONEY_BONUS : 0)
+		- (penalty ? experience[penalty] : 0));
+}
+
+/** On ne regagne pas plus que sa vie entière : certains événements « soignent » de 300. */
+function healthOf(amount = 0) {
+	return Math.min(amount, game.classes.get(player.classId).health + player.level);
+}
+
+function gainsOf(outcome) {
+	const none = Object.fromEntries(Object.keys(GAINS).map(key => [key, 0]));
+	if (outcome.oneshot || player.health + (outcome.health ?? 0) <= 0) {
+		return { ...none, death: 1 };
+	}
+	const quantity = materials => [materials ?? []].flat().reduce((sum, material) => sum + material.quantity, 0);
+	const gains = {
+		...none,
+		...effectCost(outcome),
+		money: outcome.money ?? 0,
+		points: outcome.bonusPoints ?? 0,
+		xp: experienceOf(outcome),
+		health: healthOf(outcome.health),
+		energy: outcome.energy ?? 0,
+		gems: outcome.gems ?? 0,
+		tokens: outcome.tokens ?? 0,
+		item: outcome.randomItem ? 1 : 0,
+		pet: outcome.randomPet || outcome.givePet ? 1 : 0,
+		material: quantity(outcome.giveMaterials) - quantity(outcome.consumeMaterials),
+		food: outcome.giveFood?.quantity ?? 0,
+		petLove: player.petId ? outcome.petLove ?? 0 : 0,
+		karma: outcome.karma ?? 0
+	};
+	gains.blocked -= outcome.timeGain ?? 0;
+
+	// Un combat ajoute ses conséquences, selon la part de combats gagnés (OutcomeFight.ts).
+	if (outcome.fight) {
+		for (const [end, chance] of [[outcome.fight.won, winRate / 100], [outcome.fight.lost, 1 - winRate / 100]]) {
+			if (end) {
+				const cost = effectCost(end);
+				gains.money += chance * (end.money ?? 0);
+				gains.health += chance * healthOf(end.health);
+				gains.xp += chance * (end.experience ?? 0);
+				gains.item += end.randomItem ? chance : 0;
+				gains.blocked += chance * cost.blocked;
+				gains.ailment += chance * cost.ailment;
+			}
+		}
+	}
+	return gains;
+}
+
+function valueOf(gains) {
+	return Object.entries(GAINS).reduce((sum, [key, gain]) => sum + (gain.cost ? -1 : 1) * gains[key] * weights[key], 0);
+}
+
+function defaultWeights() {
+	return Object.fromEntries(Object.entries(GAINS).map(([key, gain]) => [key, gain.weight]));
+}
+
+/* ---------- Quand et où un événement est tiré (BigEventTrigger.ts) ---------- */
+
+const matchesPlace = (trigger, id) => (!trigger.mapId || trigger.mapId === id)
+	&& (!trigger.mapAttributes || trigger.mapAttributes.includes(game.places.get(id).attribute));
+
+/** Le château du roi ne se visite qu'au tout début du jeu : aucune route n'y ramène. */
+const isOpening = id => game.places.get(id)?.attribute === "king_castle";
+
+/** L'événement est propre à ce lieu, sans regarder le joueur. */
+const isTiedTo = (event, id) => (event.triggers ?? []).some(trigger => trigger.mapId === id);
+
+/** Une étape de quête ou le début du jeu n'arrivent qu'une fois : ils ne comptent dans aucune moyenne. */
+const isRandom = trigger => !trigger.questSteps && !isOpening(trigger.mapId);
+
+function canBeDrawn(event, id) {
+	return (event.data.triggers ?? []).some(trigger => matchesPlace(trigger, id)
+		&& (!trigger.level || player.level > trigger.level)
+		&& (!trigger.date || $("seasonal").checked)
+		&& isRandom(trigger));
+}
+
+function scopeOf(triggers) {
+	if (!triggers.length) {
+		return "À la suite d'un autre";
+	}
+	const places = [...new Set(triggers.map(trigger => trigger.mapId).filter(Boolean))];
+	const zones = [...new Set(triggers.filter(trigger => !trigger.mapId).flatMap(trigger => trigger.mapAttributes ?? ["Partout"]))];
+	return [...places.map(placeName), ...zones.map(zone => ATTRIBUTE_NAMES[zone] ?? zone)].join(", ");
+}
+
+function rulesOf(triggers) {
+	const notes = [];
+	if (triggers.some(trigger => trigger.questSteps)) {
+		notes.push("Quête");
+	}
+	if (triggers.some(trigger => isOpening(trigger.mapId))) {
+		notes.push("Début de l'aventure");
+	}
+	if (triggers.some(trigger => trigger.date)) {
+		notes.push("Saison");
+	}
+	const levels = triggers.map(trigger => trigger.level ?? 0);
+	if (levels.length && Math.min(...levels) > 0) {
+		notes.push(`Niveau ${Math.min(...levels) + 1} et plus`);
+	}
+	const once = triggers.find(trigger => trigger.oncePer)?.oncePer;
+	if (once) {
+		notes.push({ day: "Une fois par jour", week: "Une fois par semaine", month: "Une fois par mois", year: "Une fois par an" }[once]);
+	}
+	return notes;
+}
+
+/* ---------- Calcul ---------- */
+
+function analysePossibility(id, name, possibility) {
+	const text = game.texts[id]?.possibilities?.[name];
+	const all = Object.entries(possibility.outcomes);
+	const outcomes = player.level < (possibility.condition?.level ?? 0) ? [] : all
+		.filter(([, outcome]) => canGet(outcome))
+		.map(([key, outcome]) => {
+			const gains = gainsOf(outcome);
+			return { text: plain(text?.outcomes?.[key]), effect: outcome.effect, fight: outcome.fight, nextEvent: outcome.nextEvent, gains, value: valueOf(gains) };
+		});
+	const values = outcomes.map(outcome => outcome.value);
+	// Une issue est tirée au sort parmi celles qui restent, toutes avec la même chance.
+	const value = average(values);
+	return {
+		isEnd: name === END_POSSIBILITY,
+		text: name === END_POSSIBILITY ? "Ne pas répondre" : plain(text?.text) || name,
+		total: all.length,
+		outcomes,
+		value,
+		risk: Math.sqrt(average(values.map(one => (one - value) ** 2))),
+		gains: Object.fromEntries(Object.keys(GAINS).map(key => [key, average(outcomes.map(outcome => outcome.gains[key]))]))
+	};
+}
+
+function analyseEvent(id, data) {
+	const possibilities = Object.entries(data.possibilities).map(([name, possibility]) => analysePossibility(id, name, possibility));
+	const offered = possibilities.filter(possibility => possibility.outcomes.length).sort((a, b) => b.value - a.value);
+	const end = offered.find(possibility => possibility.isEnd);
+	const choices = offered.filter(possibility => !possibility.isEnd);
+	const pool = choices.length ? choices : offered;
+	const triggers = data.triggers ?? [];
+	return {
+		id, data,
+		text: plain(game.texts[id]?.text) || "Texte absent",
+		possibilities: [...choices, ...end ? [end] : [], ...possibilities.filter(possibility => !possibility.outcomes.length)],
+		best: pool[0],
+		value: pool[0]?.value ?? null,
+		worst: pool.at(-1)?.value ?? null,
+		stakes: pool.length ? pool[0].value - pool.at(-1).value : null,
+		risk: pool[0]?.risk ?? null,
+		endValue: end?.value ?? null,
+		choices: choices.length,
+		scope: scopeOf(triggers),
+		rules: rulesOf(triggers),
+		special: !triggers.some(isRandom)
+	};
+}
+
+/** gap : l'écart à la médiane, en nombre d'écarts habituels. */
+function verdictFor(gap) {
+	if (gap > 2) {
+		return "vhigh";
+	}
+	if (gap > 1) {
+		return "high";
+	}
+	if (gap < -2) {
+		return "vlow";
+	}
+	return gap < -1 ? "low" : "ok";
+}
+
+/** La médiane et l'écart habituel autour d'elle : quelques valeurs hors normes ne déplacent pas la référence. */
+function referenceOf(values) {
+	const middle = median(values);
+	return { median: middle, spread: 1.4826 * median(values.map(value => Math.abs(value - middle))) || 1 };
+}
+
+/** Tout se recalcule en quelques millisecondes : chaque réglage repasse par ici. */
+function analyse() {
+	events = [...game.events].map(([id, data]) => analyseEvent(id, data));
+	baseline = referenceOf(events.filter(event => !event.special && event.value !== null).map(event => event.value));
+	for (const event of events) {
+		event.gap = event.value === null ? null : event.value - baseline.median;
+		event.verdict = event.special || event.value === null ? "special" : verdictFor(event.gap / baseline.spread);
+	}
+	drawStats();
+	drawPane();
+}
+
+/* ---------- Tableaux ---------- */
+
+/**
+ * Un tableau qui se trie. Une colonne : { key, label, title, num, html(ligne) } ; key est aussi le champ trié.
+ * Les événements hors tirage (« special ») restent toujours en bas.
+ */
+function drawTable(box, name, columns, rows, { tall = true, clickable = false, empty = "Rien à montrer." } = {}) {
+	const sort = sorts[name];
+	if (!rows.length) {
+		box.innerHTML = `<div class="tool-empty">${escape(empty)}</div>`;
+		return;
+	}
+	const sorted = [...rows].sort((a, b) => {
+		if (a.special !== b.special) {
+			return a.special - b.special;
+		}
+		const [one, other] = [a[sort.key], b[sort.key]];
+		if (one === null || other === null) {
+			return (one === null) - (other === null);
+		}
+		return (typeof one === "string" ? one.localeCompare(other, "fr") : one - other) * (sort.desc ? -1 : 1);
+	});
+	const frame = box.firstElementChild;
+	const left = frame?.scrollLeft ?? 0;
+	const hadFocus = box.contains(document.activeElement) && document.activeElement.dataset.sort;
+	box.innerHTML = `<div class="tool-table ${tall ? "tool-table--tall" : ""} ${clickable ? "clickable" : ""}"><table>
+		<thead><tr>${columns.map(column => {
+			const state = column.key === sort.key ? ` aria-sort="${sort.desc ? "descending" : "ascending"}"` : "";
+			return `<th scope="col" class="${column.num ? "num" : ""}"${state} title="${escape(column.title ?? "")}"><button type="button" data-sort="${column.key}">${escape(column.label)}</button></th>`;
+		}).join("")}</tr></thead>
+		<tbody>${sorted.map(row => `<tr${clickable ? ` data-event="${row.id}"` : ""}>${columns.map(column =>
+			`<td class="${column.num ? "num" : ""}">${column.html(row)}</td>`).join("")}</tr>`).join("")}</tbody>
+	</table></div>`;
+	box.firstElementChild.scrollLeft = left;
+	if (hadFocus) {
+		box.querySelector(`[data-sort="${hadFocus}"]`)?.focus();
+	}
+	box.onclick = click => {
+		const key = click.target.closest("[data-sort]")?.dataset.sort;
+		if (key) {
+			sorts[name] = { key, desc: key === sort.key ? !sort.desc : typeof rows.find(row => row[key] !== null)?.[key] === "number" };
+			drawTable(box, name, columns, rows, { tall, clickable, empty });
+		}
+	};
+}
+
+const orDash = (value, write = number) => value === null ? "<span class=\"faint\">–</span>" : write(value);
+
+function drawStats() {
+	const count = (...keys) => events.filter(event => keys.includes(event.verdict)).length;
+	const tiles = [
+		[events.length, "Événements"],
+		[number(baseline.median), "Valeur médiane"],
+		[count("ok"), "Équilibrés"],
+		[count("high", "vhigh"), `Généreux, dont ${count("vhigh")} trop`],
+		[count("low", "vlow"), `Durs, dont ${count("vlow")} trop`],
+		[count("special"), "Hors tirage"]
+	];
+	$("stats").innerHTML = tiles.map(([value, label]) => `<div class="tool-stat"><strong>${value}</strong>${label}</div>`).join("");
+}
+
+function drawEvents() {
+	const query = $("search").value.trim().toLocaleLowerCase("fr");
+	const verdict = $("verdict-filter").value;
+	const place = Number($("place-filter").value);
+	const rows = events.filter(event => (!verdict || event.verdict === verdict)
+		&& (!place || isTiedTo(event.data, place))
+		&& (!query || [event.id, event.text, event.scope, ...event.possibilities.map(possibility => possibility.text)].join(" ").toLocaleLowerCase("fr").includes(query)));
+	drawTable($("events-table"), "events", [
+		{ key: "id", label: "Événement", html: event => `<button type="button" class="event-link"><b>N° ${event.id}</b><span class="clamp">${escape(event.text)}</span></button>` },
+		{ key: "value", label: "Valeur", num: true, title: "Ce que rapporte en moyenne le meilleur choix", html: event => orDash(event.value, value => `<strong>${number(value)}</strong>`) },
+		{ key: "gap", label: "Écart", num: true, title: "Différence avec la valeur médiane", html: event => orDash(event.gap, signed) },
+		{ key: "verdict", label: "Équilibrage", html: event => badge(event.verdict) },
+		{ key: "bestText", label: "Meilleur choix", html: event => `<div class="choice clamp">${escape(event.bestText)}</div>` },
+		{ key: "stakes", label: "Mauvais choix", num: true, title: "Ce que coûte le pire choix : la différence avec le meilleur", html: event => orDash(event.stakes, value => signed(-value)) },
+		{ key: "risk", label: "Hasard", num: true, title: "De combien le résultat du meilleur choix varie autour de sa moyenne", html: event => orDash(event.risk, value => `± ${number(value)}`) },
+		{ key: "endValue", label: "Sans réponse", num: true, title: "Ce que rapporte l'événement si le joueur ne répond pas", html: event => orDash(event.endValue) },
+		{ key: "scope", label: "Où", html: event => `<div class="choice clamp" title="${escape(event.scope)}">${escape(event.scope)}</div>${event.rules.length ? `<span class="faint">${escape(event.rules.join(" · "))}</span>` : ""}` }
+	], rows.map(event => ({ ...event, bestText: event.best?.text ?? "–" })), { clickable: true, empty: "Aucun événement ne correspond à ces filtres." });
+	$("events-help").innerHTML = `Un événement est <strong>généreux</strong> ou <strong>dur</strong> quand il s'écarte de la médiane de plus de ${number(baseline.spread)}, l'écart habituel entre événements, et <strong>trop</strong> au double. Ceux <strong>hors tirage</strong>, début de l'aventure, étapes d'une quête ou suites d'un autre événement, ne comptent pas dans la médiane.`;
+}
+
+/* ---------- Lieux, routes et boucles ---------- */
+
+function placeStats(id) {
+	const pool = events.filter(event => event.value !== null && canBeDrawn(event, id));
+	return pool.length ? {
+		value: average(pool.map(event => event.value)),
+		worst: average(pool.map(event => event.worst)),
+		pool: pool.length
+	} : null;
+}
+
+/** Les îles se rejoignent en bateau : leurs chemins ne se comparent pas aux routes. */
+const onLand = id => !game.places.get(id)?.attribute?.startsWith("pve");
+
+/** Points d'un séjour, bonus au hasard moyen compris (TravelTime.timeTravelledToScore). */
+const stayPoints = minutes => minutes + minutes / STAY_BONUS_DIVIDER / 2;
+
+function drawPlaces() {
+	const stay = Math.min(Math.max(Number($("stay").value) || 0, 0), STAY_LIMIT);
+	const places = [...game.places.keys()].map(id => ({ id, name: placeName(id), stats: placeStats(id) }))
+		.filter(place => place.stats)
+		.map(({ id, name, stats }) => {
+			const stayValue = game.cityOf.has(id) ? stayPoints(stay) * weights.points : null;
+			return {
+				id, name, ...stats,
+				type: game.models.map_types?.[game.places.get(id).type]?.name || "–",
+				stay: stayValue,
+				total: stats.value + (stayValue ?? 0)
+			};
+		});
+	const reference = referenceOf(places.map(place => place.value));
+	places.forEach(place => {
+		place.verdict = verdictFor((place.value - reference.median) / reference.spread);
+	});
+	drawTable($("places-table"), "places", [
+		{ key: "name", label: "Lieu", html: place => `<strong>${escape(place.name)}</strong>` },
+		{ key: "type", label: "Type", html: place => escape(place.type) },
+		{ key: "value", label: "Valeur d'une arrivée", num: true, html: place => number(place.value) },
+		{ key: "verdict", label: "Par rapport aux autres", html: place => badge(place.verdict) },
+		{ key: "stay", label: "Séjour", num: true, html: place => orDash(place.stay, signed) },
+		{ key: "total", label: "Total", num: true, html: place => `<strong>${number(place.total)}</strong>` },
+		{ key: "worst", label: "Avec les pires choix", num: true, html: place => number(place.worst) },
+		{ key: "pool", label: "Événements", num: true, html: place => place.pool }
+	], places, { empty: "Aucun lieu n'a d'événement sur cette branche." });
+
+	const byId = new Map(places.map(place => [place.id, place]));
+	const routes = game.links.filter(link => byId.has(link.endMap) && onLand(link.startMap) && onLand(link.endMap) && !isOpening(link.startMap)).map(link => ({
+		route: `${placeName(link.startMap)} → ${placeName(link.endMap)}`,
+		start: placeName(link.startMap),
+		end: placeName(link.endMap),
+		trip: link.tripDuration,
+		value: byId.get(link.endMap).value,
+		hourly: byId.get(link.endMap).value / link.tripDuration * 60
+	}));
+	drawTable($("routes-table"), "routes", [
+		{ key: "route", label: "Route", html: route => `${escape(route.start)} → <strong>${escape(route.end)}</strong>` },
+		{ key: "trip", label: "Trajet", num: true, html: route => duration(route.trip) },
+		{ key: "value", label: "Valeur à l'arrivée", num: true, html: route => number(route.value) },
+		{ key: "hourly", label: "Par heure de trajet", num: true, html: route => `<strong>${number(route.hourly)}</strong>` }
+	], routes);
+}
+
+/** Les routes ouvertes à un joueur arrivé de « previous » (Maps.getNextPlayerAvailableMaps). */
+function nextLinks(links, previous, current) {
+	const all = links.get(current) ?? [];
+	const city = game.cityOf.get(previous);
+	const open = all.filter(link => link.endMap !== previous && (city === undefined || game.cityOf.get(link.endMap) !== city));
+	return open.length ? open : all.filter(link => link.endMap === previous);
+}
+
+/** Les circuits où chaque lieu n'est vu qu'une fois ; on part du plus petit numéro pour ne pas compter deux fois le même. */
+function findLoops(maxSize) {
+	const values = new Map([...game.places.keys()].map(id => [id, placeStats(id)?.value ?? 0]));
+	const links = new Map();
+	for (const link of game.links.filter(({ startMap, endMap }) => onLand(startMap) && onLand(endMap))) {
+		links.set(link.startMap, [...links.get(link.startMap) ?? [], link]);
+	}
+	const loops = [];
+	const walk = (path, trip) => {
+		const current = path.at(-1);
+		const next = path.length > 1 ? nextLinks(links, path.at(-2), current) : links.get(current);
+		for (const link of next ?? []) {
+			if (link.endMap === path[0] && path.length > 1) {
+				// Une fois revenu, il faut pouvoir repartir pour un tour.
+				if (nextLinks(links, current, path[0]).some(start => start.endMap === path[1])) {
+					const total = path.reduce((sum, id) => sum + values.get(id), 0);
+					const time = trip + link.tripDuration;
+					loops.push({ path, size: path.length, trip: time, value: total, hourly: total / time * 60, route: path.map(placeName).join(" → ") });
+				}
+			}
+			else if (link.endMap > path[0] && path.length < maxSize && !path.includes(link.endMap)) {
+				walk([...path, link.endMap], trip + link.tripDuration);
+			}
+		}
+	};
+	[...links.keys()].forEach(start => walk([start], 0));
+	return loops;
+}
+
+function drawLoops() {
+	const loops = findLoops(Number($("loop-size").value));
+	drawTable($("loops-table"), "loops", [
+		{ key: "route", label: "Boucle", html: loop => `<div style="min-width: 260px">${escape(loop.route)}</div>` },
+		{ key: "hourly", label: "Par heure", num: true, html: loop => `<strong>${number(loop.hourly)}</strong>` },
+		{ key: "value", label: "Un tour", num: true, html: loop => number(loop.value) },
+		{ key: "trip", label: "Trajet", num: true, html: loop => duration(loop.trip) },
+		{ key: "size", label: "Lieux", num: true, html: loop => loop.size }
+	], loops, { empty: "Aucune boucle de cette taille." });
+	$("loops-help").textContent = `${number(loops.length)} boucles. Le temps perdu dans les événements est compté dans leur valeur, pas dans le trajet. Les points de trajet, les mêmes par minute partout, ne changent pas le classement.`;
+}
+
+/* ---------- Graphiques ---------- */
+
+function drawCharts() {
+	charts.forEach(chart => chart.destroy());
+	charts = [];
+	if (!window.Chart) {
+		Tools.message($("message"), "Les graphiques n'ont pas pu être chargés. Vérifie ta connexion puis recharge la page.", "error");
+		return;
+	}
+	// Une couleur mélangée en CSS se lit une fois appliquée à un élément.
+	const probe = document.body.appendChild(document.createElement("i"));
+	const colours = Object.fromEntries(Object.keys(VERDICTS).filter(key => key !== "special").map(key => {
+		probe.style.color = `var(--verdict-${key})`;
+		return [key, getComputedStyle(probe).color];
+	}));
+	probe.remove();
+
+	const drawn = events.filter(event => event.verdict !== "special").sort((a, b) => b.value - a.value);
+	const { median: middle, spread } = baseline;
+	const low = middle - 5 * spread;
+	const high = middle + 5 * spread;
+	const clamp = value => Math.min(Math.max(value, low), high);
+	const open = (_, [hit], chart) => hit && openSheet(chart.data.ids[hit.index]);
+	Chart.defaults.locale = "fr-FR";
+	const make = (id, type, data, options) => charts.push(new Chart($(id), {
+		type, data,
+		options: { maintainAspectRatio: false, animation: false, ...options, plugins: { legend: { display: false }, ...options.plugins } }
+	}));
+	const whole = { precision: 0 };
+
+	// Des tranches d'un demi-écart, centrées sur la médiane ; les extrêmes vont dans la première et la dernière.
+	const bins = Array.from({ length: 20 }, (_, index) => ({ from: low + index * spread / 2, count: 0 }));
+	drawn.forEach(event => bins[Math.min(Math.floor((clamp(event.value) - low) / (spread / 2)), bins.length - 1)].count++);
+	const lastBin = bins.length - 1;
+	make("chart-values", "bar", {
+		labels: bins.map((bin, index) => index === 0 ? `< ${number(bin.from + spread / 2)}` : index === lastBin ? `> ${number(bin.from)}` : number(bin.from)),
+		datasets: [{
+			data: bins.map(bin => bin.count),
+			backgroundColor: bins.map(bin => colours[verdictFor((bin.from + spread / 4 - middle) / spread)]),
+			categoryPercentage: 1, barPercentage: 0.92
+		}]
+	}, {
+		scales: { x: { grid: { display: false }, title: { display: true, text: "Valeur du meilleur choix" } }, y: { ticks: whole, title: { display: true, text: "Événements" } } },
+		plugins: { tooltip: { callbacks: {
+			title: ([{ dataIndex: index }]) => index === 0 || index === lastBin ? "Valeurs extrêmes" : `De ${number(bins[index].from)} à ${number(bins[index].from + spread / 2)}`,
+			label: ({ raw }) => `${raw} événement${raw > 1 ? "s" : ""}`
+		} } }
+	});
+
+	const verdicts = Object.keys(colours);
+	make("chart-verdicts", "bar", {
+		labels: verdicts.map(key => VERDICTS[key].label),
+		datasets: [{ data: verdicts.map(key => drawn.filter(event => event.verdict === key).length), backgroundColor: verdicts.map(key => colours[key]), borderRadius: 6 }]
+	}, { indexAxis: "y", scales: { x: { ticks: whole }, y: { grid: { display: false } } } });
+
+	make("chart-events", "bar", {
+		labels: drawn.map(event => event.id),
+		ids: drawn.map(event => event.id),
+		datasets: [{ data: drawn.map(event => clamp(event.value)), backgroundColor: drawn.map(event => colours[event.verdict]), minBarLength: 2 }]
+	}, {
+		onClick: open,
+		scales: { x: { grid: { display: false }, title: { display: true, text: "Numéro de l'événement" } } },
+		plugins: { tooltip: { callbacks: {
+			title: ([{ dataIndex }]) => `Événement n° ${drawn[dataIndex].id}`,
+			label: ({ dataIndex }) => `Valeur : ${number(drawn[dataIndex].value)}`,
+			afterLabel: ({ dataIndex }) => `${drawn[dataIndex].text.slice(0, 50)}…`
+		} } }
+	});
+
+	const top = Math.max(...drawn.map(event => Math.min(event.stakes, 10 * spread)));
+	make("chart-stakes", "scatter", {
+		ids: drawn.map(event => event.id),
+		datasets: [{
+			data: drawn.map(event => ({ x: clamp(event.value), y: Math.min(event.stakes, top) })),
+			backgroundColor: drawn.map(event => colours[event.verdict]), pointRadius: 5, pointHoverRadius: 7, clip: 10
+		}]
+	}, {
+		onClick: open,
+		scales: { x: { title: { display: true, text: "Valeur du meilleur choix" } }, y: { beginAtZero: true, title: { display: true, text: "Perte si mauvais choix" } } },
+		plugins: { tooltip: { callbacks: {
+			label: ({ dataIndex }) => {
+				const event = drawn[dataIndex];
+				return `N° ${event.id} : vaut ${number(event.value)}, le mauvais choix perd ${number(event.stakes)}`;
+			}
+		} } }
+	});
+}
+
+/* ---------- La fiche d'un événement ---------- */
+
+function chips(gains, sure) {
+	return Object.entries(GAINS).filter(([key]) => Math.abs(gains[key]) >= 0.05)
+		.map(([key, gain]) => `<span class="tool-badge">${escape(gain.chip(gains[key], sure))}</span>`).join("");
+}
+
+function outcomeHtml(outcome) {
+	const extra = [
+		outcome.effect && !["none", "occupied"].includes(outcome.effect) && (game.models.alterations?.names?.[outcome.effect] ?? outcome.effect),
+		outcome.fight && `Combat : ${game.models.monsters?.[outcome.fight.monster]?.name ?? outcome.fight.monster}, niveau ${outcome.fight.level}`,
+		outcome.nextEvent && `Mène à l'événement n° ${outcome.nextEvent}`
+	].filter(Boolean).map(text => `<span class="tool-badge">${escape(text)}</span>`).join("");
+	return `<li><strong>${number(outcome.value)}</strong> · ${escape(outcome.text || "Sans texte")}<div class="chips">${chips(outcome.gains, true)}${extra}</div></li>`;
+}
+
+function possibilityHtml(possibility) {
+	const { outcomes, total } = possibility;
+	if (!outcomes.length) {
+		return `<div class="choice-box"><h3 class="faint">${escape(possibility.text)}</h3><p>Pas proposé à ce joueur : il ne remplit les conditions d'aucune issue.</p></div>`;
+	}
+	const plural = outcomes.length > 1 ? "s" : "";
+	return `<div class="choice-box">
+		<h3>${escape(possibility.text)}<strong>${number(possibility.value)}</strong></h3>
+		<p>${outcomes.length} issue${plural} possible${plural} pour ce joueur, sur ${total}.${plural ? " En moyenne&nbsp;:" : ""}</p>
+		<div class="chips">${chips(possibility.gains, outcomes.length === 1) || "<span class=\"tool-badge\">Rien</span>"}</div>
+		<details class="outcomes"><summary>Voir ${plural ? "les issues" : "l'issue"}</summary><ul>${[...outcomes].sort((a, b) => b.value - a.value).map(outcomeHtml).join("")}</ul></details>
+	</div>`;
+}
+
+function openSheet(id) {
+	const event = events.find(one => one.id === Number(id));
+	const sheet = $("sheet");
+	sheet.innerHTML = `
+		<div class="sheet-head"><h2 id="sheet-title">Événement n° ${event.id}</h2>${badge(event.verdict)}
+			<button type="button" class="tool-button tool-button--secondary tool-button--small" data-close>Fermer</button></div>
+		<p class="sheet-text">${escape(event.text)}</p>
+		<p class="hint">${escape([event.scope, ...event.rules].join(" · "))}</p>
+		${event.possibilities.map(possibilityHtml).join("")}`;
+	sheet.showModal();
+	sheet.scrollTop = 0;
+}
+
+/* ---------- Commandes ---------- */
+
+const PANES = { events: drawEvents, charts: drawCharts, places: drawPlaces, loops: drawLoops };
+let pane = "events";
+
+function drawPane() {
+	for (const name of Object.keys(PANES)) {
+		const active = name === pane;
+		$(`pane-${name}`).hidden = !active;
+		$(`tab-${name}`).classList.toggle("active", active);
+		$(`tab-${name}`).setAttribute("aria-selected", active);
+	}
+	PANES[pane]();
+}
+
+/** Un nombre saisi, dans ses bornes ; null tant que le champ est vide ou à moitié écrit. */
+function readNumber(input) {
+	const value = input.valueAsNumber;
+	if (Number.isNaN(value)) {
+		return null;
+	}
+	return Math.min(Math.max(value, input.min === "" ? -Infinity : Number(input.min)), input.max === "" ? Infinity : Number(input.max));
+}
+
+drawSettings();
+
+Object.keys(PANES).forEach(name => $(`tab-${name}`).addEventListener("click", () => {
+	pane = name;
+	drawPane();
+}));
+
+$("preset").addEventListener("change", ({ target }) => {
+	if (game && target.value !== "custom") {
+		applyPreset(target.value);
+		analyse();
+	}
+});
+
+$("player-fields").addEventListener("input", ({ target }) => {
+	const key = target.id.replace("player-", "");
+	const value = target.tagName === "SELECT" ? Number(target.value) : readNumber(target);
+	if (!game || value === null) {
+		return;
+	}
+	if (key === "winRate") {
+		winRate = value;
+	}
+	else {
+		player[key] = key === "forge" || key === "level" ? Math.round(value) : value;
+		$("preset").value = "custom";
+		if (STAT_SOURCES.includes(key)) {
+			computeStats();
+			["attack", "defense", "speed", "health"].forEach(stat => {
+				$(`player-${stat}`).value = player[stat];
+			});
+		}
+	}
+	analyse();
+});
+// En quittant le champ, il montre la valeur vraiment utilisée.
+$("player-fields").addEventListener("change", () => game && writePlayer());
+
+$("weight-fields").addEventListener("input", ({ target }) => {
+	const value = readNumber(target);
+	if (game && value !== null) {
+		weights[target.id.replace("weight-", "")] = value;
+		analyse();
+	}
+});
+
+$("reset-weights").addEventListener("click", () => {
+	weights = defaultWeights();
+	Object.entries(weights).forEach(([key, value]) => {
+		$(`weight-${key}`).value = value;
+	});
+	if (game) {
+		analyse();
+	}
+});
+
+$("seasonal").addEventListener("change", () => game && drawPane());
+$("search").addEventListener("input", drawEvents);
+$("verdict-filter").addEventListener("change", drawEvents);
+$("place-filter").addEventListener("change", drawEvents);
+$("stay").addEventListener("input", drawPlaces);
+$("loop-size").addEventListener("change", drawLoops);
+$("events-table").addEventListener("click", ({ target }) => {
+	const row = target.closest("[data-event]");
+	if (row) {
+		openSheet(row.dataset.event);
+	}
+});
+$("sheet").addEventListener("click", ({ target }) => {
+	// Un clic sur le fond tombe sur la boîte elle-même, pas sur son contenu.
+	if (target === $("sheet") || target.closest("[data-close]")) {
+		$("sheet").close();
+	}
+});
+window.addEventListener("themechange", () => game && pane === "charts" && drawCharts());
+
+load(GameData.branchPicker($("branch"), { onChange: load }));
 </script>
 </body>
 </html>

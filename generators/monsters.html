@@ -2,197 +2,1291 @@
 <html lang="fr">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Générateur de monstres · Outils Crownicles</title>
-    <script src="../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
-        integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-    <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="./css/code.css?v=3">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Générateur de monstres · Outils Crownicles</title>
 	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
+		@layer page {
+			.builder {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				gap: 0 20px;
+				align-items: start;
+			}
+
+			.stack {
+				display: flex;
+				flex-direction: column;
+				gap: 20px;
+				min-width: 0;
+				margin-bottom: 20px;
+			}
+
+			.hint {
+				margin: 0 0 16px;
+				color: var(--muted);
+				font-size: 13.5px;
+			}
+
+			.fields {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+				gap: 14px;
+			}
+
+			.fields--numbers {
+				grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+			}
+
+			.fields .full {
+				grid-column: 1 / -1;
+			}
+
+			textarea {
+				box-sizing: border-box;
+				width: 100%;
+				min-height: 76px;
+				padding: 10px 12px;
+				font-size: 15px;
+				line-height: 1.45;
+				resize: vertical;
+			}
+
+			.range {
+				color: var(--muted);
+				font-size: 12.5px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.compare {
+				max-width: 320px;
+			}
+
+			#stats {
+				margin-top: 20px;
+			}
+
+			.stat {
+				margin-bottom: 18px;
+			}
+
+			.stat__line {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				margin-bottom: 4px;
+			}
+
+			.stat__line label {
+				flex: 1;
+				font-weight: 600;
+			}
+
+			.stat__line input {
+				box-sizing: border-box;
+				width: 84px;
+				height: 36px;
+				padding: 0 8px;
+				font-size: 15px;
+				font-variant-numeric: tabular-nums;
+				text-align: right;
+			}
+
+			.stat__unit {
+				width: 14px;
+				color: var(--muted);
+				font-size: 14px;
+			}
+
+			.stat input[type="range"] {
+				display: block;
+				width: 100%;
+			}
+
+			/* La zone des monstres du jeu, sous le curseur : elle suit le centre de son bouton de 20 px. */
+			.stat__zone {
+				position: relative;
+				height: 4px;
+				margin: 0 10px 6px;
+			}
+
+			.stat__zone span {
+				position: absolute;
+				height: 100%;
+				border-radius: 2px;
+				background: color-mix(in srgb, var(--green) 65%, var(--paper));
+			}
+
+			.stat__notes {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 0 14px;
+			}
+
+			.stat__notes strong {
+				color: var(--ink);
+			}
+
+			.rows {
+				margin: 0 0 14px;
+				padding: 0;
+				list-style: none;
+			}
+
+			.row {
+				display: grid;
+				align-items: center;
+				gap: 8px 12px;
+				padding: 10px 0;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.row--attack {
+				grid-template-columns: minmax(0, 1fr) 84px 84px 56px 36px;
+			}
+
+			.row--loot {
+				grid-template-columns: minmax(0, 1fr) auto 36px;
+			}
+
+			.row--head {
+				padding: 0 0 6px;
+				color: var(--muted);
+				font-size: 12.5px;
+				font-weight: 600;
+			}
+
+			.row__name {
+				min-width: 0;
+				font-weight: 600;
+				overflow-wrap: anywhere;
+			}
+
+			.row__name small {
+				display: block;
+				color: var(--muted);
+				font-size: 12.5px;
+				font-weight: 400;
+			}
+
+			.row input {
+				box-sizing: border-box;
+				width: 100%;
+				height: 36px;
+				padding: 0 8px;
+				font-size: 15px;
+				text-align: right;
+			}
+
+			.row__label {
+				display: none;
+			}
+
+			.row__value {
+				font-variant-numeric: tabular-nums;
+				text-align: right;
+			}
+
+			.remove {
+				width: 36px;
+				height: 36px;
+				padding: 0;
+				border: 0;
+				border-radius: var(--pill);
+				background: none;
+				color: var(--muted);
+				font-size: 20px;
+				line-height: 1;
+			}
+
+			.remove:hover {
+				background: var(--red-wash);
+				color: var(--red);
+			}
+
+			.add {
+				display: flex;
+				gap: 10px;
+				align-items: flex-end;
+			}
+
+			.places {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+				gap: 14px 20px;
+			}
+
+			.places fieldset {
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+				margin: 0;
+				padding: 0;
+				border: 0;
+			}
+
+			.places legend {
+				padding: 0;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			.places small {
+				color: var(--muted);
+			}
+
+			.level {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 14px;
+			}
+
+			.level input[type="range"] {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.level input[type="number"] {
+				box-sizing: border-box;
+				width: 72px;
+				height: 36px;
+				padding: 0 8px;
+				font-size: 15px;
+				text-align: right;
+			}
+
+			.numbers {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 10px;
+				margin-bottom: 18px;
+			}
+
+			.pairs {
+				margin: 0;
+			}
+
+			.pairs > div {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 7px 0;
+				border-bottom: 1px solid var(--line);
+				font-size: 14px;
+			}
+
+			.pairs > div:last-child {
+				border-bottom: 0;
+			}
+
+			.pairs dt {
+				color: var(--muted);
+			}
+
+			.pairs dd {
+				margin: 0;
+				font-variant-numeric: tabular-nums;
+				font-weight: 600;
+				text-align: right;
+			}
+
+			.checks {
+				margin: 0 0 16px;
+				padding: 0;
+				font-size: 14px;
+				list-style: none;
+			}
+
+			.checks li {
+				margin-bottom: 8px;
+				padding-left: 20px;
+				position: relative;
+			}
+
+			.checks li::before {
+				position: absolute;
+				top: 7px;
+				left: 2px;
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				background: var(--gold);
+				content: "";
+			}
+
+			.checks .error::before {
+				background: var(--red);
+			}
+
+			.checks .ok::before {
+				background: var(--green);
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+			}
+
+			.file {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				margin-bottom: 12px;
+				color: var(--muted);
+				font-size: 14px;
+			}
+
+			.file code {
+				color: var(--ink);
+				overflow-wrap: anywhere;
+			}
+
+			.tables {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				gap: 0 20px;
+			}
+
+			.mine > td {
+				background: color-mix(in srgb, var(--gold) 14%, var(--paper));
+				font-weight: 700;
+			}
+
+			.monster small {
+				display: block;
+				color: var(--muted);
+				font-weight: 400;
+				white-space: nowrap;
+			}
+
+			@media (min-width: 1000px) {
+				.builder {
+					grid-template-columns: minmax(0, 1fr) 380px;
+				}
+
+				.side {
+					position: sticky;
+					top: calc(var(--bar) + 16px);
+				}
+
+				.tables {
+					grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+				}
+			}
+
+			@media (max-width: 600px) {
+				.row--head {
+					display: none;
+				}
+
+				.row--attack {
+					grid-template-columns: 1fr 1fr 1fr;
+				}
+
+				.row--attack .row__name {
+					grid-column: 1 / 3;
+				}
+
+				.row--attack .remove {
+					grid-row: 1;
+					grid-column: 3;
+					justify-self: end;
+				}
+
+				.row__label {
+					display: block;
+					color: var(--muted);
+					font-size: 12px;
+					font-weight: 500;
+				}
+
+				.row--attack .row__value {
+					align-self: end;
+					line-height: 36px;
+				}
+
+				.row--attack .row__label {
+					line-height: 1.5;
+				}
+			}
+		}
+	</style>
 </head>
 
-<script>
-
-    function updateFightPointsRangeValue(event) {
-        document.getElementById('fightpointsrangeval').innerText = parseInt(event.target.value) * 10;
-        changeForm();
-    }
-
-    function updateAttackRangeValue(event) {
-        document.getElementById('attackrangeval').innerText = parseInt(event.target.value) * 10;
-        changeForm();
-    }
-
-    function updateDefenseRangeValue(event) {
-        document.getElementById('defenserangeval').innerText = parseInt(event.target.value) * 10;
-        changeForm();
-    }
-
-    function updateSpeedRangeValue(event) {
-        document.getElementById('speedrangeval').innerText = parseInt(event.target.value) * 10;
-        changeForm();
-    }
-
-    function changeForm() {
-        const strengthElement = document.getElementById("strength");
-        const totalPointsAllowed = parseInt(strengthElement.options[strengthElement.selectedIndex].value)
-        document.getElementById("pointsMax").innerText = totalPointsAllowed === 0 ? "?" : totalPointsAllowed;
-        const fightPointsVal = parseInt(document.getElementById('fightpointsrangeval').innerText) / 10;
-        const attackVal = parseInt(document.getElementById('attackrangeval').innerText) / 10;
-        const defenseVal = parseInt(document.getElementById('defenserangeval').innerText) / 10;
-        const speedVal = parseInt(document.getElementById('speedrangeval').innerText) / 10;
-        const pointsUsed = fightPointsVal + attackVal + defenseVal + speedVal;
-        document.getElementById("pointsUsed").innerText = pointsUsed;
-        document.getElementById("pointsColor").style.color = pointsUsed === totalPointsAllowed ? "green" : "red";
-
-        const minLevel = 10;
-        const maxLevel = 100;
-        const stepLevel = 10;
-        const statsTbody = document.getElementById("stats");
-        statsTbody.innerHTML = "";
-
-        for (let i = minLevel; i <= maxLevel; i += stepLevel) {
-            const row = document.createElement("tr");
-
-            const cellLevel = document.createElement("td");
-            const cellLevelText = document.createTextNode(`${i}`);
-            cellLevel.appendChild(cellLevelText);
-            row.appendChild(cellLevel);
-
-            const cellFightPoints = document.createElement("td");
-            const cellFightPointsText = document.createTextNode(`${Math.round((0.06211 * i * i + 11.18950 * i + 30.30303) * fightPointsVal / 10.0)}`);
-            cellFightPoints.appendChild(cellFightPointsText);
-            row.appendChild(cellFightPoints);
-
-            const cellAttack = document.createElement("td");
-            const cellAttackText = document.createTextNode(`${Math.round((0.02825 * i * i + 0.94359 * i + 25.56363) * attackVal / 10.0)}`);
-            cellAttack.appendChild(cellAttackText);
-            row.appendChild(cellAttack);
-
-            const cellDefense = document.createElement("td");
-            const cellDefenseText = document.createTextNode(`${Math.round((0.03576 * i * i + 0.55352 * i + 21.67272) * defenseVal / 10.0)}`);
-            cellDefense.appendChild(cellDefenseText);
-            row.appendChild(cellDefense);
-
-            const cellSpeed = document.createElement("td");
-            const cellSpeedText = document.createTextNode(`${Math.round((0.01359 * i * i + 0.21588 * i + 9.44242) * speedVal / 10.0)}`);
-            cellSpeed.appendChild(cellSpeedText);
-            row.appendChild(cellSpeed);
-
-            statsTbody.appendChild(row);
-        }
-
-        document.getElementById("json").textContent = generateJson();
-        hljs.highlightAll();
-    }
-
-    function generateJson() {
-        const obj = {};
-        obj.translations = {};
-        obj.translations.fr = "NomFr";
-        obj.translations.en = "NameEn";
-        obj.fightPointsRatio = parseInt(document.getElementById('fightpointsrangeval').innerText);
-        obj.attackRatio = parseInt(document.getElementById('attackrangeval').innerText);
-        obj.defenseRatio = parseInt(document.getElementById('defenserangeval').innerText);
-        obj.speedRatio = parseInt(document.getElementById('speedrangeval').innerText);
-        obj.breath = 999999;
-        obj.maxBreath = 999999;
-        obj.breathRegen = 999999;
-        const materialLoot = document.getElementById('materialLoot').value.trim();
-        obj.materialLoot = materialLoot
-            ? materialLoot.split(/[,\s]+/).map(Number).filter(id => Number.isSafeInteger(id) && id > 0)
-            : [];
-        obj.attacks = [{ "id": "attackName", "minLevel": 0 }];
-        obj.maps = [999999];
-        return JSON.stringify(obj, undefined, '\t');
-    }
-
-    window.onload = function () {
-        changeForm();
-    };
-
-</script>
-
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">👾</span>
-            <div class="tool-head__text">
-                <h1>Générateur de monstres</h1>
-                <p>Régler les statistiques d’un monstre et obtenir son JSON.</p>
-            </div>
-        </header>
-        <div class="row align-items-start">
-            <div class="col">
-                <form>
-                    <div class="form-group">
-                        <label for="strength">Force du monstre</label>
-                        <br />
-                        <select name="strength" id="strength" onchange="changeForm()" autocomplete="off">
-                            <option value="10">Faible</option>
-                            <option value="20" selected>Moyen</option>
-                            <option value="30">Fort</option>
-                            <option value="40">Très fort</option>
-                            <option value="50">Boss final</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="materialLoot">Identifiants des matériaux (virgules ou espaces)</label>
-                        <input type="text" class="form-control" id="materialLoot" placeholder="14, 35, 68"
-                            onInput="changeForm()" autocomplete="off">
-                    </div>
-                    <br />
-                    <div class="form-group">
-                        <p>Points utilisés : <strong id="pointsColor" style="color: var(--red)"><span id="pointsUsed">4</span>/<span
-                                    id="pointsMax">?</span></strong></p>
-                        <label for="fightpoints">⚡ Énergie : <strong><span
-                                    id="fightpointsrangeval">50</span>%</strong> d’un joueur moyen</label>
-                        <br />
-                        <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="fightpoints"
-                            onInput="updateFightPointsRangeValue(event)" autocomplete="off">
-                        <br />
-                        <label for="attack">🗡️ Attaque : <strong><span id="attackrangeval">50</span>%</strong> d’un joueur moyen</label>
-                        <br />
-                        <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="attack"
-                            onInput="updateAttackRangeValue(event)" autocomplete="off">
-                        <br />
-                        <label for="defense">🛡️ Défense : <strong><span id="defenserangeval">50</span>%</strong> d’un joueur moyen</label>
-                        <br />
-                        <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="defense"
-                            onInput="updateDefenseRangeValue(event)" autocomplete="off">
-                        <br />
-                        <label for="speed">🚀 Vitesse : <strong><span id="speedrangeval">50</span>%</strong> d’un joueur moyen</label>
-                        <br />
-                        <input type="range" class="form-range" min="1" max="20" step="1" value="5" id="speed"
-                            onInput="updateSpeedRangeValue(event)" autocomplete="off">
-                    </div>
-            </div>
-            <div class="col">
-                <h2>Statistiques</h2>
-                <br />
-                <div class="table-responsive"><table class="table text-center">
-                    <thead>
-                        <tr>
-                            <th scope="col">📔 Niveau</th>
-                            <th scope="col">⚡ Énergie</th>
-                            <th scope="col">🗡️ Attaque</th>
-                            <th scope="col">🛡️ Défense</th>
-                            <th scope="col">🚀 Vitesse</th>
-                        </tr>
-                    </thead>
-                    <tbody id="stats">
-                    </tbody>
-                </table></div>
-            </div>
-        </div>
-        <h2>JSON obtenu</h2>
-        <br />
-        <pre><code id="json"></code></pre>
-    </div>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">👾</span>
+			<div class="tool-head__text">
+				<h1>Générateur de monstres</h1>
+				<p>Règle un monstre, compare-le à ceux du jeu et récupère les fichiers à ajouter.</p>
+			</div>
+		</header>
+
+		<div class="tool-panel">
+			<div class="tool-field">
+				<label for="branch">Branche du jeu</label>
+				<select id="branch"></select>
+			</div>
+			<div class="tool-field tool-field--wide">
+				<label for="start">Partir de</label>
+				<select id="start" disabled></select>
+			</div>
+		</div>
+
+		<div id="message" class="tool-message tool-message--loading" role="status">Lecture du jeu…</div>
+
+		<div id="tool" hidden>
+			<div class="builder">
+				<div class="stack">
+					<section class="tool-card">
+						<h2>Identité</h2>
+						<div class="fields">
+							<div class="tool-field">
+								<label for="nameFr">Nom français</label>
+								<input id="nameFr" type="text" autocomplete="off">
+							</div>
+							<div class="tool-field">
+								<label for="nameEn">Nom anglais</label>
+								<input id="nameEn" type="text" autocomplete="off">
+							</div>
+							<div class="tool-field">
+								<label for="id">Identifiant (nom du fichier)</label>
+								<input id="id" type="text" autocomplete="off" spellcheck="false" placeholder="forestTroll">
+							</div>
+							<div class="tool-field">
+								<label for="emoji">Emoji</label>
+								<input id="emoji" type="text" autocomplete="off">
+							</div>
+							<div class="tool-field full">
+								<label for="description">Description</label>
+								<textarea id="description"></textarea>
+							</div>
+							<div class="tool-field full" id="storyField">
+								<label for="story">Texte de la rencontre sur l’île</label>
+								<textarea id="story"></textarea>
+							</div>
+						</div>
+					</section>
+
+					<section class="tool-card">
+						<h2>Statistiques</h2>
+						<div class="tool-field compare">
+							<label for="role">Comparer aux monstres de type</label>
+							<select id="role"></select>
+						</div>
+						<div id="stats"></div>
+						<div class="fields fields--numbers" id="numbers"></div>
+					</section>
+
+					<section class="tool-card">
+						<h2>Attaques</h2>
+						<p class="hint">Un monstre choisit au hasard parmi les attaques de son niveau : plus le poids est grand, plus l’attaque sort. Il évite celles pour lesquelles il manque de souffle.</p>
+						<div class="row row--attack row--head" id="attacksHead" aria-hidden="true">
+							<span>Attaque</span><span>Dès le niveau</span><span>Poids</span><span class="row__value">Chance</span><span></span>
+						</div>
+						<ul class="rows" id="attacks"></ul>
+						<form class="add" id="addAttack">
+							<div class="tool-field tool-field--wide">
+								<label for="attackChoice">Ajouter une attaque</label>
+								<select id="attackChoice"></select>
+							</div>
+							<button class="tool-button tool-button--secondary">Ajouter</button>
+						</form>
+					</section>
+
+					<section class="tool-card">
+						<h2>Butin</h2>
+						<p class="hint" id="lootHint"></p>
+						<ul class="rows" id="loot"></ul>
+						<form class="add" id="addLoot">
+							<div class="tool-field tool-field--wide">
+								<label for="lootChoice">Ajouter un matériau</label>
+								<select id="lootChoice"></select>
+							</div>
+							<button class="tool-button tool-button--secondary">Ajouter</button>
+						</form>
+					</section>
+
+					<section class="tool-card">
+						<h2>Lieux</h2>
+						<p class="hint">Les étapes des îles où l’on peut tomber sur lui. Sans lieu, il n’apparaît que dans les événements qui le nomment.</p>
+						<div class="places" id="places"></div>
+					</section>
+				</div>
+
+				<div class="stack side">
+					<section class="tool-card">
+						<h2 id="levelTitle"></h2>
+						<div class="level">
+							<input id="levelRange" type="range" min="1" max="200" aria-label="Niveau du monstre">
+							<input id="level" type="number" min="1" max="200" aria-label="Niveau du monstre, en chiffres">
+						</div>
+						<div class="numbers" id="levelStats"></div>
+						<dl class="pairs" id="rewards"></dl>
+					</section>
+					<section class="tool-card">
+						<h2>Avant de l’ajouter</h2>
+						<ul class="checks" id="checks" aria-live="polite"></ul>
+						<div class="actions">
+							<button class="tool-button" id="copyMonster" type="button">Copier le JSON</button>
+							<button class="tool-button tool-button--secondary" id="download" type="button">Télécharger</button>
+						</div>
+					</section>
+				</div>
+			</div>
+
+			<div class="tables">
+				<section>
+					<h2 class="tool-title">Niveau par niveau</h2>
+					<div class="tool-table tool-table--tall" tabindex="0" role="region" aria-label="Statistiques niveau par niveau">
+						<table>
+							<thead>
+								<tr>
+									<th class="num" scope="col">Niveau</th>
+									<th class="num" scope="col">⚡ Énergie</th>
+									<th class="num" scope="col">🗡️ Attaque</th>
+									<th class="num" scope="col">🛡️ Défense</th>
+									<th class="num" scope="col">🚀 Vitesse</th>
+								</tr>
+							</thead>
+							<tbody id="levels"></tbody>
+						</table>
+					</div>
+				</section>
+				<section>
+					<h2 class="tool-title" id="othersTitle"></h2>
+					<div class="tool-table tool-table--tall" tabindex="0" role="region" aria-labelledby="othersTitle">
+						<table>
+							<thead>
+								<tr id="othersHead"></tr>
+							</thead>
+							<tbody id="others"></tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+
+			<h2 class="tool-title">Fichiers à ajouter au jeu</h2>
+			<div class="tool-tabs" id="tabs"></div>
+			<div class="file">
+				<span id="fileWhere"></span>
+				<button class="tool-button tool-button--secondary tool-button--small" id="copyFile" type="button">Copier</button>
+			</div>
+			<pre class="tool-code" id="file" tabindex="0"></pre>
+		</div>
+	</main>
+
+	<script>
+		"use strict";
+
+		const $ = id => document.getElementById(id);
+		const escape = Tools.escape;
+		const number = (value, digits = 0) => value.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+		const percent = share => share > 0 && share < 0.01 ? "< 1 %" : `${number(share * 100)} %`;
+
+		/* Le même ordre que dans les fichiers du jeu. unit : ce que le nombre veut dire. */
+		const STATS = [
+			{ key: "baseEnergyValue", stat: "energy", name: "Énergie de base", short: "Énergie", icon: "⚡", max: 1000, unit: "" },
+			{ key: "attackRatio", stat: "attack", name: "Attaque", short: "Attaque", icon: "🗡️", max: 400, unit: "%" },
+			{ key: "defenseRatio", stat: "defense", name: "Défense", short: "Défense", icon: "🛡️", max: 400, unit: "%" },
+			{ key: "speedRatio", stat: "speed", name: "Vitesse", short: "Vitesse", icon: "🚀", max: 400, unit: "%" }
+		];
+		const NUMBERS = [
+			{ key: "breath", name: "Souffle au départ", max: 100, step: 1 },
+			{ key: "maxBreath", name: "Souffle maximum", max: 100, step: 1 },
+			{ key: "breathRegen", name: "Souffle par tour", max: 50, step: 1 },
+			{ key: "rewardFactor", name: "Récompense (× la base)", max: 10, step: 0.05 }
+		];
+		const REWARDS = [
+			{ factor: "MONEY_FACTOR", name: "💰 Argent" },
+			{ factor: "XP_FACTOR", name: "⭐ Expérience" },
+			{ factor: "GUILD_SCORE_FACTOR", name: "🏆 Points de guilde" },
+			{ factor: "GUILD_XP_FACTOR", name: "✨ Expérience de guilde" }
+		];
+		const ROLES = {
+			event: "Combat d’événement",
+			early: "Boss de début d’île",
+			middle: "Boss de milieu d’île",
+			final: "Boss final d’île"
+		};
+		const RARITIES = [
+			{ rarity: 1, weight: "COMMON", name: "commun", group: "Communs" },
+			{ rarity: 2, weight: "UNCOMMON", name: "peu commun", group: "Peu communs" },
+			{ rarity: 3, weight: "RARE", name: "rare", group: "Rares" }
+		];
+		const MAX_LEVEL = 200;
+		const NEW_ROLE = "middle";
+
+		let game;
+		let draft;
+		let startedFrom = `new:${NEW_ROLE}`;
+		let edited = false;
+		let idFollowsName = true;
+		let level = 100;
+		let sort = { key: "energy", descending: true };
+		let tab = "monster";
+
+		/* ---------- Lecture du jeu ---------- */
+
+		/** Le contenu de « nom = { … } » ou « nom: { … } » dans un fichier TypeScript. */
+		function block(source, name) {
+			const start = new RegExp(`\\b${name}\\b[^{}\\n]*\\{`).exec(source);
+			if (!start) {
+				throw new Error(`« ${name} » est introuvable dans le code du jeu.`);
+			}
+			const from = start.index + start[0].length;
+			let depth = 1;
+			let to = from;
+			while (depth && to < source.length) {
+				depth += { "{": 1, "}": -1 }[source[to++]] ?? 0;
+			}
+			return source.slice(from, to - 1);
+		}
+
+		const numbersIn = source => Object.fromEntries([...source.matchAll(/(\w+)\]?: (-?[\d.]+)/g)].map(([, key, value]) => [key, Number(value)]));
+		const textsIn = source => Object.fromEntries([...source.matchAll(/(\w+): "([^"]*)"/g)].map(([, key, value]) => [key, value]));
+
+		/** Les étapes des îles, avec leur île et leur rôle : même calcul que MapCache.ts et PveMonsterLevel.ts. */
+		function readPlaces(links, names, earlyDepth) {
+			const isIsland = map => map >= 1000 && map < 1999;
+			const next = map => links.filter(link => link.startMap === map && isIsland(link.endMap)).map(link => link.endMap);
+			const places = new Map();
+			const entries = links.filter(link => !isIsland(link.startMap) && isIsland(link.endMap)).map(link => link.endMap);
+			for (const entry of new Set(entries)) {
+				let frontier = [entry];
+				for (let depth = 1; frontier.length; depth++) {
+					frontier = [...new Set(frontier.flatMap(next))].filter(map => !places.has(map));
+					for (const map of frontier) {
+						const role = next(map).length ? depth <= earlyDepth ? "early" : "middle" : "final";
+						places.set(map, { map, role, name: names[map]?.name ?? `Lieu ${map}`, island: names[entry]?.name ?? `Lieu ${entry}` });
+					}
+				}
+			}
+			return places;
+		}
+
+		async function readGame(branch, onProgress) {
+			const done = {};
+			const follow = folder => (read, total) => {
+				done[folder] = [read, total];
+				const sums = Object.values(done).reduce((sum, [a, b]) => [sum[0] + a, sum[1] + b], [0, 0]);
+				onProgress(...sums);
+			};
+			const actionCode = "Core/src/core/fights/actions/interfaces";
+			const linkFiles = (await GameData.list(branch, "Core/resources/mapLinks")).filter(path => /\/1\d{3}\.json$/.test(path));
+			const [monsters, materials, actions, links, monsterActions, playerActions, fr, en, icons, pve, lootCode] = await Promise.all([
+				GameData.jsonFolder(branch, "Core/resources/monsters", follow("monsters")),
+				GameData.jsonFolder(branch, "Core/resources/materials", follow("materials")),
+				GameData.jsonFolder(branch, "Core/resources/fightActions", follow("actions")),
+				Promise.all(linkFiles.map(path => GameData.json(branch, path))),
+				GameData.list(branch, `${actionCode}/monsters`, ".ts"),
+				GameData.list(branch, `${actionCode}/players`, ".ts"),
+				GameData.json(branch, "Lang/fr/models.json"),
+				GameData.json(branch, "Lang/en/models.json"),
+				GameData.text(branch, "Lib/src/CrowniclesIcons.ts"),
+				GameData.text(branch, "Lib/src/constants/PVEConstants.ts"),
+				GameData.text(branch, "Lib/src/constants/MaterialLootConstants.ts")
+			]);
+
+			// Les types sont écrits avant les valeurs, avec les mêmes noms.
+			const iconValues = icons.slice(icons.indexOf("} = {"));
+			const monsterIcons = textsIn(block(iconValues, "monsters"));
+			const materialIcons = textsIn(block(iconValues, "materials"));
+			const actionIcons = textsIn(block(iconValues, "fightActions"));
+			const curves = block(pve, "STATS_FORMULA");
+			const weights = numbersIn(block(lootCode, "RARITY_WEIGHTS"));
+			const constant = (source, name) => Number(new RegExp(`${name}\\b[^\\d\\n]*(\\d+)`).exec(source)?.[1]);
+
+			const places = readPlaces(links, fr.map_locations, constant(pve, "EARLY_BOSS_MAX_DEPTH") || 2);
+			const roleOf = maps => ["final", "middle", "early"].find(role => maps.some(map => places.get(map)?.role === role)) ?? "event";
+			const used = new Set(monsters.flatMap(({ data }) => data.attacks.map(attack => attack.id)));
+			const idsIn = files => new Set(files.map(path => path.split("/").pop().replace(".ts", "")));
+			const [forMonsters, forPlayers] = [idsIn(monsterActions), idsIn(playerActions)];
+
+			return {
+				branch,
+				places,
+				roleOf,
+				curves: Object.fromEntries(["ATTACK", "DEFENSE", "SPEED"].map(name => [name.toLowerCase(), numbersIn(block(curves, name))])),
+				rewards: numbersIn(block(pve, "FIGHT_REWARDS")),
+				drops: numbersIn(block(pve, "BOSS_LOOT")),
+				lootSize: { min: constant(lootCode, "LOOT_TABLE_MIN_SIZE"), max: constant(lootCode, "LOOT_TABLE_MAX_SIZE") },
+				monsters: new Map(monsters.map(({ id, data }) => [id, {
+					id,
+					data,
+					role: roleOf(data.maps),
+					emoji: monsterIcons[id] ?? "",
+					nameFr: fr.monsters[id]?.name ?? id,
+					nameEn: en.monsters[id]?.name ?? "",
+					description: fr.monsters[id]?.description ?? "",
+					story: fr.pveMapsStory?.[data.maps[0]]?.[id] ?? ""
+				}])),
+				materials: new Map(materials.map(({ id, data }) => [Number(id), {
+					name: fr.materials[id] ?? `Matériau ${id}`,
+					emoji: materialIcons[id] ?? "🧱",
+					rarity: data.rarity,
+					weight: weights[RARITIES.find(entry => entry.rarity === data.rarity)?.weight] ?? 0
+				}])),
+				actions: new Map(actions.map(({ id, data }) => [id, {
+					id,
+					name: fr.fight_actions[id]?.name_one ?? id,
+					emoji: actionIcons[id] ?? "",
+					breath: data.breath,
+					group: forMonsters.has(id) ? "monsters" : "players",
+					// Une attaque gratuite que personne n'a est la suite d'une autre (le Déluge après sa charge) : on ne la choisit pas.
+					offered: (forMonsters.has(id) || forPlayers.has(id)) && (data.breath > 0 || used.has(id)) && Boolean(fr.fight_actions[id]?.name_one)
+				}]))
+			};
+		}
+
+		/* ---------- Règles du jeu ---------- */
+
+		/** MonsterFighter.ts : levelToEnergy et calculateStat, avec les mêmes arrondis. */
+		function statsAt(monster, atLevel) {
+			const curve = (name, ratio) => {
+				const { A, B, C } = game.curves[name];
+				return Math.round(Math.round(A * atLevel * atLevel + B * atLevel + C) * ratio / 100);
+			};
+			return {
+				energy: Math.round(monster.baseEnergyValue + (2000 / (1 + Math.exp(-0.06 * (atLevel - 45))) + 0.7 * (atLevel - 17))),
+				attack: curve("attack", monster.attackRatio),
+				defense: curve("defense", monster.defenseRatio),
+				speed: curve("speed", monster.speedRatio)
+			};
+		}
+
+		/** Monster.ts, getRewards : le tirage ajoute de 0 à RANDOM_MAX_REWARD avant le facteur du monstre. */
+		function rewardAt(factor, atLevel) {
+			const base = atLevel * game.rewards[factor];
+			return [base, base + game.rewards.RANDOM_MAX_REWARD].map(value => Math.round(draft.data.rewardFactor * value));
+		}
+
+		const attackChance = (attack, atLevel) => {
+			const ready = draft.data.attacks.filter(({ minLevel }) => minLevel <= atLevel);
+			return ready.includes(attack) ? attack.weight / ready.reduce((sum, { weight }) => sum + weight, 0) : 0;
+		};
+
+		const monstersOfRole = role => [...game.monsters.values()].filter(monster => monster.role === role);
+
+		function rangeOf(key) {
+			const values = monstersOfRole(draft.role).map(monster => monster.data[key]);
+			return values.length ? [Math.min(...values), Math.max(...values)] : null;
+		}
+
+		/* ---------- Le monstre en cours ---------- */
+
+		function newMonster(role) {
+			const median = (key, step) => {
+				const values = monstersOfRole(role).map(monster => monster.data[key]).sort((a, b) => a - b);
+				const middle = values.length ? (values[Math.floor((values.length - 1) / 2)] + values[Math.ceil((values.length - 1) / 2)]) / 2 : 0;
+				return Number((Math.round(middle / step) * step).toFixed(2));
+			};
+			return {
+				id: "",
+				emoji: "",
+				nameFr: "",
+				nameEn: "",
+				description: "",
+				story: "",
+				role,
+				data: {
+					baseEnergyValue: median("baseEnergyValue", 5),
+					attackRatio: median("attackRatio", 5),
+					defenseRatio: median("defenseRatio", 5),
+					speedRatio: median("speedRatio", 5),
+					breath: median("breath", 1),
+					maxBreath: median("maxBreath", 1),
+					breathRegen: median("breathRegen", 1),
+					rewardFactor: median("rewardFactor", 0.05),
+					materialLoot: [],
+					attacks: [{ id: "simpleAttack", minLevel: 0, weight: 5 }],
+					maps: []
+				}
+			};
+		}
+
+		function begin(from) {
+			const [kind, value] = from.split(":");
+			const monster = kind === "game" && game.monsters.get(value);
+			startedFrom = monster ? from : `new:${kind === "new" ? value : NEW_ROLE}`;
+			draft = monster ? structuredClone(monster) : newMonster(startedFrom.split(":")[1]);
+			idFollowsName = !monster;
+			edited = false;
+			$("start").value = startedFrom;
+			fillForm();
+		}
+
+		function change(action) {
+			action();
+			edited = true;
+			update();
+		}
+
+		/* ---------- Le formulaire ---------- */
+
+		function fillStart() {
+			const byName = [...game.monsters.values()].sort((a, b) => a.nameFr.localeCompare(b.nameFr, "fr"));
+			$("start").innerHTML = `
+				<optgroup label="Un nouveau monstre, dans la moyenne de son type">
+					${Object.entries(ROLES).map(([role, name]) => `<option value="new:${role}">Nouveau · ${name}</option>`).join("")}
+				</optgroup>
+				${Object.entries(ROLES).map(([role, name]) => `<optgroup label="${name}">
+					${byName.filter(monster => monster.role === role).map(monster => `<option value="game:${escape(monster.id)}">${escape(`${monster.emoji} ${monster.nameFr}`)}</option>`).join("")}
+				</optgroup>`).join("")}`;
+			$("start").value = startedFrom;
+			$("start").disabled = false;
+		}
+
+		function buildFields() {
+			$("role").innerHTML = Object.entries(ROLES).map(([role, name]) => `<option value="${role}">${name}</option>`).join("");
+			$("stats").innerHTML = STATS.map(({ key, name, icon, max, unit }) => `
+				<div class="stat">
+					<div class="stat__line">
+						<label for="${key}">${icon} ${name}</label>
+						<input id="${key}" type="number" min="0" max="9999" step="1">
+						<span class="stat__unit">${unit}</span>
+					</div>
+					<input id="${key}Range" type="range" min="0" max="${max}" step="5" aria-label="${name}, au curseur">
+					<div class="stat__zone" aria-hidden="true"><span id="${key}Zone"></span></div>
+					<div class="stat__notes range"><span id="${key}Hint"></span><span id="${key}Value"></span></div>
+				</div>`).join("");
+			$("numbers").innerHTML = NUMBERS.map(({ key, name, max, step }) => `
+				<div class="tool-field">
+					<label for="${key}">${name}</label>
+					<input id="${key}" type="number" min="0" max="${max}" step="${step}">
+					<span class="range" id="${key}Hint"></span>
+				</div>`).join("");
+
+			for (const { key } of STATS) {
+				onNumber($(key), value => {
+					draft.data[key] = value;
+					$(`${key}Range`).value = value;
+				}, () => draft.data[key]);
+				$(`${key}Range`).addEventListener("input", event => change(() => {
+					draft.data[key] = Number(event.target.value);
+					$(key).value = event.target.value;
+				}));
+			}
+			for (const { key } of NUMBERS) {
+				onNumber($(key), value => {
+					draft.data[key] = value;
+				}, () => draft.data[key]);
+			}
+			for (const key of ["nameFr", "nameEn", "id", "emoji", "description", "story"]) {
+				$(key).addEventListener("input", event => change(() => {
+					draft[key] = event.target.value.trim();
+					if (key === "id") {
+						idFollowsName = !draft.id;
+					}
+					if (key === "nameEn" && idFollowsName) {
+						draft.id = $("id").value = toId(draft.nameEn);
+					}
+				}));
+			}
+			$("role").addEventListener("change", event => {
+				draft.role = event.target.value;
+				update();
+			});
+		}
+
+		/** Un champ vide ou hors limites ne change rien tant qu'on tape ; en sortant, il reprend la dernière bonne valeur. */
+		function onNumber(input, write, read) {
+			input.addEventListener("input", () => {
+				if (input.value !== "" && input.checkValidity()) {
+					change(() => write(Number(input.value)));
+				}
+			});
+			input.addEventListener("blur", () => {
+				input.value = read();
+			});
+		}
+
+		/** « Forest Troll » donne « forestTroll », comme les autres fichiers. */
+		function toId(name) {
+			const words = name.normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").match(/[a-zA-Z0-9]+/g) ?? [];
+			return words.map((word, index) => index ? word[0].toUpperCase() + word.slice(1) : word[0].toLowerCase() + word.slice(1)).join("");
+		}
+
+		function fillForm() {
+			for (const key of ["nameFr", "nameEn", "id", "emoji", "description", "story"]) {
+				$(key).value = draft[key];
+			}
+			for (const { key } of [...STATS, ...NUMBERS]) {
+				$(key).value = draft.data[key];
+			}
+			for (const { key } of STATS) {
+				$(`${key}Range`).value = draft.data[key];
+			}
+			$("role").value = draft.role;
+			drawAttacks();
+			drawLoot();
+			drawPlaces();
+			update();
+		}
+
+		const options = entries => entries.map(({ value, text }) => `<option value="${escape(value)}">${escape(text)}</option>`).join("");
+		const byText = (a, b) => a.text.localeCompare(b.text, "fr");
+
+		function drawAttacks() {
+			$("attacksHead").hidden = !draft.data.attacks.length;
+			$("attacks").innerHTML = draft.data.attacks.map((attack, index) => {
+				const action = game.actions.get(attack.id);
+				const name = action?.name ?? attack.id;
+				return `
+					<li class="row row--attack" data-index="${index}">
+						<span class="row__name">${escape(`${action?.emoji ?? ""} ${name}`)}<small>${action ? action.breath ? `${number(action.breath)} de souffle` : "Sans souffle" : "Absente de cette branche"}</small></span>
+						<label><span class="row__label">Dès le niveau</span><input type="number" min="0" max="999" step="1" value="${attack.minLevel}" data-key="minLevel" aria-label="${escape(name)} : dès le niveau"></label>
+						<label><span class="row__label">Poids</span><input type="number" min="1" max="999" step="1" value="${attack.weight}" data-key="weight" aria-label="${escape(name)} : poids"></label>
+						<span class="row__value"><span class="row__label">Chance</span><span class="chance"></span></span>
+						<button class="remove" type="button" aria-label="Retirer ${escape(name)}" title="Retirer">×</button>
+					</li>`;
+			}).join("");
+			for (const row of $("attacks").children) {
+				const attack = draft.data.attacks[row.dataset.index];
+				row.querySelectorAll("input").forEach(input => onNumber(input, value => {
+					attack[input.dataset.key] = value;
+				}, () => attack[input.dataset.key]));
+			}
+			const taken = new Set(draft.data.attacks.map(({ id }) => id));
+			const free = group => options([...game.actions.values()]
+				.filter(action => action.offered && action.group === group && !taken.has(action.id))
+				.map(action => ({ value: action.id, text: `${action.name} (${action.breath} de souffle)` }))
+				.sort(byText));
+			$("attackChoice").innerHTML = `<optgroup label="Attaques de monstres">${free("monsters")}</optgroup><optgroup label="Attaques de joueurs">${free("players")}</optgroup>`;
+		}
+
+		function drawLoot() {
+			const { materialLoot } = draft.data;
+			const total = materialLoot.reduce((sum, id) => sum + (game.materials.get(id)?.weight ?? 0), 0);
+			const average = (game.drops.MIN_DROPS + game.drops.MAX_DROPS) / 2;
+			$("lootHint").textContent = `Une victoire sur une île donne de ${game.drops.MIN_DROPS} à ${game.drops.MAX_DROPS} matériaux, tirés dans cette liste. Les plus rares sortent moins souvent.`;
+			$("loot").innerHTML = materialLoot.map((id, index) => {
+				const material = game.materials.get(id);
+				return `
+					<li class="row row--loot" data-index="${index}">
+						<span class="row__name">${escape(material ? `${material.emoji} ${material.name}` : `Matériau ${id}`)}<small>${material ? `N° ${id}, ${RARITIES.find(({ rarity }) => rarity === material.rarity)?.name ?? ""}` : "Absent de cette branche"}</small></span>
+						<span class="row__value range">${material && total ? `≈ ${number(average * material.weight / total, 1)} par victoire` : ""}</span>
+						<button class="remove" type="button" aria-label="Retirer ${escape(material?.name ?? id)}" title="Retirer">×</button>
+					</li>`;
+			}).join("");
+			$("lootChoice").innerHTML = RARITIES.map(({ rarity, group }) => `<optgroup label="${group}">${options([...game.materials]
+				.filter(([id, material]) => material.rarity === rarity && !materialLoot.includes(id))
+				.map(([id, material]) => ({ value: id, text: `${material.name} (n° ${id})` }))
+				.sort(byText))}</optgroup>`).join("");
+			$("addLoot").querySelector("button").disabled = materialLoot.length >= game.lootSize.max;
+		}
+
+		function drawPlaces() {
+			const islands = Map.groupBy(game.places.values(), place => place.island);
+			$("places").innerHTML = [...islands].map(([island, places]) => `
+				<fieldset>
+					<legend>Île de « ${escape(island)} »</legend>
+					${places.map(place => `<label class="tool-check"><input type="checkbox" value="${place.map}" ${draft.data.maps.includes(place.map) ? "checked" : ""}><span>${escape(place.name)}${place.role === "final" ? " <small>(boss final)</small>" : ""}</span></label>`).join("")}
+				</fieldset>`).join("");
+		}
+
+		/* Retirer une ligne ne doit pas perdre le clavier : on passe à la suivante, sinon au choix d'ajout. */
+		function onRemove(list, items, draw, choice) {
+			$(list).addEventListener("click", event => {
+				const button = event.target.closest(".remove");
+				if (!button) {
+					return;
+				}
+				const index = Number(button.closest("li").dataset.index);
+				change(() => {
+					items().splice(index, 1);
+					draw();
+				});
+				($(list).children[Math.min(index, $(list).children.length - 1)]?.querySelector(".remove") ?? $(choice)).focus();
+			});
+		}
+
+		/* ---------- Résultats ---------- */
+
+		function update() {
+			$("storyField").hidden = !draft.data.maps.length;
+			drawHints();
+			drawLevel();
+			drawLevels();
+			drawOthers();
+			drawChecks();
+			drawFile();
+		}
+
+		function drawHints() {
+			const stats = statsAt(draft.data, level);
+			for (const { key, stat, max, unit } of STATS) {
+				const range = rangeOf(key);
+				const suffix = unit ? " %" : "";
+				$(`${key}Hint`).textContent = range ? `Dans le jeu : ${range[0]} à ${range[1]}${suffix}` : "";
+				$(`${key}Value`).innerHTML = `<strong>${number(stats[stat])}</strong> au niveau ${level}`;
+				$(`${key}Zone`).style.cssText = range ? `left:${range[0] / max * 100}%;width:max(4px, ${(range[1] - range[0]) / max * 100}%)` : "display:none";
+			}
+			for (const { key } of NUMBERS) {
+				const range = rangeOf(key);
+				$(`${key}Hint`).textContent = range ? `Dans le jeu : ${number(range[0], 2)} à ${number(range[1], 2)}` : "";
+			}
+			for (const row of $("attacks").children) {
+				const attack = draft.data.attacks[row.dataset.index];
+				const locked = attack.minLevel > level;
+				row.querySelector(".chance").textContent = locked ? "—" : percent(attackChance(attack, level));
+				row.querySelector(".row__value").title = locked ? `Pas encore au niveau ${level}` : `Au niveau ${level}`;
+			}
+		}
+
+		function drawLevel() {
+			$("levelTitle").textContent = `${draft.nameFr || "Ton monstre"} au niveau ${level}`;
+			const stats = statsAt(draft.data, level);
+			$("levelStats").innerHTML = STATS.map(({ stat, short, icon }) => `<div class="tool-stat"><strong>${number(stats[stat])}</strong>${icon} ${short}</div>`).join("");
+			$("rewards").innerHTML = REWARDS.map(({ factor, name }) => `<div><dt>${name}</dt><dd>${rewardAt(factor, level).map(value => number(value)).join(" à ")}</dd></div>`).join("");
+		}
+
+		function drawLevels() {
+			let rows = "";
+			for (let atLevel = 10; atLevel <= MAX_LEVEL; atLevel += 10) {
+				const stats = statsAt(draft.data, atLevel);
+				rows += `<tr><td class="num"><strong>${atLevel}</strong></td>${STATS.map(({ stat }) => `<td class="num">${number(stats[stat])}</td>`).join("")}</tr>`;
+			}
+			$("levels").innerHTML = rows;
+		}
+
+		function drawOthers() {
+			$("othersTitle").textContent = `Face aux monstres du jeu, niveau ${level}`;
+			const columns = [{ key: "name", name: "Monstre" }, ...STATS.map(({ stat, short }) => ({ key: stat, name: short })), { key: "reward", name: "Récompense" }];
+			$("othersHead").innerHTML = columns.map(({ key, name }) => `<th scope="col" class="${key === "name" ? "" : "num"}" aria-sort="${sort.key === key ? sort.descending ? "descending" : "ascending" : "none"}"><button type="button" data-key="${key}">${name}</button></th>`).join("");
+			const line = (monster, mine) => ({
+				mine,
+				name: monster.nameFr || "Ton monstre",
+				emoji: monster.emoji || "👾",
+				role: mine ? "Celui que tu règles" : ROLES[monster.role],
+				reward: monster.data.rewardFactor,
+				...statsAt(monster.data, level)
+			});
+			const lines = [line(draft, true), ...[...game.monsters.values()].map(monster => line(monster, false))]
+				.sort((a, b) => (sort.key === "name" ? a.name.localeCompare(b.name, "fr") : a[sort.key] - b[sort.key]) * (sort.descending ? -1 : 1));
+			$("others").innerHTML = lines.map(entry => `
+				<tr class="${entry.mine ? "mine" : ""}">
+					<td class="monster">${escape(`${entry.emoji} ${entry.name}`)}<small>${entry.role}</small></td>
+					${STATS.map(({ stat }) => `<td class="num">${number(entry[stat])}</td>`).join("")}
+					<td class="num">× ${number(entry.reward, 2)}</td>
+				</tr>`).join("");
+		}
+
+		/** Ce qui manque ou casserait les tests du jeu (MaterialTest.test.ts) et les combats. */
+		function findProblems() {
+			const { data } = draft;
+			const problems = [];
+			const add = (kind, text) => problems.push({ kind, text });
+			if (!draft.id) {
+				add("error", "Donne-lui un nom anglais : il fait aussi le nom du fichier.");
+			}
+			else if (!/^[a-z][a-zA-Z0-9]*$/.test(draft.id)) {
+				add("error", "L’identifiant commence par une minuscule et n’a que des lettres sans accent et des chiffres.");
+			}
+			else if (game.monsters.has(draft.id)) {
+				add("warning", `Ce fichier remplacera « ${game.monsters.get(draft.id).nameFr} », déjà dans le jeu.`);
+			}
+			const missing = [["nameFr", "le nom français"], ["emoji", "l’emoji"], ["description", "la description"], ...data.maps.length ? [["story", "le texte de la rencontre"]] : []]
+				.filter(([key]) => !draft[key]).map(([, name]) => name);
+			if (missing.length) {
+				add("warning", `Il manque ${new Intl.ListFormat("fr").format(missing)}.`);
+			}
+			const firstLevel = Math.min(...data.attacks.map(({ minLevel }) => minLevel));
+			if (!data.attacks.length) {
+				add("error", "Il lui faut au moins une attaque.");
+			}
+			else if (firstLevel > 1) {
+				add("error", `Il n’a aucune attaque avant le niveau ${firstLevel}.`);
+			}
+			const unknown = [
+				...data.attacks.filter(({ id }) => !game.actions.has(id)).map(({ id }) => id),
+				...data.materialLoot.filter(id => !game.materials.has(id)).map(id => `matériau ${id}`),
+				...data.maps.filter(map => !game.places.has(map)).map(map => `lieu ${map}`)
+			];
+			if (unknown.length) {
+				add("error", `Absent de la branche ${game.branch} : ${unknown.join(", ")}.`);
+			}
+			const tooCostly = data.attacks.filter(({ id }) => game.actions.get(id)?.breath > data.maxBreath).map(({ id }) => game.actions.get(id).name);
+			if (tooCostly.length) {
+				add("warning", `Son souffle maximum ne suffit pas pour : ${tooCostly.join(", ")}.`);
+			}
+			if (data.breath > data.maxBreath) {
+				add("warning", "Il commence avec plus de souffle que son maximum.");
+			}
+			const { min, max } = game.lootSize;
+			if (data.materialLoot.length < min || data.materialLoot.length > max) {
+				add("error", `Le butin compte ${data.materialLoot.length} ${data.materialLoot.length > 1 ? "matériaux" : "matériau"} : il en faut entre ${min} et ${max}.`);
+			}
+			return problems;
+		}
+
+		function drawChecks() {
+			const problems = findProblems();
+			$("checks").innerHTML = problems.length
+				? problems.map(({ kind, text }) => `<li class="${kind}">${escape(text)}</li>`).join("")
+				: "<li class=\"ok\">Tout est prêt.</li>";
+		}
+
+		const json = value => `${JSON.stringify(value, null, 2)}\n`;
+		const fileId = () => draft.id || "newMonster";
+
+		const FILES = {
+			monster: { name: "Monstre", where: () => `${game.monsters.has(draft.id) ? "Fichier à remplacer" : "Nouveau fichier"} : <code>Core/resources/monsters/${escape(fileId())}.json</code>`, content: () => json(draft.data) },
+			fr: {
+				name: "Textes français",
+				where: () => "À ranger dans <code>Lang/fr/models.json</code>",
+				content: () => json({
+					monsters: { [fileId()]: { name: draft.nameFr, description: draft.description } },
+					...draft.data.maps.length ? { pveMapsStory: Object.fromEntries(draft.data.maps.map(map => [map, { [fileId()]: draft.story }])) } : {}
+				})
+			},
+			en: { name: "Nom anglais", where: () => "À ranger dans <code>Lang/en/models.json</code>, avec la traduction de la description", content: () => json({ monsters: { [fileId()]: { name: draft.nameEn } } }) },
+			icon: { name: "Emoji", where: () => "À ranger dans <code>monsters</code>, dans <code>Lib/src/CrowniclesIcons.ts</code>", content: () => `${fileId()}: ${JSON.stringify(draft.emoji)},\n` }
+		};
+
+		function drawFile() {
+			$("tabs").innerHTML = Object.entries(FILES).map(([key, { name }]) => `<button type="button" data-tab="${key}" class="${key === tab ? "active" : ""}" aria-pressed="${key === tab}">${name}</button>`).join("");
+			$("fileWhere").innerHTML = FILES[tab].where();
+			$("file").textContent = FILES[tab].content();
+		}
+
+		/* ---------- Commandes ---------- */
+
+		function setLevel(value) {
+			level = value;
+			$("levelRange").value = value;
+			drawHints();
+			drawLevel();
+			drawOthers();
+		}
+
+		$("levelRange").addEventListener("input", event => {
+			$("level").value = event.target.value;
+			setLevel(Number(event.target.value));
+		});
+		$("level").addEventListener("input", event => {
+			if (event.target.value !== "" && event.target.checkValidity()) {
+				setLevel(Number(event.target.value));
+			}
+		});
+		$("level").addEventListener("blur", event => {
+			event.target.value = level;
+		});
+
+		$("start").addEventListener("change", event => {
+			if (edited && !confirm("Tes réglages seront remplacés. Continuer ?")) {
+				event.target.value = startedFrom;
+				return;
+			}
+			begin(event.target.value);
+		});
+
+		$("addAttack").addEventListener("submit", event => {
+			event.preventDefault();
+			const id = $("attackChoice").value;
+			if (id) {
+				change(() => {
+					draft.data.attacks.push({ id, minLevel: 0, weight: 1 });
+					drawAttacks();
+				});
+			}
+		});
+		$("addLoot").addEventListener("submit", event => {
+			event.preventDefault();
+			const id = $("lootChoice").value;
+			if (id) {
+				change(() => {
+					draft.data.materialLoot.push(Number(id));
+					drawLoot();
+				});
+			}
+		});
+		onRemove("attacks", () => draft.data.attacks, drawAttacks, "attackChoice");
+		onRemove("loot", () => draft.data.materialLoot, drawLoot, "lootChoice");
+
+		$("places").addEventListener("change", event => change(() => {
+			const map = Number(event.target.value);
+			draft.data.maps = event.target.checked
+				? [...draft.data.maps, map].sort((a, b) => a - b)
+				: draft.data.maps.filter(other => other !== map);
+			draft.role = $("role").value = game.roleOf(draft.data.maps);
+		}));
+
+		$("othersHead").addEventListener("click", event => {
+			const key = event.target.dataset.key;
+			if (key) {
+				sort = { key, descending: sort.key === key ? !sort.descending : key !== "name" };
+				drawOthers();
+				$("othersHead").querySelector(`[data-key="${key}"]`).focus();
+			}
+		});
+		$("tabs").addEventListener("click", event => {
+			if (event.target.dataset.tab) {
+				tab = event.target.dataset.tab;
+				drawFile();
+				$("tabs").querySelector(".active").focus();
+			}
+		});
+		$("copyMonster").addEventListener("click", event => Tools.copy(FILES.monster.content(), event.currentTarget));
+		$("copyFile").addEventListener("click", event => Tools.copy($("file").textContent, event.currentTarget));
+		$("download").addEventListener("click", () => Tools.download(`${fileId()}.json`, FILES.monster.content()));
+
+		/** Lit une branche ; si une autre est choisie entre-temps, la première réponse est oubliée. */
+		let lastLoad = 0;
+		async function load(branch) {
+			const thisLoad = ++lastLoad;
+			const isLast = () => thisLoad === lastLoad;
+			Tools.message($("message"), "Lecture du jeu…", "loading");
+			$("start").disabled = true;
+			$("tool").inert = true;
+			try {
+				const next = await readGame(branch, (done, total) => {
+					if (isLast()) {
+						Tools.message($("message"), `Lecture du jeu… ${done} fichiers sur ${total}`, "loading");
+					}
+				});
+				if (!isLast()) {
+					return;
+				}
+				game = next;
+				Tools.message($("message"), "");
+				$("tool").inert = false;
+				$("tool").hidden = false;
+				// Un monstre déjà réglé survit au changement de branche ; sinon on repart des valeurs de la nouvelle.
+				if (edited) {
+					if (startedFrom.startsWith("game:") && !game.monsters.has(startedFrom.slice(5))) {
+						startedFrom = `new:${draft.role}`;
+					}
+					fillStart();
+					fillForm();
+				}
+				else {
+					fillStart();
+					begin(startedFrom);
+				}
+			}
+			catch (error) {
+				if (isLast()) {
+					$("tool").hidden = true;
+					Tools.message($("message"), `${error.message} Choisis une autre branche ou recharge la page.`, "error");
+				}
+			}
+		}
+
+		buildFields();
+		$("level").value = $("levelRange").value = level;
+		load(GameData.branchPicker($("branch"), { onChange: load }));
+	</script>
 </body>
 
 </html>

@@ -1,903 +1,649 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Équilibrage des classes · Outils Crownicles</title>
-    <link rel="stylesheet" href="../assets/css/tools.css?v=4">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Équilibrage des classes · Outils Crownicles</title>
+	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<style>
 @layer page {
-        body {
-            font-family: var(--font);
-            margin: 20px;
-            background-color: var(--wash);
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background-color: var(--paper);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: var(--card-shadow);
-        }
-        
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
-        
-        
-        
-        
-        
-        .toggle-switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 24px;
-        }
-        
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: var(--line);
-            transition: .4s;
-            border-radius: var(--radius);
-        }
-        
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: var(--paper);
-            transition: .4s;
-            border-radius: 50%;
-        }
-        
-        input:checked + .slider {
-            background-color: var(--ink); color: var(--paper);
-        }
-        
-        input:checked + .slider:before {
-            transform: translateX(26px);
-        }
-        
-        
-        input[type="file"] {
-            padding: 8px;
-            border: 1px solid var(--line);
-            border-radius: 4px;
-        }
-        
-        input[type="number"] {
-            padding: 8px;
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            width: 80px;
-        }
-        
-        button {
-            padding: 10px 15px;
-            background-color: var(--ink);
-            color: var(--paper);
-            border: none;
-            border-radius: var(--pill);
-            cursor: pointer;
-            font-size: 14px;
-        }
-        
-        button:hover {
-            background-color: var(--ink); color: var(--paper);
-        }
-        
-        button:disabled {
-            background-color: var(--line);
-            cursor: not-allowed;
-        }
-        
-        .btn-base {
-            background-color: var(--green); color: var(--paper);
-        }
-        
-        .btn-base:hover {
-            background-color: var(--green); color: var(--paper);
-        }
-        
-        .btn-compare {
-            background-color: var(--ink);
-            color: var(--paper);
-        }
-        
-        .btn-compare:hover {
-            background-color: var(--ink); color: var(--paper);
-        }
-        
-        .table-container {
-            overflow-x: auto;
-            margin-top: 20px;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        
-        th, td {
-            border: 1px solid var(--line);
-            padding: 8px;
-            text-align: center;
-        }
-        
-        th {
-            background-color: var(--wash);
-            font-weight: bold;
-            position: sticky;
-            top: 0;
-        }
-        
-        .tier-column-header {
-            background-color: var(--wash);
-            color: var(--muted);
-            font-weight: bold;
-            font-size: 12px;
-        }
-        
-        .class-name {
-            font-weight: bold;
-            text-align: left;
-            min-width: 200px;
-        }
-        
-        .raw-values {
-            background-color: var(--wash);
-        }
-        
-        .calculated-values {
-            background-color: var(--wash);
-        }
-        
-        .comparison-values {
-            background-color: var(--wash);
-            font-size: 12px;
-            font-weight: bold;
-        }
-        
-        input[type="number"].table-input {
-            width: 60px;
-            padding: 4px;
-            border: 1px solid var(--line);
-            border-radius: 2px;
-            text-align: center;
-        }
-        
-        .calculated-display {
-            width: 60px;
-            padding: 4px;
-            text-align: center;
-            font-weight: bold;
-            color: var(--ink);
-            background-color: transparent;
-            border: none;
-        }
-        
-        .tier-header {
-            background-color: var(--paper);
-            color: var(--ink);
-            font-weight: bold;
-        }
-        
-        .no-data {
-            text-align: center;
-            color: var(--muted);
-            font-style: italic;
-            padding: 40px;
-        }
-        
-        .stats-label {
-            font-size: 12px;
-            color: var(--muted);
-            font-style: italic;
-        }
-        
-        /* Hide columns when toggles are off */
-        .hide-health .health-column {
-            display: none;
-        }
-        
-        .hide-breath .breath-column {
-            display: none;
-        }
-        
-        .loading {
-            opacity: 0.6;
-            pointer-events: none;
-        }
-        
-        .status-message {
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-        
-        .status-success {
-            background-color: var(--wash);
-            color: var(--green);
-            border: 1px solid color-mix(in srgb, var(--green) 60%, var(--line));
-        }
-        
-        .status-error {
-            background-color: color-mix(in srgb, var(--red) 15%, var(--paper));
-            color: var(--red);
-            border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
-        }
-        
-        .status-info {
-            background-color: color-mix(in srgb, #2D84D2 15%, var(--paper));
-            color: var(--ink);
-            border: 1px solid color-mix(in srgb, #B3D7FF 60%, var(--line));
-        }
-        
-        /* Comparison value styling */
-        .diff-positive {
-            color: var(--green);
-            font-weight: bold;
-        }
-        
-        .diff-negative {
-            color: var(--red);
-            font-weight: bold;
-        }
-        
-        .diff-neutral {
-            color: var(--muted);
-        }
-        
-        .comparison-cell {
-            font-size: 11px;
-            padding: 4px;
-        }
+	.level {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
 
-.upload-section, .download-section { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-        .upload-section { flex-basis: 100%; }
-        .toggles-section { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 42px; }
-        .toggle-group { display: flex; align-items: center; gap: 8px; }
-        .download-section { margin-left: auto; }
-        .status-message { border-radius: 10px; font-weight: 500; }
-        .table-container { overflow-x: auto; border-radius: var(--radius); }
-        @media (max-width: 600px) { .download-section { margin-left: 0; } }
+	.level input[type="range"] {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.tool-field .level input[type="number"] {
+		flex: 0 0 84px;
+	}
+
+	.columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 20px;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		column-gap: 20px;
+	}
+
+	.files {
+		margin: 2px 0 18px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.hint {
+		margin: 0 0 14px;
+		color: var(--muted);
+		font-size: 14px;
+	}
+
+	#empty {
+		margin-bottom: 20px;
+	}
+
+	#tableFrame[inert] {
+		opacity: 0.5;
+	}
+
+	/* La colonne des noms reste en place quand le tableau défile vers la droite. */
+	.class-name {
+		position: sticky;
+		left: 0;
+		min-width: 190px;
+		background: var(--paper);
+		font-weight: 600;
+		text-align: left;
+	}
+
+	@media (hover: hover) {
+		tbody tr:hover > .class-name {
+			background: color-mix(in srgb, var(--muted) 7%, var(--paper));
+		}
+	}
+
+	thead .class-name {
+		z-index: 2 !important;
+	}
+
+	.class-name__state {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 4px;
+	}
+
+	.link {
+		padding: 4px 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.link:hover {
+		color: var(--ink);
+	}
+
+	.tier th {
+		background: var(--wash);
+		text-align: left;
+	}
+
+	.tier span {
+		position: sticky;
+		left: 14px;
+		font-weight: 700;
+	}
+
+	.tier small {
+		margin-left: 8px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	/* La case, sa jauge et son résultat : une même largeur, contre le bord droit de la colonne. */
+	.cell {
+		width: 76px;
+		margin-left: auto;
+	}
+
+	.stat {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		height: 36px;
+		padding: 0 10px;
+		font-size: 15px;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		appearance: textfield;
+	}
+
+	.stat::-webkit-inner-spin-button {
+		appearance: none;
+	}
+
+	.stat.changed {
+		background-color: var(--gold-wash) !important;
+		font-weight: 650;
+	}
+
+	.stat[aria-invalid="true"] {
+		background-color: var(--red-wash) !important;
+	}
+
+	.result {
+		display: flex;
+		justify-content: flex-end;
+		gap: 6px;
+		min-height: 20px;
+		margin-top: 4px;
+		font-size: 13.5px;
+		line-height: 20px;
+	}
+
+	/* Le souffle n'a pas de jauge : ses cases restent à la hauteur des autres. */
+	.stat + .result {
+		margin-top: 12px;
+	}
+
+	.result .up {
+		color: var(--green);
+		font-weight: 650;
+	}
+
+	.result .down {
+		color: var(--red);
+		font-weight: 650;
+	}
+
+	/* La valeur au niveau choisi, à l'échelle de la plus haute de la colonne. */
+	.gauge {
+		height: 3px;
+		margin-top: 5px;
+		border-radius: var(--pill);
+		background: linear-gradient(var(--muted), var(--muted)) left / var(--share) 100% no-repeat, var(--line);
+	}
+
+	.hide-health .health-column,
+	.hide-breath .breath-column {
+		display: none;
+	}
+
+	@media (max-width: 600px) {
+		.class-name {
+			min-width: 132px;
+			max-width: 132px;
+		}
+
+		.class-name__state {
+			flex-wrap: wrap;
+			gap: 0 8px;
+		}
+
+		.actions .tool-tabs {
+			width: calc(100% + 28px);
+		}
+	}
 }
-</style>
+	</style>
 </head>
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">⚖️</span>
-            <div class="tool-head__text">
-                <h1>Équilibrage des classes</h1>
-                <p>Modifier les statistiques des classes et les comparer à la version du jeu.</p>
-            </div>
-        </header>
-        
-        <div class="header tool-panel">
-            <div class="upload-section">
-                <input type="file" id="fileInput" multiple accept=".json">
-                <button class="tool-button tool-button--secondary" onclick="loadFiles()">Charger les fichiers</button>
-                <button class="tool-button" onclick="loadBaseVersions()">Charger la version du jeu</button>
-            </div>
-            
-            <div class="branch-section tool-field">
-                <label for="branchSelect">Branche</label>
-                <select id="branchSelect" onchange="changeBranch()">
-                    <option value="main">Main</option>
-                    <option value="dev">Development</option>
-                </select>
-            </div>
-            
-            <div class="level-section tool-field">
-                <label for="levelInput">Niveau du joueur</label>
-                <input type="number" id="levelInput" value="1" min="1" max="100" onchange="updateCalculatedValues()">
-            </div>
-            
-            <div class="toggles-section">
-                <div class="toggle-group">
-                    <label>Vie</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="healthToggle" checked onchange="toggleColumns()">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="toggle-group">
-                    <label>Souffle</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="breathToggle" checked onchange="toggleColumns()">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <button class="tool-button tool-button--secondary" onclick="compareWithBase()" id="compareBtn" disabled>Comparer au jeu</button>
-            </div>
-            
-            <div class="download-section">
-                <button class="tool-button tool-button--secondary" onclick="downloadAll()" disabled id="downloadAllBtn">Tout télécharger</button>
-                <button class="tool-button tool-button--secondary" onclick="downloadSelected()" disabled id="downloadSelectedBtn">Télécharger la sélection</button>
-            </div>
-        </div>
-        
-        <div id="statusMessages"></div>
-        
-        <div class="table-container" id="tableContainer">
-            <table id="classTable" style="display: none;">
-                <thead>
-                    <tr>
-                        <th>Classe</th>
-                        <th>Attaque</th>
-                        <th>Défense</th>
-                        <th>Vitesse</th>
-                        <th class="health-column">Vie</th>
-                        <th>Énergie</th>
-                        <th class="breath-column">Souffle de départ</th>
-                        <th class="breath-column">Souffle par tour</th>
-                        <th class="breath-column">Souffle max</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="classTableBody">
-                </tbody>
-            </table>
-            <div id="noDataMessage" class="no-data tool-empty">
-                Charge la version du jeu ou tes fichiers JSON pour commencer.
-            </div>
-        </div>
-    </div>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">⚖️</span>
+			<div class="tool-head__text">
+				<h1>Équilibrage des classes</h1>
+				<p>Change les statistiques des classes, vois ce qu'elles donnent au niveau de ton choix, puis télécharge les fichiers pour le jeu.</p>
+			</div>
+		</header>
 
-    <script src="../assets/js/github-branches.js?v=4"></script>
-    <script>
-        // GitHub API configuration
-        const GITHUB_API_BASE = 'https://api.github.com';
-        const REPO_OWNER = 'Crownicles';
-        const REPO_NAME = 'Crownicles';
-        const CLASSES_PATH = 'Core/resources/classes';
-        
-        // Class name mapping
-        const classNames = {
-            0: "Recrue 🌿",
-            1: "Combattant 🪓",
-            2: "Soldat 🗡️",
-            3: "Fantassin ⚔️",
-            4: "Ganté 🥊",
-            5: "Casqué 🪖",
-            6: "Maillé ⛓️",
-            7: "Tank 🛡️",
-            8: "Lanceur de pierre 🪨",
-            9: "Frondeur",
-            10: "Archer 🏹",
-            11: "Canonnier 🔫",
-            12: "Écuyer 🧹",
-            13: "Cavalier 🏇",
-            14: "Piquier 🦯",
-            15: "Chevalier 🤺",
-            16: "Paladin ⚜️",
-            17: "Vétéran 🔱",
-            18: "Fantassin puissant ⚔️",
-            19: "Tank impénétrable🛡️",
-            20: "Canonnier redoutable🔫",
-            21: "Chevalier valeureux 🤺",
-            22: "Paladin lumineux ⚜️",
-            23: "Vétéran chevronné 🔱",
-            24: "Mage mystique 🧙‍♂️"
-        };
+		<div class="tool-panel">
+			<div class="tool-field">
+				<label for="branchSelect">Branche du jeu</label>
+				<select id="branchSelect"></select>
+			</div>
+			<div class="tool-field tool-field--wide">
+				<label for="levelInput">Niveau du joueur</label>
+				<div class="level">
+					<input type="range" id="levelRange" min="1" max="250" value="80" aria-label="Niveau du joueur, curseur">
+					<input type="number" id="levelInput" min="1" max="250" value="80">
+				</div>
+			</div>
+			<div class="columns">
+				<label class="tool-check"><input type="checkbox" id="healthToggle" checked> Vie</label>
+				<label class="tool-check"><input type="checkbox" id="breathToggle" checked> Souffle</label>
+				<label class="tool-check"><input type="checkbox" id="changedToggle"> Seulement les classes modifiées</label>
+			</div>
+		</div>
 
-        // Tier groupings
-        const tierGroups = {
-            "Tier 1": [0, 4, 8, 12],
-            "Tier 2": [1, 5, 9, 13],
-            "Tier 3": [2, 6, 10, 14],
-            "Tier 4": [3, 7, 11, 15, 16, 17],
-            "Tier 5": [18, 19, 20, 21, 22, 23, 24]
-        };
+		<div id="message" class="tool-message" hidden></div>
 
-        let classData = {};
-        let baseClassData = {};
-        let isComparingWithBase = false;
-        let currentBranch = 'main';
-        let availableBranches = [];
+		<div class="actions">
+			<div class="tool-tabs" id="tierTabs" role="group" aria-label="Palier affiché"></div>
+			<div class="files">
+				<button type="button" class="tool-button tool-button--small tool-button--secondary" id="resetAll" hidden>Tout rétablir</button>
+				<button type="button" class="tool-button tool-button--small tool-button--secondary" id="downloadAll" disabled>Tout télécharger</button>
+				<button type="button" class="tool-button tool-button--small" id="downloadChanged" disabled>Télécharger les modifiées</button>
+			</div>
+		</div>
 
-        // Initialize branch loading on page load
-        document.addEventListener('DOMContentLoaded', async function() {
-            toggleColumns();
-            await loadAvailableBranches();
-        });
+		<p class="hint" id="hint" hidden></p>
+		<div class="tool-table tool-table--tall" id="tableFrame" hidden>
+			<table id="classTable">
+				<thead><tr id="headers"></tr></thead>
+			</table>
+		</div>
+		<div class="tool-empty" id="empty" hidden></div>
 
-        async function loadAvailableBranches() {
-            try {
-                const branches = await fetchAllBranches(REPO_OWNER, REPO_NAME);
-                availableBranches = branches.map(branch => branch.name);
-                
-                const branchSelect = document.getElementById('branchSelect');
-                branchSelect.innerHTML = '';
-                
-                // Add common branches first if they exist
-                const priorityBranches = ['main', 'master', 'dev', 'development'];
-                const addedBranches = new Set();
-                
-                priorityBranches.forEach(branchName => {
-                    if (availableBranches.includes(branchName)) {
-                        const option = document.createElement('option');
-                        option.value = branchName;
-                        option.textContent = branchName === 'main' ? 'Main' : 
-                                           branchName === 'master' ? 'Master' :
-                                           branchName === 'dev' ? 'Development' :
-                                           branchName === 'development' ? 'Development' :
-                                           branchName;
-                        branchSelect.appendChild(option);
-                        addedBranches.add(branchName);
-                    }
-                });
-                
-                // Add remaining branches
-                availableBranches.forEach(branchName => {
-                    if (!addedBranches.has(branchName)) {
-                        const option = document.createElement('option');
-                        option.value = branchName;
-                        option.textContent = branchName;
-                        branchSelect.appendChild(option);
-                    }
-                });
-                
-                currentBranch = branchSelect.value;
-                showStatus(`${availableBranches.length} branches trouvées`, 'success');
-                
-            } catch (error) {
-                console.warn('Error loading branches:', error);
-                showStatus('Branches par défaut', 'info');
-            }
-        }
+		<details class="tool-details">
+			<summary>Reprendre des fichiers de classes</summary>
+			<p class="hint">Choisis des fichiers comme <code>18.json</code> : leurs valeurs remplacent celles du tableau et sont comparées à la branche. Rien n'est envoyé.</p>
+			<input type="file" id="fileInput" multiple accept=".json" aria-label="Fichiers de classes">
+		</details>
+	</main>
 
-        function changeBranch() {
-            const branchSelect = document.getElementById('branchSelect');
-            const newBranch = branchSelect.value;
-            
-            if (newBranch !== currentBranch) {
-                currentBranch = newBranch;
-                showStatus(`Branche ${newBranch}`, 'info');
-                
-                // Clear current data when switching branches
-                if (Object.keys(classData).length > 0 || Object.keys(baseClassData).length > 0) {
-                    showStatus('Branche changée : recharge la version du jeu pour voir ses données.', 'info');
-                }
-            }
-        }
+	<script>
+		"use strict";
 
-        // Calculation functions
-        function getAttackValue(baseAttack, level) {
-            return Math.round(baseAttack + baseAttack / 100 * level / 4 * level / 10);
-        }
+		const CLASSES_PATH = "Core/resources/classes";
+		const STORAGE_KEY = "class-balancing-edits";
 
-        function getDefenseValue(baseDefense, level) {
-            return Math.round(baseDefense + baseDefense / 100 * level / 4 * level / 10);
-        }
+		// Le niveau qui ouvre chaque palier : ClassConstants.ts et Player.getClassGroup().
+		const TIER_LEVELS = [4, 16, 32, 48, 80];
 
-        function getSpeedValue(baseSpeed, level) {
-            return Math.round(baseSpeed + baseSpeed / 100 * level / 4 * level / 10);
-        }
+		// Les calculs de Class.ts. Le souffle ne change pas avec le niveau.
+		const scaled = (value, level) => Math.round(value + value / 100 * level / 4 * level / 10);
+		const STATS = [
+			{ key: "attack", label: "Attaque", at: scaled },
+			{ key: "defense", label: "Défense", at: scaled },
+			{ key: "speed", label: "Vitesse", at: scaled },
+			{ key: "health", label: "Vie", column: "health-column", at: (value, level) => value + level },
+			{
+				key: "fightPoint", label: "Énergie", negative: true,
+				at: (value, level) => Math.round(value + (1600 / (1 + Math.exp(-0.06 * level + 2)) + 0.5 * level))
+			},
+			{ key: "baseBreath", label: "Souffle départ", column: "breath-column" },
+			{ key: "breathRegen", label: "Souffle par tour", column: "breath-column" },
+			{ key: "maxBreath", label: "Souffle max", column: "breath-column" }
+		];
 
-        function getMaxCumulativeEnergyValue(baseFightPoint, level) {
-            return Math.round(baseFightPoint + (1600 / (1 + Math.exp(-0.06 * level + 2)) + 0.5 * level));
-        }
+		const byId = id => document.getElementById(id);
+		const table = byId("classTable");
+		const format = value => value.toLocaleString("fr-FR");
 
-        function getMaxHealthValue(baseHealth, level) {
-            return baseHealth + level;
-        }
+		/** Les classes de la branche, puis ce que tu as changé par-dessus : tes valeurs restent quand la branche change. */
+		let game = {};
+		let edits = readEdits();
+		let names = {};
+		let icons = {};
+		let rows = [];
+		let tier = null;
+		let sort = null;
+		let loading = 0;
 
-        function showStatus(message, type = 'info') {
-            const statusContainer = document.getElementById('statusMessages');
-            const statusDiv = document.createElement('div');
-            statusDiv.className = `status-message status-${type}`;
-            statusDiv.textContent = message;
-            statusContainer.appendChild(statusDiv);
-            
-            // Remove after 5 seconds
-            setTimeout(() => {
-                if (statusDiv.parentNode) {
-                    statusDiv.parentNode.removeChild(statusDiv);
-                }
-            }, 5000);
-        }
+		function readEdits() {
+			try {
+				return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) ?? {};
+			}
+			catch {
+				return {};
+			}
+		}
 
-        function clearStatus() {
-            document.getElementById('statusMessages').innerHTML = '';
-        }
+		function keepEdits() {
+			try {
+				sessionStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
+			}
+			catch {
+				// Sans stockage, les changements ne survivent pas à un rechargement.
+			}
+		}
 
-        async function loadBaseVersions() {
-            try {
-                showStatus(`Chargement depuis GitHub (${currentBranch})…`, 'info');
-                document.body.classList.add('loading');
-                
-                // Get list of class files from the selected branch
-                const response = await fetch(`${GITHUB_API_BASE}/repos/${REPO_OWNER}/${REPO_NAME}/contents/${CLASSES_PATH}?ref=${currentBranch}`);
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch file list: ${response.statusText}`);
-                }
-                
-                const files = await response.json();
-                const jsonFiles = files.filter(file => file.name.endsWith('.json'));
-                
-                baseClassData = {};
-                classData = {};
-                
-                // Load each JSON file from the selected branch
-                for (const file of jsonFiles) {
-                    const fileResponse = await fetch(file.download_url);
-                    if (!fileResponse.ok) {
-                        console.warn(`Failed to load ${file.name}: ${fileResponse.statusText}`);
-                        continue;
-                    }
-                    
-                    const data = await fileResponse.json();
-                    const classId = parseInt(file.name.replace('.json', ''));
-                    
-                    baseClassData[classId] = { ...data };
-                    classData[classId] = {
-                        ...data,
-                        fileName: file.name,
-                        isBaseVersion: true
-                    };
-                }
-                
-                document.body.classList.remove('loading');
-                showStatus(`${Object.keys(classData).length} classes chargées depuis GitHub (${currentBranch})`, 'success');
-                
-                // Enable compare button
-                document.getElementById('compareBtn').disabled = false;
-                
-                renderTable();
-            } catch (error) {
-                document.body.classList.remove('loading');
-                showStatus(`Échec du chargement : ${error.message}`, 'error');
-                console.error('Échec du chargement :', error);
-            }
-        }
+		const current = id => ({ ...game[id], ...edits[id] });
+		const isChanged = id => Boolean(edits[id])
+			&& Object.entries(edits[id]).some(([key, value]) => JSON.stringify(value) !== JSON.stringify(game[id]?.[key]));
+		const allIds = () => [...new Set([...Object.keys(game), ...Object.keys(edits)])]
+			.filter(id => STATS.every(({ key }) => Number.isFinite(current(id)[key])))
+			.sort((a, b) => a - b);
+		const nameOf = id => names[id] ?? `Classe ${id}`;
 
-        function compareWithBase() {
-            if (Object.keys(baseClassData).length === 0) {
-                showStatus('Clique d’abord sur « Charger la version du jeu ».', 'error');
-                return;
-            }
-            
-            if (Object.keys(classData).length === 0) {
-                showStatus('Rien à comparer : charge d’abord des fichiers.', 'error');
-                return;
-            }
-            
-            isComparingWithBase = !isComparingWithBase;
-            const compareBtn = document.getElementById('compareBtn');
-            
-            if (isComparingWithBase) {
-                compareBtn.textContent = 'Arrêter de comparer';
-                compareBtn.style.backgroundColor = 'var(--wash)';
-            } else {
-                compareBtn.textContent = 'Comparer au jeu';
-                compareBtn.style.backgroundColor = '';
-            }
-            
-            renderTable();
-        }
+		/* ---------- Lecture du jeu ---------- */
 
-        function getCalculatedDifferenceText(currentData, baseData, field, level) {
-            if (!baseData) {
-                return '<span class="diff-positive">NEW</span>';
-            }
-            
-            let currentCalc, baseCalc;
-            
-            switch(field) {
-                case 'attack':
-                    currentCalc = getAttackValue(currentData.attack, level);
-                    baseCalc = getAttackValue(baseData.attack, level);
-                    break;
-                case 'defense':
-                    currentCalc = getDefenseValue(currentData.defense, level);
-                    baseCalc = getDefenseValue(baseData.defense, level);
-                    break;
-                case 'speed':
-                    currentCalc = getSpeedValue(currentData.speed, level);
-                    baseCalc = getSpeedValue(baseData.speed, level);
-                    break;
-                case 'health':
-                    currentCalc = getMaxHealthValue(currentData.health, level);
-                    baseCalc = getMaxHealthValue(baseData.health, level);
-                    break;
-                case 'fightPoint':
-                    currentCalc = getMaxCumulativeEnergyValue(currentData.fightPoint, level);
-                    baseCalc = getMaxCumulativeEnergyValue(baseData.fightPoint, level);
-                    break;
-                case 'baseBreath':
-                case 'breathRegen':
-                case 'maxBreath':
-                    // These don't scale with level, so use raw values
-                    currentCalc = currentData[field];
-                    baseCalc = baseData[field];
-                    break;
-                default:
-                    return '<span class="diff-neutral">—</span>';
-            }
-            
-            const diff = currentCalc - baseCalc;
-            if (diff === 0) {
-                return '<span class="diff-neutral">—</span>';
-            } else if (diff > 0) {
-                return `<span class="diff-positive">+${diff}</span>`;
-            } else {
-                return `<span class="diff-negative">${diff}</span>`;
-            }
-        }
+		async function readNames(branch) {
+			return (await GameData.json(branch, "Lang/fr/models.json")).classes ?? {};
+		}
 
-        function toggleColumns() {
-            const tableContainer = document.getElementById('tableContainer');
-            const healthToggle = document.getElementById('healthToggle');
-            const breathToggle = document.getElementById('breathToggle');
-            
-            // Remove existing classes
-            tableContainer.classList.remove('hide-health', 'hide-breath');
-            
-            // Add classes based on toggle states
-            if (!healthToggle.checked) {
-                tableContainer.classList.add('hide-health');
-            }
-            if (!breathToggle.checked) {
-                tableContainer.classList.add('hide-breath');
-            }
-        }
+		async function readIcons(branch) {
+			const source = await GameData.text(branch, "Lib/src/CrowniclesIcons.ts");
+			const blocks = [...source.matchAll(/^\tclasses: \{([^}]*)\}/gm)].map(match => match[1]).join();
+			return Object.fromEntries([...blocks.matchAll(/(\d+): "([^"]+)"/g)].map(match => [match[1], match[2]]));
+		}
 
-        function loadFiles() {
-            const fileInput = document.getElementById('fileInput');
-            const files = fileInput.files;
-            
-            if (files.length === 0) {
-                alert('Please select JSON files to load');
-                return;
-            }
+		async function load(branch) {
+			const turn = ++loading;
+			byId("tableFrame").inert = true;
+			byId("empty").hidden = true;
+			Tools.message(byId("message"), `Lecture des classes de la branche ${branch}…`, "loading");
+			try {
+				// Un nom ou une icône qui manque n'empêche pas de travailler sur les chiffres.
+				const [files, newNames, newIcons] = await Promise.all([
+					GameData.jsonFolder(branch, CLASSES_PATH),
+					readNames(branch).catch(() => ({})),
+					readIcons(branch).catch(() => ({}))
+				]);
+				if (turn !== loading) {
+					return;
+				}
+				if (!files.length) {
+					throw new Error("Cette branche n'a pas de classes à cet endroit.");
+				}
+				game = Object.fromEntries(files.map(({ id, data }) => [id, data]));
+				names = newNames;
+				icons = newIcons;
+				Tools.message(byId("message"), "");
+			}
+			catch (error) {
+				if (turn !== loading) {
+					return;
+				}
+				game = {};
+				Tools.message(byId("message"), `Les classes n'ont pas pu être lues. ${
+					error instanceof TypeError ? "Vérifie ta connexion à Internet." : error.message}`, "error");
+			}
+			byId("tableFrame").inert = false;
+			build();
+		}
 
-            classData = {};
-            let filesProcessed = 0;
+		/* ---------- Le tableau ---------- */
 
-            Array.from(files).forEach(file => {
-                if (file.name.endsWith('.json')) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        try {
-                            const data = JSON.parse(e.target.result);
-                            const classId = parseInt(file.name.replace('.json', ''));
-                            classData[classId] = {
-                                ...data,
-                                fileName: file.name,
-                                isBaseVersion: false
-                            };
-                            filesProcessed++;
-                            
-                            if (filesProcessed === files.length) {
-                                showStatus(`${Object.keys(classData).length} classes chargées`, 'success');
-                                // Enable compare button if base data exists
-                                if (Object.keys(baseClassData).length > 0) {
-                                    document.getElementById('compareBtn').disabled = false;
-                                }
-                                renderTable();
-                            }
-                        } catch (error) {
-                            console.error('Error parsing JSON file:', file.name, error);
-                            showStatus(`Fichier ${file.name} illisible : ${error.message}`, 'error');
-                        }
-                    };
-                    reader.readAsText(file);
-                } else {
-                    filesProcessed++;
-                }
-            });
-        }
+		function buildHeaders() {
+			byId("headers").innerHTML = `<th scope="col" class="class-name">Classe</th>${STATS.map(({ key, label, column = "" }) =>
+				`<th scope="col" class="num ${column}" data-key="${key}"><button type="button" title="Trier dans chaque palier">${label}</button></th>`
+			).join("")}<th scope="col">Fichier</th>`;
+		}
 
-        function addColumnHeaders(tableBody) {
-            const headerRow = document.createElement('tr');
-            headerRow.className = 'tier-column-header';
-            headerRow.innerHTML = `
-                <td class="tier-column-header">Classe</td>
-                <td class="tier-column-header">Attaque</td>
-                <td class="tier-column-header">Défense</td>
-                <td class="tier-column-header">Vitesse</td>
-                <td class="tier-column-header health-column">Vie</td>
-                <td class="tier-column-header">Énergie</td>
-                <td class="tier-column-header breath-column">Souffle de départ</td>
-                <td class="tier-column-header breath-column">Souffle par tour</td>
-                <td class="tier-column-header breath-column">Souffle max</td>
-                <td class="tier-column-header">Actions</td>
-            `;
-            tableBody.appendChild(headerRow);
-        }
+		function rowHtml(id) {
+			const name = Tools.escape(nameOf(id));
+			const cells = STATS.map(({ key, label, column = "", negative, at }) => `
+				<td class="num ${column}"><div class="cell">
+					<input type="number" class="stat" step="1" required ${negative ? "" : "min=\"0\""} data-key="${key}" aria-label="${label}, ${name}">
+					${at ? "<div class=\"gauge\"></div>" : ""}
+					<div class="result"></div>
+				</div></td>`).join("");
+			return `
+				<th scope="row" class="class-name">
+					${Tools.escape(icons[id] ?? "")} ${name}
+					<div class="class-name__state" hidden>
+						<span class="tool-badge tool-badge--gold">Modifiée</span>
+						<button type="button" class="link" data-action="reset" aria-label="Rétablir ${name}">Rétablir</button>
+					</div>
+				</th>${cells}
+				<td><button type="button" class="link" data-action="download" title="Télécharger ce fichier" aria-label="Télécharger ${name}">${Number(id)}.json</button></td>`;
+		}
 
-        function renderTable() {
-            const tableBody = document.getElementById('classTableBody');
-            const table = document.getElementById('classTable');
-            const noDataMessage = document.getElementById('noDataMessage');
-            
-            tableBody.innerHTML = '';
-            
-            if (Object.keys(classData).length === 0) {
-                table.style.display = 'none';
-                noDataMessage.style.display = 'block';
-                document.getElementById('downloadAllBtn').disabled = true;
-                document.getElementById('downloadSelectedBtn').disabled = true;
-                return;
-            }
+		/** Refait les lignes : après un chargement, un tri ou un import. */
+		function build() {
+			const ids = allIds();
+			if (sort) {
+				ids.sort((a, b) => sort.direction * (current(a)[sort.key] - current(b)[sort.key]));
+			}
+			for (const header of byId("headers").querySelectorAll("[data-key]")) {
+				header.ariaSort = header.dataset.key === sort?.key ? (sort.direction > 0 ? "ascending" : "descending") : null;
+			}
+			table.querySelectorAll("tbody").forEach(body => body.remove());
+			rows = [];
+			const tiers = [...new Set(ids.map(id => current(id).classGroup))].sort((a, b) => a - b);
+			for (const group of tiers) {
+				const body = table.createTBody();
+				body.dataset.tier = group;
+				const level = TIER_LEVELS[group];
+				body.innerHTML = `<tr class="tier"><th scope="rowgroup" colspan="${STATS.length + 2}"><span>Palier ${group + 1}${
+					level ? `<small>dès le niveau ${level}</small>` : ""}</span></th></tr>`;
+				for (const id of ids.filter(classId => current(classId).classGroup === group)) {
+					const row = body.insertRow();
+					row.dataset.id = id;
+					row.innerHTML = rowHtml(id);
+					rows.push({
+						id,
+						row,
+						state: row.querySelector(".class-name__state"),
+						cells: STATS.map(stat => {
+							const input = row.querySelector(`[data-key="${stat.key}"]`);
+							return { stat, input, gauge: input.parentNode.querySelector(".gauge"), result: input.parentNode.querySelector(".result") };
+						})
+					});
+				}
+			}
+			if (!tiers.includes(tier)) {
+				tier = null;
+			}
+			buildTabs(tiers);
+			refresh();
+			filter();
+		}
 
-            table.style.display = 'table';
-            noDataMessage.style.display = 'none';
-            document.getElementById('downloadAllBtn').disabled = false;
-            document.getElementById('downloadSelectedBtn').disabled = false;
+		function buildTabs(tiers) {
+			byId("tierTabs").innerHTML = tiers.length ? [null, ...tiers].map(group =>
+				`<button type="button" data-tier="${group ?? ""}">${group === null ? "Toutes" : `Palier ${group + 1}`}</button>`
+			).join("") : "";
+		}
 
-            // Group classes by tier
-            const sortedClasses = Object.keys(classData).map(id => parseInt(id)).sort((a, b) => a - b);
-            
-            Object.entries(tierGroups).forEach(([tierName, tierIds]) => {
-                const tierClasses = sortedClasses.filter(id => tierIds.includes(id));
-                
-                if (tierClasses.length > 0) {
-                    // Add tier header
-                    const tierRow = document.createElement('tr');
-                    tierRow.innerHTML = `<td colspan="10" class="tier-header">${tierName}</td>`;
-                    tableBody.appendChild(tierRow);
-                    
-                    // Add column headers for this tier
-                    addColumnHeaders(tableBody);
-                    
-                    // Add classes in this tier
-                    tierClasses.forEach(classId => {
-                        addClassRows(classId);
-                    });
-                }
-            });
-            
-            // Apply column visibility
-            toggleColumns();
-        }
+		function difference(value, before) {
+			if (value === before) {
+				return "";
+			}
+			return `<span class="${value > before ? "up" : "down"}">${value > before ? "+" : "−"}${format(Math.abs(value - before))}</span>`;
+		}
 
-        function addClassRows(classId) {
-            const data = classData[classId];
-            const baseData = baseClassData[classId];
-            const className = classNames[classId] || `Class ${classId}`;
-            const level = parseInt(document.getElementById('levelInput').value);
-            const tableBody = document.getElementById('classTableBody');
-            
-            // Raw values row
-            const rawRow = document.createElement('tr');
-            rawRow.className = 'raw-values';
-            rawRow.innerHTML = `
-                <td class="class-name">
-                    <input type="checkbox" class="class-checkbox" data-class-id="${classId}">
-                    ${className} <span class="stats-label">(Raw)</span>
-                    ${data.isBaseVersion ? ' <span class="stats-label">[Base]</span>' : ''}
-                </td>
-                <td><input type="number" class="table-input" value="${data.attack}" onchange="updateRawValue(${classId}, 'attack', this.value)"></td>
-                <td><input type="number" class="table-input" value="${data.defense}" onchange="updateRawValue(${classId}, 'defense', this.value)"></td>
-                <td><input type="number" class="table-input" value="${data.speed}" onchange="updateRawValue(${classId}, 'speed', this.value)"></td>
-                <td class="health-column"><input type="number" class="table-input" value="${data.health}" onchange="updateRawValue(${classId}, 'health', this.value)"></td>
-                <td><input type="number" class="table-input" value="${data.fightPoint}" onchange="updateRawValue(${classId}, 'fightPoint', this.value)"></td>
-                <td class="breath-column"><input type="number" class="table-input" value="${data.baseBreath}" onchange="updateRawValue(${classId}, 'baseBreath', this.value)"></td>
-                <td class="breath-column"><input type="number" class="table-input" value="${data.breathRegen}" onchange="updateRawValue(${classId}, 'breathRegen', this.value)"></td>
-                <td class="breath-column"><input type="number" class="table-input" value="${data.maxBreath}" onchange="updateRawValue(${classId}, 'maxBreath', this.value)"></td>
-                <td><button class="tool-button tool-button--secondary tool-button--small" onclick="downloadSingle(${classId})">Télécharger</button></td>
-            `;
-            
-            // Calculated values row (now read-only)
-            const calcRow = document.createElement('tr');
-            calcRow.className = 'calculated-values';
-            calcRow.innerHTML = `
-                <td class="class-name">${className} <span class="stats-label">(Level ${level})</span></td>
-                <td><div class="calculated-display">${getAttackValue(data.attack, level)}</div></td>
-                <td><div class="calculated-display">${getDefenseValue(data.defense, level)}</div></td>
-                <td><div class="calculated-display">${getSpeedValue(data.speed, level)}</div></td>
-                <td class="health-column"><div class="calculated-display">${getMaxHealthValue(data.health, level)}</div></td>
-                <td><div class="calculated-display">${getMaxCumulativeEnergyValue(data.fightPoint, level)}</div></td>
-                <td class="breath-column"><div class="calculated-display">${data.baseBreath}</div></td>
-                <td class="breath-column"><div class="calculated-display">${data.breathRegen}</div></td>
-                <td class="breath-column"><div class="calculated-display">${data.maxBreath}</div></td>
-                <td></td>
-            `;
-            
-            tableBody.appendChild(rawRow);
-            tableBody.appendChild(calcRow);
-            
-            // Add comparison row if comparing with base
-            if (isComparingWithBase && baseData) {
-                const compRow = document.createElement('tr');
-                compRow.className = 'comparison-values';
-                compRow.innerHTML = `
-                    <td class="class-name"><span class="stats-label">Δ vs Base (Lvl ${level})</span></td>
-                    <td class="comparison-cell">${getCalculatedDifferenceText(data, baseData, 'attack', level)}</td>
-                    <td class="comparison-cell">${getCalculatedDifferenceText(data, baseData, 'defense', level)}</td>
-                    <td class="comparison-cell">${getCalculatedDifferenceText(data, baseData, 'speed', level)}</td>
-                    <td class="comparison-cell health-column">${getCalculatedDifferenceText(data, baseData, 'health', level)}</td>
-                    <td class="comparison-cell">${getCalculatedDifferenceText(data, baseData, 'fightPoint', level)}</td>
-                    <td class="comparison-cell breath-column">${getCalculatedDifferenceText(data, baseData, 'baseBreath', level)}</td>
-                    <td class="comparison-cell breath-column">${getCalculatedDifferenceText(data, baseData, 'breathRegen', level)}</td>
-                    <td class="comparison-cell breath-column">${getCalculatedDifferenceText(data, baseData, 'maxBreath', level)}</td>
-                    <td></td>
-                `;
-                tableBody.appendChild(compRow);
-            }
-        }
+		/** Met les chiffres à jour sans refaire les lignes : le champ en cours de saisie garde le curseur. */
+		function refresh() {
+			const level = Number(byId("levelRange").value);
+			const highest = Object.fromEntries(STATS.filter(stat => stat.at)
+				.map(({ key, at }) => [key, Math.max(1, ...rows.map(({ id }) => at(current(id)[key], level)))]));
+			let changed = 0;
+			for (const { id, state, cells } of rows) {
+				const values = current(id);
+				state.hidden = !isChanged(id);
+				changed += Number(isChanged(id));
+				for (const { stat: { key, at }, input, gauge, result } of cells) {
+					const before = game[id]?.[key] ?? values[key];
+					if (input !== document.activeElement) {
+						input.value = values[key];
+						input.removeAttribute("aria-invalid");
+					}
+					input.classList.toggle("changed", values[key] !== before);
+					input.title = values[key] === before ? "" : `Dans le jeu : ${format(before)}`;
+					if (at) {
+						const now = at(values[key], level);
+						result.innerHTML = `${difference(now, at(before, level))}<span>${format(now)}</span>`;
+						gauge.style.setProperty("--share", `${Math.max(0, now / highest[key] * 100)}%`);
+					}
+					else {
+						result.innerHTML = difference(values[key], before);
+					}
+				}
+			}
+			byId("hint").textContent = `Dans les cases, la valeur du fichier. Dessous, celle d'un joueur de niveau ${format(level)}, sans équipement.`;
+			byId("resetAll").hidden = !changed;
+			byId("downloadAll").disabled = !rows.length;
+			byId("downloadChanged").disabled = !changed;
+			byId("downloadChanged").textContent = changed ? `Télécharger les modifiées (${changed})` : "Télécharger les modifiées";
+		}
 
-        function updateRawValue(classId, property, value) {
-            classData[classId][property] = parseInt(value);
-            classData[classId].isBaseVersion = false; // Mark as modified
-            updateCalculatedValues();
-        }
+		/** Montre les classes du palier choisi, toutes ou seulement les modifiées. */
+		function filter() {
+			const onlyChanged = byId("changedToggle").checked;
+			let visible = 0;
+			for (const { id, row } of rows) {
+				row.hidden = onlyChanged && !isChanged(id);
+			}
+			for (const body of table.tBodies) {
+				const count = body.querySelectorAll("tr[data-id]:not([hidden])").length;
+				body.hidden = !count || (tier !== null && Number(body.dataset.tier) !== tier);
+				visible += body.hidden ? 0 : count;
+			}
+			for (const tab of byId("tierTabs").children) {
+				const active = tab.dataset.tier === String(tier ?? "");
+				tab.classList.toggle("active", active);
+				tab.setAttribute("aria-pressed", active);
+			}
+			byId("tableFrame").hidden = !visible;
+			byId("hint").hidden = !visible;
+			byId("empty").hidden = visible > 0;
+			if (rows.length) {
+				byId("empty").textContent = `Aucune classe modifiée${tier === null ? "" : " dans ce palier"} pour l'instant.`;
+			}
+			else {
+				byId("empty").innerHTML = "<button type=\"button\" class=\"tool-button tool-button--secondary\" id=\"retry\">Réessayer</button>";
+				byId("retry").addEventListener("click", () => load(byId("branchSelect").value));
+			}
+		}
 
-        function updateCalculatedValues() {
-            renderTable();
-        }
+		function toggleColumns() {
+			table.classList.toggle("hide-health", !byId("healthToggle").checked);
+			table.classList.toggle("hide-breath", !byId("breathToggle").checked);
+		}
 
-        function downloadSingle(classId) {
-            const data = { ...classData[classId] };
-            // Remove editor-specific properties
-            delete data.fileName;
-            delete data.isBaseVersion;
-            
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${classId}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
+		/* ---------- Fichiers ---------- */
 
-        function downloadSelected() {
-            const checkboxes = document.querySelectorAll('.class-checkbox:checked');
-            
-            if (checkboxes.length === 0) {
-                alert('Please select at least one class to download');
-                return;
-            }
-            
-            checkboxes.forEach(checkbox => {
-                const classId = parseInt(checkbox.dataset.classId);
-                downloadSingle(classId);
-            });
-        }
+		/** Les fichiers du jeu : deux espaces d'indentation et une fin de ligne. */
+		const download = id => Tools.download(`${id}.json`, `${JSON.stringify(current(id), null, 2)}\n`);
 
-        function downloadAll() {
-            Object.keys(classData).forEach(classId => {
-                downloadSingle(parseInt(classId));
-            });
-        }
+		/** Un fichier après l'autre : les navigateurs laissent tomber des téléchargements lancés tous ensemble. */
+		async function downloadMany(ids, button) {
+			button.disabled = true;
+			for (const id of ids) {
+				download(id);
+				await new Promise(resolve => setTimeout(resolve, 200));
+			}
+			refresh();
+		}
 
-        // Initialize level input change listener
-        document.getElementById('levelInput').addEventListener('input', updateCalculatedValues);
-        
-        // Initialize column visibility
-        document.addEventListener('DOMContentLoaded', function() {
-            toggleColumns();
-        });
-    </script>
+		async function importFiles(files) {
+			const refused = [];
+			let read = 0;
+			for (const file of files) {
+				const id = file.name.match(/^(\d+)(?: \(\d+\))?\.json$/)?.[1];
+				try {
+					const data = JSON.parse(await file.text());
+					if (!id || ![...STATS.map(({ key }) => key), "classGroup"].every(key => Number.isInteger(data[key]))) {
+						throw new Error();
+					}
+					edits[Number(id)] = data;
+					read++;
+				}
+				catch {
+					refused.push(file.name);
+				}
+			}
+			keepEdits();
+			build();
+			const summary = read ? `${read} ${read > 1 ? "classes reprises" : "classe reprise"}.` : "";
+			Tools.message(byId("message"), refused.length
+				? `${summary} Ces fichiers ne sont pas des classes du jeu : ${refused.join(", ")}.`.trim()
+				: summary, refused.length ? "error" : "success");
+		}
+
+		/* ---------- Actions ---------- */
+
+		table.addEventListener("input", event => {
+			const { id } = event.target.closest("tr").dataset;
+			// Un champ vide ou à moitié tapé ne change rien : il reprend sa valeur en le quittant.
+			const valid = event.target.validity.valid;
+			event.target.setAttribute("aria-invalid", !valid);
+			if (valid) {
+				edits[id] = { ...edits[id], [event.target.dataset.key]: event.target.valueAsNumber };
+				keepEdits();
+				refresh();
+			}
+		});
+		table.addEventListener("focusout", event => {
+			if (event.target.matches(".stat")) {
+				event.target.value = current(event.target.closest("tr").dataset.id)[event.target.dataset.key];
+				event.target.removeAttribute("aria-invalid");
+			}
+		});
+
+		table.addEventListener("click", event => {
+			const button = event.target.closest("button");
+			const id = button?.closest("tr").dataset.id;
+			if (button?.dataset.action === "download") {
+				download(id);
+			}
+			else if (button?.dataset.action === "reset") {
+				delete edits[id];
+				keepEdits();
+				build();
+				table.querySelector(`tr[data-id="${id}"]:not([hidden]) .stat`)?.focus({ preventScroll: true });
+			}
+			else if (button) {
+				// Le plus haut d'abord, puis le plus bas, puis l'ordre du jeu.
+				const { key } = button.closest("th").dataset;
+				sort = sort?.key !== key ? { key, direction: -1 } : sort.direction < 0 ? { key, direction: 1 } : null;
+				build();
+			}
+		});
+
+		function setLevel(source, target) {
+			if (source.validity.valid && source.value) {
+				target.value = source.value;
+				refresh();
+			}
+		}
+		byId("levelRange").addEventListener("input", () => setLevel(byId("levelRange"), byId("levelInput")));
+		byId("levelInput").addEventListener("input", () => setLevel(byId("levelInput"), byId("levelRange")));
+		byId("levelInput").addEventListener("change", () => {
+			byId("levelInput").value = byId("levelRange").value;
+		});
+
+		byId("tierTabs").addEventListener("click", event => {
+			const tab = event.target.closest("button");
+			if (tab) {
+				tier = tab.dataset.tier ? Number(tab.dataset.tier) : null;
+				filter();
+				byId("tableFrame").scrollTop = 0;
+			}
+		});
+		byId("healthToggle").addEventListener("change", toggleColumns);
+		byId("breathToggle").addEventListener("change", toggleColumns);
+		byId("changedToggle").addEventListener("change", filter);
+		byId("resetAll").addEventListener("click", () => {
+			if (confirm("Rétablir les valeurs du jeu pour toutes les classes ?")) {
+				edits = {};
+				keepEdits();
+				build();
+			}
+		});
+		byId("downloadAll").addEventListener("click", event => downloadMany(allIds(), event.target));
+		byId("downloadChanged").addEventListener("click", event => downloadMany(allIds().filter(isChanged), event.target));
+		byId("fileInput").addEventListener("change", async event => {
+			await importFiles([...event.target.files]);
+			event.target.value = "";
+		});
+
+		buildHeaders();
+		toggleColumns();
+		// develop : les changements d'équilibrage partent de là, et ses fichiers ont des champs que master n'a pas encore.
+		load(GameData.branchPicker(byId("branchSelect"), { value: "develop", onChange: load }));
+	</script>
 </body>
 </html>

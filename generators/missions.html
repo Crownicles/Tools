@@ -3,208 +3,1007 @@
 
 <head>
 	<meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Générateur de missions · Outils Crownicles</title>
 	<script src="../assets/js/tools.js?v=4"></script>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
-		integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-	<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-	<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="./css/code.css?v=3">
+	<script src="../assets/js/game-data.js?v=4"></script>
 	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=4">
+	<style>
+		@layer page {
+			.hint {
+				margin: 0;
+				color: var(--muted);
+				font-size: 13.5px;
+				text-wrap: pretty;
+			}
+
+			.hint a {
+				color: var(--ink);
+			}
+
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: flex-end;
+				gap: 10px 14px;
+			}
+
+			.row--between {
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 14px;
+			}
+
+			.row--between h2 {
+				margin: 0;
+				font-size: 17px;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+			}
+
+			.identity {
+				margin-bottom: 18px;
+			}
+
+			/* ---------- Les textes : une ligne par langue ---------- */
+
+			.texts {
+				display: grid;
+				gap: 12px;
+			}
+
+			.text {
+				display: grid;
+				grid-template-columns: 90px minmax(0, 1fr);
+				gap: 10px 14px;
+				align-items: center;
+				margin: 0;
+				padding: 0;
+				border: 0;
+			}
+
+			.text--plural {
+				grid-template-columns: 90px repeat(2, minmax(0, 1fr));
+			}
+
+			.text__language {
+				font-size: 14.5px;
+				font-weight: 600;
+			}
+
+			.text .tool-field > label {
+				font-weight: 500;
+			}
+
+			.insert {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px;
+				margin: 16px 0;
+			}
+
+			.hint code {
+				color: var(--ink);
+				font: 12.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			/* ---------- Les paliers : une ligne chacun, puis une carte chacun sur petit écran ---------- */
+
+			.tiers {
+				display: grid;
+				gap: 12px;
+			}
+
+			.tier {
+				display: grid;
+				grid-template-columns: minmax(150px, 1fr) 88px 126px repeat(5, 82px) 92px 40px;
+				gap: 10px;
+				align-items: end;
+			}
+
+			.tier__text {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				min-height: 42px;
+				font-size: 14.5px;
+				font-weight: 600;
+				line-height: 1.3;
+				overflow-wrap: anywhere;
+			}
+
+			.tier__text small {
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 500;
+			}
+
+			.tier__daily {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 6px;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			.tier__daily span:last-child {
+				display: flex;
+				align-items: center;
+				height: 42px;
+			}
+
+			.tier__daily input {
+				width: 18px;
+				height: 18px;
+				margin: 0;
+			}
+
+			.tier__remove {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 40px;
+				height: 42px;
+				padding: 0;
+				border: 0;
+				border-radius: var(--pill);
+				background: none;
+				color: var(--muted);
+			}
+
+			.tier__remove:hover:not(:disabled) {
+				background: var(--red-wash);
+				color: var(--red);
+			}
+
+			.tier__remove:disabled {
+				opacity: 0.35;
+				cursor: not-allowed;
+			}
+
+			.tier__remove svg {
+				width: 18px;
+				height: 18px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2.2;
+				stroke-linecap: round;
+			}
+
+			/* Alignées, les lignes se lisent sous les étiquettes de la première. */
+			@media (min-width: 1081px) {
+				.tier:not(:first-child) .tier__label {
+					position: absolute;
+					width: 1px;
+					height: 1px;
+					overflow: hidden;
+					clip-path: inset(50%);
+				}
+			}
+
+			@media (max-width: 1080px) {
+				.tier {
+					grid-template-columns: repeat(4, minmax(0, 1fr));
+					padding: 14px;
+					border: 1px solid var(--line);
+					border-radius: var(--radius);
+				}
+
+				.tier__text {
+					grid-column: 1 / -2;
+					grid-row: 1;
+				}
+
+				.tier__remove {
+					grid-column: -2 / -1;
+					grid-row: 1;
+					align-self: start;
+					justify-self: end;
+				}
+			}
+
+			@media (max-width: 600px) {
+				.tier {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.tier__text {
+					grid-column: 1 / -1;
+					padding-right: 48px;
+				}
+
+				.text,
+				.text--plural {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 8px;
+				}
+
+				.texts {
+					gap: 20px;
+				}
+			}
+
+			/* ---------- L'étape de campagne ---------- */
+
+			.step {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+				gap: 14px;
+				margin: 16px 0;
+			}
+
+			.step__text {
+				margin: 0;
+				font-weight: 600;
+			}
+
+			/* ---------- Le résultat ---------- */
+
+			.checks ul {
+				margin: 6px 0 0;
+				padding-left: 20px;
+			}
+
+			.checks li + li {
+				margin-top: 3px;
+			}
+
+			.result-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				margin-bottom: 14px;
+			}
+
+			.result-head > div:first-child {
+				flex: 1 1 260px;
+				min-width: 0;
+			}
+
+			.result-path {
+				margin: 0 0 2px;
+				font: 600 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+				overflow-wrap: anywhere;
+			}
+
+			.references p {
+				margin-block: 0 14px;
+			}
+		}
+	</style>
 </head>
 
-<script>
-	window.addEventListener("DOMContentLoaded", () => {
-		addTableRow();
-	});
+<body>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">📜</span>
+			<div class="tool-head__text">
+				<h1>Générateur de missions</h1>
+				<p>Crée une mission ou modifie une mission du jeu, puis copie les fichiers à mettre dans le dépôt.</p>
+			</div>
+		</header>
 
-	function handleCampaignCheckbox() {
-		const campaignCheckbox = document.getElementById("campaignOnly");
-		const table = document.getElementById("full-table");
-		table.hidden = campaignCheckbox.checked;
-		const addRowButton = document.getElementById("add-row");
-		addRowButton.hidden = campaignCheckbox.checked;
-		changeForm();
-	}
+		<div class="tool-panel">
+			<div class="tool-field tool-field--wide">
+				<label for="source">Partir de</label>
+				<select id="source"></select>
+			</div>
+			<div class="tool-field">
+				<label for="branch">Branche du jeu</label>
+				<select id="branch"></select>
+			</div>
+			<div id="status" class="tool-message" hidden></div>
+		</div>
 
-	function getNumberInput() {
-		const input = document.createElement("input");
-		input.setAttribute("type", "number");
-		input.setAttribute("class", "form-control");
-		input.setAttribute("step", "1");
-		input.setAttribute("min", "0");
-		input.setAttribute("oninput", "changeForm()");
-		return input;
-	}
+		<section class="tool-card">
+			<h2>La mission</h2>
+			<div class="row identity">
+				<div class="tool-field tool-field--wide">
+					<label for="mission-id">Identifiant (le nom du fichier)</label>
+					<input id="mission-id" type="text" placeholder="winBoss" autocomplete="off" autocapitalize="off" spellcheck="false">
+				</div>
+				<label class="tool-check"><input id="campaign-only" type="checkbox"> Seulement dans la campagne</label>
+				<label class="tool-check"><input id="plural" type="checkbox"> Texte différent au pluriel</label>
+			</div>
+			<div id="texts" class="texts"></div>
+			<div class="insert" id="insert" role="group" aria-label="Insérer dans le texte">
+				<span class="hint">Insérer dans le texte :</span>
+				<button class="tool-button tool-button--secondary tool-button--small" type="button" data-insert="{{count}}" title="L’objectif">{{count}}</button>
+				<button class="tool-button tool-button--secondary tool-button--small" type="button" data-insert="{{count, number}}" title="L’objectif, avec ses espaces : 15 000">{{count, number}}</button>
+				<button class="tool-button tool-button--secondary tool-button--small" type="button" data-insert="{{variantText}}" title="La variante">{{variantText}}</button>
+			</div>
+			<p class="hint"><code>{{count}}</code> devient l’objectif et <code>{{variantText}}</code> la variante tirée par le code du jeu : un lieu, une rareté, une durée…</p>
+			<div class="row" id="variant-example" style="margin-top: 14px" hidden>
+				<div class="tool-field tool-field--wide">
+					<label for="variant-text">Variante à montrer dans les aperçus</label>
+					<input id="variant-text" type="text" placeholder="[variante]" autocomplete="off">
+				</div>
+			</div>
+			<details class="tool-details" id="other-languages" style="margin: 16px 0 0">
+				<summary>Autres langues <span class="tool-badge" id="other-count"></span></summary>
+				<div id="other-texts" class="texts"></div>
+			</details>
+		</section>
 
-	function getCheckboxInput() {
-		const input = document.createElement("input");
-		input.setAttribute("type", "checkbox");
-		input.setAttribute("class", "form-check-input");
-		input.disabled = document.getElementById("campaignOnly").checked;
-		input.setAttribute("oninput", "changeForm()");
-		return input;
-	}
+		<section class="tool-card" id="tiers-section">
+			<div class="row row--between">
+				<h2>Les paliers</h2>
+				<button id="add-tier" class="tool-button tool-button--small" type="button">Ajouter un palier</button>
+			</div>
+			<div id="tiers" class="tiers"></div>
+			<p class="hint" style="margin-top: 16px">Le jeu tire un palier selon le niveau du joueur. « Quotidienne » permet au palier de devenir la mission du jour, qui doit rapporter au moins une gemme.</p>
+		</section>
 
-	function getDifficultyInput() {
-		const select = document.createElement("select");
-		select.setAttribute("onchange", "changeForm()");
-		const easy = document.createElement("option");
-		easy.value = "Easy";
-		easy.text = easy.value;
-		const medium = document.createElement("option");
-		medium.value = "Medium";
-		medium.text = medium.value;
-		const hard = document.createElement("option");
-		hard.value = "Hard";
-		hard.text = hard.value;
-		select.appendChild(easy);
-		select.appendChild(medium);
-		select.appendChild(hard);
-		return select;
-	}
+		<section class="tool-card" id="step-section" hidden>
+			<h2>L’étape de campagne</h2>
+			<div class="tool-field">
+				<label for="step-source">Étape</label>
+				<select id="step-source"></select>
+			</div>
+			<div id="step" class="step"></div>
+			<p class="step__text" id="step-text"></p>
+			<p class="hint">La variante est le nombre lu par le code de la mission, 0 quand elle n’en a pas. Pour un trajet entre deux lieux, <a href="mission-place-to-place.html">cet outil la calcule</a>.</p>
+		</section>
 
-	function getDeleteButton() {
-		const button = document.createElement("button");
-		button.setAttribute("type", "button");
-		button.setAttribute("class", "btn btn-danger");
-		button.setAttribute("onclick", "removeTableTow(this)");
-		const span = document.createElement("span");
-		span.setAttribute("aria-hidden", "true");
-		span.textContent = "×";
-		button.appendChild(span);
-		return button;
-	}
+		<details class="tool-details references" id="references" hidden>
+			<summary>Repères : ce que donnent les missions du jeu</summary>
+			<p class="hint">Valeurs médianes des paliers qui existent déjà sur cette branche, hors campagne.</p>
+			<div class="tool-table">
+				<table>
+					<thead>
+						<tr>
+							<th>Difficulté</th>
+							<th class="num">Paliers</th>
+							<th class="num">Durée</th>
+							<th class="num">💎 Gemmes</th>
+							<th class="num">🏅 Points</th>
+							<th class="num">⭐ XP</th>
+							<th class="num">💰 Argent</th>
+						</tr>
+					</thead>
+					<tbody id="references-body"></tbody>
+				</table>
+			</div>
+		</details>
 
-	function addTableRow() {
-		const table = document.getElementById("full-table");
-		const rowsCount = table.rows.length;
-		const tr = table.insertRow(rowsCount);
-		tr.insertCell(0).appendChild(getNumberInput());
-		tr.insertCell(1).appendChild(getNumberInput());
-		tr.insertCell(2).appendChild(getNumberInput());
-		tr.insertCell(3).appendChild(getNumberInput());
-		tr.insertCell(4).appendChild(getNumberInput());
-		tr.insertCell(5).appendChild(getCheckboxInput());
-		tr.insertCell(6).appendChild(getDifficultyInput());
-		tr.insertCell(7).appendChild(getDeleteButton());
-		changeForm();
-	}
+		<h2 class="tool-title">Résultat</h2>
+		<div id="checks" class="tool-message checks"></div>
+		<div id="files" class="tool-tabs" role="group" aria-label="Fichiers"></div>
+		<div class="result-head">
+			<div>
+				<p id="result-path" class="result-path"></p>
+				<p id="result-hint" class="hint"></p>
+			</div>
+			<div class="row">
+				<button id="copy" class="tool-button" type="button">Copier</button>
+				<button id="download" class="tool-button tool-button--secondary" type="button">Télécharger</button>
+			</div>
+		</div>
+		<pre id="result" class="tool-code" tabindex="0" aria-labelledby="result-path"></pre>
+	</main>
 
-	function removeTableTow(button) {
-		const table = document.getElementById("full-table");
-		table.deleteRow(button.parentNode.parentNode.rowIndex);
-		changeForm();
-	}
+	<script>
+		"use strict";
 
-	function changeForm() {
-		document.getElementById("json").textContent = generateJson();
-		hljs.highlightAll();
-	}
+		const $ = id => document.getElementById(id);
+		const escape = Tools.escape;
 
-	function generateJson() {
-		const obj = {};
-		obj.translations = {};
-		obj.translations.fr = {};
-		obj.translations.fr.desc = document.getElementById("french-text").value;
-		obj.translations.en = {};
-		obj.translations.en.desc = document.getElementById("english-text").value;
-		obj.campaignOnly = document.getElementById("campaignOnly").checked;
-		if (!obj.campaignOnly) {
-			obj.difficulties = {};
-			obj.difficulties.easy = [];
-			obj.difficulties.medium = [];
-			obj.difficulties.hard = [];
-			obj.objectives = [];
-			obj.gems = [];
-			obj.xp = [];
-			obj.money = [];
-			obj.expirations = [];
-			obj.dailyIndexes = [];
-			const table = document.getElementById("full-table");
-			for (let i = 1; i < table.rows.length; ++i) {
-				obj.objectives.push(parseInt(table.rows[i].cells[0].firstChild.value));
-				obj.gems.push(parseInt(table.rows[i].cells[1].firstChild.value));
-				obj.xp.push(parseInt(table.rows[i].cells[2].firstChild.value));
-				obj.money.push(parseInt(table.rows[i].cells[3].firstChild.value));
-				obj.expirations.push(parseInt(table.rows[i].cells[4].firstChild.value));
-				if (table.rows[i].cells[5].firstChild.checked) {
-					obj.dailyIndexes.push(i - 1);
+		const DIFFICULTIES = { easy: "Facile", medium: "Moyenne", hard: "Difficile" };
+
+		/** Les nombres d'un palier : clé dans la page, clé du fichier (Core/src/data/Mission.ts), étiquette. */
+		const TIER_FIELDS = [
+			["expiration", "expirations", "Durée (h)", "la durée"],
+			["gems", "gems", "💎 Gemmes", "les gemmes"],
+			["points", "points", "🏅 Points", "les points"],
+			["xp", "xp", "⭐ XP", "l’XP"],
+			["money", "money", "💰 Argent", "l’argent"]
+		];
+
+		/** Les nombres d'une étape de Core/resources/campaign.json. */
+		const STEP_FIELDS = [
+			["missionVariant", "Variante", "la variante"],
+			["missionObjective", "Objectif", "l’objectif"],
+			["gemsToWin", "💎 Gemmes", "les gemmes"],
+			["xpToWin", "⭐ XP", "l’XP"],
+			["moneyToWin", "💰 Argent", "l’argent"],
+			["tokensToWin", "🪙 Jetons", "les jetons"]
+		];
+		/** Imposé par Core/__tests__/core/missions/MissionDataValidation.test.ts. */
+		const STEP_TOKENS = { min: 3, max: 10 };
+
+		/** Les icônes que les textes de missions utilisent : unitValues dans Lib/src/CrowniclesIcons.ts. */
+		const UNIT_ICONS = { score: "🏅", money: "💰", xp: "⭐", gem: "💎", guildPoint: "🪩", health: "❤️", rage: "💢", glory: "✨", token: "🪙" };
+
+		const MAIN_LANGUAGES = ["fr", "en"];
+		const languageNames = new Intl.DisplayNames("fr", { type: "language" });
+		const languageName = code => languageNames.of(code).replace(/^./, letter => letter.toUpperCase());
+		const number = value => value.toLocaleString("fr-FR");
+
+		/** Ce qui vient du jeu. Sans GitHub, la page permet quand même d'écrire une mission. */
+		let game = { missions: new Map(), models: {}, languages: ["fr", "en", "de", "es", "id", "it", "pt"], campaign: [], coded: new Set() };
+		/** La mission en cours d'écriture. Un nombre vide vaut null. */
+		let mission = newMission();
+		/** La mission du jeu dont on est parti, ou "". */
+		let origin = "";
+		let edited = false;
+		let openFile = "mission";
+		let lastTextInput = null;
+		let loading = 0;
+
+		function newTier() {
+			return { objective: 1, difficulty: "easy", expiration: 24, gems: 0, points: 0, xp: 0, money: 0, daily: false };
+		}
+
+		function newStep() {
+			return { missionVariant: 0, missionObjective: 1, gemsToWin: 1, xpToWin: 0, moneyToWin: 0, tokensToWin: STEP_TOKENS.min };
+		}
+
+		function newMission() {
+			return { id: "", campaignOnly: false, plural: true, texts: {}, tiers: [newTier()], stepIndex: null, step: newStep() };
+		}
+
+		const textOf = language => mission.texts[language] ??= { one: "", other: "" };
+
+		/** Relit une mission du jeu, dans les formes de la page. */
+		function missionFromGame(id) {
+			const data = game.missions.get(id);
+			const result = newMission();
+			result.id = id;
+			result.campaignOnly = data.campaignOnly;
+			result.plural = game.models.fr.missions[`${id}_other`] !== undefined;
+			for (const language of game.languages) {
+				const texts = game.models[language].missions;
+				result.texts[language] = result.plural
+					? { one: texts[`${id}_one`] ?? "", other: texts[`${id}_other`] ?? "" }
+					: { one: "", other: texts[id] ?? "" };
+			}
+			if (data.objectives?.length) {
+				result.tiers = data.objectives.map((objective, index) => ({
+					objective,
+					difficulty: Object.keys(DIFFICULTIES).find(key => data.difficulties?.[key]?.includes(index)) ?? "easy",
+					...Object.fromEntries(TIER_FIELDS.map(([key, file]) => [key, data[file]?.[index] ?? null])),
+					daily: data.dailyIndexes?.includes(index) ?? false
+				}));
+			}
+			const stepIndex = game.campaign.findIndex(step => step.missionId === id);
+			if (stepIndex !== -1) {
+				result.stepIndex = stepIndex;
+				result.step = { ...game.campaign[stepIndex] };
+			}
+			return result;
+		}
+
+		/* ---------- Aperçu des textes, comme les affiche Discord/src/utils/MissionUtils.ts ---------- */
+
+		/** Suit « models:talisman.remoteHarvest » dans le fichier français. */
+		const modelText = path => path.split(".").reduce((value, key) => value?.[key], game.models.fr);
+
+		function display(text, count, variant) {
+			return text
+				.replace(/\$t\(models:([\w.]+)\)/g, (match, path) => modelText(path) ?? match)
+				.replace(/\{\{\s*count\s*(,\s*number\s*)?\}\}/g, (match, formatted) => formatted && typeof count === "number" ? number(count) : String(count))
+				.replace(/\{\{\s*variantText\s*\}\}/g, () => variant)
+				.replace(/\{emote:unitValues\.(\w+)\}/g, (match, name) => UNIT_ICONS[name] ?? "")
+				.replace(/\{emote:[^}]*\}/g, "")
+				.replace(/\{command:(\w+)\}/g, "/$1")
+				.replace(/\*\*/g, "")
+				.replace(/\s+/g, " ")
+				.trim();
+		}
+
+		function preview(count) {
+			const { one, other } = textOf("fr");
+			const text = mission.plural && new Intl.PluralRules("fr").select(count ?? 0) === "one" ? one : other;
+			return text ? display(text, count ?? "…", $("variant-text").value.trim() || "[variante]") : "";
+		}
+
+		/** Le nom d'une mission dans une liste : son texte français, sans ses nombres. */
+		function missionName(id) {
+			const texts = game.models.fr.missions;
+			const name = display(texts[`${id}_other`] ?? texts[id] ?? "", "…", "…");
+			return /\p{L}/u.test(name) ? name : "";
+		}
+
+		function duration(hours) {
+			return hours < 48 ? `${number(hours)} h` : `${number(Math.round(hours / 2.4) / 10)} jours`;
+		}
+
+		/* ---------- Le formulaire ---------- */
+
+		const numberField = (key, label, value, id) => `
+			<div class="tool-field">
+				<label class="tier__label" for="${id}">${label}</label>
+				<input id="${id}" type="number" min="0" step="1" inputmode="numeric" data-key="${key}" value="${value ?? ""}">
+			</div>`;
+
+		function drawTexts() {
+			const field = (language, form, label) => `
+				<div class="tool-field">
+					${mission.plural ? `<label for="text-${language}-${form}">${label}</label>` : ""}
+					<input id="text-${language}-${form}" type="text" data-language="${escape(language)}" data-form="${form}" autocomplete="off"
+						${mission.plural ? "" : `aria-label="Texte, ${escape(languageName(language))}"`} value="${escape(textOf(language)[form])}">
+				</div>`;
+			const row = language => `
+				<div class="text ${mission.plural ? "text--plural" : ""}" role="group" aria-label="${escape(languageName(language))}">
+					<span class="text__language">${escape(languageName(language))}</span>
+					${mission.plural ? field(language, "one", "Au singulier") : ""}
+					${field(language, "other", "Au pluriel")}
+				</div>`;
+			$("texts").innerHTML = MAIN_LANGUAGES.map(row).join("");
+			$("other-texts").innerHTML = game.languages.filter(language => !MAIN_LANGUAGES.includes(language)).map(row).join("");
+			const example = $("text-fr-other");
+			example.placeholder = mission.plural ? "Vaincre {{count}} monstres" : "Vaincre un monstre";
+			if (mission.plural) {
+				$("text-fr-one").placeholder = "Vaincre {{count}} monstre";
+			}
+			lastTextInput = null;
+		}
+
+		function drawTiers() {
+			$("tiers").innerHTML = mission.tiers.map((tier, index) => `
+				<div class="tier" data-index="${index}" role="group" aria-label="Palier ${index + 1}">
+					<div class="tier__text"><span data-preview></span><small data-duration></small></div>
+					${numberField("objective", "Objectif", tier.objective, `tier-${index}-objective`)}
+					<div class="tool-field">
+						<label class="tier__label" for="tier-${index}-difficulty">Difficulté</label>
+						<select id="tier-${index}-difficulty" data-key="difficulty">
+							${Object.entries(DIFFICULTIES).map(([key, name]) => `<option value="${key}" ${key === tier.difficulty ? "selected" : ""}>${name}</option>`).join("")}
+						</select>
+					</div>
+					${TIER_FIELDS.map(([key, , label]) => numberField(key, label, tier[key], `tier-${index}-${key}`)).join("")}
+					<label class="tier__daily"><span class="tier__label">Quotidienne</span><span><input type="checkbox" data-key="daily" ${tier.daily ? "checked" : ""}></span></label>
+					<button class="tier__remove" type="button" aria-label="Retirer le palier ${index + 1}" title="Retirer ce palier" ${mission.tiers.length === 1 ? "disabled" : ""}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+					</button>
+				</div>`).join("");
+		}
+
+		function drawStep() {
+			const existing = game.campaign
+				.map((step, index) => ({ step, index }))
+				.filter(({ step }) => origin && step.missionId === origin);
+			$("step-source").replaceChildren(
+				...existing.map(({ step, index }) => new Option(`Étape ${index + 1} sur ${game.campaign.length} (objectif ${number(step.missionObjective)}, variante ${step.missionVariant})`, index)),
+				new Option("Nouvelle étape", "")
+			);
+			$("step-source").value = mission.stepIndex ?? "";
+			const pets = Object.entries(game.models.fr?.pets ?? {})
+				.filter(([key]) => key.endsWith("_male") && key !== "0_male")
+				.map(([key, name]) => [parseInt(key, 10), name])
+				.sort((a, b) => a[1].localeCompare(b[1], "fr"));
+			$("step").innerHTML = STEP_FIELDS.map(([key, label]) => numberField(key, label, mission.step[key], `step-${key}`)).join("") + `
+				<div class="tool-field">
+					<label for="step-pet">Familier offert</label>
+					<select id="step-pet" data-key="petRewardTypeId">
+						<option value="">Aucun</option>
+						${pets.map(([id, name]) => `<option value="${id}" ${id === mission.step.petRewardTypeId ? "selected" : ""}>${escape(name)}</option>`).join("")}
+					</select>
+				</div>`;
+		}
+
+		function drawForm() {
+			$("mission-id").value = mission.id;
+			$("campaign-only").checked = mission.campaignOnly;
+			$("plural").checked = mission.plural;
+			drawTexts();
+			drawTiers();
+			drawStep();
+			refresh();
+		}
+
+		/* ---------- Ce qu'il reste à corriger ---------- */
+
+		/** Comme .github/scripts/check-translations.mjs : le format d'un nombre ne compte pas. */
+		function placeholders(text) {
+			const found = [...text.matchAll(/\{\{\s*([^,}\s]+)[^}]*\}\}|\{(?:emote|command):[^{}]*\}|\$t\([^)]*\)/g)]
+				.map(match => match[1] ? `{{${match[1]}}}` : match[0]);
+			return [...new Set(found)].sort().join(" ");
+		}
+
+		/** Les règles de Lang/README.md et de Core/__tests__/core/missions/MissionDataValidation.test.ts. */
+		function findProblems() {
+			const problems = [];
+			const wrong = (value, min = 0) => !Number.isInteger(value) || value < min;
+
+			if (!mission.id) {
+				problems.push("Donne un identifiant à la mission.");
+			}
+			else if (!/^[a-z][a-zA-Z0-9]*$/.test(mission.id)) {
+				problems.push("L’identifiant commence par une minuscule et n’a que des lettres sans accent et des chiffres, comme « winBoss ».");
+			}
+			else if (mission.id !== origin && game.missions.has(mission.id)) {
+				problems.push(`La mission « ${mission.id} » existe déjà : choisis-la dans « Partir de » pour la modifier.`);
+			}
+
+			const forms = mission.plural ? ["one", "other"] : ["other"];
+			const names = languages => languages.map(language => languageName(language).toLowerCase()).join(", ");
+			const missing = game.languages.filter(language => forms.some(form => !textOf(language)[form].trim()));
+			if (missing.length) {
+				problems.push(`Il manque un texte en ${names(missing)}.`);
+			}
+			const different = game.languages.filter(language => !missing.includes(language)
+				&& forms.some(form => placeholders(textOf(language)[form]) !== placeholders(textOf("fr")[form])));
+			if (different.length && !missing.includes("fr")) {
+				problems.push(`Les éléments entre accolades ne sont pas les mêmes qu’en français : ${names(different)}.`);
+			}
+			if (game.languages.some(language => forms.some(form => /\p{Extended_Pictographic}/u.test(textOf(language)[form])))) {
+				problems.push("Les emojis ne s’écrivent pas directement dans les textes : utilise par exemple {emote:unitValues.gem}.");
+			}
+
+			if (mission.campaignOnly) {
+				STEP_FIELDS.forEach(([key, , name]) => {
+					if (wrong(mission.step[key], key === "missionObjective" ? 1 : 0)) {
+						problems.push(`Étape de campagne : ${name} doit être un nombre entier${key === "missionObjective" ? " d’au moins 1" : " positif ou nul"}.`);
+					}
+				});
+				const tokens = mission.step.tokensToWin;
+				if (!wrong(tokens) && (tokens < STEP_TOKENS.min || tokens > STEP_TOKENS.max)) {
+					problems.push(`Étape de campagne : une étape rapporte entre ${STEP_TOKENS.min} et ${STEP_TOKENS.max} jetons.`);
 				}
-				switch (table.rows[i].cells[6].firstChild.selectedIndex) {
-					case 0:
-						obj.difficulties.easy.push(i - 1);
-						break;
-					case 1:
-						obj.difficulties.medium.push(i - 1);
-						break;
-					case 2:
-						obj.difficulties.hard.push(i - 1);
-						break;
-					default:
-						break;
+				return problems;
+			}
+			mission.tiers.forEach((tier, index) => {
+				const bad = [
+					...(wrong(tier.objective, 1) ? ["l’objectif"] : []),
+					...TIER_FIELDS.filter(([key]) => wrong(tier[key], key === "expiration" ? 1 : 0)).map(([, , , name]) => name)
+				];
+				if (bad.length) {
+					problems.push(`Palier ${index + 1} : vérifie ${bad.join(", ")}. Il faut des nombres entiers, d’au moins 1 pour l’objectif et la durée.`);
+				}
+				if (tier.daily && tier.gems === 0) {
+					problems.push(`Palier ${index + 1} : une mission quotidienne rapporte au moins une gemme.`);
+				}
+			});
+			return problems;
+		}
+
+		/* ---------- Les fichiers ---------- */
+
+		function missionJson() {
+			if (mission.campaignOnly) {
+				return { campaignOnly: true };
+			}
+			const indexes = keep => mission.tiers.flatMap((tier, index) => keep(tier) ? [index] : []);
+			return {
+				campaignOnly: false,
+				difficulties: Object.fromEntries(Object.keys(DIFFICULTIES).map(key => [key, indexes(tier => tier.difficulty === key)])),
+				objectives: mission.tiers.map(tier => tier.objective),
+				...Object.fromEntries(TIER_FIELDS.map(([key, file]) => [file, mission.tiers.map(tier => tier[key])])),
+				dailyIndexes: indexes(tier => tier.daily)
+			};
+		}
+
+		function textLines(language) {
+			const { one, other } = textOf(language);
+			const id = mission.id || "identifiant";
+			const lines = mission.plural ? [[`${id}_one`, one], [`${id}_other`, other]] : [[id, other]];
+			return lines.map(([key, text]) => `${JSON.stringify(key)}: ${JSON.stringify(text.trim())},`).join("\n");
+		}
+
+		function buildFiles() {
+			const id = mission.id || "identifiant";
+			const files = [{
+				key: "mission",
+				name: "Mission",
+				path: `Core/resources/missions/${id}.json`,
+				hint: game.coded.has(mission.id)
+					? `Le fichier entier. Cette mission a aussi du code : Core/src/core/missions/interfaces/${mission.id}.ts.`
+					: origin && origin === mission.id
+						? "Le fichier entier."
+						: "Le fichier entier. Le code du jeu doit aussi signaler l’avancement de la mission, avec MissionsController.update.",
+				text: `${JSON.stringify(missionJson(), null, 2)}\n`,
+				download: `${id}.json`
+			}];
+			if (mission.campaignOnly) {
+				const { missionId, ...stepNumbers } = mission.step;
+				files.push({
+					key: "step",
+					name: "Étape de campagne",
+					path: "Core/resources/campaign.json",
+					hint: mission.stepIndex === null
+						? "À insérer dans « missions », à la place voulue. Une nouvelle étape demande aussi une migration de la base, pour les joueurs déjà en campagne."
+						: `Remplace l’étape ${mission.stepIndex + 1} de « missions ».`,
+					text: JSON.stringify({ missionId: id, ...stepNumbers }, null, 2)
+				});
+			}
+			for (const language of game.languages) {
+				files.push({
+					key: language,
+					name: languageName(language),
+					path: `Lang/${language}/models.json`,
+					hint: "À mettre dans « missions », avec les autres textes.",
+					text: textLines(language)
+				});
+			}
+			return files;
+		}
+
+		/** Remet à jour tout ce qui dépend du formulaire, sans toucher aux champs. */
+		function refresh() {
+			$("tiers-section").hidden = mission.campaignOnly;
+			$("step-section").hidden = !mission.campaignOnly;
+			$("references").hidden = mission.campaignOnly || !game.missions.size;
+
+			const forms = mission.plural ? ["one", "other"] : ["other"];
+			$("variant-example").hidden = !forms.some(form => /\{\{\s*variantText/.test(textOf("fr")[form]));
+			const others = game.languages.filter(language => !MAIN_LANGUAGES.includes(language));
+			const done = others.filter(language => forms.every(form => textOf(language)[form].trim())).length;
+			$("other-count").textContent = `${done} sur ${others.length}`;
+
+			document.querySelectorAll(".tier").forEach((row, index) => {
+				const tier = mission.tiers[index];
+				row.querySelector("[data-preview]").textContent = preview(tier.objective) || `Palier ${index + 1}`;
+				row.querySelector("[data-duration]").textContent = tier.expiration ? `en ${duration(tier.expiration)}` : "";
+			});
+			$("step-text").textContent = preview(mission.step.missionObjective);
+			$("step-text").hidden = !$("step-text").textContent;
+
+			const problems = findProblems();
+			const checks = $("checks");
+			checks.className = `tool-message checks ${problems.length ? "" : "tool-message--success"}`;
+			checks.innerHTML = problems.length
+				? `<strong>${problems.length === 1 ? "Un point à régler" : `${problems.length} points à régler`}</strong><ul>${problems.map(problem => `<li>${escape(problem)}</li>`).join("")}</ul>`
+				: "La mission respecte les règles du jeu : tu peux copier les fichiers.";
+			drawFiles();
+		}
+
+		function drawFiles() {
+			const files = buildFiles();
+			const file = files.find(({ key }) => key === openFile) ?? files[0];
+			openFile = file.key;
+			// Les boutons ne sont refaits que si la liste change : le focus et le défilement restent en place.
+			const buttons = [...$("files").children];
+			if (buttons.map(button => button.dataset.file).join() !== files.map(({ key }) => key).join()) {
+				$("files").innerHTML = files.map(({ key, name }) => `<button type="button" data-file="${escape(key)}">${escape(name)}</button>`).join("");
+			}
+			for (const button of $("files").children) {
+				button.classList.toggle("active", button.dataset.file === openFile);
+				button.setAttribute("aria-pressed", button.dataset.file === openFile);
+			}
+			$("result-path").textContent = file.path;
+			$("result-hint").textContent = file.hint;
+			$("result").textContent = file.text;
+			$("download").hidden = !file.download;
+			$("download").dataset.name = file.download ?? "";
+		}
+
+		function change() {
+			edited = true;
+			refresh();
+		}
+
+		/* ---------- Les données du jeu ---------- */
+
+		function median(values) {
+			const sorted = [...values].sort((a, b) => a - b);
+			const middle = sorted.length >> 1;
+			return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+		}
+
+		function drawReferences() {
+			$("references-body").innerHTML = Object.entries(DIFFICULTIES).map(([key, name]) => {
+				const tiers = [...game.missions.values()]
+					.filter(data => !data.campaignOnly)
+					.flatMap(data => (data.difficulties?.[key] ?? []).map(index => ({ data, index })));
+				const cells = TIER_FIELDS.map(([field, file]) => {
+					const value = tiers.length ? median(tiers.map(({ data, index }) => data[file]?.[index] ?? 0)) : 0;
+					return `<td class="num">${field === "expiration" ? duration(value) : number(value)}</td>`;
+				});
+				return `<tr><td>${name}</td><td class="num">${number(tiers.length)}</td>${cells.join("")}</tr>`;
+			}).join("");
+		}
+
+		function drawSources() {
+			const options = [...game.missions].map(([id, data]) => {
+				const name = missionName(id);
+				return { campaignOnly: data.campaignOnly, option: new Option(name ? `${name} (${id})` : id, id) };
+			}).sort((a, b) => a.option.text.localeCompare(b.option.text, "fr"));
+			const group = (label, campaignOnly) => {
+				const element = document.createElement("optgroup");
+				element.label = label;
+				element.append(...options.filter(entry => entry.campaignOnly === campaignOnly).map(({ option }) => option));
+				return element;
+			};
+			$("source").replaceChildren(new Option("Une nouvelle mission", ""));
+			if (options.length) {
+				$("source").append(group("Missions du jeu", false), group("Seulement dans la campagne", true));
+			}
+			$("source").value = origin;
+		}
+
+		async function readGame(branch, onProgress) {
+			const paths = await GameData.paths(branch);
+			const languages = paths.map(path => path.match(/^Lang\/([^/]+)\/models\.json$/)?.[1]).filter(Boolean);
+			if (!languages.includes("fr")) {
+				throw new Error(`La branche ${branch} n’a pas les textes des missions.`);
+			}
+			// Le français d'abord, puis l'anglais ; le reste garde l'ordre des dossiers.
+			languages.sort((a, b) => (b === "fr") - (a === "fr") || (b === "en") - (a === "en"));
+			const [missions, campaign, ...models] = await Promise.all([
+				GameData.jsonFolder(branch, "Core/resources/missions", onProgress),
+				GameData.json(branch, "Core/resources/campaign.json"),
+				...languages.map(language => GameData.json(branch, `Lang/${language}/models.json`))
+			]);
+			return {
+				missions: new Map(missions.map(({ id, data }) => [id, data])),
+				campaign: campaign.missions,
+				languages,
+				models: Object.fromEntries(languages.map((language, index) => [language, models[index]])),
+				coded: new Set(paths.map(path => path.match(/^Core\/src\/core\/missions\/interfaces\/(\w+)\.ts$/)?.[1]).filter(Boolean))
+			};
+		}
+
+		function openMission(id) {
+			origin = game.missions.has(id) ? id : "";
+			mission = origin ? missionFromGame(origin) : newMission();
+			edited = false;
+			openFile = "mission";
+			$("source").value = origin;
+			$("variant-text").value = "";
+			const url = new URL(location.href);
+			if (origin) {
+				url.searchParams.set("mission", origin);
+			}
+			else {
+				url.searchParams.delete("mission");
+			}
+			history.replaceState(null, "", url);
+			drawForm();
+		}
+
+		async function load(branch, wanted = origin) {
+			const turn = ++loading;
+			$("source").disabled = true;
+			Tools.message($("status"), `Lecture des missions de ${branch}…`, "loading");
+			try {
+				const read = await readGame(branch, (done, total) => {
+					if (turn === loading) {
+						Tools.message($("status"), `Lecture des missions de ${branch} : ${done} sur ${total}`, "loading");
+					}
+				});
+				if (turn !== loading) {
+					return;
+				}
+				game = read;
+				Tools.message($("status"), "");
+				drawReferences();
+				if (edited) {
+					// Ce qui est écrit reste ; seules les vérifications changent de branche.
+					origin = game.missions.has(origin) ? origin : "";
+					mission.stepIndex = mission.stepIndex !== null && game.campaign[mission.stepIndex]?.missionId === origin ? mission.stepIndex : null;
+					drawSources();
+					drawForm();
+				}
+				else {
+					origin = "";
+					drawSources();
+					openMission(wanted);
+				}
+			}
+			catch (error) {
+				if (turn === loading) {
+					const reason = error instanceof TypeError ? "GitHub est injoignable." : error.message;
+					const rest = game.missions.size ? "La page garde les missions de la branche lue avant." : "Tu peux quand même écrire une mission.";
+					Tools.message($("status"), `${reason} ${rest}`, "error");
+				}
+			}
+			finally {
+				if (turn === loading) {
+					$("source").disabled = false;
 				}
 			}
 		}
-		return JSON.stringify(obj, undefined, '\t');
-	}
-</script>
 
-<body>
-	<div class="container tool-page">
-		<header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📜</span>
-            <div class="tool-head__text">
-                <h1>Générateur de missions</h1>
-                <p>Écrire le JSON d’une mission.</p>
-            </div>
-        </header>
-		<form>
-			<div class="form-group">
-				<label for="french-text">Texte français</label>
-				<input type="text" class="form-control" id="french-text" aria-describedby="french-text-help"
-					placeholder="Le texte en français" oninput="changeForm()" autocomplete="off">
-				<small id="french-text-help" class="form-text text-muted">Variables possibles : {objective} et
-					{variantText}</small>
-			</div>
-			<div class="form-group">
-				<label for="english-text">Texte anglais</label>
-				<input type="text" class="form-control" id="english-text" aria-describedby="english-text-help"
-					placeholder="Le texte en anglais" oninput="changeForm()" autocomplete="off">
-				<small id="english-text-help" class="form-text text-muted">Variables possibles : {objective} et
-					{variantText}</small>
-			</div>
-			<div class="form-check">
-				<input type="checkbox" class="form-check-input" id="campaignOnly" onclick="handleCampaignCheckbox()"
-					autocomplete="off">
-				<label class="form-check-label" for="campaignOnly">Seulement dans la campagne</label>
-			</div>
-			<br />
-			<div class="table-responsive"><table class="table text-center" id="full-table">
-				<thead>
-					<tr>
-						<th scope="col">Objectif</th>
-						<th scope="col">Gemmes</th>
-						<th scope="col">XP</th>
-						<th scope="col">Argent</th>
-						<th scope="col">Durée (en heures)</th>
-						<th scope="col">Quotidienne</th>
-						<th scope="col">Difficulté</th>
-						<th scope="col">Supprimer</th>
-					</tr>
-				</thead>
-				<tbody>
-				</tbody>
-			</table></div>
-		</form>
-		<button type="button" class="btn btn-info" onclick="addTableRow()" id="add-row">Ajouter une ligne</button>
-		<br /><br /><br />
-		<h2>JSON obtenu</h2>
-		<br />
-		<pre><code id="json"></code></pre>
-	</div>
+		/* ---------- Les gestes ---------- */
+
+		$("source").addEventListener("change", () => {
+			if (edited && !confirm("Remplacer la mission en cours ? Tes changements seront perdus.")) {
+				$("source").value = origin;
+				return;
+			}
+			openMission($("source").value);
+		});
+
+		$("mission-id").addEventListener("input", event => {
+			mission.id = event.target.value.trim();
+			change();
+		});
+		$("campaign-only").addEventListener("change", event => {
+			mission.campaignOnly = event.target.checked;
+			change();
+		});
+		$("plural").addEventListener("change", event => {
+			mission.plural = event.target.checked;
+			drawTexts();
+			change();
+		});
+		$("variant-text").addEventListener("input", refresh);
+
+		for (const container of [$("texts"), $("other-texts")]) {
+			container.addEventListener("input", ({ target }) => {
+				textOf(target.dataset.language)[target.dataset.form] = target.value;
+				change();
+			});
+			container.addEventListener("focusin", ({ target }) => {
+				lastTextInput = target;
+			});
+		}
+		$("insert").addEventListener("click", ({ target }) => {
+			if (!target.dataset.insert) {
+				return;
+			}
+			const input = lastTextInput ?? $(mission.plural ? "text-fr-one" : "text-fr-other");
+			input.focus();
+			input.setRangeText(target.dataset.insert, input.selectionStart, input.selectionEnd, "end");
+			input.dispatchEvent(new Event("input", { bubbles: true }));
+		});
+
+		const numberIn = input => input.value === "" ? null : Number(input.value);
+
+		$("tiers").addEventListener("input", ({ target }) => {
+			const tier = mission.tiers[target.closest(".tier").dataset.index];
+			tier[target.dataset.key] = target.type === "checkbox" ? target.checked : target.type === "number" ? numberIn(target) : target.value;
+			change();
+		});
+		$("tiers").addEventListener("click", ({ target }) => {
+			const button = target.closest(".tier__remove");
+			if (!button) {
+				return;
+			}
+			const index = Number(button.closest(".tier").dataset.index);
+			mission.tiers.splice(index, 1);
+			drawTiers();
+			change();
+			$(`tier-${Math.min(index, mission.tiers.length - 1)}-objective`).focus();
+		});
+		$("add-tier").addEventListener("click", () => {
+			// Le nouveau palier part du dernier : ils se ressemblent souvent.
+			mission.tiers.push({ ...mission.tiers.at(-1), daily: false });
+			drawTiers();
+			change();
+			$(`tier-${mission.tiers.length - 1}-objective`).select();
+		});
+
+		$("step-source").addEventListener("change", ({ target }) => {
+			mission.stepIndex = target.value === "" ? null : Number(target.value);
+			mission.step = mission.stepIndex === null ? newStep() : { ...game.campaign[mission.stepIndex] };
+			drawStep();
+			change();
+		});
+		$("step").addEventListener("input", ({ target }) => {
+			if (target.dataset.key === "petRewardTypeId" && !target.value) {
+				delete mission.step.petRewardTypeId;
+			}
+			else {
+				mission.step[target.dataset.key] = numberIn(target);
+			}
+			change();
+		});
+
+		$("files").addEventListener("click", ({ target }) => {
+			if (target.dataset.file) {
+				openFile = target.dataset.file;
+				drawFiles();
+			}
+		});
+		$("copy").addEventListener("click", ({ target }) => Tools.copy($("result").textContent, target));
+		$("download").addEventListener("click", ({ target }) => Tools.download(target.dataset.name, $("result").textContent));
+
+		window.addEventListener("beforeunload", event => {
+			if (edited) {
+				event.preventDefault();
+			}
+		});
+
+		drawSources();
+		drawForm();
+		load(GameData.branchPicker($("branch"), { onChange: branch => load(branch) }), new URLSearchParams(location.search).get("mission") ?? "");
+	</script>
 </body>
 
 </html>

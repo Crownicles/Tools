@@ -1,188 +1,502 @@
 @layer page {
-* {
-  box-sizing: border-box;
-}
-
-html,
 body {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--bar));
   margin: 0;
-  font-family: var(--font);
-  background: var(--wash);
-  color: var(--ink);
 }
 
-header {
-  padding: 16px 24px;
-  background: var(--paper);
-  color: var(--ink);
+.branch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-header h1 {
-  margin: 0 0 4px;
-  font-size: 1.6rem;
+.branch label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-header p {
-  margin: 0;
-  opacity: 0.85;
-  font-size: 0.95rem;
+.branch select {
+  box-sizing: border-box;
+  width: 220px;
+  height: 42px;
+  padding-left: 12px;
+  font-size: 15px;
 }
 
 main {
   display: flex;
-  height: calc(calc(100vh - var(--bar)) - 88px);
+  flex: 1;
+  min-height: 0;
 }
 
-#controls {
-  width: 340px;
-  padding: 16px;
+/* ---------- La carte ---------- */
+
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zones {
+  flex: none;
+  min-height: 40px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Sans « !important », la marge commune des onglets l'emporterait. */
+#zones {
+  margin-bottom: 0 !important;
+}
+
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   background: var(--wash);
-  border-right: 1px solid var(--line);
-  overflow-y: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
-#controls section {
-  margin-bottom: 18px;
+.map:focus-visible {
+  outline-offset: -3px;
 }
 
-#controls h2 {
-  margin: 0 0 10px;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.map.is-dragging {
+  cursor: grabbing;
+}
+
+#background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* Les cartes illustrées sont claires : on les adoucit la nuit. */
+:root[data-theme="dark"] #background {
+  filter: brightness(0.82);
+}
+
+#roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.road {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 65%, var(--line));
+  stroke-width: 2;
+}
+
+.road--boat {
+  stroke-dasharray: 5 6;
+}
+
+/* L'illustration dessine déjà ses chemins : on ne montre que ceux du lieu choisi. */
+.has-art .road:not(.is-lit) {
+  stroke: none;
+}
+
+.road.is-lit {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+
+.road-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 8;
+  opacity: 0.85;
+}
+
+.has-selection .road:not(.is-lit) {
+  opacity: 0.35;
+}
+
+.road-way {
+  fill: var(--muted);
+}
+
+.road-way.is-lit {
+  fill: var(--ink);
+}
+
+.duration {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 650 11.5px var(--font);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.duration.is-lit {
+  stroke-width: 8;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--line));
+  border-radius: var(--pill);
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.place:hover,
+.place:focus-visible {
+  z-index: 3;
+  border-color: var(--ink);
+}
+
+.place.is-near {
+  z-index: 2;
+  border-color: var(--ink);
+}
+
+.place.is-selected {
+  z-index: 4;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.place.is-dim {
+  box-shadow: none;
   color: var(--muted);
 }
 
-label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  color: var(--ink);
+.is-dim .place__icon {
+  opacity: 0.35;
 }
 
-select,
-input[type="text"] {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 6px;
+/* Un lieu d'une autre zone, qu'un chemin rejoint. */
+.place--door {
+  border-style: dashed;
+}
+
+.place.is-compact {
+  width: 28px;
+  justify-content: center;
+  padding: 0;
+}
+
+.is-compact:not(:hover, :focus-visible, .is-selected) .place__name {
+  display: none;
+}
+
+.is-compact:is(:hover, :focus-visible, .is-selected) {
+  width: auto;
+  padding: 0 10px 0 7px;
+}
+
+.place__icon {
+  font-size: 15px;
+}
+
+.map > .tool-message {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 6;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  box-shadow: var(--card-shadow);
+  transform: translateX(-50%);
+}
+
+.layers,
+.zoom {
+  position: absolute;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
   border: 1px solid var(--line);
-  margin-bottom: 12px;
-  font-size: 0.95rem;
+  border-radius: var(--pill);
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+  cursor: default;
+}
+
+.layers {
+  left: 14px;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+.zoom {
+  right: 14px;
+  overflow: hidden;
+}
+
+.zoom button {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.zoom button:hover {
+  background: var(--wash);
+}
+
+.zoom button:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--pill);
+}
+
+.zoom button + button {
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- Le volet : la liste, ou la fiche d'un lieu ---------- */
+
+.side {
+  box-sizing: border-box;
+  flex: none;
+  width: 360px;
+  padding: 18px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
   background: var(--paper);
 }
 
-button {
-  border: none;
-  border-radius: var(--pill);
-  padding: 8px 12px;
-  background: var(--ink);
-  color: var(--paper);
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+.side .tool-search {
+  margin-bottom: 14px;
 }
 
-button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--card-shadow);
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-button:disabled {
-  background: var(--muted);
-  cursor: not-allowed;
-  box-shadow: none;
+.side h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 8px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.button-row {
+.side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.row:hover {
+  background: var(--wash);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row__icon {
+  flex: none;
+  width: 24px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.row__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.row__note {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+#list {
+  margin-bottom: 22px;
+}
+
+#list .tool-empty {
+  margin-top: 14px;
+  padding: 36px 16px;
+}
+
+.tool-details p {
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.tool-details .tool-message {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.detail h2 {
+  margin: 18px 0 8px;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.detail__badges {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-#network {
-  flex: 1;
-  height: 100%;
-  min-height: 400px;
+.detail > p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14.5px;
 }
 
-#info {
-  margin-top: 12px;
+.facts {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
 }
 
-pre {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 12px;
-  border-radius: 8px;
-  max-height: 200px;
-  overflow-y: auto;
-  font-size: 0.85rem;
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-input[type="file"] {
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-.status-message {
-  background: var(--wash);
-  color: color-mix(in srgb, #1D4ED8 72%, var(--ink));
-  border: 1px solid color-mix(in srgb, #BFDBFE 60%, var(--line));
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 0.85rem;
-}
-
-.status-message.error {
-  background: color-mix(in srgb, var(--red) 15%, var(--paper));
-  border-color: color-mix(in srgb, var(--red) 60%, var(--line));
-  color: var(--red);
-}
-
-.status-subtle {
-  font-size: 0.85rem;
+.facts dt {
+  flex: none;
   color: var(--muted);
 }
 
-.hint {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin: 8px 0 0;
+.facts dd {
+  margin: 0;
+  font-weight: 550;
+  text-align: right;
 }
 
-.error-panel {
-  padding: 20px;
-  background: color-mix(in srgb, var(--red) 15%, var(--paper));
-  border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
-  color: var(--red);
-  border-radius: 8px;
-  margin: 16px;
-}
+@media (max-width: 860px) {
+  body {
+    display: block;
+    height: auto;
+  }
 
-@media (max-width: 960px) {
+  .tool-head p {
+    display: none;
+  }
+
+  /* Le titre et la branche tiennent sur une ligne, contre la règle commune. */
+  .tool-head__text {
+    flex-basis: 100px !important;
+  }
+
+  .branch label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .branch select {
+    width: 116px;
+  }
+
   main {
-    flex-direction: column;
+    display: block;
   }
-  #controls {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-  }
-  #network {
-    height: 60vh;
-  }
-}
 
-body { display: flex; flex-direction: column; height: calc(100vh - var(--bar)); }
-main { flex: 1; min-height: 0; height: auto; }
-#controls h2 { font-size: 0.8rem; }
-.button-row button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 0.85rem; font-weight: 600; }
-button:hover { transform: none; box-shadow: none; }
-pre { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-.status-message { color: var(--muted); border-color: var(--line); }
-@media (max-width: 960px) {
-	body { height: auto; }
-	#network { order: -1; flex: none; width: 100%; }
+  .zones {
+    padding: 10px 14px;
+  }
+
+  .map {
+    flex: none;
+    height: min(56svh, 620px);
+  }
+
+  .side {
+    width: auto;
+    padding: 18px 14px 40px;
+    overflow: visible;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .layers,
+  .zoom {
+    bottom: 10px;
+  }
+
+  .layers {
+    left: 10px;
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .layers .tool-check {
+    font-size: 13px;
+  }
+
+  .zoom {
+    right: 10px;
+  }
+
+  .zoom button {
+    padding: 0 10px;
+  }
 }
 }

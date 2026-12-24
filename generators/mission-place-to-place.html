@@ -2,55 +2,680 @@
 <html lang="fr">
 <head>
 	<meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Mission lieu à lieu · Outils Crownicles</title>
 	<script src="../assets/js/tools.js?v=4"></script>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<script src="../assets/js/game-data.js?v=4"></script>
 	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=4">
+	<style>
+		@layer page {
+			.trip {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+				gap: 16px 12px;
+				align-items: end;
+			}
+
+			.trip__options {
+				display: flex;
+				grid-column: 1 / -1;
+				flex-wrap: wrap;
+				align-items: flex-end;
+				gap: 16px 20px;
+			}
+
+			/* La case prend la place libre : la branche reste au bout de la ligne. */
+			.trip__options .tool-check {
+				flex: 1;
+			}
+
+			.swap {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 42px;
+				height: 42px;
+				padding: 0;
+				border: 1px solid var(--line);
+				border-radius: var(--pill);
+				background: var(--paper);
+				color: var(--ink);
+			}
+
+			.swap:hover {
+				border-color: var(--muted);
+				background: var(--wash);
+			}
+
+			.swap svg {
+				width: 18px;
+				height: 18px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.hint {
+				margin: 0;
+				color: var(--muted);
+				font-size: 13.5px;
+				text-wrap: pretty;
+			}
+
+			.trip .hint {
+				grid-column: 1 / -1;
+			}
+
+			.result__label {
+				display: block;
+				margin-bottom: 6px;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			.result__row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 8px;
+			}
+
+			#variant {
+				box-sizing: border-box;
+				flex: 0 1 300px;
+				min-width: 0;
+				height: 58px;
+				padding: 0 16px;
+				font-size: 28px;
+				font-variant-numeric: tabular-nums;
+				font-weight: 750;
+				letter-spacing: -0.02em;
+			}
+
+			.facts {
+				margin: 20px 0 0;
+				border-top: 1px solid var(--line);
+			}
+
+			.facts > div {
+				display: grid;
+				grid-template-columns: 170px minmax(0, 1fr);
+				gap: 2px 16px;
+				padding: 14px 0;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.facts > div:last-child {
+				padding-bottom: 0;
+				border-bottom: 0;
+			}
+
+			.facts dt {
+				color: var(--muted);
+				font-size: 14px;
+			}
+
+			.facts dd {
+				min-width: 0;
+				margin: 0;
+				font-size: 15px;
+				text-wrap: pretty;
+			}
+
+			.facts p {
+				margin: 0;
+			}
+
+			.route + .route {
+				margin-top: 12px !important;
+			}
+
+			.route span {
+				display: block;
+				color: var(--muted);
+				font-size: 13.5px;
+			}
+
+			/* « !important » dans une couche l'emporte sur le style commun. */
+			#problem {
+				margin: 18px 0 0 !important;
+			}
+
+			.example p {
+				margin: 10px 0 4px;
+				font-size: 15px;
+				font-weight: 600;
+				line-height: 1.4;
+				text-wrap: pretty;
+			}
+
+			.example small {
+				color: var(--muted);
+				font-size: 13.5px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.example[aria-pressed="true"] {
+				outline: 2px solid var(--ink);
+				outline-offset: -1px;
+			}
+
+			.retry {
+				margin-bottom: 20px;
+			}
+
+			code {
+				font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			@media (max-width: 600px) {
+				.trip {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.swap {
+					justify-self: center;
+					margin: -2px 0 -14px;
+					transform: rotate(90deg);
+				}
+
+				.trip__options {
+					display: grid;
+					gap: 12px;
+				}
+
+				#variant {
+					flex: 1 1 150px;
+					padding: 0 12px;
+					font-size: 24px;
+				}
+
+				.facts > div {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+		}
+	</style>
 </head>
 
-<script>
-function calculateVariant() {
-	const fromMap = document.getElementById("start-map").value;
-	const toMap = document.getElementById("end-map").value;
-	const time = document.getElementById("time-to-go").value;
-	const orderMatter = document.getElementById("order-matter").checked;
-	document.getElementById("variant").textContent = ((fromMap & 0x3ff) << 20 | (toMap & 0x3ff) << 10 | time & 0x3ff | (orderMatter ? 1 : 0) << 30).toString();
-}
-</script>
-
 <body>
-	<div class="container container-sm tool-page">
+	<main class="tool-page tool-page--narrow">
 		<header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">📍</span>
-            <div class="tool-head__text">
-                <h1>Mission lieu à lieu</h1>
-                <p>Calculer le variant d’une mission qui va d’un lieu à un autre.</p>
-            </div>
-        </header>
-		<form>
-			<div class="form-group">
-				<label for="start-map">Identifiant du départ (1023 au plus)</label>
-				<input type="number" class="form-control" id="start-map" placeholder="Lieu de départ" oninput="calculateVariant()" autocomplete="off">
+			<span class="tool-head__icon" aria-hidden="true">📍</span>
+			<div class="tool-head__text">
+				<h1>Mission lieu à lieu</h1>
+				<p>Choisis un trajet et un délai pour obtenir la variante à écrire dans la mission <code>fromPlaceToPlace</code>, ou colle une variante pour savoir ce qu’elle demande.</p>
 			</div>
-			<div class="form-group">
-				<label for="end-map">Identifiant de l’arrivée (1023 au plus)</label>
-				<input type="number" class="form-control" id="end-map" placeholder="Lieu d’arrivée" oninput="calculateVariant()" autocomplete="off">
+		</header>
+
+		<section class="tool-card" aria-labelledby="trip-title">
+			<h2 id="trip-title">Le trajet</h2>
+			<div class="trip">
+				<div class="tool-field">
+					<label for="from">Départ</label>
+					<select id="from" disabled></select>
+				</div>
+				<button id="swap" class="swap" type="button" aria-label="Échanger le départ et l’arrivée" title="Échanger le départ et l’arrivée">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="m16 4 4 4-4 4"/><path d="M20 16H4"/><path d="m8 12-4 4 4 4"/></svg>
+				</button>
+				<div class="tool-field">
+					<label for="to">Arrivée</label>
+					<select id="to" disabled></select>
+				</div>
+				<div class="trip__options">
+					<div class="tool-field">
+						<label for="time">Délai, en heures</label>
+						<input id="time" type="number" min="1" max="1023" step="1" inputmode="numeric" autocomplete="off">
+					</div>
+					<label class="tool-check"><input id="order" type="checkbox" autocomplete="off"> Le sens compte</label>
+					<div class="tool-field">
+						<label for="branch">Branche du jeu</label>
+						<select id="branch"></select>
+					</div>
+				</div>
+				<p id="hidden-places" class="hint" hidden></p>
 			</div>
-			<div class="form-group">
-				<label for="time-to-go">Temps du trajet (1023 au plus)</label>
-				<input type="number" class="form-control" id="time-to-go" placeholder="Temps" oninput="calculateVariant()" autocomplete="off">
+		</section>
+
+		<div id="status" class="tool-message" hidden></div>
+		<div id="retry" class="retry" hidden><button class="tool-button tool-button--secondary" type="button">Réessayer</button></div>
+
+		<section class="tool-card" aria-labelledby="result-title">
+			<h2 id="result-title">La variante</h2>
+			<label class="result__label" for="variant">Nombre à mettre dans <code>missionVariant</code></label>
+			<div class="result__row">
+				<input id="variant" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="variant-hint">
+				<button id="copy" class="tool-button" type="button" disabled>Copier</button>
 			</div>
-			<div class="form-check">
-				<input type="checkbox" class="form-check-input" id="order-matter" onclick="calculateVariant()" autocomplete="off">
-				<label class="form-check-label" for="order-matter">Le sens compte</label>
+			<p id="variant-hint" class="hint">Tu peux aussi y coller une variante : le trajet se remplit tout seul.</p>
+			<div id="problem" class="tool-message" hidden></div>
+			<dl id="facts" class="facts" hidden>
+				<div>
+					<dt>Texte dans le jeu</dt>
+					<dd id="mission-text"></dd>
+				</div>
+				<div>
+					<dt>Route la plus courte</dt>
+					<dd id="routes"></dd>
+				</div>
+				<div>
+					<dt>Début du délai</dt>
+					<dd id="clock"></dd>
+				</div>
+			</dl>
+		</section>
+
+		<details class="tool-details">
+			<summary>Comment ce nombre est construit</summary>
+			<p class="hint">Chaque partie occupe sa place dans un seul entier. Les lieux et le délai ont dix bits chacun, donc 1 023 au plus.</p>
+			<div class="tool-table" style="margin-top: 14px">
+				<table>
+					<thead><tr><th>Partie</th><th>Bits</th><th class="num">Valeur</th><th class="num">Ajoute</th></tr></thead>
+					<tbody id="parts"></tbody>
+				</table>
 			</div>
-		</form>
-		<br/><br/><br/>
-		<h2>Variant</h2>
-		<br/>
-		<pre><code id="variant"></code></pre>
-	</div>
+		</details>
+
+		<section id="campaign" hidden>
+			<h2 class="tool-title">Déjà dans la campagne</h2>
+			<div id="examples" class="tool-grid" style="--column: 400px"></div>
+		</section>
+	</main>
+
+	<script>
+		"use strict";
+
+		/*
+		 * La variante, comme la lit MissionUtils.fromPlaceToPlaceParamsFromVariant (Lib/src/utils/MissionUtils.ts) :
+		 * délai sur les bits 0 à 9, arrivée 10 à 19, départ 20 à 29, « le sens compte » sur le bit 30.
+		 */
+		const MISSION = "fromPlaceToPlace";
+		const PART_MAX = 0x3ff;
+		const VARIANT_MAX = 0x7fffffff;
+		const ORDER_BIT = 0x40000000;
+
+		const encode = ({ from, to, time, order }) => (order ? ORDER_BIT : 0) | from << 20 | to << 10 | time;
+		const decode = variant => ({
+			from: variant >> 20 & PART_MAX,
+			to: variant >> 10 & PART_MAX,
+			time: variant & PART_MAX,
+			order: (variant & ORDER_BIT) !== 0
+		});
+
+		/** Les zones de la carte (MapConstants.MAP_ATTRIBUTES), dans l'ordre de la liste. */
+		const AREAS = [
+			["Continent", ["continent1", "main_continent"]],
+			["Château du roi", ["king_castle"]],
+			["Lieux hantés", ["haunted"]],
+			["Îles", ["pve_island_entry", "pve_island", "pve_exit"]]
+		];
+
+		const $ = id => document.getElementById(id);
+		const number = value => value.toLocaleString("fr-FR");
+		const plural = (count, one, many) => `${number(count)} ${count > 1 ? many : one}`;
+
+		function duration(minutes) {
+			const hours = Math.floor(minutes / 60);
+			const rest = minutes % 60;
+			if (!hours) {
+				return `${rest} min`;
+			}
+			return rest ? `${number(hours)} h ${String(rest).padStart(2, "0")}` : `${number(hours)} h`;
+		}
+
+		/** Les données de la branche ouverte, null pendant un chargement. */
+		let game = null;
+
+		/** Le trajet choisi : { from, to, time, order }, time vaut null quand le champ n'est pas un délai possible. */
+		let trip = null;
+
+		/* ---------- Les données du jeu ---------- */
+
+		/** Les emojis des types de lieu sont écrits dans le code du jeu ; sans eux, les noms suffisent. */
+		async function readIcons(branch) {
+			try {
+				const code = await GameData.text(branch, "Lib/src/CrowniclesIcons.ts");
+				const blocks = [...code.matchAll(/mapTypes: \{([^}]*)\}/g)];
+				return Object.fromEntries([...(blocks.at(-1)?.[1] ?? "").matchAll(/(\w+): "([^"]+)"/g)].map(([, type, icon]) => [type, icon]));
+			}
+			catch {
+				return {};
+			}
+		}
+
+		async function readGame(branch, onProgress) {
+			const progress = { places: [0, 0], links: [0, 0] };
+			const follow = part => (done, total) => {
+				progress[part] = [done, total];
+				onProgress(progress.places[0] + progress.links[0], progress.places[1] + progress.links[1]);
+			};
+			const [models, campaign, icons, locations, links] = await Promise.all([
+				GameData.json(branch, "Lang/fr/models.json"),
+				GameData.json(branch, "Core/resources/campaign.json"),
+				readIcons(branch),
+				GameData.jsonFolder(branch, "Core/resources/mapLocations", follow("places")),
+				GameData.jsonFolder(branch, "Core/resources/mapLinks", follow("links"))
+			]);
+
+			const roads = new Map();
+			const reached = new Set();
+			for (const { data } of links) {
+				if (!roads.has(data.startMap)) {
+					roads.set(data.startMap, []);
+				}
+				roads.get(data.startMap).push(data);
+				reached.add(data.endMap);
+			}
+			const places = new Map(locations.map(({ id, data }) => [Number(id), {
+				id: Number(id),
+				name: models.map_locations[id]?.name ?? `Lieu n° ${id}`,
+				icon: icons[data.type] ?? "",
+				attribute: data.attribute,
+				// La mission ne regarde que les arrivées de voyage : un lieu où aucune route n'arrive ne compte jamais.
+				reached: reached.has(Number(id))
+			}]));
+			return {
+				places,
+				roads,
+				texts: models.missionVariants,
+				steps: campaign.missions
+					.map((mission, index) => ({ ...mission, step: index + 1 }))
+					.filter(mission => mission.missionId === MISSION)
+			};
+		}
+
+		/** La route la plus rapide entre deux lieux : { minutes, steps }, ou null s'il n'y en a pas (Dijkstra). */
+		function fastestRoute(from, to) {
+			const best = new Map([[from, { minutes: 0, steps: [from] }]]);
+			const open = new Set([from]);
+			while (open.size) {
+				const current = [...open].reduce((a, b) => (best.get(b).minutes < best.get(a).minutes ? b : a));
+				if (current === to) {
+					return best.get(to);
+				}
+				open.delete(current);
+				const { minutes, steps } = best.get(current);
+				for (const { endMap, tripDuration } of game.roads.get(current) ?? []) {
+					if (minutes + tripDuration < (best.get(endMap)?.minutes ?? Infinity)) {
+						best.set(endMap, { minutes: minutes + tripDuration, steps: [...steps, endMap] });
+						open.add(endMap);
+					}
+				}
+			}
+			return null;
+		}
+
+		const placeName = id => game.places.get(id)?.name ?? `lieu n° ${id}`;
+
+		/** Le texte affiché au joueur (MissionUtils.manageFromPlaceToPlaceVariant, côté Discord). */
+		function missionText({ from, to, time, order }) {
+			const values = { place1: placeName(from), place2: placeName(to), time };
+			const template = game.texts?.[`${MISSION}_${order ? "order" : "noOrder"}`] ?? "{{place1}}-{{place2}}, {{time}} heures";
+			return template.replace(/\{\{(\w+)\}\}/g, (tag, key) => values[key] ?? tag);
+		}
+
+		/* ---------- L'affichage ---------- */
+
+		const selectable = place => place.reached && place.id <= PART_MAX;
+
+		function fillPlaces(select, selected) {
+			const places = [...game.places.values()].filter(selectable).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+			// L'emoji suit le nom : au clavier, taper les premières lettres trouve encore le lieu.
+			const option = place => new Option(`${place.name} ${place.icon}`.trim(), place.id);
+			const group = (label, members) => {
+				const element = document.createElement("optgroup");
+				element.label = label;
+				element.append(...members.map(option));
+				return element;
+			};
+			const known = AREAS.flatMap(([, attributes]) => attributes);
+			const groups = [
+				...AREAS.map(([label, attributes]) => [label, places.filter(place => attributes.includes(place.attribute))]),
+				["Autres", places.filter(place => !known.includes(place.attribute))]
+			].filter(([, members]) => members.length);
+			select.replaceChildren(...groups.map(([label, members]) => group(label, members)));
+			// Une variante collée peut viser un lieu absent de la liste : il s'affiche quand même.
+			if (!places.some(place => place.id === selected)) {
+				select.prepend(new Option(game.places.get(selected)?.name ?? `Lieu inconnu (n° ${selected})`, selected));
+			}
+			select.value = selected;
+			select.disabled = false;
+		}
+
+		function showForm() {
+			fillPlaces($("from"), trip.from);
+			fillPlaces($("to"), trip.to);
+			$("time").value = trip.time ?? "";
+			$("order").checked = trip.order;
+		}
+
+		/** Ce qui empêche la mission de marcher, ou null. */
+		function findProblem() {
+			for (const id of [trip.from, trip.to]) {
+				const place = game.places.get(id);
+				if (!place) {
+					return `Le lieu n° ${id} n’existe pas sur cette branche.`;
+				}
+				if (!place.reached) {
+					return `Aucune route n’arrive à « ${place.name} » : la mission ne pourrait pas compter ce lieu.`;
+				}
+			}
+			if (trip.from === trip.to) {
+				return "Le départ et l’arrivée sont le même lieu : choisis-en deux différents.";
+			}
+			if (!trip.time) {
+				return `Le délai doit être un nombre entier d’heures, de 1 à ${number(PART_MAX)}.`;
+			}
+			return null;
+		}
+
+		function showRoutes() {
+			const ways = [[trip.from, trip.to], ...(trip.order ? [] : [[trip.to, trip.from]])];
+			const routes = ways.map(([from, to]) => ({ from, to, route: fastestRoute(from, to) }));
+			$("routes").innerHTML = routes.map(({ from, to, route }) => {
+				const title = `${Tools.escape(placeName(from))} → ${Tools.escape(placeName(to))}`;
+				if (!route) {
+					return `<p class="route">${title} : <strong>aucune</strong></p>`;
+				}
+				const between = route.steps.slice(1, -1).map(placeName).map(Tools.escape);
+				return `<p class="route">${title} : <strong>${duration(route.minutes)}</strong><span>${between.length ? `par ${between.join(", ")}` : "trajet direct"}</span></p>`;
+			}).join("");
+
+			const fastest = Math.min(...routes.map(({ route }) => route?.minutes ?? Infinity));
+			const margin = trip.time * 60 - fastest;
+			if (fastest === Infinity) {
+				Tools.message($("problem"), "Aucune suite de routes ne relie ces deux lieux : il faut y aller autrement, par un événement ou en bateau.");
+			}
+			else if (margin <= 0) {
+				Tools.message($("problem"), `Délai très serré : la route la plus courte prend ${duration(fastest)}. Il faut gagner du temps en chemin, avec une potion par exemple.`);
+			}
+			else {
+				Tools.message($("problem"), `Faisable : il reste ${duration(margin)} de marge sur la route la plus courte, sans compter les pauses.`, "success");
+			}
+		}
+
+		function showParts() {
+			const parts = [
+				["Sens", "30", trip.order ? 1 : 0, 30],
+				["Départ", "20 à 29", trip.from, 20],
+				["Arrivée", "10 à 19", trip.to, 10],
+				["Délai", "0 à 9", trip.time ?? 0, 0]
+			];
+			$("parts").innerHTML = parts.map(([label, bits, value, shift]) => `<tr>
+				<td>${label}</td><td>${bits}</td>
+				<td class="num">${value}</td><td class="num">${number(value << shift)}</td>
+			</tr>`).join("");
+		}
+
+		/** Recalcule tout ce qui dépend du trajet. keepVariant : la variante est en train d'être tapée, ne pas y toucher. */
+		function showResult({ keepVariant = false } = {}) {
+			const problem = findProblem();
+			const variant = problem ? null : encode(trip);
+			if (!keepVariant) {
+				$("variant").value = variant ?? "";
+			}
+			$("variant").removeAttribute("aria-invalid");
+			$("copy").disabled = variant === null;
+			$("facts").hidden = Boolean(problem);
+			showParts();
+			for (const example of document.querySelectorAll(".example")) {
+				example.setAttribute("aria-pressed", String(Number(example.dataset.variant) === variant));
+			}
+			if (problem) {
+				Tools.message($("problem"), problem, "error");
+				return;
+			}
+			$("mission-text").textContent = missionText(trip);
+			$("clock").textContent = trip.order
+				? `À l’arrivée à « ${placeName(trip.from)} », et il repart de zéro à chaque nouveau passage.`
+				: "À l’arrivée dans l’un des deux lieux, et il repart de zéro si le joueur y revient avant d’atteindre l’autre.";
+			showRoutes();
+		}
+
+		/** Garde le trajet dans l'adresse : le lien se partage. */
+		function remember() {
+			const url = new URL(location.href);
+			if ($("copy").disabled) {
+				url.searchParams.delete("variant");
+			}
+			else {
+				url.searchParams.set("variant", encode(trip));
+			}
+			history.replaceState(null, "", url);
+		}
+
+		function showExamples() {
+			$("campaign").hidden = !game.steps.length;
+			$("examples").innerHTML = game.steps.map(({ step, missionVariant }) => `<button class="tool-card example" type="button" data-variant="${Number(missionVariant)}">
+				<span class="tool-badge">Étape ${step}</span>
+				<p>${Tools.escape(missionText(decode(missionVariant)))}</p>
+				<small>Variante ${Number(missionVariant)}</small>
+			</button>`).join("");
+		}
+
+		function showHiddenPlaces() {
+			const count = [...game.places.values()].filter(place => place.reached && place.id > PART_MAX).length;
+			$("hidden-places").hidden = !count;
+			$("hidden-places").textContent = `${plural(count, "lieu des îles n’est pas proposé : son numéro dépasse", "lieux des îles ne sont pas proposés : leur numéro dépasse")} ${number(PART_MAX)}, le plus grand que la variante peut contenir.`;
+		}
+
+		/* ---------- Les actions ---------- */
+
+		function setEnabled(enabled) {
+			for (const id of ["from", "to", "swap", "time", "order", "variant"]) {
+				$(id).disabled = !enabled;
+			}
+			if (!enabled) {
+				$("copy").disabled = true;
+			}
+		}
+
+		/** Une variante écrite en entier, ou null. */
+		function parseVariant(text) {
+			const digits = text.replace(/\s/g, "");
+			return /^\d+$/.test(digits) && Number(digits) <= VARIANT_MAX ? Number(digits) : null;
+		}
+
+		let loading = 0;
+
+		async function load(branch) {
+			const id = ++loading;
+			game = null;
+			setEnabled(false);
+			$("retry").hidden = true;
+			Tools.message($("status"), "Lecture de la carte du jeu…", "loading");
+			try {
+				const read = await readGame(branch, (done, total) => {
+					if (id === loading) {
+						$("status").textContent = `Lecture de la carte du jeu… ${done} / ${total}`;
+					}
+				});
+				// Une autre branche a été choisie entre-temps.
+				if (id !== loading) {
+					return;
+				}
+				game = read;
+			}
+			catch (error) {
+				if (id === loading) {
+					Tools.message($("status"), `La carte n’a pas pu être lue. ${error instanceof TypeError ? "Vérifie ta connexion à Internet." : error.message}`, "error");
+					$("facts").hidden = $("problem").hidden = $("campaign").hidden = true;
+					$("retry").hidden = false;
+				}
+				return;
+			}
+			Tools.message($("status"), "");
+			// Au départ : la variante de l'adresse, sinon la première de la campagne, sinon les deux premiers lieux.
+			if (!trip) {
+				const shared = parseVariant(new URLSearchParams(location.search).get("variant") ?? "") ?? game.steps[0]?.missionVariant;
+				const [from, to] = [...game.places.values()].filter(selectable).map(place => place.id);
+				trip = shared === undefined ? { from, to, time: 24, order: false } : decode(shared);
+			}
+			setEnabled(true);
+			showForm();
+			showExamples();
+			showHiddenPlaces();
+			showResult();
+		}
+
+		function openVariant(variant, options) {
+			trip = decode(variant);
+			showForm();
+			showResult(options);
+			remember();
+		}
+
+		for (const id of ["from", "to", "time", "order"]) {
+			$(id).addEventListener("input", () => {
+				const time = $("time").valueAsNumber;
+				trip = {
+					from: Number($("from").value),
+					to: Number($("to").value),
+					time: Number.isInteger(time) && time >= 1 && time <= PART_MAX ? time : null,
+					order: $("order").checked
+				};
+				showResult();
+				remember();
+			});
+		}
+
+		$("swap").addEventListener("click", () => {
+			[trip.from, trip.to] = [trip.to, trip.from];
+			fillPlaces($("from"), trip.from);
+			fillPlaces($("to"), trip.to);
+			showResult();
+			remember();
+		});
+
+		$("variant").addEventListener("input", event => {
+			const variant = parseVariant(event.target.value);
+			if (variant !== null) {
+				openVariant(variant, { keepVariant: true });
+				return;
+			}
+			event.target.setAttribute("aria-invalid", "true");
+			$("copy").disabled = true;
+			$("facts").hidden = true;
+			Tools.message($("problem"), `Une variante est un nombre entier, de 0 à ${number(VARIANT_MAX)}.`, "error");
+		});
+
+		$("copy").addEventListener("click", event => Tools.copy(String(encode(trip)), event.currentTarget));
+
+		$("examples").addEventListener("click", event => {
+			const example = event.target.closest(".example");
+			if (example && game) {
+				openVariant(Number(example.dataset.variant));
+				$("trip-title").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+			}
+		});
+
+		$("retry").firstElementChild.addEventListener("click", () => load($("branch").value));
+
+		load(GameData.branchPicker($("branch"), { value: "develop", onChange: load }));
+	</script>
 </body>
 </html>

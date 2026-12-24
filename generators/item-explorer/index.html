@@ -1,244 +1,114 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explorateur d’objets · Outils Crownicles</title>
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
-    <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="item-explorer.css?v=3">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Explorateur d’objets · Outils Crownicles</title>
+	<link rel="stylesheet" href="../../assets/css/tools.css?v=4">
+	<script src="../../assets/js/tools.js?v=4"></script>
+	<script src="../../assets/js/game-data.js?v=4"></script>
+	<link rel="stylesheet" href="item-explorer.css?v=4">
 </head>
 <body>
-    <div class="container tool-page">
-        <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">⚔️</span>
-            <div class="tool-head__text">
-                <h1>Explorateur d’objets</h1>
-                <p>Comparer, filtrer et modifier les armes, armures, objets et potions.</p>
-            </div>
-        </header>
-        
-        <div class="controls tool-panel">
-            <div class="actions-group">
-                <div class="control-group">
-                    <select id="branch-select">
-                        <option value="master">master</option>
-                    </select>
-                </div>
-                
-                <button id="load-btn" class="tool-button">Charger les objets</button>
-                <button id="save-btn" class="tool-button tool-button--secondary" disabled>Enregistrer</button>
-                <input type="file" id="import-file" accept=".json" style="display: none;">
-                <button id="import-btn" class="tool-button tool-button--secondary">Importer</button>
-            </div>
-            
-            <div class="search-group">
-                <input type="text" id="search" class="search-box" placeholder="Chercher un objet…">
-            </div>
-            
-            <div class="filters-group">
-                <div class="control-group">
-                    <label>Rareté</label>
-                    <div class="rarity-filter-container">
-                        <button class="rarity-toggle-btn" id="rarity-toggle-btn">
-                            <span id="rarity-selection-text">Toutes</span>
-                            <span class="arrow">▼</span>
-                        </button>
-                        <div class="rarity-dropdown" id="rarity-dropdown">
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-all" checked data-rarity="all">
-                                <span>Toutes</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-0" checked data-rarity="0">
-                                <span>Basic (0)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-1" checked data-rarity="1">
-                                <span>Common (1)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-2" checked data-rarity="2">
-                                <span>Uncommon (2)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-3" checked data-rarity="3">
-                                <span>Exotic (3)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-4" checked data-rarity="4">
-                                <span>Rare (4)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-5" checked data-rarity="5">
-                                <span>Special (5)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-6" checked data-rarity="6">
-                                <span>Epic (6)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-7" checked data-rarity="7">
-                                <span>Legendary (7)</span>
-                            </label>
-                            <label class="rarity-option">
-                                <input type="checkbox" id="rarity-8" checked data-rarity="8">
-                                <span>Mythical (8)</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="control-group" id="nature-filter-container" style="display: none;">
-                    <label for="nature-filter">Nature</label>
-                    <select id="nature-filter">
-                        <option value="all">All</option>
-                        <option value="0">None (0)</option>
-                        <option value="1">Health (1)</option>
-                        <option value="2">Speed (2)</option>
-                        <option value="3">Attack (3)</option>
-                        <option value="4">Defense (4)</option>
-                        <option value="5">Time Speedup (5)</option>
-                        <option value="6">Money (6)</option>
-                        <option value="7">Energy (7)</option>
-                    </select>
-                </div>
-                
-                <div class="color-toggle">
-                    <input type="checkbox" id="color-coding" />
-                    <label for="color-coding">Couleurs</label>
-                </div>
-                
-                <div class="modifications-toggle">
-                    <input type="checkbox" id="highlight-modifications" />
-                    <label for="highlight-modifications">Montrer mes modifications</label>
-                </div>
-            </div>
-        </div>
-        
-        <div class="color-legend" id="color-legend">
-            <strong>Couleurs :</strong>
-            <span class="legend-item stat-excellent">Les 20 % meilleurs</span>
-            <span class="legend-item stat-good">Les 40 % meilleurs</span>
-            <span class="legend-item stat-poor">Les 20 % moins bons</span>
-        </div>
-        
-        <div class="item-type-selector tool-tabs">
-            <button class="type-btn active" data-type="all">Tout</button>
-            <button class="type-btn" data-type="weapons">Armes</button>
-            <button class="type-btn" data-type="armors">Armures</button>
-            <button class="type-btn" data-type="objects">Objets</button>
-            <button class="type-btn" data-type="potions">Potions</button>
-        </div>
-        
-        <div id="loading">
-            <div class="loader"></div>
-            <p id="loading-status">Chargement des objets…</p>
-            <div class="progress-bar">
-                <div id="progress" class="progress"></div>
-            </div>
-            <div id="api-status" class="api-status"></div>
-        </div>
-        
-        <div class="stats-display">
-            <div class="stat-card">
-                <h3>Objets chargés</h3>
-                <p>⚔️ Armes : <span id="weapons-count">0</span></p>
-                <p>🛡️ Armures : <span id="armors-count">0</span></p>
-                <p>🧸 Objets : <span id="objects-count">0</span></p>
-                <p>⚗️ Potions : <span id="potions-count">0</span></p>
-                <p><strong>📊 Total : <span id="total-count">0</span></strong></p>
-            </div>
-            
-            <div class="stat-card">
-                <h3>Répartition par rareté</h3>
-                <div id="rarity-stats"></div>
-            </div>
-        </div>
-        
-        <div class="table-container">
-            <div class="add-row-container">
-                <button class="add-row-btn tool-button tool-button--secondary" id="add-row-btn">
-                    Ajouter une ligne
-                </button>
-                
-                <!-- Boutons spécifiques pour "All Items" -->
-                <div class="add-type-buttons" id="add-type-buttons" style="display: none;">
-                    <button class="add-type-btn tool-button tool-button--secondary" data-type="weapons">Ajouter une arme</button>
-                    <button class="add-type-btn tool-button tool-button--secondary" data-type="armors">Ajouter une armure</button>
-                    <button class="add-type-btn tool-button tool-button--secondary" data-type="objects">Ajouter un objet</button>
-                    <button class="add-type-btn tool-button tool-button--secondary" data-type="potions">Ajouter une potion</button>
-                </div>
-            </div>
-            <table id="items-table">
-                <thead>
-                    <tr>
-                        <th data-sort="id">ID</th>
-                        <th>Emoji</th>
-                        <th data-sort="name">Nom</th>
-                        <th data-sort="rarity">Rareté</th>
-                        <th data-sort="type">Type</th>
-                        <th data-sort="rawAttack" data-column="rawAttack">Attaque brute</th>
-                        <th data-sort="rawDefense" data-column="rawDefense">Défense brute</th>
-                        <th data-sort="attack" data-column="attack">Attaque</th>
-                        <th data-sort="defense" data-column="defense">Défense</th>
-                        <th data-sort="speed" data-column="speed">Vitesse</th>
-                        <th data-sort="nature" data-column="nature">Nature</th>
-                        <th data-sort="power" data-column="power">Puissance</th>
-                        <th data-sort="usages" data-column="usages">Usages</th>
-                        <th data-sort="performance" data-column="performance">Performance</th>
-                        <th data-sort="tags">Tags</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Items will be populated here -->
-                </tbody>
-            </table>
-        </div>
-    </div>
+	<main class="tool-page">
+		<header class="tool-head">
+			<span class="tool-head__icon" aria-hidden="true">⚔️</span>
+			<div class="tool-head__text">
+				<h1>Explorateur d’objets</h1>
+				<p>Compare les armes, armures, objets et potions du jeu, puis essaie d’autres valeurs pour les équilibrer.</p>
+			</div>
+		</header>
 
-    <!-- Analysis legend -->
-    <div class="analysis-legend" id="analysis-legend">
-        <strong>Notes de performance</strong>
-        <div class="analysis-legend-grid">
-            <div class="analysis-legend-item">
-                <div class="score-sample performance-score-s">S</div>
-                <span>🏆 Exceptionnel (10 % meilleurs)</span>
-            </div>
-            <div class="analysis-legend-item">
-                <div class="score-sample performance-score-a">A</div>
-                <span>Excellent (25 % meilleurs)</span>
-            </div>
-            <div class="analysis-legend-item">
-                <div class="score-sample performance-score-b">B</div>
-                <span>Bon (au-dessus de la moyenne)</span>
-            </div>
-            <div class="analysis-legend-item">
-                <div class="score-sample performance-score-c">C</div>
-                <span>Sous la moyenne</span>
-            </div>
-            <div class="analysis-legend-item">
-                <div class="score-sample performance-score-d">D</div>
-                <span>⚠️ Faible (25 % moins bons)</span>
-            </div>
-        </div>
-    </div>
+		<nav class="tool-tabs" id="tabs" aria-label="Type d’objet"></nav>
 
-    <!-- Scripts classiques (pas de modules) -->
-    <script src="../../assets/js/github-branches.js?v=4"></script>
-    <script src="js/config/constants.js?v=2"></script>
-    <script src="js/utils/DOMElements.js?v=2"></script>
-    <script src="js/utils/ItemCalculator.js?v=2"></script>
-    <script src="js/services/IconService.js?v=2"></script>
-    <script src="js/services/ItemLoader.js?v=2"></script>
-    <script src="js/services/DataManager.js?v=2"></script>
-    <script src="js/components/FilterManager.js?v=2"></script>
-    <script src="js/components/StatsManager.js?v=2"></script>
-    <script src="js/components/StatAnalysis.js?v=2"></script>
-    <script src="js/components/CellEditor.js?v=2"></script>
-    <script src="js/components/TableRenderer.js?v=3"></script>
-    <script src="js/controllers/AppController.js?v=3"></script>
-    <script src="js/app.js?v=3"></script>
+		<div class="tool-panel">
+			<div class="filters">
+				<div class="tool-field filters__search">
+					<label for="search">Chercher</label>
+					<input type="search" id="search" placeholder="Un nom, un numéro, une étiquette…" autocomplete="off">
+				</div>
+				<div class="tool-field" id="nature-field">
+					<label for="nature">Effet</label>
+					<select id="nature"></select>
+				</div>
+				<div class="tool-field">
+					<label for="tag">Étiquette</label>
+					<select id="tag"></select>
+				</div>
+				<div class="tool-field" id="level-field">
+					<label for="level">Amélioration</label>
+					<select id="level"></select>
+				</div>
+				<div class="tool-field">
+					<label for="branch">Branche du jeu</label>
+					<select id="branch"></select>
+				</div>
+			</div>
+			<div class="rarities" id="rarities" role="group" aria-label="Raretés à montrer"></div>
+			<div class="options">
+				<label class="tool-check"><input type="checkbox" id="editing"> Modifier dans le tableau</label>
+				<label class="tool-check" title="En vert, les 20 % les plus forts de chaque colonne ; en rouge, les 20 % les plus faibles"><input type="checkbox" id="colours"> Colorer les plus forts et les plus faibles</label>
+			</div>
+		</div>
+
+		<div class="tool-message" id="message" hidden></div>
+		<button class="tool-button tool-button--secondary" type="button" id="retry" hidden>Réessayer</button>
+
+		<div id="content" hidden>
+			<div class="summary">
+				<span id="count" role="status"></span>
+				<button class="tool-button tool-button--secondary tool-button--small" type="button" id="reset" hidden>Effacer les filtres</button>
+				<a class="summary__changes" id="changes-link" href="#changes" hidden></a>
+			</div>
+			<div class="tool-table tool-table--tall" id="frame" tabindex="0" role="region" aria-label="Liste des objets">
+				<table>
+					<thead id="head"></thead>
+					<tbody id="rows"></tbody>
+				</table>
+			</div>
+			<div class="tool-empty" id="empty" hidden><p>Aucun objet ne correspond à ces filtres.</p></div>
+
+			<section class="tool-card" id="changes">
+				<div class="changes__head">
+					<h2>Mes modifications</h2>
+					<button class="tool-button tool-button--small" type="button" id="export">Enregistrer dans un fichier</button>
+					<button class="tool-button tool-button--secondary tool-button--small" type="button" id="undo-all">Tout annuler</button>
+				</div>
+				<p class="hint" id="changes-hint">Ouvre un objet pour changer ses valeurs, ou crées-en un nouveau. Tes essais restent dans cette page : le jeu n’est pas touché.</p>
+				<ul class="changes__list" id="changes-list"></ul>
+				<div class="changes__add">
+					<span>Créer :</span>
+					<div id="add"></div>
+				</div>
+			</section>
+
+			<details class="tool-details">
+				<summary>Reprendre un fichier enregistré</summary>
+				<p class="hint">Le fichier rouvre la branche où il a été fait et y remet tes modifications. Celles qui sont en cours sont remplacées.</p>
+				<div><input type="file" id="import" accept=".json,application/json" aria-label="Fichier de modifications"></div>
+			</details>
+
+			<details class="tool-details">
+				<summary>Comment lire la note</summary>
+				<div class="hint">
+					<p>La note dit si un objet est fort <strong>pour sa rareté</strong>. C’est un repère pour équilibrer, pas une règle du jeu.</p>
+					<ul class="grades">
+						<li><span class="tool-badge tool-badge--gold">S</span> les 10 % meilleurs</li>
+						<li><span class="tool-badge tool-badge--green">A</span> les 25 % meilleurs</li>
+						<li><span class="tool-badge">B</span> la moitié haute</li>
+						<li><span class="tool-badge">C</span> la moitié basse</li>
+						<li><span class="tool-badge tool-badge--red">D</span> les 25 % moins bons</li>
+					</ul>
+					<p>Une arme est jugée sur son attaque, une armure sur sa défense, multipliée par un poids qui baisse avec la rareté (9 pour un objet commun, 2 pour un mythique). Leurs autres statistiques s’ajoutent, ou se retirent si elles sont négatives.</p>
+					<p>Les objets et potions ne sont comparés qu’à ceux qui ont le même effet. Une potion de combat qui sert plusieurs fois est mieux notée. Sans effet, il n’y a pas de note.</p>
+				</div>
+			</details>
+		</div>
+	</main>
+
+	<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+
+	<script src="js/items.js?v=4"></script>
+	<script src="js/app.js?v=4"></script>
 </body>
 </html>
-

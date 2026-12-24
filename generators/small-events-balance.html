@@ -6,984 +6,964 @@
     <title>Équilibrage des mini-événements · Outils Crownicles</title>
     <link rel="stylesheet" href="../assets/css/tools.css?v=4">
     <script src="../assets/js/tools.js?v=4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../assets/js/game-data.js?v=4"></script>
     <style>
 @layer page {
-        :root {
-            --bg-primary: var(--wash);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--paper);
-            --accent: var(--ink);
-            --accent-light: var(--ink);
-            --accent-glow: var(--ink);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --text-muted: var(--muted);
-            --success: var(--green);
-            --warning: var(--gold);
-            --danger: var(--red);
-            --info: #3B82F6;
-            --border: var(--line);
-            --card-shadow: var(--card-shadow);
-        }
+    .situation {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+        gap: 0 20px;
+    }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+    .situation-group {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
 
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
+    .situation-group + .situation-group {
+        margin-top: 12px;
+    }
 
-        .container { max-width: 1400px; margin: 0 auto; }
+    .situation-group legend {
+        padding: 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+    }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 30px 20px;
-            background: var(--paper);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-        }
+    summary .chosen {
+        color: var(--muted);
+        font-weight: 400;
+    }
 
-        header h1 {
-            color: var(--accent-light);
-            font-size: 2rem;
-            margin-bottom: 8px;
-        }
+    .shares {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+        margin: 0 0 14px;
+        overflow: hidden;
+        border-radius: var(--pill);
+        background: var(--line);
+    }
 
-        header .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.05rem;
-        }
+    .shares > span {
+        min-width: 2px;
+        background: var(--category);
+    }
 
-        .back-link {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: var(--accent-light);
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-        .back-link:hover { text-decoration: underline; }
+    .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: var(--category);
+    }
 
-        /* Controls */
-        .controls {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+    .tool-tabs .share {
+        margin-left: 4px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.7;
+    }
 
-        .branch-select, .btn {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: var(--pill);
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
+    .event-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: 600 14.5px/1.35 var(--font);
+        text-align: left;
+    }
 
-        .btn {
-            background: var(--accent); color: var(--paper);
-            border: none;
-            font-weight: 600;
-            transition: opacity 0.2s;
-        }
-        .btn:hover { opacity: 0.85; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .event-name span:first-child {
+        flex: none;
+        width: 24px;
+        font-size: 19px;
+        text-align: center;
+    }
 
-        .rate-limit {
-            margin-left: auto;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
+    tbody tr {
+        cursor: pointer;
+    }
 
-        /* Loading */
-        .loading {
-            text-align: center;
-            padding: 60px;
-            color: var(--text-secondary);
-        }
-        .spinner {
-            display: inline-block;
-            width: 32px; height: 32px;
-            border: 3px solid var(--bg-tertiary);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 12px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+    tbody tr:hover .event-name {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
 
-        /* Cards */
-        .card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--border);
-        }
+    /* Le mini-événement ne peut pas arriver dans la situation choisie. */
+    tr.impossible > :not(.condition) {
+        color: var(--muted);
+    }
 
-        .card h2 {
-            color: var(--accent-light);
-            font-size: 1.25rem;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    tr.impossible .event-name span:first-child {
+        filter: grayscale(1);
+        opacity: 0.6;
+    }
 
-        /* Stats bar */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 24px;
-        }
+    /* Le nom reste visible quand le tableau défile sur le côté. */
+    #table tr > :first-child {
+        position: sticky;
+        left: 0;
+        background: var(--paper);
+    }
 
-        .stat-box {
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            padding: 16px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
+    #table th:first-child {
+        z-index: 2 !important;
+    }
 
-        .stat-box .value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--accent-light);
-        }
+    .category {
+        white-space: nowrap;
+    }
 
-        .stat-box .label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
+    .condition {
+        min-width: 220px;
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.4;
+    }
 
-        /* Chart containers */
-        .chart-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
+    .chance {
+        min-width: 150px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
 
-        .chart-wide { grid-column: 1 / -1; }
+    .chance-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
 
-        canvas { width: 100% !important; }
+    .chance-line b {
+        width: 58px;
+        text-align: right;
+    }
 
-        /* Event table */
-        .event-table-container {
-            overflow-x: auto;
-            margin-top: 12px;
-        }
+    .bar {
+        display: block;
+        flex: 1;
+        height: 8px;
+        overflow: hidden;
+        border-radius: var(--pill);
+        background: var(--line);
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-        }
+    .bar > span {
+        display: block;
+        height: 100%;
+        min-width: 3px;
+        border-radius: inherit;
+        background: var(--category, var(--ink));
+    }
 
-        th {
-            background: var(--bg-tertiary);
-            color: var(--accent-light);
-            padding: 10px 14px;
-            text-align: left;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            cursor: pointer;
-            user-select: none;
-            white-space: nowrap;
-        }
+    .rarities {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 10px 12px;
+        margin: 0;
+        font-size: 14px;
+    }
 
-        th:hover { background: color-mix(in srgb, #8B5CF6 15%, transparent); }
-        th.sorted-asc::after { content: ' ▲'; font-size: 0.7rem; }
-        th.sorted-desc::after { content: ' ▼'; font-size: 0.7rem; }
+    .rarities dt,
+    .rarities dd {
+        margin: 0;
+    }
 
-        td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
+    .rarities dd:last-of-type,
+    .rarities .count {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        text-align: right;
+    }
 
-        tr:hover td { background: color-mix(in srgb, #8B5CF6 6%, transparent); }
+    .explained p {
+        margin: 0 0 10px;
+        font-size: 14.5px;
+    }
 
-        .rarity-bar {
-            display: inline-block;
-            height: 6px;
-            border-radius: 3px;
-            background: var(--accent);
-            vertical-align: middle;
-        }
+    .explained p:last-child {
+        margin-bottom: 0;
+    }
 
-        .probability-cell {
-            font-family: 'Consolas', 'Courier New', monospace;
-            color: var(--success);
-        }
+    dialog {
+        box-sizing: border-box;
+        width: min(760px, calc(100vw - 24px));
+        max-width: none;
+        max-height: min(860px, calc(100dvh - 24px));
+        margin: auto;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--wash);
+        color: var(--ink);
+    }
 
-        .has-properties { color: var(--warning); font-weight: 600; }
-        .no-properties { color: var(--text-muted); }
+    dialog[open] {
+        display: flex;
+        flex-direction: column;
+    }
 
-        .tag {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin: 1px 2px;
-        }
+    dialog::backdrop {
+        background: rgba(11, 11, 12, 0.5);
+    }
 
-        .tag-reward { background: color-mix(in srgb, #22C55E 15%, transparent); color: var(--success); }
-        .tag-penalty { background: color-mix(in srgb, #EF4444 15%, transparent); color: var(--danger); }
-        .tag-neutral { background: color-mix(in srgb, #3B82F6 15%, transparent); color: var(--info); }
-        .tag-interactive { background: color-mix(in srgb, var(--ink) 15%, transparent); color: var(--warning); }
+    .detail-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+    }
 
-        /* Properties detail panel */
-        .detail-panel {
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            padding: 16px;
-            margin-top: 12px;
-            border: 1px solid var(--border);
-            font-size: 0.85rem;
-        }
+    .detail-head > span {
+        font-size: 28px;
+        line-height: 1;
+    }
 
-        .detail-panel h3 {
-            color: var(--accent-light);
-            margin-bottom: 10px;
-            font-size: 1rem;
-        }
+    .detail-head > div {
+        flex: 1;
+        min-width: 0;
+    }
 
-        .detail-panel pre {
-            background: var(--bg-primary);
-            padding: 12px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            max-height: 300px;
-        }
+    .detail-head h2 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.25;
+    }
 
-        /* Search */
-        .search-box {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 8px;
-            width: 260px;
-            font-size: 0.9rem;
-        }
+    .detail-head p {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13.5px;
+        overflow-wrap: anywhere;
+    }
 
-        .search-box::placeholder { color: var(--text-muted); }
+    .detail-body {
+        padding: 20px;
+        overflow-y: auto;
+    }
 
-        /* Tier groups */
-        .tier-section { margin-bottom: 20px; }
-        .tier-header {
-            font-size: 1rem;
-            font-weight: 600;
-            padding: 8px 14px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-        }
-        .tier-5 { background: color-mix(in srgb, #EF4444 12%, transparent); color: var(--ink); }
-        .tier-4 { background: color-mix(in srgb, #F59E0B 12%, transparent); color: color-mix(in srgb, #FCD34D 72%, var(--ink)); }
-        .tier-3 { background: color-mix(in srgb, #3B82F6 12%, transparent); color: var(--ink); }
-        .tier-2 { background: color-mix(in srgb, #22C55E 12%, transparent); color: color-mix(in srgb, #86EFAC 72%, var(--ink)); }
-        .tier-1 { background: color-mix(in srgb, #8B5CF6 12%, transparent); color: var(--ink); }
+    .detail-body > .condition-text {
+        margin: 0 0 16px;
+        font-size: 15px;
+    }
 
-        /* Category filter pills */
-        .filter-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
+    .detail-body > :last-child {
+        margin-bottom: 0;
+    }
 
-        .pill {
-            padding: 5px 14px;
-            border-radius: var(--radius);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid var(--border);
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            transition: all 0.15s;
-        }
+    .trial {
+        flex: 1 1 260px;
+        align-self: center;
+        margin: 0;
+        font-size: 14.5px;
+    }
 
-        .pill.active {
-            background: var(--accent);
-            color: var(--paper);
-            border-color: var(--accent);
-        }
+    .tool-details > p {
+        margin-block: 0 12px;
+        font-size: 14px;
+    }
 
-        .pill:hover { border-color: var(--accent); }
+    .texts,
+    .biomes {
+        max-height: 420px;
+        margin-block: 0;
+        padding: 0;
+        overflow-y: auto;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
 
-        .pill .count {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-left: 4px;
-        }
+    .texts dt {
+        margin-top: 14px;
+        color: var(--muted);
+        font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .chart-grid { grid-template-columns: 1fr; }
-            .stats-row { grid-template-columns: repeat(2, 1fr); }
-            .controls { flex-direction: column; align-items: stretch; }
-            .search-box { width: 100%; }
-        }
+    .texts dt:first-child {
+        margin-top: 0;
+    }
+
+    .texts dd {
+        margin: 4px 0 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--wash);
+        white-space: pre-line;
+    }
+
+    .texts i {
+        color: var(--muted);
+        font-style: normal;
+    }
+
+    .biomes p {
+        margin: 0 0 10px;
+    }
+
+    .same {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
 }
-</style>
+    </style>
 </head>
 <body>
 
-<div class="container tool-page">
+<div class="tool-page">
 
     <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🎲</span>
-            <div class="tool-head__text">
-                <h1>Équilibrage des mini-événements</h1>
-                <p>La rareté, la probabilité et les propriétés de chaque mini-événement.</p>
-            </div>
-        </header>
+        <span class="tool-head__icon" aria-hidden="true">🎲</span>
+        <div class="tool-head__text">
+            <h1>Équilibrage des mini-événements</h1>
+            <p>La chance de tomber sur chaque mini-événement, selon l'endroit où se trouve le joueur et sa situation.</p>
+        </div>
+    </header>
 
-    <div class="controls tool-panel">
-        <select id="branch-select" class="branch-select">
-            <option value="develop">develop</option>
-        </select>
-        <button id="load-btn" class="btn tool-button" onclick="app.load()">Charger</button>
-        <input type="text" id="search" class="search-box" placeholder="Rechercher un événement...">
-        <span id="rate-limit" class="rate-limit"></span>
+    <div class="tool-panel">
+        <div class="tool-field">
+            <label for="branch">Branche</label>
+            <select id="branch"></select>
+        </div>
+        <div class="tool-field tool-field--wide">
+            <label for="place">Où est le joueur ?</label>
+            <select id="place"></select>
+        </div>
+        <div class="tool-field" id="level-field">
+            <label for="level">Niveau du joueur</label>
+            <input type="number" id="level" min="1" max="999" value="30" inputmode="numeric">
+        </div>
+        <details class="tool-details" id="situation">
+            <summary>Sa route et son personnage <span class="chosen" id="chosen"></span></summary>
+            <div id="options"></div>
+        </details>
     </div>
 
-    <div id="content">
-        <div class="tool-empty">Cliquez sur "Charger" pour récupérer les données depuis GitHub...</div>
+    <p id="message" class="tool-message" hidden></p>
+
+    <div id="content" hidden>
+        <div class="tool-stats" id="stats"></div>
+
+        <h2 class="tool-title">Chances à chaque arrêt</h2>
+        <div class="shares" id="shares" aria-hidden="true"></div>
+        <div class="tool-tabs" id="categories" role="group" aria-label="Catégorie"></div>
+        <input type="search" id="search" class="tool-search" placeholder="Chercher un mini-événement" aria-label="Chercher un mini-événement">
+
+        <div class="tool-table tool-table--tall" id="table">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-sort="label"><button type="button">Mini-événement</button></th>
+                        <th data-sort="chance"><button type="button">Chance</button></th>
+                        <th data-sort="rarity" class="num"><button type="button">Rareté</button></th>
+                        <th data-sort="category"><button type="button">Catégorie</button></th>
+                        <th>Quand il peut arriver</th>
+                        <th data-sort="textCount" class="num"><button type="button">Textes</button></th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+        <div class="tool-empty" id="nothing" hidden>Aucun mini-événement ne correspond.</div>
+
+        <div class="tool-grid" style="--column: 420px">
+            <section class="tool-card">
+                <h2>Combien de mini-événements par rareté</h2>
+                <dl class="rarities" id="rarities"></dl>
+            </section>
+            <section class="tool-card explained">
+                <h2>Comment la chance est calculée</h2>
+                <p>Le jeu garde les mini-événements possibles à cet endroit pour ce joueur, puis en tire un seul. Sa chance est sa rareté divisée par la somme des raretés gardées : plus la rareté est haute, plus il est fréquent.</p>
+                <p id="guaranteed"></p>
+            </section>
+        </div>
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js?v=4"></script>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+
 <script>
-const OWNER = 'Crownicles';
-const REPO = 'Crownicles';
-const SE_PATH = 'Core/resources/smallEvents';
-const BIOMES_PATH = 'Core/resources/biomes';
-const TRANSLATIONS_PATH = 'Lang/fr/smallEvents.json';
-const MODELS_PATH = 'Lang/fr/models.json';
+"use strict";
 
-// Event category classification
-const EVENT_CATEGORIES = {
-    'Récompense': ['advanceTime', 'farmer', 'findItem', 'findMaterial', 'findMission', 'findPet', 'findPotion', 'winEnergy', 'winEnergyOnIsland', 'winGuildXP', 'winHealth', 'winPersonalXP', 'petDropToken', 'leagueReward'],
-    'Pénalité': ['bigBad', 'smallBad', 'haunted'],
-    'Commerce': ['shop', 'epicItemShop', 'ultimateFoodMerchant', 'cart'],
-    'Interactif': ['lottery', 'gobletsGame', 'limoges', 'altar', 'witch', 'badPet', 'petFood'],
-    'Information': ['botFacts', 'boatAdvice', 'infoFight', 'space', 'staffMember', 'expeditionAdvice', 'doNothing'],
-    'Familier': ['pet', 'fightPet', 'dwarfPetFan'],
-    'Classe': ['class'],
-    'Voyage': ['goToPVEIsland', 'bonusGuildPVEIsland', 'interactOtherPlayers'],
+const escape = Tools.escape;
+const $ = id => document.getElementById(id);
+const percent = new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const rounded = new Intl.NumberFormat("fr-FR", { style: "percent" });
+const number = new Intl.NumberFormat("fr-FR");
+
+/* ---------- Ce que le jeu ne dit que dans son code ---------- */
+
+const CATEGORIES = {
+    reward: { label: "Récompense", colour: "#2FA35A" },
+    penalty: { label: "Malus", colour: "#D9534E" },
+    trade: { label: "Commerce", colour: "#D9932A" },
+    choice: { label: "Jeu et choix", colour: "#8B6CEF" },
+    meeting: { label: "Rencontre et ambiance", colour: "#4A86E8" },
+    pet: { label: "Familier", colour: "#DB5C9A" },
+    class: { label: "Classe", colour: "#1FA5B8" },
+    travel: { label: "Voyage", colour: "#A0714F" },
+    other: { label: "Non classé", colour: "#85858C" }
 };
 
-function getCategoryFor(eventName) {
-    for (const [cat, list] of Object.entries(EVENT_CATEGORIES)) {
-        if (list.includes(eventName)) return cat;
+/** Les lieux distingués par Core/src/core/maps/Maps.ts. */
+const PLACES = {
+    continent: "Sur une route du continent",
+    haunted: "Sur le sentier hanté",
+    boat: "Sur le bateau, vers l'île ou au retour",
+    island: "Sur une île"
+};
+
+/** Ce qui change les mini-événements possibles. event : l'option n'a de sens que si la branche a ce mini-événement. */
+const OPTIONS = [
+    { id: "plains", group: "road", label: "Touche une plaine", short: "plaine", on: true, event: "farmer" },
+    { id: "forest", group: "road", label: "Touche une forêt", short: "forêt", event: "gardener" },
+    { id: "water", group: "road", label: "Passe au bord de l'eau", short: "bord de l'eau", event: "goToPVEIsland" },
+    { id: "celestrum", group: "road", label: "Touche le Mont Célestrum", short: "Mont Célestrum", event: "dwarfPetFan" },
+    { id: "noGoblets", group: "road", label: "Touche la Route des Merveilles ou la Route Marécageuse", short: "Route des Merveilles ou Marécageuse", event: "gobletsGame" },
+    { id: "claire", group: "road", label: "Touche Claire de Ville", short: "Claire de Ville", event: "winEnergy" },
+    { id: "expedition", group: "road", label: "Un familier en expédition s'y trouve", short: "familier en expédition", event: "petDropToken" },
+    { id: "crater", group: "road", label: "Un bolide vient d'y tomber", short: "bolide", event: "crater" },
+    { id: "aurora", group: "road", label: "Une aurore l'éclaire", short: "aurore", event: "findPet" },
+    { id: "pet", group: "player", label: "A un familier à ses côtés", short: "familier", on: true, event: "pet" },
+    { id: "guild", group: "player", label: "A une guilde, pas encore au niveau maximum", short: "guilde", on: true, event: "winGuildXP" },
+    { id: "slot", group: "player", label: "A une place de mission libre", short: "mission libre", on: true, event: "findMission" },
+    { id: "hurt", group: "player", label: "A perdu de la vie", short: "vie entamée", on: true, event: "winHealth" },
+    { id: "tired", group: "player", label: "A perdu un peu d'énergie", short: "énergie entamée", on: true, event: "winEnergy", island: true },
+    { id: "oracle", group: "player", label: "Aucune bénédiction aujourd'hui", short: "pas de bénédiction", on: true, event: "altar" },
+    { id: "newcomer", group: "player", label: "En est aux premières missions de la campagne", short: "débutant" }
+];
+
+/** PVEConstants.MIN_LEVEL et FightConstants.REQUIRED_LEVEL */
+const ISLAND_LEVEL = 20;
+const FIGHT_LEVEL = 8;
+
+/**
+ * Le nom, la catégorie et la condition de chaque mini-événement : le « canBeExecuted » de son fichier dans
+ * Core/src/core/smallEvents. Sans « place », il arrive sur le continent ; sans « test », rien d'autre n'est demandé.
+ */
+const EVENTS = {
+    advanceTime: { label: "Trajet raccourci", category: "reward" },
+    altar: { label: "Autel de l'oracle", category: "choice", when: "Une fois par trajet, si aucune bénédiction n'est active ni n'a eu lieu dans la journée", test: s => s.oracle },
+    arenaVeteran: { label: "Brann, ancien champion de l'arène", category: "meeting" },
+    badPet: { label: "Moltiar, le nain qui déteste les familiers", category: "choice", when: "Avec un familier qui a de l'amour à perdre, loin du Mont Célestrum", test: s => s.pet && !s.celestrum },
+    bigBad: { label: "Gros malheur", category: "penalty" },
+    boatAdvice: { label: "Conseil de l'équipage", category: "meeting", place: "boat" },
+    bonusGuildPVEIsland: { label: "Épreuve sur l'île", category: "travel", place: "island" },
+    botFacts: { label: "Nouvelles du royaume", category: "meeting" },
+    cart: { label: "Charrette du roublard", category: "trade" },
+    class: { label: "Événement de classe", category: "class" },
+    crater: { label: "Cratère", category: "reward", when: "Sur la route où un bolide vient de tomber, une fois par bolide", test: s => s.crater },
+    doNothing: { label: "Rien à signaler", category: "meeting" },
+    dwarfPetFan: { label: "Talvar, l'ami des bêtes", category: "pet", when: "Sur une route qui touche le Mont Célestrum", test: s => s.celestrum },
+    epicItemShop: { label: "Aldéric l'antiquaire", category: "trade" },
+    expeditionAdvice: { label: "Velanna, conseillère d'expédition", category: "meeting" },
+    farmer: { label: "Mylène la fermière", category: "reward", when: "Une fois par trajet, sur une route qui touche une plaine", test: s => s.plains },
+    fightPet: { label: "Familier sauvage", category: "pet", place: "island" },
+    findItem: { label: "Objet trouvé", category: "reward" },
+    findMaterial: { label: "Matériau trouvé", category: "reward" },
+    findMaterialOnIsland: { label: "Matériau trouvé sur l'île", category: "reward", place: "island", texts: "findMaterial" },
+    findMission: { label: "Mission trouvée", category: "reward", when: "Avec une place de mission libre", test: s => s.slot },
+    findPet: { label: "Familier trouvé", category: "reward" },
+    findPotion: { label: "Potion trouvée", category: "reward" },
+    gardener: { label: "Théobald le jardinier", category: "reward", when: "Une fois par trajet, sur une route qui touche une forêt", test: s => s.forest },
+    goToPVEIsland: {
+        label: "Bateau pour une île", category: "travel",
+        when: `Une fois par trajet, au bord de l'eau, avec une guilde, le niveau ${ISLAND_LEVEL}, assez d'énergie et moins de trois voyages dans la semaine`,
+        test: s => s.water && s.guild && s.level >= ISLAND_LEVEL
+    },
+    gobletsGame: { label: "Jeu des gobelets", category: "choice", when: "Loin du Mont Célestrum, de la Route des Merveilles et de la Route Marécageuse", test: s => !s.celestrum && !s.noGoblets },
+    haunted: { label: "Brume du sentier hanté", category: "meeting", place: "haunted" },
+    infoFight: { label: "Sir Rowan, ancien capitaine de la garde", category: "meeting" },
+    interactOtherPlayers: { label: "Rencontre d'un autre joueur", category: "meeting" },
+    leagueReward: { label: "Affiche de la ligue", category: "reward", when: `À partir du niveau ${FIGHT_LEVEL + 1}, sauf le dimanche si la récompense de ligue est déjà prise`, test: s => s.level > FIGHT_LEVEL },
+    limoges: { label: "Voyageur de Limoges", category: "choice" },
+    lottery: { label: "Jeu de hasard", category: "choice" },
+    outcomeTimeGain: { label: "Temps gagné après un événement", category: "reward", when: "Jamais au hasard : au premier arrêt d'un trajet que l'issue d'un événement a raccourci", test: () => false },
+    pet: { label: "Trouvaille du familier", category: "pet", when: "Avec un familier", test: s => s.pet },
+    petDropToken: { label: "Jeton perdu par un familier", category: "reward", when: "Quand le familier d'un autre joueur est en expédition sur la route, si le joueur peut porter un jeton de plus", test: s => s.expedition },
+    petFood: { label: "Le familier flaire quelque chose", category: "choice", when: "Avec un familier dont l'amour n'est pas au maximum", test: s => s.pet },
+    reputation: { label: "Réputation du joueur", category: "meeting" },
+    shop: { label: "Marchand ambulant", category: "trade" },
+    smallBad: { label: "Petit malheur", category: "penalty" },
+    space: { label: "Elzéar l'astronome", category: "meeting" },
+    staffMember: { label: "Légende d'un membre de l'équipe", category: "meeting" },
+    ultimateFoodMerchant: { label: "Gaspard-Jo, marchand de soupe", category: "trade" },
+    winEnergy: { label: "Hilda la guérisseuse", category: "reward", when: "Autour de Claire de Ville, si le joueur a perdu de l'énergie", test: s => s.claire && s.tired },
+    winEnergyOnIsland: { label: "Repos sur l'île", category: "reward", place: "island", when: "Sur une île, si le joueur a perdu de l'énergie", test: s => s.tired },
+    winGuildXP: { label: "Expérience de guilde", category: "reward", when: "Avec une guilde qui n'est pas au niveau maximum", test: s => s.guild },
+    winHealth: { label: "Vie regagnée", category: "reward", when: "Si le joueur a perdu de la vie", test: s => s.hurt },
+    winPersonalXP: { label: "Expérience gagnée", category: "reward" },
+    witch: { label: "Sorcière maladroite", category: "choice" }
+};
+
+/** Ceux dont le fichier a un « isGuaranteed » (SmallEventConstants.GUARANTEED_AFTER_SMALL_EVENTS vaut trois). */
+const GUARANTEED = { dwarfPetFan: "Talvar", expeditionAdvice: "Velanna", gardener: "Théobald", arenaVeteran: "Brann" };
+
+const RARITY_RANGES = [
+    { label: "0, jamais tiré", max: 0 },
+    { label: "1, très rare", max: 1 },
+    { label: "2 à 3, rare", max: 3 },
+    { label: "4 à 5, moyen", max: 5 },
+    { label: "6 à 8, fréquent", max: 8 },
+    { label: "9 à 20, très fréquent", max: 20 },
+    { label: "Plus de 20, dominant", max: Infinity }
+];
+
+const SMALL_EVENTS = "Core/resources/smallEvents";
+const BIOMES = "Core/resources/biomes";
+const ICONS = "Lib/src/CrowniclesIcons.ts";
+const SKY = "Lib/src/constants/SkyConstants.ts";
+const ONBOARDING = "Lib/src/constants/OnboardingConstants.ts";
+
+/* ---------- Lecture du jeu ---------- */
+
+let game = null;
+let loading = 0;
+const view = { category: "all", search: "", sort: "chance", ascending: false };
+
+/** Les émojis de CrowniclesIcons.ts par chemin, comme « unitValues.money ». Son contenu est lu, jamais exécuté. */
+function readIcons(source) {
+    const icons = new Map();
+    const path = [];
+    for (const line of source.split("\n")) {
+        const match = line.match(/^(\t+)["']?([\w-]+)["']?: (?:(\{)|"([^"]*)")/);
+        if (!match) {
+            continue;
+        }
+        path.length = match[1].length - 1;
+        path.push(match[2]);
+        if (match[4] !== undefined) {
+            icons.set(path.join("."), match[4]);
+        }
     }
-    return 'Autre';
+    return icons;
 }
 
-const CATEGORY_COLORS = {
-    'Récompense': '#22c55e',
-    'Pénalité': '#ef4444',
-    'Commerce': '#f59e0b',
-    'Interactif': '#8b5cf6',
-    'Information': '#3b82f6',
-    'Familier': '#ec4899',
-    'Classe': '#06b6d4',
-    'Voyage': '#14b8a6',
-    'Autre': '#64748b',
-};
-
-const CATEGORY_ICONS = {
-    'Récompense': '🎁',
-    'Pénalité': '💀',
-    'Commerce': '🛒',
-    'Interactif': '🎮',
-    'Information': 'ℹ️',
-    'Familier': '🐾',
-    'Classe': '⚔️',
-    'Voyage': '🗺️',
-    'Autre': '❓',
-};
-
-class SmallEventsBalanceApp {
-    constructor() {
-        this.events = [];
-        this.translations = {};
-        this.biomeLoot = {};
-        this.models = {};
-        this.charts = {};
-        this.sortCol = 'probability';
-        this.sortDir = 'desc';
-        this.selectedCategory = 'all';
-        this.searchText = '';
-        this.rateLimit = { remaining: '?', limit: '?' };
-
-        document.getElementById('search').addEventListener('input', (e) => {
-            this.searchText = e.target.value.toLowerCase();
-            this.renderTable();
-        });
-
-        this.loadBranches();
+/** Tous les textes d'un mini-événement : [{ key, values }]. */
+function flatten(node, key = "") {
+    if (Array.isArray(node) && node.every(value => typeof value !== "object")) {
+        return [{ key, values: node.map(String) }];
     }
+    if (node && typeof node === "object") {
+        return Object.entries(node).flatMap(([name, value]) => flatten(value, key ? `${key}.${name}` : name));
+    }
+    return [{ key, values: [String(node ?? "")] }];
+}
 
-    async loadBranches() {
+const countTexts = groups => groups.reduce((sum, group) => sum + group.values.length, 0);
+
+async function readGame(branch, onProgress) {
+    const paths = new Set(await GameData.paths(branch));
+    // Ces fichiers complètent la page : une vieille branche peut ne pas les avoir.
+    const optional = async (path, read, missing) => {
+        if (!paths.has(path)) {
+            return missing;
+        }
         try {
-            const branches = await fetchAllBranches(OWNER, REPO, res => this.trackRateLimit(res));
-            const sel = document.getElementById('branch-select');
-            sel.innerHTML = branches.map(b =>
-                `<option value="${b.name}" ${b.name === 'develop' ? 'selected' : ''}>${b.name}</option>`
-            ).join('');
-        } catch (e) {
-            console.warn('Failed to load branches:', e);
+            return await read(branch, path);
         }
-    }
-
-    trackRateLimit(res) {
-        const remaining = res.headers.get('X-RateLimit-Remaining');
-        const limit = res.headers.get('X-RateLimit-Limit');
-        if (remaining !== null) {
-            this.rateLimit = { remaining, limit };
-            document.getElementById('rate-limit').textContent = `API: ${remaining}/${limit}`;
+        catch {
+            return missing;
         }
+    };
+    const [files, texts, sceneries, models, biomes, icons, sky, onboarding] = await Promise.all([
+        GameData.jsonFolder(branch, SMALL_EVENTS, onProgress),
+        optional("Lang/fr/smallEvents.json", GameData.json, {}),
+        optional("Lang/fr/smallEventsSceneries.json", GameData.json, {}),
+        optional("Lang/fr/models.json", GameData.json, {}),
+        GameData.jsonFolder(branch, BIOMES).catch(() => []),
+        optional(ICONS, GameData.text, ""),
+        optional(SKY, GameData.text, ""),
+        optional(ONBOARDING, GameData.text, "")
+    ]);
+    if (files.length === 0) {
+        throw new Error(`La branche ${branch} n'a pas de mini-événements.`);
     }
+    const iconMap = readIcons(icons);
+    const hidden = onboarding.match(/HIDDEN_SMALL_EVENTS[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? "";
+    return {
+        models,
+        biomes,
+        icons: iconMap,
+        auroraMultiplier: Number(sky.match(/FIND_PET_WEIGHT_MULTIPLIER:\s*([\d.]+)/)?.[1] ?? 1),
+        hiddenForNewcomers: [...hidden.matchAll(/"(\w+)"/g)].map(match => match[1]),
+        events: files.map(({ id, data }) => {
+            const known = EVENTS[id];
+            const place = known?.place ?? "continent";
+            const textKey = known?.texts ?? id;
+            const commonTexts = flatten(texts[textKey] ?? {});
+            const sceneryTexts = flatten(sceneries[textKey] ?? {});
+            return {
+                id,
+                place,
+                label: known?.label ?? id,
+                category: known?.category ?? "other",
+                when: known ? known.when ?? PLACES[place] : "Condition inconnue de cet outil : compté sur le continent",
+                test: known?.test,
+                rarity: Number(data.rarity) || 0,
+                properties: data.properties,
+                emoji: iconMap.get(`smallEvents.${id}`) ?? iconMap.get(`smallEvents.${textKey}`) ?? "🎲",
+                commonTexts,
+                sceneryTexts,
+                textCount: countTexts(commonTexts) + countTexts(sceneryTexts)
+            };
+        })
+    };
+}
 
-    async load() {
-        const branch = document.getElementById('branch-select').value;
-        const content = document.getElementById('content');
-        content.innerHTML = '<div class="loading"><div class="spinner"></div><div>Chargement des mini-événements...</div></div>';
-
-        try {
-            // Load file list
-            const listRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${SE_PATH}?ref=${branch}`);
-            this.trackRateLimit(listRes);
-            const files = await listRes.json();
-            const jsonFiles = files.filter(f => f.name.endsWith('.json'));
-
-            // Load all event files + translations in parallel
-            const rawBase = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${branch}`;
-            const promises = jsonFiles.map(f =>
-                fetch(`${rawBase}/${SE_PATH}/${f.name}`).then(r => r.json()).then(data => ({
-                    name: f.name.replace('.json', ''),
-                    ...data
-                }))
-            );
-
-            const transPromise = fetch(`${rawBase}/${TRANSLATIONS_PATH}`).then(r => r.json()).catch(() => ({}));
-            const modelsPromise = fetch(`${rawBase}/${MODELS_PATH}`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-            const biomesPromise = fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${BIOMES_PATH}?ref=${branch}`)
-                .then(r => {
-                    this.trackRateLimit(r);
-                    return r.ok ? r.json() : [];
-                })
-                .then(data => Array.isArray(data) ? data.filter(f => f.name.endsWith('.json')) : [])
-                .catch(() => []);
-
-            const [eventsRaw, translations, models, biomeFiles] = await Promise.all([
-                Promise.all(promises),
-                transPromise,
-                modelsPromise,
-                biomesPromise
-            ]);
-
-            this.translations = translations;
-            this.models = models;
-            const biomeEntries = await Promise.all(biomeFiles.map(file =>
-                fetch(file.download_url)
-                    .then(r => r.ok ? r.json() : null)
-                    .then(data => data ? [file.name.replace('.json', ''), data] : null)
-                    .catch(() => null)
-            ));
-            this.biomeLoot = Object.fromEntries(biomeEntries.filter(Boolean));
-            const totalRarity = eventsRaw.reduce((s, e) => s + (e.rarity || 0), 0);
-
-            this.events = eventsRaw.map(e => ({
-                ...e,
-                category: getCategoryFor(e.name),
-                probability: ((e.rarity || 0) / totalRarity * 100),
-                translationKeys: this.countTranslationKeys(e.name),
-            })).sort((a, b) => b.probability - a.probability);
-
-            this.render();
-        } catch (err) {
-            content.innerHTML = `<div class="card" style="color: var(--danger);">Erreur: ${err.message}</div>`;
-        }
-    }
-
-    countTranslationKeys(eventName) {
-        const section = this.translations[eventName];
-        if (!section) return 0;
-        return this.deepCountStrings(section);
-    }
-
-    deepCountStrings(obj) {
-        if (typeof obj === 'string') return 1;
-        if (Array.isArray(obj)) return obj.reduce((s, v) => s + this.deepCountStrings(v), 0);
-        if (typeof obj === 'object' && obj !== null) return Object.values(obj).reduce((s, v) => s + this.deepCountStrings(v), 0);
-        return 0;
-    }
-
-    render() {
-        const content = document.getElementById('content');
-
-        // Category stats
-        const catCounts = {};
-        const catRaritySum = {};
-        this.events.forEach(e => {
-            catCounts[e.category] = (catCounts[e.category] || 0) + 1;
-            catRaritySum[e.category] = (catRaritySum[e.category] || 0) + e.probability;
-        });
-
-        const totalRarity = this.events.reduce((s, e) => s + (e.rarity || 0), 0);
-        const withProps = this.events.filter(e => e.properties).length;
-        const maxRarity = Math.max(...this.events.map(e => e.rarity || 0));
-        const minRarity = Math.min(...this.events.map(e => e.rarity || 0));
-
-        content.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${this.events.length}</div><div class="label">Mini-événements</div></div>
-                <div class="stat-box"><div class="value">${totalRarity}</div><div class="label">Somme des raretés</div></div>
-                <div class="stat-box"><div class="value">${withProps}</div><div class="label">Avec propriétés</div></div>
-                <div class="stat-box"><div class="value">${maxRarity}</div><div class="label">Rareté max</div></div>
-                <div class="stat-box"><div class="value">${minRarity}</div><div class="label">Rareté min</div></div>
-                <div class="stat-box"><div class="value">${Object.keys(catCounts).length}</div><div class="label">Catégories</div></div>
-            </div>
-
-            <div class="chart-grid">
-                <div class="card">
-                    <h2>📊 Distribution des probabilités</h2>
-                    <canvas id="chart-distribution"></canvas>
-                </div>
-                <div class="card">
-                    <h2>🥧 Répartition par catégorie</h2>
-                    <canvas id="chart-categories"></canvas>
-                </div>
-                <div class="card chart-wide">
-                    <h2>📈 Probabilités individuelles (triées)</h2>
-                    <div style="position:relative; height:900px; overflow-y:auto;">
-                        <div style="position:relative; height:1200px;">
-                            <canvas id="chart-bar"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>📋 Tableau détaillé des mini-événements</h2>
-                <div class="filter-pills" id="category-filters"></div>
-                <div class="event-table-container">
-                    <table id="events-table">
-                        <thead>
-                            <tr>
-                                <th data-col="name">Nom</th>
-                                <th data-col="category">Catégorie</th>
-                                <th data-col="rarity">Rareté</th>
-                                <th data-col="probability">Probabilité</th>
-                                <th data-col="properties">Propriétés</th>
-                                <th data-col="translationKeys">Traductions</th>
-                                <th>Tags</th>
-                            </tr>
-                        </thead>
-                        <tbody id="events-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="detail-section"></div>
-        `;
-
-        this.renderCategoryFilters(catCounts);
-        this.renderCharts();
-        this.renderTable();
-        this.setupTableSort();
-    }
-
-    renderCategoryFilters(catCounts) {
-        const container = document.getElementById('category-filters');
-        let html = `<span class="pill ${this.selectedCategory === 'all' ? 'active' : ''}" data-cat="all">Tous<span class="count">${this.events.length}</span></span>`;
-        for (const [cat, count] of Object.entries(catCounts).sort((a, b) => b[1] - a[1])) {
-            const isActive = this.selectedCategory === cat ? 'active' : '';
-            html += `<span class="pill ${isActive}" data-cat="${cat}" style="border-color: ${CATEGORY_COLORS[cat] || 'var(--line)'}">${CATEGORY_ICONS[cat] || ''} ${cat}<span class="count">${count}</span></span>`;
-        }
-        container.innerHTML = html;
-        container.querySelectorAll('.pill').forEach(p => {
-            p.addEventListener('click', () => {
-                this.selectedCategory = p.dataset.cat;
-                container.querySelectorAll('.pill').forEach(pp => pp.classList.remove('active'));
-                p.classList.add('active');
-                this.renderTable();
-            });
-        });
-    }
-
-    renderCharts() {
-        // Destroy old charts
-        Object.values(this.charts).forEach(c => c.destroy());
-        this.charts = {};
-
-        this.renderDistributionChart();
-        this.renderCategoryChart();
-        this.renderBarChart();
-    }
-
-    renderDistributionChart() {
-        const ctx = document.getElementById('chart-distribution').getContext('2d');
-        // Build histogram: group events by rarity ranges
-        const bins = {};
-        this.events.forEach(e => {
-            let label;
-            const r = e.rarity || 0;
-            if (r <= 1) label = '1 (très rare)';
-            else if (r <= 3) label = '2-3 (rare)';
-            else if (r <= 5) label = '4-5 (moyen)';
-            else if (r <= 8) label = '6-8 (fréquent)';
-            else if (r <= 20) label = '9-20 (commun)';
-            else label = '20+ (omniprésent)';
-            bins[label] = (bins[label] || 0) + 1;
-        });
-
-        const orderedLabels = ['1 (très rare)', '2-3 (rare)', '4-5 (moyen)', '6-8 (fréquent)', '9-20 (commun)', '20+ (omniprésent)'];
-        const colors = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6'];
-
-        this.charts.distribution = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: orderedLabels,
-                datasets: [{
-                    label: "Nombre d'événements",
-                    data: orderedLabels.map(l => bins[l] || 0),
-                    backgroundColor: colors.map(c => c + '80'),
-                    borderColor: colors,
-                    borderWidth: 2,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    title: { display: false }
-                },
-                scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
+async function load(branch) {
+    const request = ++loading;
+    $("content").hidden = true;
+    $("detail").close();
+    Tools.message($("message"), "Lecture des mini-événements…", "loading");
+    try {
+        const result = await readGame(branch, (done, total) => {
+            if (request === loading) {
+                Tools.message($("message"), `Lecture des mini-événements… ${done} sur ${total}`, "loading");
             }
         });
+        // Une autre branche a pu être choisie entre-temps.
+        if (request !== loading) {
+            return;
+        }
+        game = result;
+        Tools.message($("message"), "");
+        $("content").hidden = false;
+        const names = Object.entries(GUARANTEED).filter(([id]) => game.events.some(event => event.id === id)).map(([, name]) => name);
+        $("guaranteed").hidden = names.length === 0;
+        $("guaranteed").textContent = `Une exception : après trois arrêts sur un trajet, un personnage qui a quelque chose de nouveau pour le joueur passe devant le tirage (${names.join(", ")}).`;
+        drawOptions();
+        update();
     }
-
-    renderCategoryChart() {
-        const ctx = document.getElementById('chart-categories').getContext('2d');
-        const catProb = {};
-        this.events.forEach(e => {
-            catProb[e.category] = (catProb[e.category] || 0) + e.probability;
-        });
-
-        const labels = Object.keys(catProb).sort((a, b) => catProb[b] - catProb[a]);
-        const data = labels.map(l => Math.round(catProb[l] * 100) / 100);
-        const colors = labels.map(l => CATEGORY_COLORS[l] || '#64748b');
-
-        this.charts.categories = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: labels.map((l, i) => `${CATEGORY_ICONS[l] || ''} ${l} (${data[i].toFixed(1)}%)`),
-                datasets: [{
-                    data,
-                    backgroundColor: colors.map(c => c + 'cc'),
-                    borderColor: colors,
-                    borderWidth: 2,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'right',
-                        labels: { color: '#85858C', padding: 12, font: { size: 11 } }
-                    }
-                }
-            }
-        });
-    }
-
-    renderBarChart() {
-        const ctx = document.getElementById('chart-bar').getContext('2d');
-        const sorted = [...this.events].sort((a, b) => b.probability - a.probability);
-        const colors = sorted.map(e => CATEGORY_COLORS[e.category] || '#64748b');
-
-        this.charts.bar = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: sorted.map(e => e.name),
-                datasets: [{
-                    label: 'Probabilité (%)',
-                    data: sorted.map(e => Math.round(e.probability * 100) / 100),
-                    backgroundColor: colors.map(c => c + '99'),
-                    borderColor: colors,
-                    borderWidth: 1,
-                    borderRadius: 3,
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            afterLabel: (ctx) => {
-                                const e = sorted[ctx.dataIndex];
-                                return `Catégorie: ${e.category}\nRareté: ${e.rarity}`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { beginAtZero: true, ticks: { color: '#85858C', callback: v => v + '%' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
-                }
-            }
-        });
-    }
-
-    renderTable() {
-        const tbody = document.getElementById('events-tbody');
-        if (!tbody) return;
-
-        let filtered = this.events;
-        if (this.selectedCategory !== 'all') {
-            filtered = filtered.filter(e => e.category === this.selectedCategory);
+    catch (error) {
+        if (request === loading) {
+            game = null;
+            Tools.message($("message"), error instanceof TypeError ? "GitHub est injoignable. Vérifie ta connexion, puis recharge la page." : error.message, "error");
         }
-        if (this.searchText) {
-            filtered = filtered.filter(e =>
-                e.name.toLowerCase().includes(this.searchText) ||
-                e.category.toLowerCase().includes(this.searchText)
-            );
-        }
-
-        // Sort
-        filtered.sort((a, b) => {
-            let va = a[this.sortCol], vb = b[this.sortCol];
-            if (typeof va === 'string') va = va.toLowerCase();
-            if (typeof vb === 'string') vb = vb.toLowerCase();
-            if (va === undefined) va = 0;
-            if (vb === undefined) vb = 0;
-            const cmp = va < vb ? -1 : va > vb ? 1 : 0;
-            return this.sortDir === 'asc' ? cmp : -cmp;
-        });
-
-        const maxRarity = Math.max(...this.events.map(e => e.rarity || 0));
-
-        tbody.innerHTML = filtered.map(e => {
-            const barWidth = ((e.rarity || 0) / maxRarity * 100);
-            const tags = this.getEventTags(e);
-            const hasProps = e.properties ? 'has-properties' : 'no-properties';
-
-            return `<tr data-event="${e.name}" style="cursor: pointer;">
-                <td><strong>${e.name}</strong></td>
-                <td><span style="color: color-mix(in srgb, ${CATEGORY_COLORS[e.category]} 60%, var(--ink))">${CATEGORY_ICONS[e.category] || ''} ${e.category}</span></td>
-                <td>${e.rarity || 0} <span class="rarity-bar" style="width: ${barWidth}px;"></span></td>
-                <td class="probability-cell">${e.probability.toFixed(2)}%</td>
-                <td class="${hasProps}">${e.properties ? '✦ Oui' : '—'}</td>
-                <td>${e.translationKeys}</td>
-                <td>${tags.map(t => `<span class="tag tag-${t.type}">${t.label}</span>`).join('')}</td>
-            </tr>`;
-        }).join('');
-
-        tbody.querySelectorAll('tr').forEach(tr => {
-            tr.addEventListener('click', () => {
-                const eventName = tr.dataset.event;
-                this.showDetail(eventName);
-            });
-        });
-
-        // Update sort headers
-        document.querySelectorAll('#events-table th').forEach(th => {
-            th.classList.remove('sorted-asc', 'sorted-desc');
-            if (th.dataset.col === this.sortCol) {
-                th.classList.add(this.sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
-            }
-        });
-    }
-
-    getEventTags(event) {
-        const tags = [];
-        const name = event.name;
-
-        // Reward-type events
-        if (['findItem', 'findMaterial', 'findPotion', 'findPet', 'findMission', 'winEnergy', 'winEnergyOnIsland', 'winGuildXP',
-             'winHealth', 'winPersonalXP', 'farmer', 'leagueReward', 'petDropToken', 'advanceTime'].includes(name)) {
-            tags.push({ label: 'Gain', type: 'reward' });
-        }
-        if (name === 'findMaterial') {
-            tags.push({ label: 'Matériaux par biome', type: 'neutral' });
-        }
-
-        // Penalty events
-        if (['bigBad', 'smallBad'].includes(name)) {
-            tags.push({ label: 'Perte', type: 'penalty' });
-        }
-
-        // Interactive (player choice)
-        if (['lottery', 'gobletsGame', 'limoges', 'altar', 'witch', 'badPet', 'petFood', 'cart', 'shop', 'epicItemShop'].includes(name)) {
-            tags.push({ label: 'Choix', type: 'interactive' });
-        }
-
-        // Has money involved
-        if (['shop', 'epicItemShop', 'cart', 'altar', 'ultimateFoodMerchant', 'lottery'].includes(name)) {
-            tags.push({ label: '💰', type: 'neutral' });
-        }
-
-        // Pet related
-        if (['pet', 'fightPet', 'findPet', 'dwarfPetFan', 'petFood', 'badPet', 'petDropToken'].includes(name)) {
-            tags.push({ label: '🐾', type: 'neutral' });
-        }
-
-        // Event has properties (configurable)
-        if (event.properties) {
-            tags.push({ label: '⚙️ Config', type: 'interactive' });
-        }
-
-        return tags;
-    }
-
-    setupTableSort() {
-        document.querySelectorAll('#events-table th[data-col]').forEach(th => {
-            th.addEventListener('click', () => {
-                const col = th.dataset.col;
-                if (this.sortCol === col) {
-                    this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
-                } else {
-                    this.sortCol = col;
-                    this.sortDir = col === 'name' || col === 'category' ? 'asc' : 'desc';
-                }
-                this.renderTable();
-            });
-        });
-    }
-
-    showDetail(eventName) {
-        const event = this.events.find(e => e.name === eventName);
-        if (!event) return;
-
-        const section = document.getElementById('detail-section');
-        const trans = this.translations[eventName];
-
-        let propsHtml = '';
-        if (event.properties) {
-            propsHtml = `
-                <div class="detail-panel">
-                    <h3>⚙️ Propriétés de configuration</h3>
-                    <pre>${JSON.stringify(event.properties, null, 2)}</pre>
-                </div>`;
-        }
-
-        const biomeLootHtml = eventName === 'findMaterial' ? this.renderBiomeLoot() : '';
-
-        let transHtml = '';
-        if (trans) {
-            const keys = this.flattenKeys(trans);
-            transHtml = `
-                <div class="detail-panel">
-                    <h3>🌐 Clés de traduction (${keys.length})</h3>
-                    <div style="max-height: 300px; overflow-y: auto;">
-                        <pre>${keys.map(k => `${k.key}: ${typeof k.value === 'string' ? k.value.substring(0, 120) + (k.value.length > 120 ? '...' : '') : `[${Array.isArray(k.value) ? k.value.length + ' items' : typeof k.value}]`}`).join('\n')}</pre>
-                    </div>
-                </div>`;
-        }
-
-        // Find similar events (same category, close rarity)
-        const similar = this.events
-            .filter(e => e.name !== eventName && e.category === event.category)
-            .sort((a, b) => Math.abs(a.rarity - event.rarity) - Math.abs(b.rarity - event.rarity))
-            .slice(0, 5);
-
-        let similarHtml = '';
-        if (similar.length > 0) {
-            similarHtml = `
-                <div class="detail-panel">
-                    <h3>🔗 Événements similaires (${event.category})</h3>
-                    ${similar.map(s => `<span style="margin-right: 12px; color: ${CATEGORY_COLORS[s.category]}">${s.name} <span style="color: var(--text-muted)">(rareté: ${s.rarity}, ${s.probability.toFixed(2)}%)</span></span>`).join('<br>')}
-                </div>`;
-        }
-
-        section.innerHTML = `
-            <div class="card" id="event-detail">
-                <h2>${CATEGORY_ICONS[event.category] || ''} ${event.name} <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: normal;">— ${event.category}</span></h2>
-                <div class="stats-row" style="margin-bottom: 16px;">
-                    <div class="stat-box"><div class="value">${event.rarity}</div><div class="label">Rareté</div></div>
-                    <div class="stat-box"><div class="value">${event.probability.toFixed(2)}%</div><div class="label">Probabilité</div></div>
-                    <div class="stat-box"><div class="value">${event.translationKeys}</div><div class="label">Textes</div></div>
-                    <div class="stat-box"><div class="value">${event.properties ? 'Oui' : 'Non'}</div><div class="label">Configurable</div></div>
-                </div>
-                ${propsHtml}
-                ${biomeLootHtml}
-                ${transHtml}
-                ${similarHtml}
-            </div>`;
-
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    renderBiomeLoot() {
-        const entries = Object.entries(this.biomeLoot);
-        if (entries.length === 0) {
-            return `<div class="detail-panel"><h3>🌿 Butin par biome</h3><p class="hint">Les tables de biomes ne sont pas disponibles sur cette branche.</p></div>`;
-        }
-
-        return `
-            <div class="detail-panel">
-                <h3>🌿 Matériaux accessibles selon le biome</h3>
-                <p class="hint">Le mini-événement choisit un biome entre le lieu de départ et la destination selon la progression du trajet, puis tire dans sa table de butin en respectant la rareté demandée.</p>
-                <div style="max-height: 300px; overflow-y: auto;">
-                    ${entries.map(([biome, data]) => {
-                        const name = this.models.biomes?.[biome] || biome;
-                        const materials = (data.materialLoot || []).map(id => {
-                            const materialName = this.models.materials?.[id] || `Matériau ${id}`;
-                            return `${this.escapeHtml(materialName)} <span class="breakdown">#${this.escapeHtml(id)}</span>`;
-                        });
-                        return `<p><strong>${this.escapeHtml(name)}</strong> (${materials.length}) : ${materials.join(', ') || 'aucun matériau'}</p>`;
-                    }).join('')}
-                </div>
-            </div>`;
-    }
-
-    flattenKeys(obj, prefix = '') {
-        const result = [];
-        for (const [key, value] of Object.entries(obj)) {
-            const fullKey = prefix ? `${prefix}.${key}` : key;
-            if (typeof value === 'string' || typeof value === 'number') {
-                result.push({ key: fullKey, value: String(value) });
-            } else if (Array.isArray(value)) {
-                result.push({ key: fullKey, value });
-            } else if (typeof value === 'object' && value !== null) {
-                result.push(...this.flattenKeys(value, fullKey));
-            }
-        }
-        return result;
-    }
-
-    escapeHtml(value) {
-        return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 }
 
-const app = new SmallEventsBalanceApp();
+/* ---------- La situation du joueur ---------- */
+
+const checked = new Set(OPTIONS.filter(option => option.on).map(option => option.id));
+
+/** L'option existe sur cette branche et change quelque chose à cet endroit. */
+function isUseful(option) {
+    const place = $("place").value;
+    if (!game || place !== "continent" && !(place === "island" && option.island)) {
+        return false;
+    }
+    if (option.id === "aurora" && game.auroraMultiplier === 1 || option.id === "newcomer" && game.hiddenForNewcomers.length === 0) {
+        return false;
+    }
+    return !option.event || game.events.some(event => event.id === option.event);
+}
+
+function drawOptions() {
+    const groups = { road: "Sa route", player: "Son personnage" };
+    const useful = OPTIONS.filter(isUseful);
+    $("options").innerHTML = Object.entries(groups).map(([group, title]) => {
+        const options = useful.filter(option => option.group === group);
+        return options.length === 0 ? "" : `
+            <fieldset class="situation-group">
+                <legend>${title}</legend>
+                <div class="situation">${options.map(option => `
+                    <label class="tool-check"><input type="checkbox" value="${option.id}" ${checked.has(option.id) ? "checked" : ""}>${option.label}</label>`).join("")}
+                </div>
+            </fieldset>`;
+    }).join("");
+    $("situation").hidden = useful.length === 0;
+    $("level-field").hidden = $("place").value !== "continent";
+}
+
+/** La rareté de chaque mini-événement possible dans cette situation, et leur somme. */
+function draw() {
+    const place = $("place").value;
+    const situation = { level: Number($("level").value) || 1 };
+    for (const option of OPTIONS) {
+        situation[option.id] = checked.has(option.id) && isUseful(option);
+    }
+    const weights = new Map();
+    for (const event of game.events) {
+        const possible = event.place === place
+            && (event.test?.(situation) ?? true)
+            && !(situation.newcomer && game.hiddenForNewcomers.includes(event.id));
+        weights.set(event.id, possible ? event.rarity * multiplier(event, situation.aurora) : 0);
+    }
+    return { weights, total: [...weights.values()].reduce((sum, weight) => sum + weight, 0), situation };
+}
+
+const multiplier = (event, aurora) => event.id === "findPet" && aurora ? game.auroraMultiplier : 1;
+
+/* ---------- Affichage ---------- */
+
+let current = null;
+
+const chanceOf = event => current.total > 0 ? current.weights.get(event.id) / current.total : 0;
+const colourOf = event => `--category: ${CATEGORIES[event.category].colour}`;
+
+function update() {
+    if (!game) {
+        return;
+    }
+    current = draw();
+    const chosen = OPTIONS.filter(option => current.situation[option.id]).map(option => option.short);
+    $("chosen").textContent = `: ${chosen.join(", ") || "rien de particulier"}`;
+    drawStats();
+    drawCategories();
+    drawRows();
+    drawRarities();
+}
+
+function drawStats() {
+    const possible = game.events.filter(event => chanceOf(event) > 0).sort((a, b) => chanceOf(b) - chanceOf(a));
+    const first = possible[0];
+    const last = possible.at(-1);
+    $("stats").innerHTML = `
+        <div class="tool-stat"><strong>${possible.length} sur ${game.events.length}</strong>mini-événements possibles ici</div>
+        <div class="tool-stat"><strong>${number.format(current.total)}</strong>somme de leurs raretés</div>
+        ${first ? `
+        <div class="tool-stat"><strong>${percent.format(chanceOf(first))}</strong>le plus fréquent : ${escape(first.label)}</div>` : ""}
+        ${possible.length > 1 ? `
+        <div class="tool-stat"><strong>1 sur ${number.format(Math.round(1 / chanceOf(last)))}</strong>le plus rare : ${escape(last.label)}</div>` : ""}`;
+}
+
+function drawCategories() {
+    const shares = Object.entries(CATEGORIES).map(([id, category]) => {
+        const events = game.events.filter(event => event.category === id);
+        return { id, ...category, count: events.length, share: events.reduce((sum, event) => sum + chanceOf(event), 0) };
+    }).filter(category => category.count > 0).sort((a, b) => b.share - a.share);
+    if (!shares.some(category => category.id === view.category)) {
+        view.category = "all";
+    }
+    $("shares").innerHTML = shares.filter(category => category.share > 0)
+        .map(category => `<span style="--category: ${category.colour}; flex: ${category.share}"></span>`).join("");
+    const tab = (id, content) => `<button type="button" data-category="${id}" aria-pressed="${view.category === id}" class="${view.category === id ? "active" : ""}">${content}</button>`;
+    // Redessiner les onglets ne doit pas faire perdre sa place au clavier.
+    const focused = document.activeElement?.dataset?.category;
+    $("categories").innerHTML = tab("all", "Toutes") + shares.map(category => tab(category.id,
+        `<span class="dot" style="--category: ${category.colour}"></span>${category.label}<span class="share">${rounded.format(category.share)}</span>`)).join("");
+    if (focused) {
+        $("categories").querySelector(`[data-category="${focused}"]`)?.focus();
+    }
+}
+
+const plain = text => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+function drawRows() {
+    const search = plain(view.search.trim());
+    const value = {
+        label: event => event.label,
+        category: event => CATEGORIES[event.category].label,
+        rarity: event => event.rarity,
+        textCount: event => event.textCount,
+        chance: chanceOf
+    }[view.sort];
+    const events = game.events
+        .filter(event => view.category === "all" || event.category === view.category)
+        .filter(event => plain(`${event.label} ${event.id} ${CATEGORIES[event.category].label} ${event.when}`).includes(search))
+        .sort((a, b) => {
+            const [x, y] = [value(a), value(b)];
+            const order = typeof x === "string" ? x.localeCompare(y, "fr") : x - y;
+            return (view.ascending ? order : -order) || a.label.localeCompare(b.label, "fr");
+        });
+    const highest = Math.max(...game.events.map(chanceOf));
+
+    $("rows").innerHTML = events.map(event => {
+        const chance = chanceOf(event);
+        return `<tr data-event="${escape(event.id)}" class="${chance > 0 ? "" : "impossible"}" style="${colourOf(event)}">
+            <td><button type="button" class="event-name"><span aria-hidden="true">${escape(event.emoji)}</span><span>${escape(event.label)}</span></button></td>
+            <td class="chance">${chance > 0
+                ? `<span class="chance-line"><b>${percent.format(chance)}</b><span class="bar"><span style="width: ${chance / highest * 100}%"></span></span></span>`
+                : "Impossible ici"}</td>
+            <td class="num">${number.format(event.rarity)}</td>
+            <td class="category"><span class="dot"></span>${CATEGORIES[event.category].label}</td>
+            <td class="condition">${escape(event.when)}</td>
+            <td class="num">${number.format(event.textCount)}</td>
+        </tr>`;
+    }).join("");
+    $("table").hidden = events.length === 0;
+    $("nothing").hidden = events.length > 0;
+    for (const header of document.querySelectorAll("th[data-sort]")) {
+        header.setAttribute("aria-sort", header.dataset.sort !== view.sort ? "none" : view.ascending ? "ascending" : "descending");
+    }
+}
+
+function drawRarities() {
+    const counts = RARITY_RANGES.map((range, index) => {
+        const above = index === 0 ? -Infinity : RARITY_RANGES[index - 1].max;
+        return { ...range, count: game.events.filter(event => event.rarity > above && event.rarity <= range.max).length };
+    }).filter(range => range.count > 0);
+    const highest = Math.max(...counts.map(range => range.count));
+    $("rarities").innerHTML = counts.map(range => `
+        <dt>${range.label}</dt>
+        <dd class="bar" aria-hidden="true"><span style="width: ${range.count / highest * 100}%"></span></dd>
+        <dd class="count">${range.count}</dd>`).join("");
+}
+
+/* ---------- Le détail d'un mini-événement ---------- */
+
+/** Un texte du jeu : ses émojis à leur place, ses variables entre crochets, sans la mise en forme de Discord. */
+function gameText(text) {
+    return escape(text)
+        .replace(/\{(?:emote|emoji):([\w.]+)\}/g, (whole, path) => escape(game.icons.get(path)) || "")
+        .replace(/\{\{(\w+)[^{}]*\}\}/g, "<i>[$1]</i>")
+        .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+
+function textsBlock(title, groups) {
+    return groups.length === 0 ? "" : `
+        <details class="tool-details">
+            <summary>${title} (${number.format(countTexts(groups))})</summary>
+            <dl class="texts" tabindex="0">${groups.map(group => `
+                <dt>${escape(group.key)}</dt>${group.values.map(value => `<dd>${gameText(value)}</dd>`).join("")}`).join("")}
+            </dl>
+        </details>`;
+}
+
+function biomesBlock() {
+    const materials = game.models.materials ?? {};
+    return game.biomes.length === 0 ? "" : `
+        <details class="tool-details">
+            <summary>Matériaux par paysage</summary>
+            <p>Le paysage vient du départ ou de l'arrivée, selon l'avancée du trajet. Le matériau est ensuite tiré dans sa liste.</p>
+            <div class="biomes">${game.biomes.map(({ id, data }) => {
+                const names = (data.materialLoot ?? []).map(material => escape(materials[material] ?? `Matériau ${material}`));
+                return `<p><b>${escape(game.models.biomes?.[id] ?? id)}</b> : ${names.join(", ") || "aucun matériau"}</p>`;
+            }).join("")}</div>
+        </details>`;
+}
+
+function openDetail(id) {
+    const event = game.events.find(candidate => candidate.id === id);
+    const chance = chanceOf(event);
+    const same = game.events.filter(other => other.category === event.category && other !== event)
+        .sort((a, b) => Math.abs(a.rarity - event.rarity) - Math.abs(b.rarity - event.rarity))
+        .slice(0, 5);
+    const dialog = $("detail");
+    dialog.innerHTML = `
+        <div class="detail-head">
+            <span aria-hidden="true">${escape(event.emoji)}</span>
+            <div>
+                <h2 id="detail-title">${escape(event.label)}</h2>
+                <p>${CATEGORIES[event.category].label} · ${escape(event.id)}.json</p>
+            </div>
+            <button type="button" class="tool-button tool-button--secondary tool-button--small" data-close>Fermer</button>
+        </div>
+        <div class="detail-body">
+            <div class="tool-stats">
+                <div class="tool-stat"><strong>${chance > 0 ? percent.format(chance) : "Impossible"}</strong>dans cette situation</div>
+                <div class="tool-stat"><strong>${number.format(event.rarity)}</strong>rareté</div>
+                <div class="tool-stat"><strong>${number.format(event.textCount)}</strong>${event.textCount > 1 ? "textes" : "texte"}</div>
+            </div>
+            <p class="condition-text"><b>Quand il peut arriver :</b> ${escape(event.when)}.</p>
+            ${chance > 0 ? `
+            <div class="tool-panel">
+                <div class="tool-field">
+                    <label for="trial">Essayer une autre rareté</label>
+                    <input type="number" id="trial" min="0" step="1" value="${event.rarity}" inputmode="numeric">
+                </div>
+                <p class="trial" id="trial-result" role="status"></p>
+            </div>` : ""}
+            ${event.properties ? `
+            <details class="tool-details" open>
+                <summary>Réglages du fichier</summary>
+                <pre class="tool-code" tabindex="0">${escape(JSON.stringify(event.properties, null, 2))}</pre>
+            </details>` : ""}
+            ${event.id === "findMaterial" || event.id === "findMaterialOnIsland" ? biomesBlock() : ""}
+            ${textsBlock("Textes", event.commonTexts)}
+            ${textsBlock("Textes propres à un paysage", event.sceneryTexts)}
+            ${same.length > 0 ? `
+            <section class="tool-card">
+                <h3>Même catégorie, rareté proche</h3>
+                <div class="same">${same.map(other => `<button type="button" class="tool-button tool-button--secondary tool-button--small" data-event="${escape(other.id)}">${escape(other.label)} · ${number.format(other.rarity)}</button>`).join("")}</div>
+            </section>` : ""}
+        </div>`;
+    const trial = $("trial");
+    if (trial) {
+        const show = () => {
+            const rarity = Math.max(0, Math.round(Number(trial.value) || 0));
+            const weight = rarity * multiplier(event, current.situation.aurora);
+            const total = current.total - current.weights.get(event.id) + weight;
+            const chanceAfter = total > 0 ? weight / total : 0;
+            $("trial-result").innerHTML = rarity === event.rarity
+                ? "Change le nombre pour voir la chance obtenue, sans toucher aux autres."
+                : `La chance passerait de ${percent.format(chance)} à <b>${percent.format(chanceAfter)}</b>.`;
+        };
+        trial.addEventListener("input", show);
+        show();
+    }
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+    else {
+        dialog.querySelector("[data-close]").focus();
+    }
+}
+
+/* ---------- Commandes ---------- */
+
+$("place").replaceChildren(...Object.entries(PLACES).map(([id, label]) => new Option(label, id)));
+$("place").addEventListener("change", () => {
+    if (game) {
+        drawOptions();
+        update();
+    }
+});
+$("level").addEventListener("input", update);
+$("options").addEventListener("change", event => {
+    checked[event.target.checked ? "add" : "delete"](event.target.value);
+    update();
+});
+$("search").addEventListener("input", event => {
+    view.search = event.target.value;
+    drawRows();
+});
+$("categories").addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
+    if (button) {
+        view.category = button.dataset.category;
+        drawCategories();
+        drawRows();
+    }
+});
+for (const header of document.querySelectorAll("th[data-sort]")) {
+    header.addEventListener("click", () => {
+        const column = header.dataset.sort;
+        view.ascending = view.sort === column ? !view.ascending : column === "label" || column === "category";
+        view.sort = column;
+        drawRows();
+    });
+}
+$("rows").addEventListener("click", event => {
+    const row = event.target.closest("tr");
+    if (row) {
+        openDetail(row.dataset.event);
+    }
+});
+$("detail").addEventListener("click", event => {
+    const other = event.target.closest("[data-event]");
+    if (other) {
+        openDetail(other.dataset.event);
+    }
+    // Un clic sur le dialogue lui-même tombe sur le fond autour de lui.
+    else if (event.target === $("detail") || event.target.closest("[data-close]")) {
+        $("detail").close();
+    }
+});
+
+load(GameData.branchPicker($("branch"), { onChange: load }));
 </script>
 </body>
 </html>

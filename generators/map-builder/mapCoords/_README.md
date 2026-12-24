@@ -6,12 +6,17 @@ These files replace the legacy hardcoded coordinates that lived in `Tools/genera
 
 ## Files
 
+`_manifest.json` lists every map page: the map-builder, the map visualizer and the expedition biome visualizer read it to find them.
+
 | File | Map page | mapLocation `attribute`s shown | ID range |
 |---|---|---|---|
-| `main_continent.json` | Main continent | continent1, king_castle, main_continent, haunted | 1–99 |
+| `main_continent.json` | Main continent | continent1, king_castle, main_continent | all |
+| `haunted_house.json` | Halloween map | haunted | all |
 | `volcano_island.json` | Volcanic island (PvE) | pve_island_entry, pve_island | 1000–1099 |
-| `ice_exterior.json` | Ice island — exterior (PvE) | pve_island_entry, pve_island | 1100–1199 (subset) |
-| `ice_interior.json` | Ice island — interior (PvE) | pve_island | 1100–1199 (subset) |
+| `ice_exterior.json` | Ice island, exterior (PvE) | pve_island_entry, pve_island | 1100–1199 (subset) |
+| `ice_interior.json` | Ice island, interior (PvE) | pve_island | 1100–1199 (subset) |
+| `oceanic_exterior.json` | Oceanic island, exterior (PvE) | pve_island_entry, pve_island | 1200–1299 (subset) |
+| `oceanic_interior.json` | Oceanic island, interior (PvE) | pve_island | 1200–1299 (subset) |
 
 ## Schema
 
@@ -50,18 +55,20 @@ These files replace the legacy hardcoded coordinates that lived in `Tools/genera
 
 ## Adding a new map page
 
-1. Add a new JSON file here.
+1. Add a new JSON file here, and its name in `_manifest.json`.
 2. Set `includeAttributes` and (if needed) `idRange` so the editor knows which mapLocations belong on this page.
 3. Drop the new background image(s) in `Tools/generators/Ressources/`.
-4. Open the map-builder tool (`Tools/generators/map-builder/`) — the new page appears automatically as a tab.
+4. Open the map-builder tool (`Tools/generators/map-builder/`) — the new page appears in the map list.
+
+The tool can also do all of this for you, see [`guide.html`](../guide.html).
 
 ## Editing coordinates
 
 Always go through the **map-builder web tool**, which:
 
 - loads the current branch's `mapLocations` and `mapLinks`,
-- shows missing / orphan / synchronized markers,
-- writes back to these JSON files when you commit.
+- shows what is placed, missing or no longer used,
+- opens a pull request with the changed JSON files.
 
 Hand-editing is allowed but the tool's auto-sort (nodes by numeric id, edges by `startMap, endMap`) should be preserved to keep diffs small.
 
@@ -74,7 +81,4 @@ Hand-editing is allowed but the tool's auto-sort (nodes by numeric id, edges by 
 
 ## Gaps to fill via the map-builder tool
 
-The legacy `.py` did not cover every mapLocation. The following nodes exist in `Core/resources/mapLocations/` but have **no coordinates yet** and must be placed:
-
-- Main continent: `20`, `33`, `34`, `35`, `36`, `37`, `38`, `39`, `40`, `41`, `42`
-- `pve_island` debug location `22222` is intentionally excluded.
+The tool lists, for each page, what the game needs and has no coordinates yet (« À placer »).

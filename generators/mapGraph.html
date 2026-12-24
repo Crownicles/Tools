@@ -1,409 +1,1434 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Graphe de la carte · Outils Crownicles</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="../assets/js/tools.js?v=4"></script>
-    <style>
-        body {
-            background: var(--wash);
-        }
-        .graph-container {
-            width: 100%;
-            height: 80vh;
-            overflow: auto;
-            background: var(--paper);
-            border-radius: var(--radius);
-            box-shadow: var(--card-shadow);
-            margin-top: 2rem;
-        }
-        .node {
-            cursor: pointer;
-            stroke: var(--ink);
-            stroke-width: 2px;
-            transition: filter 0.2s;
-        }
-        .node:hover {
-            filter: none;
-        }
-        .link {
-            stroke: var(--muted);
-            stroke-width: 2px;
-            marker-end: url(#arrowhead);
-        }
-        .tooltip-inner {
-            max-width: 350px;
-            text-align: left;
-        }
-        .upload-btn {
-            margin-bottom: 1rem;
-        }
-    </style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Graphe de la carte · Outils Crownicles</title>
 	<link rel="stylesheet" href="../assets/css/tools.css?v=4">
-	<link rel="stylesheet" href="../assets/css/tools-bootstrap.css?v=4">
+	<script src="../assets/js/tools.js?v=4"></script>
+	<style>
+		@layer page {
+			body {
+				display: flex;
+				flex-direction: column;
+				box-sizing: border-box;
+				height: calc(100dvh - var(--bar));
+				margin: 0;
+			}
+
+			main {
+				display: flex;
+				flex: 1;
+				min-height: 0;
+			}
+
+			/* ---------- Le graphe ---------- */
+
+			.stage {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-width: 0;
+			}
+
+			.zones {
+				box-sizing: border-box;
+				flex: none;
+				height: 65px;
+				padding: 12px 20px;
+				overflow: hidden;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.graph {
+				position: relative;
+				flex: 1;
+				min-height: 0;
+				overflow: hidden;
+				background: var(--wash);
+				cursor: grab;
+				touch-action: none;
+				user-select: none;
+			}
+
+			.graph:focus-visible {
+				outline-offset: -3px;
+			}
+
+			.graph.is-dragging {
+				cursor: grabbing;
+			}
+
+			#links {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+			}
+
+			.link {
+				fill: none;
+				stroke: color-mix(in srgb, var(--muted) 60%, var(--line));
+				stroke-width: 1.6;
+			}
+
+			.is-one-way .link {
+				stroke-dasharray: 5 5;
+			}
+
+			/* Tous les chemins d'une île mènent au bateau : ils restent en retrait. */
+			.edge.to-boat:not(.is-lit, .is-far),
+			.duration.to-boat:not(.is-lit, .is-far) {
+				opacity: 0.55;
+			}
+
+			.arrow {
+				fill: var(--muted);
+			}
+
+			.duration {
+				fill: var(--muted);
+				stroke: var(--wash);
+				stroke-width: 5;
+				stroke-linejoin: round;
+				paint-order: stroke;
+				font: 600 11.5px var(--font);
+				font-variant-numeric: tabular-nums;
+				text-anchor: middle;
+				dominant-baseline: central;
+			}
+
+			.is-lit .link {
+				stroke: var(--ink);
+				stroke-width: 2.6;
+			}
+
+			.is-lit .arrow {
+				fill: var(--ink);
+			}
+
+			.duration.is-lit {
+				fill: var(--ink);
+				font-size: 13px;
+				font-weight: 700;
+			}
+
+			.is-far {
+				opacity: 0.25;
+			}
+
+			.is-compact .duration:not(.is-lit),
+			.no-durations .duration {
+				display: none;
+			}
+
+			/* Le centre du rond est le point du graphe ; le nom pend dessous. */
+			.node {
+				position: absolute;
+				top: -20px;
+				left: -54px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				width: 108px;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--ink);
+				line-height: 1.15;
+				pointer-events: none;
+				transform-origin: 54px 20px;
+			}
+
+			.node > * {
+				pointer-events: auto;
+			}
+
+			.node__icon {
+				display: flex;
+				box-sizing: border-box;
+				align-items: center;
+				justify-content: center;
+				width: 40px;
+				height: 40px;
+				border: 1.5px solid color-mix(in srgb, var(--ink) 25%, var(--line));
+				border-radius: 50%;
+				background: var(--paper);
+				box-shadow: var(--card-shadow);
+				font-size: 20px;
+				line-height: 1;
+			}
+
+			.node__count {
+				position: absolute;
+				top: -5px;
+				left: 66px;
+				box-sizing: border-box;
+				min-width: 18px;
+				padding: 2px 5px;
+				border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--line));
+				border-radius: var(--pill);
+				background: var(--paper);
+				color: var(--ink);
+				font-size: 11px;
+				font-variant-numeric: tabular-nums;
+				font-weight: 700;
+				line-height: 12px;
+			}
+
+			.node__name,
+			.node__note {
+				text-shadow: 0 0 3px var(--wash), 0 0 3px var(--wash), 0 0 3px var(--wash), 0 0 4px var(--wash), 0 0 5px var(--wash);
+				text-wrap: balance;
+			}
+
+			.node__name {
+				margin-top: 3px;
+				font-size: 12px;
+				font-weight: 650;
+			}
+
+			.node__note {
+				margin-top: 1px;
+				color: var(--muted);
+				font-size: 11px;
+				font-weight: 500;
+			}
+
+			.node:focus-visible {
+				outline: 0;
+			}
+
+			.node:is(:hover, :focus-visible) {
+				z-index: 3;
+			}
+
+			.node:is(:hover, :focus-visible, .is-near) .node__icon {
+				border-color: var(--ink);
+			}
+
+			.node:focus-visible .node__icon {
+				outline: 2px solid var(--ink);
+				outline-offset: 2px;
+			}
+
+			.node.is-near {
+				z-index: 2;
+			}
+
+			.node.is-selected {
+				z-index: 4;
+				opacity: 1;
+			}
+
+			.node.is-selected .node__icon {
+				border-color: var(--ink);
+				box-shadow: 0 0 0 4px var(--ink);
+			}
+
+			.is-compact .node:not(:hover, :focus-visible, .is-near, .is-selected) :is(.node__name, .node__note),
+			.is-compact :is(.node__note, .node__count) {
+				display: none;
+			}
+
+			.graph > .tool-message {
+				position: absolute;
+				top: 16px;
+				left: 50%;
+				z-index: 6;
+				box-sizing: border-box;
+				width: max-content;
+				max-width: calc(100% - 32px);
+				box-shadow: var(--card-shadow);
+				transform: translateX(-50%);
+			}
+
+			.options,
+			.zoom {
+				position: absolute;
+				bottom: 14px;
+				z-index: 5;
+				display: flex;
+				border: 1px solid var(--line);
+				border-radius: var(--pill);
+				background: var(--paper);
+				box-shadow: var(--card-shadow);
+				cursor: default;
+			}
+
+			.options {
+				left: 14px;
+				align-items: center;
+				gap: 16px;
+				padding: 0 16px;
+				color: var(--muted);
+				font-size: 13px;
+			}
+
+			.zoom {
+				right: 14px;
+				overflow: hidden;
+			}
+
+			.zoom button {
+				min-width: 42px;
+				height: 42px;
+				padding: 0 14px;
+				border: 0;
+				background: none;
+				color: var(--ink);
+				font-size: 14px;
+				font-weight: 600;
+			}
+
+			.zoom button:hover {
+				background: var(--wash);
+			}
+
+			.zoom button:focus-visible {
+				border-radius: var(--pill);
+				outline-offset: -3px;
+			}
+
+			.zoom button + button {
+				border-left: 1px solid var(--line);
+			}
+
+			/* ---------- Le volet : la liste, ou la fiche d'un lieu ---------- */
+
+			.side {
+				box-sizing: border-box;
+				flex: none;
+				width: 400px;
+				padding: 18px;
+				overflow-y: auto;
+				border-left: 1px solid var(--line);
+				background: var(--paper);
+			}
+
+			.side .tool-search {
+				margin-bottom: 10px;
+			}
+
+			.side h3 {
+				display: flex;
+				justify-content: space-between;
+				margin: 24px 0 6px;
+				font-size: 15px;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+			}
+
+			.side h3 span {
+				color: var(--muted);
+				font-weight: 500;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.side ul {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				box-sizing: border-box;
+				width: 100%;
+				min-height: 42px;
+				padding: 6px 8px;
+				border: 0;
+				border-radius: 10px;
+				background: none;
+				color: var(--ink);
+				font-size: 14.5px;
+				font-weight: 550;
+				text-align: left;
+			}
+
+			button.row:hover {
+				background: var(--wash);
+			}
+
+			.row:focus-visible {
+				outline-offset: -2px;
+			}
+
+			.row__icon {
+				flex: none;
+				width: 24px;
+				font-size: 18px;
+				text-align: center;
+			}
+
+			.row__name {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.row__why {
+				display: block;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 450;
+				line-height: 1.4;
+			}
+
+			.row__note {
+				flex: none;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 500;
+				font-variant-numeric: tabular-nums;
+			}
+
+			#list {
+				margin-bottom: 22px;
+			}
+
+			#list .tool-empty {
+				margin-top: 14px;
+				padding: 36px 16px;
+			}
+
+			.own-files :is(p, label) {
+				display: block;
+				margin-top: 0;
+				color: var(--muted);
+				font-size: 13.5px;
+			}
+
+			.own-files .tool-message {
+				margin-block: 14px;
+			}
+
+			.place h2 {
+				margin: 18px 0 8px;
+				font-size: 22px;
+				font-weight: 750;
+				line-height: 1.2;
+			}
+
+			.badges {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+
+			/* Le titre ne reçoit le focus que pour être lu à l'ouverture de la fiche. */
+			.place h2:focus {
+				outline: 0 !important;
+			}
+
+			.place > p {
+				margin: 14px 0 0;
+				color: var(--muted);
+				font-size: 14.5px;
+			}
+
+			.event {
+				border-top: 1px solid var(--line);
+			}
+
+			.event summary {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				gap: 4px 10px;
+				padding: 11px 2px;
+				font-size: 14px;
+				line-height: 1.45;
+				list-style: none;
+				cursor: pointer;
+			}
+
+			.event summary::-webkit-details-marker {
+				display: none;
+			}
+
+			.event summary::after {
+				grid-area: 1 / 2;
+				width: 7px;
+				height: 7px;
+				margin: 6px 4px 0;
+				border: solid var(--muted);
+				border-width: 0 2px 2px 0;
+				content: "";
+				transform: rotate(45deg);
+			}
+
+			.event[open] summary::after {
+				margin-top: 10px;
+				transform: rotate(-135deg);
+			}
+
+			.event summary .badges {
+				grid-column: 1 / -1;
+			}
+
+			.event__start {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+			}
+
+			.event[open] .event__start {
+				display: block;
+			}
+
+			.event h4 {
+				margin: 2px 0 4px;
+				color: var(--muted);
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			.choices {
+				padding-bottom: 14px !important;
+			}
+
+			.choices li {
+				display: flex;
+				gap: 10px;
+				padding: 4px 0;
+				font-size: 14px;
+				line-height: 1.45;
+			}
+
+			.choices li > span:first-child {
+				flex: none;
+				width: 22px;
+				text-align: center;
+			}
+
+			@media (max-width: 860px) {
+				body {
+					display: block;
+					height: auto;
+				}
+
+				.tool-head p {
+					display: none;
+				}
+
+				main {
+					display: block;
+				}
+
+				.zones {
+					padding: 12px 14px;
+				}
+
+				.graph {
+					flex: none;
+					height: min(56svh, 620px);
+				}
+
+				.side {
+					width: auto;
+					padding: 18px 14px 40px;
+					overflow: visible;
+					border-top: 1px solid var(--line);
+					border-left: 0;
+				}
+
+				.options,
+				.zoom {
+					bottom: 10px;
+				}
+
+				.options {
+					left: 10px;
+					padding: 0 12px;
+				}
+
+				.options__legend {
+					display: none;
+				}
+
+				.zoom {
+					right: 10px;
+				}
+
+				.zoom button {
+					padding: 0 10px;
+				}
+			}
+		}
+	</style>
 </head>
 <body>
-<div class="container py-4 tool-page">
-    <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🕸️</span>
-            <div class="tool-head__text">
-                <h1>Graphe de la carte</h1>
-                <p>La carte en graphe, avec les événements et les monstres de chaque lieu.</p>
-            </div>
-        </header>
-    <div class="row mb-3">
-        <div class="col-md-3 col-12">
-            <label class="form-label">Events (dossier)</label>
-            <input class="form-control upload-btn" type="file" id="eventsFolder" webkitdirectory directory multiple>
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">MapLinks (dossier)</label>
-            <input class="form-control upload-btn" type="file" id="mapLinksFolder" webkitdirectory directory multiple>
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">MapLocations (dossier)</label>
-            <input class="form-control upload-btn" type="file" id="mapLocationsFolder" webkitdirectory directory multiple>
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">Monsters (dossier)</label>
-            <input class="form-control upload-btn" type="file" id="monstersFolder" webkitdirectory directory multiple>
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">events.json</label>
-            <input class="form-control upload-btn" type="file" id="eventsJson">
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">models.json</label>
-            <input class="form-control upload-btn" type="file" id="modelsJson">
-        </div>
-        <div class="col-md-3 col-12">
-            <label class="form-label">DraftBotIcons.ts</label>
-            <input class="form-control upload-btn" type="file" id="iconsTs">
-        </div>
-    </div>
-    <div class="mb-3">
-        <button class="btn btn-primary tool-button" id="drawGraphBtn">Générer la carte</button>
-    </div>
-    <div class="graph-container p-2">
-        <svg id="mapGraph" width="100%" height="100%"></svg>
-    </div>
-</div>
+	<header class="tool-head tool-head--app">
+		<span class="tool-head__icon" aria-hidden="true">🕸️</span>
+		<div class="tool-head__text">
+			<h1>Graphe de la carte</h1>
+			<p>Les lieux du jeu et leurs liens, avec les événements et les monstres de chacun.</p>
+		</div>
+		<div class="tool-field">
+			<label for="branch">Branche du jeu</label>
+			<select id="branch"></select>
+		</div>
+	</header>
+	<main>
+		<section class="stage" aria-label="Graphe">
+			<div class="zones"><nav id="zones" class="tool-tabs" aria-label="Zones"></nav></div>
+			<div id="graph" class="graph" tabindex="0" role="group" aria-label="Graphe. Flèches pour se déplacer, + et - pour zoomer.">
+				<svg id="links" aria-hidden="true"><g id="lines"></g><g id="durations"></g></svg>
+				<div id="nodes"></div>
+				<div id="message" class="tool-message" hidden></div>
+				<div class="options">
+					<label class="tool-check"><input id="showDurations" type="checkbox" checked> Durées</label>
+					<span class="options__legend">Pointillés : sens unique · Pastille : événements du lieu</span>
+				</div>
+				<div class="zoom">
+					<button id="reset" type="button" title="Remettre les lieux déplacés à leur place" hidden>Replacer</button>
+					<button id="zoomIn" type="button" aria-label="Zoomer" title="Zoomer">+</button>
+					<button id="zoomOut" type="button" aria-label="Dézoomer" title="Dézoomer">−</button>
+					<button id="fit" type="button" title="Revoir toute la zone">Tout voir</button>
+				</div>
+			</div>
+		</section>
+		<aside id="side" class="side" aria-label="Lieux">
+			<article id="place" class="place" hidden></article>
+			<div id="browse">
+				<input id="search" class="tool-search" type="search" placeholder="Lieu, événement, monstre…" aria-label="Chercher un lieu, un événement ou un monstre" autocomplete="off">
+				<div id="list" aria-live="polite"></div>
+				<details class="tool-details own-files">
+					<summary>Voir mes propres fichiers</summary>
+					<p>Choisis le dossier <code>Core/resources</code> de ton projet, puis <code>Lang/fr</code> si tu as aussi changé des textes. Ils remplacent ceux de la branche, sans quitter ton navigateur.</p>
+					<input id="files" type="file" webkitdirectory multiple aria-label="Dossier de fichiers du jeu">
+					<div id="fileStatus" class="tool-message" hidden></div>
+					<button id="clearFiles" class="tool-button tool-button--secondary tool-button--small" type="button" hidden>Revenir à la branche</button>
+				</details>
+			</div>
+		</aside>
+	</main>
 
-<!-- Bootstrap JS + Popper -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- D3.js for graph rendering -->
-<script src="https://d3js.org/d3.v7.min.js"></script>
-<script>
-// --- Variables globales pour stocker les données ---
-let events = {}, mapLinks = {}, mapLocations = {}, monsters = {}, eventsText = {}, models = {};
-let icons = { events: {}, mapTypes: {}, monsters: {} };
+	<script src="../assets/js/game-data.js?v=4"></script>
+	<script>
+	"use strict";
 
-// --- Fonctions d'upload et de parsing ---
-function readFiles(input, callback) {
-    const files = Array.from(input.files);
-    let results = {};
-    let toRead = files.length;
-    if (toRead === 0) return callback(results);
-    files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-            try {
-                const json = JSON.parse(e.target.result);
-                const id = file.name.replace(/\.json$/, "");
-                results[id] = json;
-            } catch (err) {}
-            if (--toRead === 0) callback(results);
-        };
-        reader.readAsText(file);
-    });
-}
+	/*
+	 * Le graphe des lieux : Core/resources/mapLocations et mapLinks, avec les événements (events), les monstres
+	 * (monsters), leurs textes (Lang/fr) et leurs emojis (Lib/src/CrowniclesIcons.ts).
+	 */
 
-function readSingleFile(input, callback) {
-    if (!input.files[0]) return callback({});
-    const reader = new FileReader();
-    reader.onload = e => {
-        try {
-            callback(JSON.parse(e.target.result));
-        } catch (err) { callback({}); }
-    };
-    reader.readAsText(input.files[0]);
-}
+	const RESOURCES = "Core/resources";
+	const FOLDERS = ["mapLocations", "mapLinks", "events", "monsters"];
+	const WHOLE = "tout";
+	const CONTINENT = "continent";
+	const ISLANDS = { 1000: "Île volcanique", 1100: "Île gelée", 1200: "Île océanique" };
+	const RADIUS = 20; // Rayon d'un lieu, en pixels.
+	const GAP = { x: 116, y: 88 }; // Place qu'un lieu et son nom demandent autour d'eux.
+	const NAMES_FROM = 0.62; // Zoom à partir duquel les noms et les durées tiennent.
 
-function extractJsonValue(str, key) {
-    const keyPattern = new RegExp(`"${key}"\\s*:\\s*{`, 'g');
-    const match = keyPattern.exec(str);
-    if (!match) return null;
-    let start = match.index + match[0].length - 1;
-    let braceCount = 1, i = start + 1;
-    while (i < str.length && braceCount > 0) {
-        if (str[i] === '{') braceCount++;
-        else if (str[i] === '}') braceCount--;
-        i++;
-    }
-    return str.slice(start, i);
-}
+	/* Le jeu laisse le nom de ces types vide. */
+	const TYPE_NAMES = {
+		abyss: "Gouffre", castleEntrance: "Entrée du château", castleThrone: "Salle du château", cavern: "Caverne",
+		continent: "Continent", creek: "Crique", pveExit: "Embarcadère", testZone: "Zone de test",
+		blessedDoors: "Portes sacrées", dragonsNest: "Nid de dragon", hauntedHouse: "Maison hantée", mistyPath: "Sentier brumeux"
+	};
+	const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+	const ONCE_PER = { year: "Une fois par an", month: "Une fois par mois", week: "Une fois par semaine", day: "Une fois par jour" };
 
-// --- Gestion des uploads ---
-document.getElementById('eventsFolder').addEventListener('change', e => {
-    readFiles(e.target, res => { events = res; });
-});
-document.getElementById('mapLinksFolder').addEventListener('change', e => {
-    readFiles(e.target, res => { mapLinks = res; });
-});
-document.getElementById('mapLocationsFolder').addEventListener('change', e => {
-    readFiles(e.target, res => { mapLocations = res; });
-});
-document.getElementById('monstersFolder').addEventListener('change', e => {
-    readFiles(e.target, res => { monsters = res; });
-});
-document.getElementById('eventsJson').addEventListener('change', e => {
-    readSingleFile(e.target, res => { eventsText = res; });
-});
-document.getElementById('modelsJson').addEventListener('change', e => {
-    readSingleFile(e.target, res => { models = res; });
-});
-document.getElementById('iconsTs').addEventListener('change', e => {
-    if (!e.target.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-        const text = ev.target.result;
-        // Extract the DraftBotIcons object block
-        const match = text.match(/DraftBotIcons[\s\S]*=\s*({[\s\S]*?});/);
-        if (!match) return { events: {}, mapTypes: {}, monsters: {} };
-        let objText = match[1];
+	const $ = id => document.getElementById(id);
+	const graph = $("graph");
+	const { escape } = Tools;
 
-        // Quote unquoted keys
-        objText = objText.replace(/([,{]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+	let mapPositions = {}; // Où sont les lieux du continent sur la carte dessinée.
+	let branchData = null;
+	let ownData = {}; // Les fichiers du visiteur, qui remplacent ceux de la branche dossier par dossier.
+	let world = null; // { places: Map, links: [], zones: [] }
+	let zone = null;
+	let selected = null;
+	let nodes = []; // Les lieux affichés : { place, x, y, element }
+	let edges = [];
+	let view = { scale: 1, x: 0, y: 0 };
+	let isClose = false; // Le cadre s'est approché tout seul du lieu choisi.
+	let loading = 0;
 
-        // Parse as JSON
-        try {
-            // Create a clean json
-            let jsonObj = { "events": JSON.parse(extractJsonValue(objText, 'events')) || {},
-                "mapTypes": JSON.parse(extractJsonValue(objText, 'mapTypes')) || {},
-                "monsters": JSON.parse(extractJsonValue(objText, 'monsters')) || {} };
-            icons = {
-                events: jsonObj.events || {},
-                mapTypes: jsonObj.mapTypes || {},
-                monsters: jsonObj.monsters || {}
-            };
-        } catch (e) {
-            console.error("Erreur lors du parsing de DraftBotIcons :", e);
-            icons = { events: {}, mapTypes: {}, monsters: {} };
-        }
-    };
-    reader.readAsText(e.target.files[0]);
-});
+	/* ---------- Lecture ---------- */
 
-// --- Génération du graphe ---
-document.getElementById('drawGraphBtn').addEventListener('click', () => {
-    drawGraph();
-});
+	/** Les positions viennent de l'éditeur de carte. Sans elles, le graphe se dessine quand même. */
+	async function loadPositions() {
+		try {
+			const response = await fetch("map-builder/mapCoords/main_continent.json");
+			mapPositions = (await response.json()).nodes ?? {};
+		}
+		catch {
+			mapPositions = {};
+		}
+	}
 
-function drawGraph() {
-    const svg = d3.select('#mapGraph');
-    svg.selectAll('*').remove();
-    // Ajout d'un groupe pour le zoom/pan
-    const g = svg.append('g').attr('class', 'zoom-group');
-    // --- Préparation des données ---
-    let nodes = Object.entries(mapLocations).map(([id, loc]) => ({
-        id: String(id),
-        ...loc,
-        ...((models.map_locations||{})[id]||{})
-    }));
-    // Créer un Set des IDs de noeuds pour filtrer les liens invalides
-    const nodeIds = new Set(nodes.map(n => n.id));
-    let links = Object.entries(mapLinks).map(([id, link]) => ({
-        id,
-        ...link,
-        source: String(link.startMap),
-        target: String(link.endMap)
-    })).filter(l => nodeIds.has(l.source) && nodeIds.has(l.target));
-    let eventsByMap = {};
-    for (const [eventId, eventObj] of Object.entries(events)) {
-        if (!eventObj.triggers) continue;
-        for (const trig of eventObj.triggers) {
-            if (!trig.mapId) continue;
-            if (!eventsByMap[trig.mapId]) eventsByMap[trig.mapId] = [];
-            eventsByMap[trig.mapId].push(eventId);
-        }
-    }
-    let monstersByMap = {};
-    for (const [monsterId, monsterObj] of Object.entries(monsters)) {
-        if (!monsterObj.maps) continue;
-        for (const mapId of monsterObj.maps) {
-            if (!monstersByMap[mapId]) monstersByMap[mapId] = [];
-            monstersByMap[mapId].push(monsterId);
-        }
-    }
-    const width = svg.node().clientWidth || 1200;
-    const height = svg.node().clientHeight || 800;
-    // --- Force layout ---
-    const simulation = d3.forceSimulation(nodes)
-        .force('link', d3.forceLink(links).id(d => d.id).distance(180).strength(0.2))
-        .force('charge', d3.forceManyBody().strength(-600))
-        .force('center', d3.forceCenter(width / 2, height / 2))
-        .force('collide', d3.forceCollide(50));
-    svg.append('defs').append('marker')
-        .attr('id', 'arrowhead')
-        .attr('viewBox', '0 -5 10 10')
-        .attr('refX', 18)
-        .attr('refY', 0)
-        .attr('markerWidth', 6)
-        .attr('markerHeight', 6)
-        .attr('orient', 'auto')
-        .append('path')
-        .attr('d', 'M0,-5L10,0L0,5')
-        .attr('fill', '#aaa');
-    const link = g.selectAll('.link')
-        .data(links)
-        .enter()
-        .append('line')
-        .attr('class', 'link')
-        .attr('marker-end', 'url(#arrowhead)');
-    const linkLabel = g.selectAll('.link-label')
-        .data(links)
-        .enter()
-        .append('text')
-        .attr('class', 'link-label')
-        .attr('font-size', '13px')
-        .attr('fill', '#0d6efd')
-        .attr('text-anchor', 'middle');
-    const node = g.selectAll('.node')
-        .data(nodes)
-        .enter()
-        .append('circle')
-        .attr('class', 'node')
-        .attr('r', 32)
-        .attr('fill', d => '#e3f2fd')
-        .attr('data-bs-toggle', 'tooltip')
-        .attr('data-bs-html', 'true')
-        .attr('title', d => makeTooltip(d, eventsByMap, eventsText, models, monstersByMap))
-        .call(d3.drag()
-            .on('start', dragstarted)
-            .on('drag', dragged)
-            .on('end', dragended)
-        );
-    const nodeLabel = g.selectAll('.node-label')
-        .data(nodes)
-        .enter()
-        .append('text')
-        .attr('class', 'node-label')
-        .attr('font-size', '15px')
-        .attr('fill', '#333')
-        .attr('text-anchor', 'middle')
-        .text(d => d.name || d.id);
-    simulation.on('tick', () => {
-        link
-            .attr('x1', d => d.source.x)
-            .attr('y1', d => d.source.y)
-            .attr('x2', d => d.target.x)
-            .attr('y2', d => d.target.y);
-        linkLabel
-            .attr('x', d => (d.source.x + d.target.x) / 2)
-            .attr('y', d => (d.source.y + d.target.y) / 2 - 10)
-            .text(d => {
-                const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y;
-                let dir = '';
-                if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? '→' : '←';
-                else dir = dy > 0 ? '↓' : '↑';
-                // Format heure:minute
-                const min = Number(d.tripDuration) || 0;
-                const h = Math.floor(min / 60);
-                const m = min % 60;
-                let timeStr = h > 0 ? `${h}h${m > 0 ? m + 'm' : ''}` : `${m}m`;
-                return `${timeStr} ${dir}`;
-            });
-        node
-            .attr('cx', d => d.x)
-            .attr('cy', d => d.y);
-        nodeLabel
-            .attr('x', d => d.x)
-            .attr('y', d => d.y + 5);
-    });
-    // Ajout du zoom/pan
-    svg.call(d3.zoom()
-        .scaleExtent([0.2, 3])
-        .on('zoom', (event) => {
-            g.attr('transform', event.transform);
-        })
-    );
-    setTimeout(() => {
-        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
-        // Ajout du tooltip sur les liens
-        document.querySelectorAll('.link').forEach((el, i) => {
-            const d = links[i];
-            el.setAttribute('data-bs-toggle', 'tooltip');
-            el.setAttribute('data-bs-html', 'true');
-            el.setAttribute('title', `<b>Link ID:</b> <code>${d.id}</code><br><b>De:</b> <code>${d.source.id || d.source}</code> → <b>À:</b> <code>${d.target.id || d.target}</code>`);
-            new bootstrap.Tooltip(el);
-        });
-    }, 200);
-    function dragstarted(event, d) {
-        if (!event.active) simulation.alphaTarget(0.3).restart();
-        d.fx = d.x;
-        d.fy = d.y;
-    }
-    function dragged(event, d) {
-        d.fx = event.x;
-        d.fy = event.y;
-    }
-    function dragended(event, d) {
-        if (!event.active) simulation.alphaTarget(0);
-        d.fx = null;
-        d.fy = null;
-    }
-}
+	/** Les emojis d'une partie de CrowniclesIcons.ts : son objet est réécrit en JSON, jamais exécuté. */
+	function readIcons(source, part) {
+		const values = source.slice(source.indexOf("\n} = {"));
+		const block = values.match(new RegExp(`\\n\\t${part}: (\\{[\\s\\S]*?\\n\\t\\})`))?.[1];
+		if (!block) {
+			return {};
+		}
+		const json = block
+			.replace(/"(?:[^"\\]|\\.)*"|\/\/.*|(\w+)(?=\s*:)/g, (found, key) => key ? `"${key}"` : found.startsWith("//") ? "" : found)
+			.replace(/,(\s*\})/g, "$1");
+		try {
+			return JSON.parse(json);
+		}
+		catch (error) {
+			console.warn(`Emojis « ${part} » illisibles`, error);
+			return {};
+		}
+	}
 
-function makeTooltip(node, eventsByMap, eventsText, models, monstersByMap) {
-    // Récupération de l'icône du lieu
-    let placeIcon = '';
-    if (icons.mapTypes && node.type && icons.mapTypes[node.type]) {
-        placeIcon = icons.mapTypes[node.type] + ' ';
-    }
-    let html = `<b>${placeIcon}${node.name || node.id}</b><br>`;
-    // Ajout de l'ID de la map
-    html += `<span class='text-muted'>ID: <code>${node.id}</code></span><br>`;
-    if (node.description) html += `<i>${node.description}</i><br>`;
-    if (models.map_types && node.type && models.map_types[node.type]) {
-        html += `<span class='badge bg-info'>${models.map_types[node.type].name}</span><br>`;
-    }
-    if (monstersByMap[node.id]) {
-        html += `<b>Monstres :</b> ` + monstersByMap[node.id].map(mid => {
-            let icon = icons.monsters && icons.monsters[mid] ? icons.monsters[mid] + ' ' : '';
-            let name = models.monsters && models.monsters[mid] ? models.monsters[mid].name : mid;
-            return icon + name;
-        }).join(', ') + '<br>';
-    }
-    if (eventsByMap[node.id]) {
-        html += `<b>Événements :</b><ul>`;
-        for (const eid of eventsByMap[node.id]) {
-            // Icône de l'événement
-            let eventIcon = icons.events && icons.events[eid] && icons.events[eid].icon ? icons.events[eid].icon + ' ' : '';
-            const eventText = eventsText[eid]?.text || '';
-            html += `<li><b>${eid}</b> : ${eventIcon}${eventText}`;
-            // Afficher uniquement les textes des choix (possibilities)
-            const eventPoss = eventsText[eid]?.possibilities;
-            const eventIcons = icons.events && icons.events[eid] ? icons.events[eid] : {};
-            if (eventPoss) {
-                html += '<ul>';
-                for (const [choiceKey, choiceObj] of Object.entries(eventPoss)) {
-                    let choiceIcon = eventIcons[choiceKey] ? eventIcons[choiceKey] + ' ' : '';
-                    if (typeof choiceObj === 'object' && 'text' in choiceObj) {
-                        html += `<li>${choiceIcon}${choiceObj.text}</li>`;
-                    }
-                }
-                html += '</ul>';
-            }
-            html += '</li>';
-        }
-        html += '</ul>';
-    }
-    return html;
-}
-</script>
+	async function loadBranch(branch) {
+		const turn = ++loading;
+		const say = (text, kind) => turn === loading && Tools.message($("message"), text, kind);
+		say("Lecture de la carte du jeu…", "loading");
+		try {
+			const counts = {};
+			const progress = folder => (done, total) => {
+				counts[folder] = [done, total];
+				const all = Object.values(counts);
+				if (all.length === FOLDERS.length) {
+					const [read, files] = [0, 1].map(index => all.reduce((sum, count) => sum + count[index], 0));
+					say(`Lecture de la carte du jeu… ${read} fichiers sur ${files}`, "loading");
+				}
+			};
+			const [models, eventTexts, icons, folders] = await Promise.all([
+				GameData.json(branch, "Lang/fr/models.json"),
+				GameData.json(branch, "Lang/fr/events.json"),
+				GameData.text(branch, "Lib/src/CrowniclesIcons.ts").catch(() => ""),
+				Promise.all(FOLDERS.map(folder => GameData.jsonFolder(branch, `${RESOURCES}/${folder}`, progress(folder)))),
+				loadPositions()
+			]);
+			if (turn !== loading) {
+				return;
+			}
+			branchData = { models, eventTexts, icons: Object.fromEntries(["mapTypes", "events", "monsters"].map(part => [part, readIcons(icons, part)])) };
+			FOLDERS.forEach((folder, index) => {
+				branchData[folder] = new Map(folders[index].map(({ id, data }) => [id, data]));
+			});
+			say();
+			rebuild();
+		}
+		catch (error) {
+			console.warn(error);
+			const old = branchData ? " Le graphe affiché est resté celui d'avant." : "";
+			say(`${error instanceof TypeError ? "GitHub ne répond pas. Vérifie ta connexion." : error.message}${old}`, "error");
+		}
+	}
+
+	/** Range les fichiers du visiteur d'après leur dossier. */
+	async function readOwnFiles(files) {
+		const found = {};
+		const broken = [];
+		const texts = { "models.json": "models", "events.json": "eventTexts" };
+		const wanted = files
+			.map(file => ({ file, folder: (file.webkitRelativePath || file.name).split("/").at(-2) }))
+			.filter(({ file, folder }) => file.name.endsWith(".json") && (FOLDERS.includes(folder) || folder === "fr" && texts[file.name]));
+		await Promise.all(wanted.map(async ({ file, folder }) => {
+			try {
+				const data = JSON.parse(await file.text());
+				if (folder === "fr") {
+					found[texts[file.name]] = data;
+				}
+				else {
+					(found[folder] ??= new Map()).set(file.name.replace(/\.json$/, ""), data);
+				}
+			}
+			catch {
+				broken.push(file.name);
+			}
+		}));
+		const read = wanted.length - broken.length;
+		if (!read) {
+			Tools.message($("fileStatus"), "Aucun fichier du jeu dans ce dossier.", "error");
+			return;
+		}
+		ownData = { ...ownData, ...found };
+		$("clearFiles").hidden = false;
+		const problem = broken.length ? ` Illisibles : ${broken.join(", ")}.` : "";
+		Tools.message($("fileStatus"), `${plural(read, "fichier lu", "fichiers lus")}.${problem}`, broken.length ? "error" : "success");
+		if (branchData) {
+			rebuild();
+		}
+	}
+
+	/* ---------- Le monde : lieux, liens et zones ---------- */
+
+	const plural = (count, one, many = `${one}s`) => `${count.toLocaleString("fr-FR")} ${count > 1 ? many : one}`;
+
+	/** Les textes du jeu portent quelques marques de Discord. */
+	const clean = text => String(text ?? "").replace(/\{emote:[^}]*\}/g, "").replace(/\*\*/g, "").replace(/ {2,}/g, " ").trim();
+
+	const plain = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
+
+	function duration(minutes) {
+		if (!minutes) {
+			return "immédiat";
+		}
+		const hours = Math.floor(minutes / 60);
+		const rest = minutes % 60;
+		if (!hours) {
+			return `${minutes} min`;
+		}
+		return rest ? `${hours} h ${String(rest).padStart(2, "0")}` : `${hours} h`;
+	}
+
+	/** Les conditions d'un déclencheur, d'après Core/src/data/events/BigEventTrigger.ts. */
+	function conditions({ date, level, oncePer, questSteps }) {
+		const result = [];
+		if (date?.month) {
+			const { from, to } = date.month;
+			const day = number => number === 1 ? "1er" : number;
+			if (from !== to) {
+				result.push(`De ${MONTHS[from - 1]} à ${MONTHS[to - 1]}`);
+			}
+			else {
+				result.push(date.day ? `Du ${day(date.day.from)} au ${day(date.day.to)} ${MONTHS[from - 1]}` : `En ${MONTHS[from - 1]}`);
+			}
+		}
+		else if (date) {
+			result.push("À certaines dates");
+		}
+		if (level) {
+			result.push(`Au-dessus du niveau ${level}`);
+		}
+		if (questSteps) {
+			result.push("Pendant une quête");
+		}
+		if (ONCE_PER[oncePer]) {
+			result.push(ONCE_PER[oncePer]);
+		}
+		return result;
+	}
+
+	function readEvents(data) {
+		return [...data.events].map(([id, { triggers = [], possibilities = {} }]) => {
+			const texts = data.eventTexts[id] ?? {};
+			const icons = data.icons.events[id] ?? {};
+			const fights = Object.values(possibilities).flatMap(({ outcomes }) => Object.values(outcomes ?? {})).map(({ fight }) => fight?.monster);
+			return {
+				id,
+				triggers,
+				text: clean(texts.text) || "Cet événement n'a pas encore de texte.",
+				choices: Object.entries(texts.possibilities ?? {})
+					.filter(([, choice]) => choice.text)
+					.map(([key, choice]) => ({ icon: typeof icons[key] === "string" ? icons[key] : "•", text: clean(choice.text) })),
+				monsters: [...new Set(fights.filter(Boolean))]
+			};
+		});
+	}
+
+	function rebuild() {
+		const data = { ...branchData, ...ownData };
+		const { models, icons } = data;
+		const monster = id => ({ id, icon: icons.monsters[id] ?? "👾", name: models.monsters?.[id]?.name || id });
+		const events = readEvents(data);
+		const places = new Map([...data.mapLocations].map(([id, { type, attribute = "" }]) => {
+			const texts = models.map_locations?.[id] ?? {};
+			// Un déclencheur sans lieu vaut pour tous ceux de son attribut, ou partout s'il n'en donne pas.
+			const isHere = trigger => String(trigger.mapId) === id && (!trigger.mapAttributes || trigger.mapAttributes.includes(attribute));
+			const isAround = trigger => !trigger.mapId && (!trigger.mapAttributes || trigger.mapAttributes.includes(attribute));
+			const eventsWhere = test => events
+				.map(event => ({ event, triggers: event.triggers.filter(test) }))
+				.filter(({ triggers }) => triggers.length);
+			const own = eventsWhere(isHere);
+			return [id, {
+				id,
+				attribute,
+				icon: icons.mapTypes[type] ?? "📍",
+				typeName: models.map_types?.[type]?.name || TYPE_NAMES[type] || type,
+				name: texts.name || `Lieu n° ${id}`,
+				description: clean(texts.description),
+				events: own,
+				sharedEvents: eventsWhere(isAround),
+				monsters: [...data.monsters].filter(([, { maps }]) => maps?.map(String).includes(id)).map(([key]) => monster(key)),
+				eventMonsters: own.flatMap(({ event }) => event.monsters.map(key => ({ ...monster(key), event: event.id })))
+			}];
+		}));
+		const eventEntry = ({ event }) => ({ text: plain([`événement ${event.id}`, event.text, ...event.choices.map(choice => choice.text)].join("\n")), event });
+		places.forEach(place => {
+			place.search = [
+				{ text: `${place.name} ${place.typeName}` },
+				...place.monsters.map(({ icon, name }) => ({ text: name, why: `${icon} ${name}` })),
+				...place.eventMonsters.map(({ icon, name, event }) => ({ text: name, why: `${icon} ${name}, dans l'événement n° ${event}` }))
+			].map(entry => ({ ...entry, text: plain(entry.text) }));
+			place.search.push(...place.events.map(eventEntry), { text: place.id, exact: true });
+			place.sharedSearch = place.sharedEvents.map(eventEntry);
+		});
+		const links = [...data.mapLinks]
+			.map(([id, link]) => ({ id, from: places.get(String(link.startMap)), to: places.get(String(link.endMap)), minutes: link.tripDuration ?? 0 }))
+			.filter(({ from, to }) => from && to);
+		world = { places, links, zones: makeZones([...places.values()], links) };
+		selected = places.get(selected?.id) ?? null;
+		openZone((world.zones.find(({ id }) => id === zone?.id) ?? world.zones[0]).id);
+	}
+
+	const isIsland = place => place.attribute.startsWith("pve_island");
+	const isDoor = place => ["main_continent", "pve_exit"].includes(place.attribute);
+
+	/** Le continent, puis une zone par île : tout ce qu'on atteint depuis son entrée sans reprendre le bateau. */
+	function makeZones(places, links) {
+		const islands = places.filter(place => place.attribute === "pve_island_entry").map(entry => {
+			const depths = new Map([[entry, 0]]);
+			for (const [place, depth] of depths) {
+				links.filter(({ from, to }) => from === place && isIsland(to) && !depths.has(to)).forEach(({ to }) => depths.set(to, depth + 1));
+			}
+			return { id: entry.id, name: ISLANDS[entry.id] ?? entry.name, points: islandLayout(depths, places.filter(isDoor)) };
+		});
+		const placed = new Set(islands.flatMap(({ points }) => [...points.keys()]));
+		const land = places.filter(place => !placed.has(place) && !isDoor(place));
+		const continent = { id: CONTINENT, name: "Continent", points: landLayout(land, links) };
+		return [continent, ...islands, { id: WHOLE, name: "Tout", points: wholeLayout(continent, islands) }].filter(({ points }) => points.size);
+	}
+
+	/** Une île se lit de gauche à droite, une colonne par étape. Le bateau du retour attend dessous. */
+	function islandLayout(depths, doors) {
+		const columns = [];
+		depths.forEach((depth, place) => (columns[depth] ??= []).push(place));
+		const points = new Map();
+		columns.forEach((column, depth) => column.forEach((place, row) => {
+			points.set(place, { x: depth * 170, y: (row - (column.length - 1) / 2) * 170 });
+		}));
+		// Entre deux colonnes, pour que les traits d'une même colonne ne se superposent pas.
+		const middle = (Math.floor((columns.length - 1) / 2) + 0.5) * 170;
+		doors.forEach(place => points.set(place, place.attribute === "pve_exit" ? { x: middle, y: 290 } : { x: -170, y: 0 }));
+		return points;
+	}
+
+	/** Le continent garde la forme de la carte, puis les lieux trop proches s'écartent. */
+	function landLayout(places, links) {
+		const points = new Map();
+		places.forEach(place => {
+			const known = mapPositions[place.id];
+			if (known) {
+				// Plusieurs lieux partagent parfois un même point (le château) : ils partent en cercle autour de lui.
+				const crowd = places.filter(({ id }) => mapPositions[id]?.x === known.x && mapPositions[id].y === known.y);
+				const angle = crowd.indexOf(place) / crowd.length * 2 * Math.PI;
+				const radius = crowd.length > 1 ? 80 : 0;
+				points.set(place, { x: known.x * 0.14 + Math.cos(angle) * radius, y: known.y * 0.13 + Math.sin(angle) * radius });
+			}
+		});
+		// Un lieu absent de la carte part du milieu de ses voisins.
+		let missing = places.filter(place => !points.has(place));
+		while (missing.length) {
+			const neighbours = place => links
+				.filter(({ from, to }) => from === place || to === place)
+				.map(({ from, to }) => points.get(from === place ? to : from))
+				.filter(Boolean);
+			const ready = missing.filter(place => neighbours(place).length);
+			(ready.length ? ready : missing.slice(0, 1)).forEach(place => {
+				const around = neighbours(place);
+				const middle = axis => around.reduce((sum, point) => sum + point[axis], 0) / (around.length || 1);
+				points.set(place, { x: middle("x") + 10, y: middle("y") + 10 });
+			});
+			missing = missing.filter(place => !points.has(place));
+		}
+		const all = [...points.values()];
+		const roads = links.filter(({ from, to }) => points.has(from) && points.has(to)).map(({ from, to }) => [points.get(from), points.get(to)]);
+		for (let turn = 0; turn < 300; turn++) {
+			all.forEach((a, index) => all.slice(index + 1).forEach(b => {
+				const dx = (b.x - a.x) / GAP.x || 0.01;
+				const dy = (b.y - a.y) / GAP.y || 0.01;
+				const distance = Math.hypot(dx, dy);
+				if (distance < 1) {
+					const push = (1 - distance) / distance * 0.25;
+					a.x -= dx * push * GAP.x;
+					a.y -= dy * push * GAP.y;
+					b.x += dx * push * GAP.x;
+					b.y += dy * push * GAP.y;
+				}
+			}));
+			// Un lieu sur le chemin de deux autres semblerait en faire partie : il s'en écarte.
+			roads.forEach(([a, b]) => all.forEach(point => {
+				const { distance, x, y } = fromRoad(point, a, b);
+				if (point !== a && point !== b && distance < 34) {
+					const push = (34 - distance) / (distance || 1) * 0.1;
+					point.x += (x || 0.1) * push;
+					point.y += (y || 0.1) * push;
+				}
+			}));
+		}
+		return points;
+	}
+
+	/** L'écart entre un point et le trait qui va de a à b. */
+	function fromRoad(point, a, b) {
+		const length = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+		const share = Math.min(1, Math.max(0, ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / length));
+		const x = point.x - a.x - (b.x - a.x) * share;
+		const y = point.y - a.y - (b.y - a.y) * share;
+		return { distance: Math.hypot(x, y), x, y };
+	}
+
+	/** Tout le monde d'un coup : le continent, et les îles empilées à sa droite entre leurs deux bateaux. */
+	function wholeLayout(continent, islands) {
+		const points = new Map([...continent.points].map(([place, point]) => [place, { ...point }]));
+		const box = bounds([...points.values()]);
+		const left = box.right + 560;
+		const spread = 430; // D'une île à la suivante.
+		const middle = (box.top + box.bottom) / 2;
+		islands.forEach(island => island.points.forEach((point, place) => {
+			if (!isDoor(place)) {
+				points.set(place, { x: left + point.x, y: middle + (islands.indexOf(island) - (islands.length - 1) / 2) * spread + point.y });
+			}
+		}));
+		islands[0]?.points.forEach((_, place) => {
+			if (isDoor(place)) {
+				points.set(place, place.attribute === "pve_exit" ? { x: left + 1150, y: middle + 90 } : { x: left - 240, y: middle });
+			}
+		});
+		return points;
+	}
+
+	const bounds = points => ({
+		left: Math.min(...points.map(({ x }) => x)),
+		right: Math.max(...points.map(({ x }) => x)),
+		top: Math.min(...points.map(({ y }) => y)),
+		bottom: Math.max(...points.map(({ y }) => y))
+	});
+
+	/* ---------- Dessin ---------- */
+
+	function openZone(id, { keepView = false } = {}) {
+		zone = world.zones.find(entry => entry.id === id);
+		$("zones").innerHTML = world.zones.map(({ id: key, name }) =>
+			`<button type="button" data-zone="${escape(key)}" class="${key === id ? "active" : ""}" aria-pressed="${key === id}">${escape(name)}</button>`).join("");
+		const chosen = $("zones").querySelector(".active");
+		$("zones").scrollTo({ left: chosen.offsetLeft - ($("zones").clientWidth - chosen.offsetWidth) / 2 });
+		if (selected && !zone.points.has(selected)) {
+			selected = null;
+		}
+		buildGraph();
+		if (!keepView) {
+			isClose = false;
+			fit();
+		}
+		showSelection();
+	}
+
+	function buildGraph() {
+		nodes = [...zone.points].map(([place, { x, y }]) => ({ place, x, y }));
+		$("nodes").innerHTML = nodes.map(({ place }) => {
+			const note = place.monsters.map(({ icon, name }) => `${icon} ${name}`).join(", ");
+			const count = place.events.length;
+			return `<button type="button" class="node" data-place="${escape(place.id)}">
+				<span class="node__icon">${escape(place.icon)}</span>
+				${count ? `<span class="node__count" title="${plural(count, "événement")}">${count}</span>` : ""}
+				<span class="node__name">${escape(place.name)}</span>
+				${note ? `<span class="node__note">${escape(note)}</span>` : ""}
+			</button>`;
+		}).join("");
+		const byPlace = new Map(nodes.map((node, index) => {
+			node.element = $("nodes").children[index];
+			return [node.place, node];
+		}));
+
+		// Un aller et un retour de même durée font un seul trait ; sinon, chaque sens a le sien.
+		edges = [];
+		const done = new Set();
+		const links = world.links.filter(({ from, to }) => byPlace.has(from) && byPlace.has(to));
+		links.forEach(link => {
+			if (done.has(link)) {
+				return;
+			}
+			const back = links.find(({ from, to }) => from === link.to && to === link.from);
+			const same = back?.minutes === link.minutes;
+			if (same) {
+				done.add(back);
+			}
+			edges.push({ from: byPlace.get(link.from), to: byPlace.get(link.to), minutes: link.minutes, bothWays: same, bend: back && !same ? 9 : 0 });
+		});
+		const toBoat = ({ place }) => place.attribute === "pve_exit" ? " to-boat" : "";
+		$("lines").innerHTML = edges.map(({ to, bothWays, bend }) => `<g class="edge${bothWays || bend ? "" : " is-one-way"}${toBoat(to)}">
+			<path class="link"/>${bothWays ? "" : "<path class=\"arrow\" d=\"M0 0L-10 -5L-10 5Z\"/>"}
+		</g>`).join("");
+		$("durations").innerHTML = edges.map(({ to, minutes }) => `<text class="duration${toBoat(to)}">${duration(minutes)}</text>`).join("");
+		edges.forEach((edge, index) => {
+			edge.element = $("lines").children[index];
+			[edge.link, edge.arrow] = edge.element.children;
+			edge.label = $("durations").children[index];
+		});
+		$("reset").hidden = true;
+	}
+
+	/** Place tout à l'écran. Les ronds et les textes gardent une taille lisible quel que soit le zoom. */
+	function draw() {
+		const size = Math.min(1.2, Math.max(0.75, view.scale * 1.05));
+		const onScreen = ({ x, y }) => ({ x: x * view.scale + view.x, y: y * view.scale + view.y });
+		const compact = view.scale < NAMES_FROM;
+		graph.classList.toggle("is-compact", compact);
+		// Ce que les durées évitent : le rond, la pastille et le nom de chaque lieu. Les tailles sont des moitiés.
+		const taken = compact ? [] : nodes.flatMap(node => {
+			const { x, y } = onScreen(node);
+			return [{ x: x + 21 * size, y: y - 16 * size, width: 9 * size, height: 8 * size }, { x, y: y + 13 * size, width: Math.min(54, Math.max(26, node.place.name.length * 3.4)) * size, height: 34 * size }];
+		});
+		nodes.forEach(node => {
+			const { x, y } = onScreen(node);
+			node.element.style.transform = `translate(${x}px, ${y}px) scale(${size})`;
+		});
+		edges.forEach(({ from, to, bend, link, arrow, label }) => {
+			const a = onScreen(from);
+			const b = onScreen(to);
+			const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+			const along = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+			const side = { x: -along.y * bend * size, y: along.x * bend * size };
+			const start = { x: a.x + side.x, y: a.y + side.y };
+			const stop = RADIUS * size + 3;
+			const end = { x: b.x + side.x - along.x * stop, y: b.y + side.y - along.y * stop };
+			link.setAttribute("d", `M${start.x} ${start.y}L${end.x} ${end.y}`);
+			arrow?.setAttribute("transform", `translate(${end.x} ${end.y}) rotate(${Math.atan2(along.y, along.x) * 180 / Math.PI})`);
+			if (compact && !label.classList.contains("is-lit")) {
+				return;
+			}
+			const width = label.textContent.length * 3.4;
+			// La durée se pose là où elle gêne le moins les noms et les autres durées.
+			const shares = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74];
+			const spots = [0, 12, -12].flatMap(aside => shares.map(share => {
+				const spot = {
+					x: a.x + (b.x - a.x) * share + side.x * 1.6 - along.y * aside,
+					y: a.y + (b.y - a.y) * share + side.y * 1.6 + along.x * aside
+				};
+				const free = Math.min(1, ...taken.map(box => Math.max(Math.abs(spot.x - box.x) / (box.width + width + 3), Math.abs(spot.y - box.y) / (box.height + 8))));
+				return { ...spot, free };
+			}));
+			const spot = spots.reduce((best, entry) => entry.free > best.free + 0.05 ? entry : best);
+			taken.push({ x: spot.x, y: spot.y, width, height: 8 });
+			label.setAttribute("x", spot.x);
+			label.setAttribute("y", spot.y);
+		});
+	}
+
+	/** Cadre toute la zone, ou seulement les lieux donnés. */
+	function fit(shown = nodes) {
+		if (!shown.length || !graph.clientWidth) {
+			return;
+		}
+		const box = bounds(shown);
+		const margin = graph.clientWidth < 600 && shown === nodes ? { x: 26, top: 28, bottom: 72 } : { x: 62, top: 34, bottom: 110 };
+		const width = graph.clientWidth - 2 * margin.x;
+		const height = graph.clientHeight - margin.top - margin.bottom;
+		const scale = Math.min(1.1, width / (box.right - box.left || 1), height / (box.bottom - box.top || 1));
+		view = {
+			scale,
+			x: margin.x + (width - (box.left + box.right) * scale) / 2,
+			y: margin.top + (height - (box.top + box.bottom) * scale) / 2
+		};
+		draw();
+	}
+
+	function zoomAt(factor, x = graph.clientWidth / 2, y = graph.clientHeight / 2) {
+		const scale = Math.min(2.5, Math.max(0.15, view.scale * factor));
+		const change = scale / view.scale;
+		view = { scale, x: x - (x - view.x) * change, y: y - (y - view.y) * change };
+		draw();
+	}
+
+	function pan(x, y) {
+		view = { ...view, x: view.x + x, y: view.y + y };
+		draw();
+	}
+
+	/** Amène un lieu dans le cadre s'il en est sorti. */
+	function reveal(place) {
+		const node = nodes.find(entry => entry.place === place);
+		if (!node) {
+			return;
+		}
+		const x = node.x * view.scale + view.x;
+		const y = node.y * view.scale + view.y;
+		const move = (value, start, end) => value < start ? start - value : value > end ? end - value : 0;
+		const side = graph.clientWidth * 0.05;
+		pan(move(x, side, graph.clientWidth - side), move(y, 28, graph.clientHeight - 72));
+	}
+
+	/* ---------- Le volet ---------- */
+
+	function select(place) {
+		selected = place;
+		if (place && !zone.points.has(place)) {
+			openZone(world.zones.find(({ points }) => points.has(place)).id);
+		}
+		else {
+			showSelection();
+		}
+		// Vus de loin, les noms se cachent : on s'approche du lieu et de ses voisins, puis on revient.
+		if (place && (isClose || view.scale < NAMES_FROM)) {
+			fit(nodes.filter(({ element }) => element.matches(".is-selected, .is-near")));
+			isClose = true;
+		}
+		else if (place) {
+			reveal(place);
+		}
+		else if (isClose) {
+			fit();
+			isClose = false;
+		}
+	}
+
+	function showSelection() {
+		$("place").hidden = !selected;
+		$("browse").hidden = Boolean(selected);
+		if (selected) {
+			showPlace();
+		}
+		showList();
+		$("side").scrollTo(0, 0);
+		markGraph();
+	}
+
+	/** Éclaire le lieu choisi et ses voisins, ou les lieux trouvés par la recherche. */
+	function markGraph() {
+		const lit = edges.filter(({ from, to }) => selected && [from.place, to.place].includes(selected));
+		const near = new Set(lit.flatMap(({ from, to }) => [from.place, to.place]));
+		const found = !selected && $("search").value.trim() ? new Set(search().map(({ place }) => place)) : null;
+		edges.forEach(edge => {
+			[edge.element, edge.label].forEach(element => {
+				element.classList.toggle("is-lit", lit.includes(edge));
+				element.classList.toggle("is-far", Boolean(selected) && !lit.includes(edge) || Boolean(found));
+			});
+		});
+		nodes.forEach(({ place, element }) => {
+			element.classList.toggle("is-selected", place === selected);
+			element.classList.toggle("is-near", near.has(place) || Boolean(found?.has(place)));
+			element.classList.toggle("is-far", Boolean(selected) && place !== selected && !near.has(place) || Boolean(found) && !found.has(place));
+			element.setAttribute("aria-pressed", place === selected);
+		});
+		draw();
+	}
+
+	function search() {
+		const query = plain($("search").value.trim());
+		const look = list => [...world.places.values()].flatMap(place => {
+			const match = place[list].find(({ text, exact }) => exact ? text === query : text.includes(query));
+			return match ? [{ place, why: match.event ? `Événement n° ${match.event.id} : ${match.event.text}` : match.why }] : [];
+		});
+		// Les événements de toute une région ne comptent que si rien d'autre ne correspond : ils noieraient le reste.
+		const found = look("search");
+		return found.length ? found : look("sharedSearch");
+	}
+
+	const row = ({ place, why, note, title }) => `<li><button type="button" class="row" data-place="${escape(place.id)}"${title ? ` title="${escape(title)}"` : ""}>
+		<span class="row__icon" aria-hidden="true">${escape(place.icon)}</span>
+		<span class="row__name">${escape(place.name)}${why ? `<span class="row__why">${escape(why.length > 110 ? `${why.slice(0, 110)}…` : why)}</span>` : ""}</span>
+		${note ? `<span class="row__note">${escape(note)}</span>` : ""}
+	</button></li>`;
+
+	const byName = (a, b) => a.place.name.localeCompare(b.place.name, "fr");
+
+	function showList() {
+		if (!world) {
+			return;
+		}
+		const searching = $("search").value.trim();
+		// Une recherche parcourt tout le monde ; sinon la liste suit la zone ouverte.
+		const found = searching ? search() : [...zone.points.keys()].map(place => ({ place }));
+		const rows = found.sort(byName).map(entry => ({
+			...entry,
+			note: zone.points.has(entry.place)
+				? entry.place.events.length ? plural(entry.place.events.length, "événement") : ""
+				: world.zones.find(({ points }) => points.has(entry.place)).name
+		}));
+		$("list").innerHTML = rows.length
+			? `<h3>${searching ? "Lieux trouvés" : escape(zone.id === WHOLE ? "Tous les lieux" : zone.name)} <span>${rows.length}</span></h3><ul>${rows.map(row).join("")}</ul>`
+			: "<div class=\"tool-empty\"><p>Aucun lieu, événement ou monstre ne correspond.</p></div>";
+	}
+
+	const eventItem = ({ event, triggers }) => {
+		const when = triggers.map(conditions).filter(list => list.length);
+		// Plusieurs déclencheurs (Halloween à cheval sur deux mois) répètent souvent les mêmes conditions.
+		const isDate = text => text.startsWith("Du ");
+		const badges = [...new Set(when.flat())].sort((a, b) => isDate(b) - isDate(a));
+		return `<details class="event">
+			<summary>
+				<span class="event__start">${escape(event.text)}</span>
+				<span class="badges"><span class="tool-badge">N° ${escape(event.id)}</span>${badges.map(text => `<span class="tool-badge tool-badge--gold">${escape(text)}</span>`).join("")}</span>
+			</summary>
+			${event.choices.length ? `<h4>Choix</h4><ul class="choices">${event.choices.map(({ icon, text }) => `<li><span aria-hidden="true">${escape(icon)}</span><span>${escape(text)}</span></li>`).join("")}</ul>` : ""}
+		</details>`;
+	};
+
+	function showPlace() {
+		const place = selected;
+		const section = (title, items, content) => items.length ? `<h3>${title} <span>${items.length}</span></h3>${content}` : "";
+		const trips = links => `<ul>${links.map(({ id, other, minutes }) => row({ place: other, note: duration(minutes), title: `Chemin n° ${id}` })).join("")}</ul>`;
+		const departures = world.links.filter(({ from }) => from === place).map(({ id, to, minutes }) => ({ id, other: to, minutes }));
+		const arrivals = world.links.filter(({ to }) => to === place).map(({ id, from, minutes }) => ({ id, other: from, minutes }));
+		const onlyArrivals = arrivals.filter(({ other }) => !departures.some(trip => trip.other === other));
+		[departures, onlyArrivals].forEach(list => list.sort((a, b) => a.minutes - b.minutes));
+		const monsters = [
+			...place.monsters.map(monster => ({ ...monster, note: "" })),
+			...place.eventMonsters.map(monster => ({ ...monster, note: `événement n° ${monster.event}` }))
+		];
+		$("place").innerHTML = `
+			<button type="button" class="tool-button tool-button--secondary tool-button--small" data-back>Tous les lieux</button>
+			<h2 tabindex="-1">${escape(place.icon)} ${escape(place.name)}</h2>
+			<div class="badges"><span class="tool-badge">${escape(place.typeName)}</span><span class="tool-badge">N° ${escape(place.id)}</span></div>
+			${place.description ? `<p>${escape(place.description)}</p>` : ""}
+			${section("Monstres", monsters, `<ul>${monsters.map(({ icon, name, note }) => `<li class="row"><span class="row__icon" aria-hidden="true">${escape(icon)}</span><span class="row__name">${escape(name)}</span><span class="row__note">${escape(note)}</span></li>`).join("")}</ul>`)}
+			${section("Événements", place.events, place.events.map(eventItem).join(""))}
+			${section("Événements de toute la région", place.sharedEvents, place.sharedEvents.map(eventItem).join(""))}
+			${section("Où aller ensuite", departures, trips(departures))}
+			${section("On y arrive aussi depuis", onlyArrivals, trips(onlyArrivals))}
+		`;
+	}
+
+	/* ---------- Gestes ---------- */
+
+	function listenGraph() {
+		const fingers = new Map();
+		let travelled = 0;
+		let moved = null; // Le lieu tiré à la souris.
+		const isControl = target => target.closest(".options, .zoom, .tool-message");
+		const at = event => {
+			const box = graph.getBoundingClientRect();
+			return { x: event.clientX - box.left, y: event.clientY - box.top };
+		};
+
+		graph.addEventListener("pointerdown", event => {
+			if (event.button !== 0 || isControl(event.target)) {
+				return;
+			}
+			if (!fingers.size) {
+				travelled = 0;
+			}
+			const element = event.pointerType === "mouse" && event.target.closest(".node");
+			moved = element ? nodes.find(node => node.element === element) : null;
+			fingers.set(event.pointerId, at(event));
+		});
+		graph.addEventListener("pointermove", event => {
+			const before = fingers.get(event.pointerId);
+			if (!before) {
+				return;
+			}
+			const now = at(event);
+			// Sous 5 pixels, c'est un clic. Capturer le pointeur plus tôt le ferait perdre.
+			travelled = Math.max(travelled, Math.hypot(now.x - before.x, now.y - before.y));
+			if (travelled < 5) {
+				return;
+			}
+			graph.setPointerCapture(event.pointerId);
+			graph.classList.add("is-dragging");
+			fingers.set(event.pointerId, now);
+			const other = [...fingers].find(([id]) => id !== event.pointerId)?.[1];
+			if (other) {
+				const distance = point => Math.max(Math.hypot(point.x - other.x, point.y - other.y), 1);
+				zoomAt(distance(now) / distance(before), other.x, other.y);
+			}
+			else if (moved) {
+				moved.x += (now.x - before.x) / view.scale;
+				moved.y += (now.y - before.y) / view.scale;
+				$("reset").hidden = false;
+				draw();
+			}
+			else {
+				pan(now.x - before.x, now.y - before.y);
+			}
+		});
+		const release = event => {
+			fingers.delete(event.pointerId);
+			if (!fingers.size) {
+				moved = null;
+				graph.classList.remove("is-dragging");
+			}
+		};
+		window.addEventListener("pointerup", release);
+		window.addEventListener("pointercancel", release);
+
+		graph.addEventListener("click", event => {
+			// Un clic au clavier n'a pas de déplacement (detail vaut 0).
+			if (!world || isControl(event.target) || (event.detail && travelled >= 5)) {
+				return;
+			}
+			const element = event.target.closest(".node");
+			if (element || selected) {
+				select(element ? world.places.get(element.dataset.place) : null);
+			}
+		});
+		graph.addEventListener("wheel", event => {
+			event.preventDefault();
+			const { x, y } = at(event);
+			const speed = event.deltaMode ? 0.05 : event.ctrlKey ? 0.01 : 0.0018;
+			zoomAt(Math.exp(-event.deltaY * speed), x, y);
+		}, { passive: false });
+		graph.addEventListener("keydown", event => {
+			const actions = {
+				ArrowLeft: () => pan(60, 0), ArrowRight: () => pan(-60, 0), ArrowUp: () => pan(0, 60), ArrowDown: () => pan(0, -60),
+				"+": () => zoomAt(1.3), "=": () => zoomAt(1.3), "-": () => zoomAt(1 / 1.3), Escape: () => selected && select(null)
+			};
+			if (actions[event.key] && !event.metaKey && !event.ctrlKey) {
+				event.preventDefault();
+				actions[event.key]();
+			}
+		});
+		// Un lieu atteint au clavier hors de la vue y est amené, au lieu de décaler tout le cadre.
+		$("nodes").addEventListener("focusin", event => {
+			graph.scrollTo(0, 0);
+			if (event.target.matches(":focus-visible")) {
+				reveal(world.places.get(event.target.dataset.place));
+			}
+		});
+		$("zoomIn").addEventListener("click", () => zoomAt(1.4));
+		$("zoomOut").addEventListener("click", () => zoomAt(1 / 1.4));
+		$("fit").addEventListener("click", () => {
+			isClose = false;
+			fit();
+		});
+		$("reset").addEventListener("click", () => openZone(zone.id, { keepView: true }));
+		$("showDurations").addEventListener("change", event => graph.classList.toggle("no-durations", !event.target.checked));
+		new ResizeObserver(() => fit()).observe(graph);
+	}
+
+	function listenSide() {
+		$("zones").addEventListener("click", event => {
+			const button = event.target.closest("[data-zone]");
+			if (button) {
+				openZone(button.dataset.zone);
+				$("zones").querySelector(".active").focus({ preventScroll: true });
+			}
+		});
+		$("search").addEventListener("input", () => {
+			if (world) {
+				showList();
+				markGraph();
+			}
+		});
+		$("side").addEventListener("click", event => {
+			const button = event.target.closest("[data-place], [data-back]");
+			if (!button) {
+				return;
+			}
+			const last = selected;
+			select(world.places.get(button.dataset.place) ?? null);
+			if (selected) {
+				$("place").querySelector("h2").focus({ preventScroll: true });
+				// Au téléphone, le graphe est au-dessus de la liste : on le remontre avec le début de la fiche.
+				if (graph.getBoundingClientRect().top < 0) {
+					document.querySelector(".stage").scrollIntoView();
+				}
+			}
+			else {
+				[...$("list").querySelectorAll("[data-place]")].find(({ dataset }) => dataset.place === last?.id)?.focus();
+			}
+		});
+		$("files").addEventListener("change", event => readOwnFiles([...event.target.files]));
+		$("clearFiles").addEventListener("click", () => {
+			ownData = {};
+			$("files").value = "";
+			$("clearFiles").hidden = true;
+			Tools.message($("fileStatus"));
+			if (branchData) {
+				rebuild();
+			}
+		});
+	}
+
+	listenGraph();
+	listenSide();
+	loadBranch(GameData.branchPicker($("branch"), { onChange: loadBranch }));
+	</script>
 </body>
 </html>

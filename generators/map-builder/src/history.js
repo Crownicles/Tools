@@ -1,45 +1,33 @@
 /**
- * Per-tab undo/redo. Each tab has its own stack of JSON snapshots of the
- * mapPage. Stack capped at 50 entries to avoid runaway memory on long sessions.
+ * Annuler et rétablir, carte par carte : une copie de la carte avant chaque changement, cinquante au plus.
  */
 import {state} from "./state.js";
-import {render} from "./canvas.js";
-import {refreshInspector, refreshSyncPanel} from "./panels.js";
+import {refresh} from "./panels.js";
 
-function getStack() {
-	state.undoStacks[state.currentTab] ||= {undo: [], redo: []};
-	return state.undoStacks[state.currentTab];
+const LIMIT = 50;
+const snapshot = () => JSON.stringify(state.mapPages[state.currentTab]);
+
+export function stack() {
+	return state.undoStacks[state.currentTab] ??= {undo: [], redo: []};
 }
 
 export function pushUndo() {
-	const s = getStack();
-	s.undo.push(JSON.stringify(state.mapPages[state.currentTab]));
-	if (s.undo.length > 50) {
-		s.undo.shift();
+	const {undo} = stack();
+	undo.push(snapshot());
+	if (undo.length > LIMIT) {
+		undo.shift();
 	}
-	s.redo = [];
+	stack().redo = [];
 }
 
-export function undo() {
-	const s = getStack();
-	if (!s.undo.length) {
+function travel(from, to) {
+	if (state.mode !== "editor" || !state.currentTab || !stack()[from].length) {
 		return;
 	}
-	s.redo.push(JSON.stringify(state.mapPages[state.currentTab]));
-	state.mapPages[state.currentTab] = JSON.parse(s.undo.pop());
-	render();
-	refreshSyncPanel();
-	refreshInspector();
+	stack()[to].push(snapshot());
+	state.mapPages[state.currentTab] = JSON.parse(stack()[from].pop());
+	refresh();
 }
 
-export function redo() {
-	const s = getStack();
-	if (!s.redo.length) {
-		return;
-	}
-	s.undo.push(JSON.stringify(state.mapPages[state.currentTab]));
-	state.mapPages[state.currentTab] = JSON.parse(s.redo.pop());
-	render();
-	refreshSyncPanel();
-	refreshInspector();
-}
+export const undo = () => travel("undo", "redo");
+export const redo = () => travel("redo", "undo");

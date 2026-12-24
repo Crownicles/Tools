@@ -8,26 +8,53 @@ Ce repo présente différents outils pour travailler sur Crownicles
 - [Les décors à illustrer - édition 3 (HTML)](https://tools.crownicles.com/documents/brief-illustrations-crownicles.html) - Les 18 décors qui couvrent tous les lieux du jeu, pour les illustrateurs
 - [Les décors à illustrer - édition 3 (PDF)](https://tools.crownicles.com/documents/brief-illustrations-crownicles.pdf) - Version imprimable destinée au graphiste
 
-## Générateurs
+## Outils
 
-- [Missions](https://tools.crownicles.com/generators/missions.html) - Permet de générer les JSONs pour les missions
-- [Monstres](https://tools.crownicles.com/generators/monsters.html) - Permet de générer les JSONs pour les monstres
-- [Pet Food Simulator](https://tools.crownicles.com/generators/pet-food-simulator.html) - Simulateur de courbe de probabilité de recherche de nourriture pour familiers
-- [Pet Expedition Simulator](https://tools.crownicles.com/generators/expedition-simulator.html) - Simulateur d'expéditions pour familiers
-- [Biomes d'expédition](https://tools.crownicles.com/generators/expedition-biome-visualizer/) - Couverture des biomes déclarés par lieu, vérification des loots et redirections forcées des événements depuis GitHub
-- [Events](https://tools.crownicles.com/generators/events.html)  - Permet de générer les JSONs pour les évents
-- [Event Editor](https://tools.crownicles.com/generators/event-editor.html) - Visualise et édite les big events (texte, choix, conséquences) depuis GitHub et exporte un fichier `.patch` appliquable sur la codebase
-- [Events Balance](https://tools.crownicles.com/generators/events-balance.html) - Analyse d'équilibrage des big events : valeur du meilleur choix, détection des events trop rentables/punitifs et rentabilité des routes/localisations
-- [Explorateur des Slots de Cuisine](https://tools.crownicles.com/generators/cooking-slot-explorer.html) - Rejoue l'algorithme de rotation du four : slots proposés par jour/position, couverture des recettes sur N jours, grades, XP et constantes d'équilibrage éditables à chaud
-- [Visualiseur des Gardes du roi](https://tools.crownicles.com/generators/king-guard-visualizer.html) - Rejoue la génération des gardes du roi (adversaire de `/fight` faute de joueur) : niveau, classe, équipement, familier, stats finales, distributions par niveau et constantes éditables
-- [Items json to csv](https://tools.crownicles.com/generators/itemCSVGenerator.html) - convertit les JSONs d'objets en CSV pour une utilisation dans Excel
-- [Explorateur d'Objets](https://tools.crownicles.com/generators/item-explorer/) - Interface de comparaison d'objets avec filtrage, recherche et analyse statistique avancée.
-- [Ckwalidé](https://tools.crownicles.com/generators/ckwalide.html) - Recherche rapide d'IDs pour les items, familiers et lieux de Crownicles
-- [Map Visualizer](https://tools.crownicles.com/generators/map-visualizer/) - Visualise les mapLocations et mapLinks a partir de GitHub ou de fichiers locaux
- - [Crownicles Campaign Visualizer](https://tools.crownicles.com/generators/campaign-visualizer.html) - Visualiseur et analyse de Core/resources/campaign.json (charge depuis GitHub ou fichier local; support des traductions FR)
-- [Classes](https://tools.crownicles.com/generators/classBalancing.html) - Permet de visualiser des équilibrages de changement de stats de classes
-- [Tournament Results Explorer](https://tools.crownicles.com/generators/tournament-results-explorer.html) - Outil d'analyse des résultats de tournois (CSV). Affiche winrates, matrices de matchups, top performers pour les familiers et les classes.
-- [Musiques et sons](https://tools.crownicles.com/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l'application, et les sons de l'interface, chargés depuis GitHub
+### Principal
+
+- [Ckwalidé](https://tools.crownicles.com/generators/ckwalide.html) - Recherche instantanée des identifiants du jeu (objets, familiers, lieux, événements, missions, recettes, monstres…), à copier d’un clic.
+- [Musiques et sons](https://tools.crownicles.com/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l’application, et tous les sons avec leurs variantes, dans la dernière version ou une ancienne.
+
+### Simulation
+
+- [Recherche de nourriture](https://tools.crownicles.com/generators/pet-food-simulator.html) - Calcule la chance qu’un familier trouve à manger selon le temps depuis son dernier repas, et dit s’il vaut mieux l’envoyer ou y aller soi-même.
+- [Simulateur d’expéditions](https://tools.crownicles.com/generators/expedition-simulator.html) - Choisis un familier et une expédition pour voir ses chances de réussir et ce qu’il en rapporte en moyenne, avec les règles actuelles du jeu.
+- [Risque d’expédition](https://tools.crownicles.com/generators/expedition-risk-visualizer.html) - Compare les chances de tomber sur une expédition tranquille ou mortelle selon le terrain, avec les réglages lus dans le code du jeu.
+- [Préférences des familiers](https://tools.crownicles.com/generators/pet-preferences-visualizer.html) - Montre les terrains que chaque familier aime ou déteste en expédition, et quels familiers envoyer sur chacun.
+
+### Développement
+
+- [Explorateur d’objets](https://tools.crownicles.com/generators/item-explorer/) - Compare les armes, armures, objets et potions du jeu, et essaie d’autres valeurs pour les équilibrer.
+- [Biomes d’expédition](https://tools.crownicles.com/generators/expedition-biome-visualizer/) - Montre sur la carte les biomes de chaque lieu, leurs matériaux, leurs expéditions et les événements qui envoient le joueur ailleurs, et signale les données manquantes.
+- [Résultats de tournois](https://tools.crownicles.com/generators/tournament-results-explorer.html) - Taux de victoire des classes et des familiers, et résultats contre chaque adversaire, à partir du CSV d’un tournoi simulé avec /test aitournament.
+- [Équilibrage des classes](https://tools.crownicles.com/generators/classBalancing.html) - Modifie les statistiques des classes, compare-les au jeu au niveau de ton choix et télécharge les fichiers.
+- [Objets du jeu en CSV](https://tools.crownicles.com/generators/itemCSVGenerator.html) - Affiche les armes, armures, potions et objets d’une branche du jeu dans un tableau à filtrer et trier, puis l’exporte en CSV pour Excel ou Google Sheets.
+- [Équilibrage des événements](https://tools.crownicles.com/generators/events-balance.html) - Ce que rapporte chaque événement selon le joueur et ses choix, ceux qui sont trop généreux ou trop durs, et les lieux, routes et boucles les plus rentables.
+- [Mission lieu à lieu](https://tools.crownicles.com/generators/mission-place-to-place.html) - Calcule la variante d’une mission qui va d’un lieu à un autre, ou relit une variante existante, avec la route la plus courte et le texte affiché en jeu.
+- [Équilibrage des mini-événements](https://tools.crownicles.com/generators/small-events-balance.html) - La chance de tomber sur chaque mini-événement selon le lieu et la situation du joueur, avec sa rareté, ses conditions, ses réglages et ses textes.
+- [Économie du jeu](https://tools.crownicles.com/generators/game-economy-dashboard.html) - Ce que rapportent les missions, la campagne et les ligues, ce que coûtent les villes, et la force des objets et des classes, lus dans les fichiers du jeu.
+- [Emplacements du fourneau](https://tools.crownicles.com/generators/cooking-slot-explorer.html) - Montre les recettes que le fourneau propose à un joueur, jour par jour et relance après relance, avec la couverture des recettes, les grades, l’XP et un équilibrage modifiable.
+- [Éditeur de carte](https://tools.crownicles.com/generators/map-builder/) - Place les lieux et les chemins du jeu sur leurs cartes, fabrique les images montrées aux joueurs et les propose par pull request.
+- [Butin de matériaux](https://tools.crownicles.com/generators/material-loot-balance.html) - Les matériaux que le forgeron demande pour améliorer chaque arme et chaque armure, les biomes et les boss qui les donnent, et l’équilibre de la demande.
+
+### Visualisation
+
+- [Carte du monde](https://tools.crownicles.com/generators/map-visualizer/) - Explore la carte illustrée du jeu : tous les lieux du continent et des îles, les chemins qui les relient et la durée de chaque trajet.
+- [Campagne](https://tools.crownicles.com/generators/campaign-visualizer.html) - Toutes les missions de la campagne dans l’ordre, avec leur texte en jeu, leurs récompenses, des filtres par thème et un graphique de progression.
+- [Graphe de la carte](https://tools.crownicles.com/generators/mapGraph.html) - Les lieux du jeu et leurs liens en graphe, avec les durées, les événements et les monstres de chaque lieu.
+- [Recettes de cuisine](https://tools.crownicles.com/generators/cooking-recipe-visualizer.html) - Toutes les recettes de cuisine : ingrédients, résultat, XP gagnée, emplacements du fourneau qui les proposent et façons de les apprendre.
+- [Gardes du roi](https://tools.crownicles.com/generators/king-guard-visualizer.html) - Explore les 1 710 gardes du roi que /combat envoie quand personne n’est disponible : équipement, familier, stats, cotes, avantages entre classes et choix de l’adversaire pour un joueur donné.
+- [Matériaux](https://tools.crownicles.com/generators/material-explorer/) - Où trouver chaque matériau, à quoi il sert, et ce que coûte l’amélioration de chaque arme et armure.
+- [Villes](https://tools.crownicles.com/generators/city-explorer.html) - Chaque ville avec ses boutiques, ses services, son auberge (plats du jour et chambres) et le prix de ses logements, à comparer deux par deux.
+- [Graphe du lore](https://tools.crownicles.com/generators/lore-graph/) - Les personnages et les lieux de Crownicles et ce qui les relie, en graphe interactif : lore actuel ou proposition de refonte, fiches, sources et personnages encore à relier pour de nouvelles quêtes.
+- [Réécriture des events](https://tools.crownicles.com/generators/event-rewrites/) - Relis les events réécrits : textes, conditions et effets de chaque issue, avant et après, entre deux branches du jeu.
+
+### Générateurs
+
+- [Générateur de missions](https://tools.crownicles.com/generators/missions.html) - Crée une mission ou modifie une mission du jeu, puis copie son JSON et ses textes dans toutes les langues.
+- [Générateur de monstres](https://tools.crownicles.com/generators/monsters.html) - Règle un monstre, compare-le à ceux du jeu et récupère les fichiers à ajouter.
+- [Générateur d’événements](https://tools.crownicles.com/generators/events.html) - Écris un nouvel événement, ses choix et leurs issues, et récupère les fichiers prêts à ajouter au jeu.
+- [Éditeur d’événements](https://tools.crownicles.com/generators/event-editor.html) - Écris et modifie les événements du jeu (textes, choix, conditions, conséquences, emojis), puis exporte un patch à appliquer au code.
 
 ## Style commun
 

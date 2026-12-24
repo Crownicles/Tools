@@ -7,840 +7,947 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏘️</text></svg>">
     <link rel="stylesheet" href="../assets/css/tools.css?v=4">
     <script src="../assets/js/tools.js?v=4"></script>
+    <script src="../assets/js/game-data.js?v=4"></script>
     <style>
 @layer page {
-        :root {
-            --bg-primary: var(--wash);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--wash);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --accent-primary: var(--ink);
-            --accent-secondary: color-mix(in srgb, var(--ink) 80%, var(--paper));
-            --border-color: var(--line);
-            --success: var(--green);
-            --warning: var(--gold);
-            --info: #3B82F6;
-            --shadow: rgba(11, 11, 12, 0.06);
-        }
+    .tool-head {
+        flex-wrap: wrap;
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    .tool-head__text {
+        flex: 1 1 220px;
+    }
 
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
+    #results {
+        transition: opacity 0.15s ease;
+    }
 
-        .container { max-width: 1600px; margin: 0 auto; }
+    #results[aria-busy="true"] {
+        opacity: 0.45;
+    }
 
-        header {
-            text-align: center;
-            margin-bottom: 24px;
-            padding: 20px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
+    .hint {
+        max-width: 860px;
+        margin: -4px 0 16px;
+        color: var(--muted);
+        font-size: 14.5px;
+        text-wrap: pretty;
+    }
 
-        header h1 { color: var(--accent-primary); font-size: 2.2rem; margin-bottom: 6px; }
-        header .subtitle { color: var(--text-secondary); font-size: 1rem; }
+    .detail {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+    }
 
-        /* GitHub loader */
-        .github-section {
-            display: flex; flex-wrap: wrap; gap: 15px;
-            justify-content: center; align-items: flex-end;
-            margin-bottom: 24px; padding: 20px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-        .github-input-group { display: flex; flex-direction: column; gap: 4px; }
-        .github-input-group label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; }
-        .github-input-group input {
-            padding: 10px 14px; border: 1px solid var(--border-color);
-            border-radius: 8px; background: var(--bg-tertiary);
-            color: var(--text-primary); font-size: 0.95rem; min-width: 180px;
-        }
-        .github-input-group input:focus { outline: none; border-color: var(--accent-primary); }
-        .github-load-btn {
-            padding: 12px 28px;
-            background: var(--ink);
-            color: var(--paper); border: none; border-radius: var(--pill);
-            cursor: pointer; font-weight: 600; font-size: 1rem;
-            transition: all 0.3s ease;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .github-load-btn:hover { transform: translateY(-2px); box-shadow: var(--card-shadow); }
-        .github-load-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .loading-spinner {
-            width: 18px; height: 18px;
-            border: 2px solid var(--line);
-            border-top-color: var(--line); border-radius: 50%;
-            animation: spin 0.8s linear infinite; display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .github-status {
-            width: 100%; text-align: center; padding: 10px;
-            border-radius: 8px; font-size: 0.9rem; display: none;
-        }
-        .github-status.error { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); display: block; }
-        .github-status.success { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--success); display: block; }
-        .github-status.loading { background: color-mix(in srgb, #60A5FA 15%, transparent); color: var(--info); display: block; }
+    .unit {
+        color: var(--muted);
+        font-weight: 400;
+    }
 
-        /* Stats bar */
-        .stats-bar {
-            display: flex; flex-wrap: wrap; gap: 14px;
-            justify-content: center; margin-bottom: 24px;
-        }
-        .stat-card {
-            background: var(--bg-secondary); padding: 14px 22px;
-            border-radius: var(--radius); border: 1px solid var(--border-color);
-            text-align: center; box-shadow: 0 2px 8px var(--shadow);
-            min-width: 120px;
-        }
-        .stat-card .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent-primary); }
-        .stat-card .stat-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+    /* ---------- Les cartes des villes ---------- */
 
-        /* Tabs */
-        .tabs {
-            display: flex; gap: 4px; margin-bottom: 24px;
-            background: var(--bg-secondary); padding: 6px;
-            border-radius: var(--radius); border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow);
-            flex-wrap: wrap;
-        }
-        .tab-btn {
-            padding: 10px 20px; border: none; border-radius: var(--pill);
-            background: transparent; color: var(--text-secondary);
-            cursor: pointer; font-weight: 500; font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-        .tab-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
-        .tab-btn.active { background: var(--accent-primary); color: var(--paper); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+    .cities {
+        --column: 370px;
+    }
 
-        /* City cards */
-        .city-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
-            gap: 20px;
-        }
-        .city-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-            overflow: hidden;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .city-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px var(--shadow); }
-        .city-card-header {
-            padding: 18px 20px;
+    .cities--pair {
+        --column: 460px;
+    }
+
+    /* Les quatre parties de la carte s'alignent avec celles des villes voisines. */
+    .city {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+    }
+
+    .city > * + * {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+    }
+
+    .city__name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0;
+        font-size: 20px;
+        font-weight: 750;
+        line-height: 1.25;
+    }
+
+    .city__description {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        text-wrap: pretty;
+    }
+
+    .city__name .tool-badge {
+        letter-spacing: 0;
+    }
+
+    .city__part {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .places {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .place {
+        display: flex;
+        gap: 10px;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .place__icon {
+        flex: none;
+        width: 24px;
+        font-size: 18px;
+        line-height: 1.1;
+        text-align: center;
+    }
+
+    /* Les pattes et le marteau, presque noirs, se perdent sur une carte sombre. */
+    :root[data-theme="dark"] .place__icon {
+        filter: drop-shadow(0 0 1px var(--muted));
+    }
+
+    .menu {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .menu + .menu {
+        margin-top: 14px;
+    }
+
+    .menu th,
+    .menu td {
+        min-width: 68px;
+        padding: 4px 0 4px 8px;
+        font-weight: 400;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .menu :is(th, td):first-child {
+        width: 100%;
+        padding-left: 0;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .menu tr.menu__head > * {
+        color: var(--muted);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .menu tbody + tbody .menu__head > * {
+        padding-top: 10px;
+    }
+
+    .menu__other td {
+        color: var(--muted);
+    }
+
+    .housing {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .housing dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    /* ---------- Les tableaux ---------- */
+
+    .group > * {
+        background: var(--wash);
+    }
+
+    .group > th {
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .versus {
+        table-layout: fixed;
+    }
+
+    .versus__city {
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .short {
+        max-width: 640px;
+    }
+
+    .where {
+        display: none;
+    }
+
+    tbody th {
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .best {
+        color: var(--green);
+        font-weight: 700;
+    }
+
+    .place-cell {
+        min-width: 230px;
+    }
+
+    .cell-yes,
+    .cell-no {
+        text-align: center;
+    }
+
+    .cell-yes {
+        color: var(--green);
+        font-weight: 700;
+    }
+
+    .cell-no {
+        color: var(--muted);
+    }
+
+    thead .centered {
+        text-align: center !important;
+    }
+
+    .city__part .place__icon {
+        margin-right: 4px;
+    }
+
+    .story {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14.5px;
+        line-height: 1.55;
+        text-wrap: pretty;
+    }
+
+    .stories {
+        display: grid;
+        gap: 14px;
+    }
+
+    .stories h3 {
+        margin: 0 0 2px;
+        font-size: 14.5px;
+    }
+
+    .card__city {
+        display: block;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+
+    @media (max-width: 600px) {
+        /* Le nom reste sous les yeux quand le tableau défile. */
+        .pinned :is(th, td):first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
             background: var(--paper);
-            color: var(--ink);
-        }
-        .city-card-header h2 { font-size: 1.4rem; margin-bottom: 4px; }
-        .city-card-header .city-desc {
-            font-size: 0.85rem; opacity: 0.9;
-            line-height: 1.4;
-        }
-        .city-card-body { padding: 18px 20px; }
-
-        .service-section { margin-bottom: 16px; }
-        .service-section:last-child { margin-bottom: 0; }
-        .service-title {
-            font-size: 0.9rem; font-weight: 700;
-            color: var(--accent-secondary);
-            margin-bottom: 8px;
-            display: flex; align-items: center; gap: 6px;
         }
 
-        .badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: var(--radius);
-            font-size: 0.75rem; font-weight: 600;
-        }
-        .badge-green { background: color-mix(in srgb, #22C55E 15%, transparent); color: var(--success); }
-        .badge-red { background: color-mix(in srgb, #EF4444 15%, transparent); color: var(--red); }
-        .badge-blue { background: color-mix(in srgb, #6366F1 15%, transparent); color: var(--accent-secondary); }
-        .badge-amber { background: color-mix(in srgb, #F59E0B 15%, transparent); color: var(--warning); }
-
-        .shop-item {
-            display: flex; align-items: flex-start; gap: 8px;
-            padding: 8px 12px;
-            background: var(--bg-tertiary);
-            border-radius: 8px;
-            margin-bottom: 6px;
-        }
-        .shop-item .shop-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-        .shop-item .shop-label { font-weight: 600; font-size: 0.9rem; }
-        .shop-item .shop-desc { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
-
-        .inn-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 10px;
-        }
-        .inn-name { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
-        .inn-story {
-            font-size: 0.82rem; color: var(--text-secondary);
-            line-height: 1.5; margin-bottom: 12px;
-            font-style: italic;
-            padding: 8px 12px;
-            background: var(--bg-tertiary);
-            border-radius: 8px;
-            border-left: 3px solid var(--accent-secondary);
+        .pinned thead th:first-child {
+            z-index: 2 !important;
         }
 
-        /* Tables */
-        .data-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            font-size: 0.85rem;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            margin-bottom: 10px;
-        }
-        .data-table th {
-            background: var(--bg-tertiary);
-            padding: 10px 12px;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .data-table td {
-            padding: 8px 12px;
-            border-top: 1px solid var(--border-color);
-        }
-        .data-table tbody tr:hover { background: var(--bg-tertiary); }
-
-        .energy-col { color: var(--warning); font-weight: 600; }
-        .health-col { color: var(--success); font-weight: 600; }
-        .price-col { color: var(--accent-primary); font-weight: 600; }
-        .ratio-col { color: var(--info); font-weight: 600; }
-
-        /* Comparison tab */
-        .compare-header {
-            display: flex; gap: 15px; flex-wrap: wrap;
-            justify-content: center; align-items: flex-end;
-            margin-bottom: 20px;
-            padding: 16px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-        }
-        .compare-header select {
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            min-width: 200px;
-        }
-        .compare-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+        /* Tout tient dans l'écran : la ville passe sous le nom, et les marges du style commun se serrent. */
+        .inn-table .city-cell {
+            display: none;
         }
 
-        /* Inn tab */
-        .inn-full-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px var(--shadow);
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        .inn-full-header {
-            display: flex; align-items: center; gap: 12px;
-            margin-bottom: 10px;
-        }
-        .inn-full-header h3 { font-size: 1.2rem; }
-        .inn-full-header .city-tag {
-            font-size: 0.8rem;
-            padding: 2px 10px;
-            border-radius: var(--radius);
-            background: color-mix(in srgb, #6366F1 15%, transparent);
-            color: var(--accent-secondary);
-            font-weight: 600;
+        .inn-table :is(th, td) {
+            padding-inline: 8px !important;
         }
 
-        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-        /* Shop tab */
-        .shop-overview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 16px;
-        }
-        .shop-overview-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px var(--shadow);
-            padding: 16px;
-        }
-        .shop-overview-card h3 {
-            font-size: 1.05rem; margin-bottom: 6px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .shop-overview-card p {
-            font-size: 0.85rem; color: var(--text-secondary);
-            line-height: 1.4; margin-bottom: 10px;
-        }
-        .shop-cities-list {
-            display: flex; flex-wrap: wrap; gap: 4px;
+        .inn-table :is(th, td):first-child {
+            padding-left: 14px !important;
         }
 
-        .hidden { display: none !important; }
-
-        @media (max-width: 768px) {
-            .city-grid { grid-template-columns: 1fr; }
-            .compare-grid { grid-template-columns: 1fr; }
-            .two-col { grid-template-columns: 1fr; }
+        .inn-table :is(th, td):last-child {
+            padding-right: 14px !important;
         }
 
-#statsBar:not(.hidden) ~ .tool-empty { display: none; }
+        .inn-table thead th {
+            white-space: normal !important;
+        }
+
+        .inn-table thead button {
+            text-align: inherit;
+        }
+
+        /* Six colonnes de coches ne tiennent pas : les villes s'écrivent sous le nom. */
+        .places-table :is(.cell-yes, .cell-no, .centered) {
+            display: none;
+        }
+
+        .where {
+            display: block;
+            margin-top: 2px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+    }
 }
-</style>
+    </style>
 </head>
 <body>
-    <div class="container tool-page">
+    <main class="tool-page">
         <header class="tool-head">
             <span class="tool-head__icon" aria-hidden="true">🏘️</span>
             <div class="tool-head__text">
                 <h1>Villes</h1>
-                <p>Chaque ville, ses boutiques, son auberge et ses services.</p>
+                <p>Ce qu'on trouve dans chaque ville : boutiques, services, auberge et logements, avec les prix.</p>
+            </div>
+            <div class="tool-field">
+                <label for="branch">Branche du jeu</label>
+                <select id="branch"></select>
             </div>
         </header>
 
-        <div class="github-section tool-panel">
-            <div class="github-input-group tool-field">
-                <label>Propriétaire</label>
-                <input type="text" id="ghOwner" value="Crownicles" />
-            </div>
-            <div class="github-input-group tool-field">
-                <label>Dépôt</label>
-                <input type="text" id="ghRepo" value="Crownicles" />
-            </div>
-            <div class="github-input-group tool-field">
-                <label>Branche</label>
-                <input type="text" id="ghBranch" value="develop" />
-            </div>
-            <button class="github-load-btn tool-button" id="loadBtn" onclick="loadFromGitHub()">
-                <span class="loading-spinner" id="spinner"></span>
-                Charger depuis GitHub
-            </button>
-            <div class="github-status" id="ghStatus"></div>
+        <div id="message" class="tool-message" hidden></div>
+        <div id="empty" class="tool-empty" hidden>Aucune ville sur cette branche.</div>
+
+        <div id="results" hidden>
+            <nav id="tabs" class="tool-tabs" aria-label="Vues">
+                <button type="button" data-tab="villes">Villes</button>
+                <button type="button" data-tab="comparer">Comparer</button>
+                <button type="button" data-tab="auberges">Auberges</button>
+                <button type="button" data-tab="boutiques">Boutiques et services</button>
+                <button type="button" data-tab="logements">Logements</button>
+            </nav>
+
+            <section data-panel="villes" aria-label="Villes">
+                <p id="summary" class="hint"></p>
+                <div id="cities" class="tool-grid cities"></div>
+            </section>
+
+            <section data-panel="comparer" aria-label="Comparer" hidden>
+                <div class="tool-panel">
+                    <div class="tool-field">
+                        <label for="first">Première ville</label>
+                        <select id="first"></select>
+                    </div>
+                    <div class="tool-field">
+                        <label for="second">Deuxième ville</label>
+                        <select id="second"></select>
+                    </div>
+                </div>
+                <p class="hint">En vert, la ville la plus avantageuse.</p>
+                <div class="tool-table">
+                    <table class="versus">
+                        <thead id="versusHead"></thead>
+                        <tbody id="versus"></tbody>
+                    </table>
+                </div>
+                <h2 class="tool-title">En détail</h2>
+                <div id="pair" class="tool-grid cities cities--pair"></div>
+            </section>
+
+            <section data-panel="auberges" aria-label="Auberges" hidden>
+                <div class="tool-panel">
+                    <div class="tool-field">
+                        <label for="innCity">Ville</label>
+                        <select id="innCity"></select>
+                    </div>
+                    <label class="tool-check"><input type="checkbox" id="todayOnly"> Seulement les plats du jour</label>
+                </div>
+                <h2 class="tool-title">Plats</h2>
+                <p id="mealsHint" class="hint"></p>
+                <div class="tool-table">
+                    <table class="inn-table" id="meals"></table>
+                </div>
+                <h2 class="tool-title">Chambres</h2>
+                <p id="roomsHint" class="hint"></p>
+                <div class="tool-table">
+                    <table class="inn-table" id="rooms"></table>
+                </div>
+                <h2 class="tool-title">Ambiance</h2>
+                <div id="inns" class="tool-grid"></div>
+                <details class="tool-details" id="roomStoriesBox">
+                    <summary>Ce que le jeu raconte de chaque chambre</summary>
+                    <div id="roomStories" class="stories"></div>
+                </details>
+            </section>
+
+            <section data-panel="boutiques" aria-label="Boutiques et services" hidden>
+                <p class="hint">L'enchanteur n'est pas dans ce tableau : il s'installe chaque jour dans une ville tirée au hasard.</p>
+                <div class="tool-table">
+                    <table class="places-table" id="places"></table>
+                </div>
+            </section>
+
+            <section data-panel="logements" aria-label="Logements" hidden>
+                <h2 class="tool-title">Maisons</h2>
+                <p class="hint">Le prix payé chez le notaire pour atteindre chaque niveau de maison. Chaque ville applique son propre tarif au prix de base.</p>
+                <div class="tool-table">
+                    <table class="pinned" id="homes"></table>
+                </div>
+                <h2 class="tool-title">Appartements</h2>
+                <p id="apartmentsHint" class="hint"></p>
+                <div class="tool-table short">
+                    <table id="apartments"></table>
+                </div>
+            </section>
         </div>
-
-        <div class="stats-bar hidden" id="statsBar"></div>
-
-        <div class="tabs hidden tool-tabs" id="tabsBar">
-            <button class="tab-btn active" onclick="switchTab('overview')">🏘️ Vue d'ensemble</button>
-            <button class="tab-btn" onclick="switchTab('compare')">⚖️ Comparaison</button>
-            <button class="tab-btn" onclick="switchTab('inns')">🍺 Auberges</button>
-            <button class="tab-btn" onclick="switchTab('shops')">🛒 Boutiques</button>
-        </div>
-
-        <div class="tool-empty">Charge les données depuis GitHub pour voir les villes.</div>
-        <div class="tab-content active" id="tab-overview"></div>
-        <div class="tab-content" id="tab-compare"></div>
-        <div class="tab-content" id="tab-inns"></div>
-        <div class="tab-content" id="tab-shops"></div>
-    </div>
+    </main>
 
     <script>
-    // ===== DATA =====
-    const CITY_FILES = ['boug_coton', 'claire_de_ville', 'coco_village', 'royal_castle', 'seawynne', 'ville_forte'];
+        "use strict";
 
-    // Map: city file key → first map ID (used to get translated name/desc from mapLocations)
-    const CITY_MAP_IDS = {
-        boug_coton: 6,
-        claire_de_ville: 23,
-        coco_village: 17,
-        royal_castle: 41,
-        seawynne: 26,
-        ville_forte: 10
-    };
+        /** Le jeu décrit ces services sans leur donner de nom court : ses boutons disent « Rencontrer le ferrailleur ». */
+        const SERVICE_NAMES = {
+            blacksmith: "Le Forgeron",
+            royalBlacksmith: "Le Forgeron royal",
+            scrapDealer: "Le Ferrailleur",
+            bossArchivist: "L'Archiviste des îles"
+        };
+        const DEFAULT_ICON = "🏪";
+        const MEALS_PER_DAY = 3;
+        const NONE = "—";
+        const TABS = ["villes", "comparer", "auberges", "boutiques", "logements"];
 
-    const SHOP_ICONS = {
-        royalMarket: '👑',
-        generalShop: '🛍️',
-        stockExchange: '📈',
-        tanner: '🧵',
-        herbalist: '🌿',
-        lumberjack: '🪓'
-    };
+        const byId = id => document.getElementById(id);
+        const { escape } = Tools;
+        const number = (value, digits = 0) => value.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        const coins = value => value === undefined ? NONE : `${number(value)} 💰`;
+        const plural = (count, one, many = `${one}s`) => `${number(count)} ${count > 1 ? many : one}`;
+        /** Énergie ou vie obtenue pour 100 pièces. */
+        const per100 = (value, price) => price > 0 ? value / price * 100 : 0;
+        const byName = (a, b) => a.name.localeCompare(b.name, "fr");
 
-    const SERVICE_INFO = {
-        blacksmith:    { icon: '⚒️', label: 'Forgeron' },
-        royalBlacksmith: { icon: '👑', label: 'Forgeron royal' },
-        scrapDealer:   { icon: '🗑️', label: 'Ferrailleur' },
-        bossArchivist: { icon: '📜', label: 'Archiviste des boss' }
-    };
+        /** Les textes du jeu sans leurs balises d'emoji ni leur gras. */
+        const plain = text => (text ?? "").replace(/\{emote:[^}]+\}|\*\*/g, "").trim();
 
-    let cities = {};       // cityId → city JSON data
-    let shopTranslations = {};  // shopId → {label, description}
-    let innTranslations = {};   // {names, stories, meals, rooms, roomsStories}
-    let mapLocations = {};      // mapId → {name, description}
+        let game = null;
+        let lastLoad = 0;
+        const sorting = {
+            meals: { key: "value", descending: true },
+            rooms: { key: "value", descending: true }
+        };
 
-    // ===== GITHUB LOADER =====
-    async function fetchGH(path) {
-        const owner = document.getElementById('ghOwner').value.trim();
-        const repo = document.getElementById('ghRepo').value.trim();
-        const branch = document.getElementById('ghBranch').value.trim();
-        const url = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${path}`;
-        const resp = await fetch(url);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status} pour ${path}`);
-        return resp.json();
-    }
+        // ---------- Lecture du jeu ----------
 
-    function setStatus(type, msg) {
-        const el = document.getElementById('ghStatus');
-        el.className = 'github-status ' + type;
-        el.textContent = msg;
-    }
-
-    async function loadFromGitHub() {
-        const btn = document.getElementById('loadBtn');
-        const spinner = document.getElementById('spinner');
-        btn.disabled = true;
-        spinner.style.display = 'inline-block';
-        setStatus('loading', 'Chargement des données depuis GitHub...');
-
-        try {
-            // Load all city files + translations in parallel
-            const [commandsJson, modelsJson, ...cityJsons] = await Promise.all([
-                fetchGH('Lang/fr/commands.json'),
-                fetchGH('Lang/fr/models.json'),
-                ...CITY_FILES.map(c => fetchGH(`Core/resources/cities/${c}.json`))
-            ]);
-
-            // Parse city data
-            CITY_FILES.forEach((id, i) => { cities[id] = cityJsons[i]; });
-
-            // Parse translations
-            const citySection = commandsJson.report.city;
-            shopTranslations = citySection.shops;
-            innTranslations = citySection.inns;
-            mapLocations = modelsJson.map_locations;
-
-            setStatus('success', `✅ ${CITY_FILES.length} villes chargées avec succès !`);
-            renderAll();
-        } catch (err) {
-            setStatus('error', `❌ Erreur : ${err.message}`);
-        } finally {
-            btn.disabled = false;
-            spinner.style.display = 'none';
-        }
-    }
-
-    // ===== HELPERS =====
-    function getCityName(cityId) {
-        const mapId = CITY_MAP_IDS[cityId];
-        const loc = mapLocations[String(mapId)];
-        return loc ? loc.name : cityId;
-    }
-
-    function getCityDescription(cityId) {
-        const mapId = CITY_MAP_IDS[cityId];
-        const loc = mapLocations[String(mapId)];
-        return loc ? loc.description : '';
-    }
-
-    function getShopLabel(shopId) {
-        return shopTranslations[shopId]?.label || shopId;
-    }
-
-    function getShopDescription(shopId) {
-        return shopTranslations[shopId]?.description || '';
-    }
-
-    function getInnName(innId) {
-        return innTranslations.names?.[innId] || innId;
-    }
-
-    function getInnStory(innId) {
-        const raw = innTranslations.stories?.[innId] || '';
-        // Remove {emote:...} patterns for display
-        return raw.replace(/\{emote:[^}]+\}/g, '').trim();
-    }
-
-    function getMealName(mealId) {
-        return innTranslations.meals?.[mealId] || mealId;
-    }
-
-    function getRoomName(roomId) {
-        return innTranslations.rooms?.[roomId] || roomId;
-    }
-
-    function getRoomStory(roomId) {
-        const raw = innTranslations.roomsStories?.[roomId] || '';
-        return raw.replace(/\{emote:[^}]+\}/g, '').trim();
-    }
-
-    function hasService(cityData, serviceId) {
-        return (cityData.services || []).includes(serviceId);
-    }
-
-    function getServiceInfo(serviceId) {
-        return SERVICE_INFO[serviceId] || { icon: '🏘️', label: serviceId };
-    }
-
-    function ratio(value, price) {
-        return price > 0 ? (value / price).toFixed(2) : '—';
-    }
-
-    // ===== RENDER =====
-    function renderAll() {
-        document.getElementById('statsBar').classList.remove('hidden');
-        document.getElementById('tabsBar').classList.remove('hidden');
-
-        renderStats();
-        renderOverview();
-        renderCompare();
-        renderInns();
-        renderShops();
-    }
-
-    function renderStats() {
-        const totalShops = new Set();
-        const totalInns = new Set();
-        let totalMeals = 0;
-        let totalRooms = 0;
-        let withBlacksmith = 0;
-        let withRoyalBlacksmith = 0;
-
-        for (const [id, city] of Object.entries(cities)) {
-            (city.shops || []).forEach(s => totalShops.add(s));
-            city.inns.forEach(inn => {
-                totalInns.add(inn.id);
-                totalMeals += inn.meals.length;
-                totalRooms += inn.rooms.length;
-            });
-            if (hasService(city, 'blacksmith')) withBlacksmith++;
-            if (hasService(city, 'royalBlacksmith')) withRoyalBlacksmith++;
-        }
-
-        document.getElementById('statsBar').innerHTML = [
-            { v: CITY_FILES.length, l: 'Villes' },
-            { v: totalShops.size, l: 'Types de boutiques' },
-            { v: totalInns.size, l: 'Auberges' },
-            { v: totalMeals, l: 'Repas total' },
-            { v: totalRooms, l: 'Chambres total' },
-            { v: withBlacksmith, l: 'Avec forgeron' },
-            { v: withRoyalBlacksmith, l: 'Avec forgeron royal' }
-        ].map(s => `<div class="stat-card"><div class="stat-value">${s.v}</div><div class="stat-label">${s.l}</div></div>`).join('');
-    }
-
-    // ----- Overview tab -----
-    function renderOverview() {
-        let html = '<div class="city-grid">';
-        for (const id of CITY_FILES) {
-            html += renderCityCard(id, cities[id]);
-        }
-        html += '</div>';
-        document.getElementById('tab-overview').innerHTML = html;
-    }
-
-    function renderCityCard(cityId, city) {
-        const name = getCityName(cityId);
-        const desc = getCityDescription(cityId);
-        const services = city.services || [];
-        const shops = city.shops || [];
-        const inn = city.inns[0]; // Each city has 1 inn
-
-        let html = `<div class="city-card">
-            <div class="city-card-header">
-                <h2>${name}</h2>
-                ${desc ? `<div class="city-desc">${desc}</div>` : ''}
-            </div>
-            <div class="city-card-body">`;
-
-        // Services summary badges
-        html += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
-            <span class="badge badge-blue">🛒 ${shops.length} boutique${shops.length > 1 ? 's' : ''}</span>
-            ${services.length > 0
-                ? services.map(s => `<span class="badge badge-green">${getServiceInfo(s).icon} ${getServiceInfo(s).label}</span>`).join('')
-                : '<span class="badge badge-red">⚒️ Aucun service</span>'}
-            <span class="badge badge-amber">🍽️ ${inn.meals.length} plat${inn.meals.length > 1 ? 's' : ''}</span>
-            <span class="badge badge-green">🛏️ ${inn.rooms.length} chambre${inn.rooms.length > 1 ? 's' : ''}</span>
-        </div>`;
-
-        // Shops
-        if (shops.length > 0) {
-            html += `<div class="service-section">
-                <div class="service-title">🛒 Boutiques</div>`;
-            for (const shopId of shops) {
-                html += `<div class="shop-item">
-                    <span class="shop-icon">${SHOP_ICONS[shopId] || '🏪'}</span>
-                    <div>
-                        <div class="shop-label">${getShopLabel(shopId)}</div>
-                        <div class="shop-desc">${getShopDescription(shopId)}</div>
-                    </div>
-                </div>`;
-            }
-            html += '</div>';
-        }
-
-        // Inn
-        html += `<div class="service-section">
-            <div class="service-title">🍺 Auberge — ${getInnName(inn.id)}</div>
-            <div class="inn-story">${getInnStory(inn.id)}</div>`;
-
-        // Meals table
-        html += `<table class="data-table"><thead><tr>
-            <th>Plat</th><th>Prix 💰</th><th>Énergie ⚡</th><th>Ratio ⚡/💰</th>
-        </tr></thead><tbody>`;
-        for (const m of inn.meals) {
-            html += `<tr>
-                <td>${getMealName(m.id)}</td>
-                <td class="price-col">${m.price.toLocaleString('fr-FR')}</td>
-                <td class="energy-col">+${m.energy.toLocaleString('fr-FR')}</td>
-                <td class="ratio-col">${ratio(m.energy, m.price)}</td>
-            </tr>`;
-        }
-        html += '</tbody></table>';
-
-        // Rooms table
-        html += `<table class="data-table"><thead><tr>
-            <th>Chambre</th><th>Prix 💰</th><th>Vie ❤️</th><th>Ratio ❤️/💰</th>
-        </tr></thead><tbody>`;
-        for (const r of inn.rooms) {
-            html += `<tr>
-                <td>${getRoomName(r.id)}</td>
-                <td class="price-col">${r.price.toLocaleString('fr-FR')}</td>
-                <td class="health-col">+${r.health}</td>
-                <td class="ratio-col">${ratio(r.health, r.price)}</td>
-            </tr>`;
-        }
-        html += '</tbody></table>';
-
-        html += '</div></div></div>';
-        return html;
-    }
-
-    // ----- Compare tab -----
-    function renderCompare() {
-        let html = `<div class="compare-header">
-            <div class="github-input-group tool-field">
-                <label>Ville 1</label>
-                <select id="compare1" onchange="updateCompare()">
-                    ${CITY_FILES.map((id, i) => `<option value="${id}" ${i === 0 ? 'selected' : ''}>${getCityName(id)}</option>`).join('')}
-                </select>
-            </div>
-            <div class="github-input-group tool-field">
-                <label>Ville 2</label>
-                <select id="compare2" onchange="updateCompare()">
-                    ${CITY_FILES.map((id, i) => `<option value="${id}" ${i === 1 ? 'selected' : ''}>${getCityName(id)}</option>`).join('')}
-                </select>
-            </div>
-        </div>
-        <div id="compareContent" class="compare-grid"></div>`;
-        document.getElementById('tab-compare').innerHTML = html;
-        updateCompare();
-    }
-
-    function updateCompare() {
-        const id1 = document.getElementById('compare1').value;
-        const id2 = document.getElementById('compare2').value;
-        document.getElementById('compareContent').innerHTML =
-            renderCityCard(id1, cities[id1]) + renderCityCard(id2, cities[id2]);
-    }
-
-    // ----- Inns tab -----
-    function renderInns() {
-        let html = '';
-
-        // Global meals comparison table
-        html += `<div class="inn-full-card">
-            <h3 style="margin-bottom:14px;">📊 Comparaison de tous les repas</h3>
-            <table class="data-table"><thead><tr>
-                <th>Plat</th><th>Ville</th><th>Auberge</th><th>Prix 💰</th><th>Énergie ⚡</th><th>Ratio ⚡/💰</th>
-            </tr></thead><tbody>`;
-
-        // Collect all meals across all cities
-        const allMeals = [];
-        for (const id of CITY_FILES) {
-            const inn = cities[id].inns[0];
-            for (const m of inn.meals) {
-                allMeals.push({ cityId: id, innId: inn.id, ...m });
-            }
-        }
-        // Sort by ratio desc
-        allMeals.sort((a, b) => (b.energy / b.price) - (a.energy / a.price));
-
-        for (const m of allMeals) {
-            html += `<tr>
-                <td>${getMealName(m.id)}</td>
-                <td>${getCityName(m.cityId)}</td>
-                <td>${getInnName(m.innId)}</td>
-                <td class="price-col">${m.price.toLocaleString('fr-FR')}</td>
-                <td class="energy-col">+${m.energy.toLocaleString('fr-FR')}</td>
-                <td class="ratio-col">${ratio(m.energy, m.price)}</td>
-            </tr>`;
-        }
-        html += '</tbody></table></div>';
-
-        // Global rooms comparison table
-        html += `<div class="inn-full-card">
-            <h3 style="margin-bottom:14px;">🛏️ Comparaison de toutes les chambres</h3>
-            <table class="data-table"><thead><tr>
-                <th>Chambre</th><th>Ville</th><th>Auberge</th><th>Prix 💰</th><th>Vie ❤️</th><th>Ratio ❤️/💰</th>
-            </tr></thead><tbody>`;
-
-        const allRooms = [];
-        for (const id of CITY_FILES) {
-            const inn = cities[id].inns[0];
-            for (const r of inn.rooms) {
-                allRooms.push({ cityId: id, innId: inn.id, ...r });
-            }
-        }
-        allRooms.sort((a, b) => (b.health / b.price) - (a.health / a.price));
-
-        for (const r of allRooms) {
-            html += `<tr>
-                <td>${getRoomName(r.id)}</td>
-                <td>${getCityName(r.cityId)}</td>
-                <td>${getInnName(r.innId)}</td>
-                <td class="price-col">${r.price.toLocaleString('fr-FR')}</td>
-                <td class="health-col">+${r.health}</td>
-                <td class="ratio-col">${ratio(r.health, r.price)}</td>
-            </tr>`;
-        }
-        html += '</tbody></table></div>';
-
-        // Individual inn cards with stories
-        for (const id of CITY_FILES) {
-            const city = cities[id];
-            const inn = city.inns[0];
-            html += `<div class="inn-full-card">
-                <div class="inn-full-header">
-                    <h3>🍺 ${getInnName(inn.id)}</h3>
-                    <span class="city-tag">${getCityName(id)}</span>
-                </div>
-                <div class="inn-story">${getInnStory(inn.id)}</div>
-                <div class="two-col">
-                    <div>
-                        <h4 style="margin-bottom:8px;">🍽️ Menu</h4>
-                        <table class="data-table"><thead><tr>
-                            <th>Plat</th><th>Prix</th><th>Énergie</th>
-                        </tr></thead><tbody>`;
-            for (const m of inn.meals) {
-                html += `<tr>
-                    <td>${getMealName(m.id)}</td>
-                    <td class="price-col">${m.price.toLocaleString('fr-FR')}</td>
-                    <td class="energy-col">+${m.energy.toLocaleString('fr-FR')}</td>
-                </tr>`;
-            }
-            html += `</tbody></table></div><div>
-                        <h4 style="margin-bottom:8px;">🛏️ Chambres</h4>
-                        <table class="data-table"><thead><tr>
-                            <th>Chambre</th><th>Prix</th><th>Vie</th>
-                        </tr></thead><tbody>`;
-            for (const r of inn.rooms) {
-                html += `<tr>
-                    <td>${getRoomName(r.id)}</td>
-                    <td class="price-col">${r.price.toLocaleString('fr-FR')}</td>
-                    <td class="health-col">+${r.health}</td>
-                </tr>`;
-            }
-            html += '</tbody></table></div></div>';
-
-            // Room stories
-            html += '<div style="margin-top:12px;">';
-            for (const r of inn.rooms) {
-                const story = getRoomStory(r.id);
-                if (story) {
-                    html += `<details style="margin-bottom:6px;">
-                        <summary style="cursor:pointer;font-size:0.85rem;font-weight:600;">${getRoomName(r.id)} — histoire</summary>
-                        <div class="inn-story" style="margin-top:6px;">${story}</div>
-                    </details>`;
+        /** Les emojis des boutiques et des services : l'objet « city » de CrowniclesIcons.ts. */
+        function parseIcons(source) {
+            const city = source.slice(source.lastIndexOf("\n\tcity: {"));
+            const icons = {};
+            for (const block of ["services", "shops"]) {
+                const body = city.match(new RegExp(`\\b${block}: \\{([^{}]*)\\}`))?.[1] ?? "";
+                for (const [, id, icon] of body.matchAll(/(\w+): "([^"]+)"/g)) {
+                    icons[id] = icon;
                 }
             }
-            html += '</div></div>';
+            return icons;
         }
 
-        document.getElementById('tab-inns').innerHTML = html;
-    }
+        /** new HomeLevel(niveau, niveau du joueur, prix de base, …) */
+        const parseHomeLevels = source => [...source.matchAll(/new HomeLevel\((\d+),\s*(\d+),\s*(\d+)/g)]
+            .map(([, level, playerLevel, cost]) => ({ level: Number(level), playerLevel: Number(playerLevel), cost: Number(cost) }));
 
-    // ----- Shops tab -----
-    function renderShops() {
-        // Group cities by shop type
-        const shopCities = {};
-        for (const id of CITY_FILES) {
-            for (const shopId of (cities[id].shops || [])) {
-                if (!shopCities[shopId]) shopCities[shopId] = [];
-                shopCities[shopId].push(id);
+        const readNumber = (source, pattern) => Number(source.match(pattern)?.[1].replaceAll("_", "")) || undefined;
+
+        function parseRules(home, players) {
+            return {
+                rent: readNumber(home, /DAILY_RENT = ([\d_]+)/),
+                bedHours: readNumber(home, /BED_COOLDOWN_HOURS = (\d+)/) ?? (/BED_COOLDOWN_MS = TimeConstants\.MS_TIME\.DAY/.test(home) ? 24 : undefined),
+                mealHours: readNumber(players, /MEAL_COOLDOWN(?:_HOURS = (?=\d+;)| = (?=\d+ \* 60 \* 60 \* 1000))(\d+)/)
+            };
+        }
+
+        /** Les plats servis aujourd'hui : le même tirage que City.getTodayInnMeals, à la date de Paris. */
+        function todayMeals(meals) {
+            const [year, month, day] = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }).split("-").map(Number);
+            let seed = day + (month - 1) * 100 + year * 10000;
+            const served = [];
+            const left = [...meals];
+            while (served.length < MEALS_PER_DAY && left.length) {
+                served.push(...left.splice((seed * 9301 + 49297) % 233280 % left.length, 1));
+                seed++;
+            }
+            return served;
+        }
+
+        /** Une ville prête à afficher : des noms à la place des identifiants. */
+        function readCity({ id, data }, texts, models, icons) {
+            const location = models.map_locations?.[data.maps?.[0]] ?? {};
+            const inns = (data.inns ?? []).map(inn => {
+                const today = new Set(todayMeals(inn.meals));
+                return {
+                    id: inn.id,
+                    name: texts.inns?.names?.[inn.id] ?? inn.id,
+                    story: plain(texts.inns?.stories?.[inn.id]),
+                    meals: inn.meals.map(meal => ({
+                        name: texts.inns?.meals?.[meal.id] ?? meal.id,
+                        price: meal.price,
+                        gain: meal.energy,
+                        value: per100(meal.energy, meal.price),
+                        today: today.has(meal)
+                    })),
+                    rooms: inn.rooms.map(room => ({
+                        id: room.id,
+                        name: texts.inns?.rooms?.[room.id] ?? room.id,
+                        price: room.price,
+                        gain: room.health,
+                        value: per100(room.health, room.price)
+                    }))
+                };
+            });
+            const shops = (data.shops ?? []).map(shop => ({
+                id: shop,
+                name: texts.shops?.[shop]?.label ?? shop,
+                description: plain(texts.shops?.[shop]?.description),
+                icon: icons[shop] ?? DEFAULT_ICON
+            }));
+            const services = (data.services ?? []).map(service => {
+                const text = texts[service] ?? {};
+                return {
+                    id: service,
+                    name: SERVICE_NAMES[service] ?? text.menuLabel ?? text.serviceTitle ?? service,
+                    description: plain(text.serviceDescription ?? texts.reactions?.[service]?.description ?? text.menuDescription),
+                    icon: icons[service] ?? DEFAULT_ICON
+                };
+            });
+            return {
+                id,
+                name: location.name ?? id,
+                description: location.description ?? "",
+                type: models.map_types?.[data.type]?.name,
+                shops,
+                services,
+                inns,
+                meals: inns.flatMap(inn => inn.meals),
+                rooms: inns.flatMap(inn => inn.rooms),
+                multiplier: data.homePriceMultiplier ?? 1,
+                apartment: data.apartmentPrice || undefined
+            };
+        }
+
+        async function load(branch) {
+            const current = ++lastLoad;
+            byId("results").setAttribute("aria-busy", "true");
+            Tools.message(byId("message"), "Lecture des villes…", "loading");
+            // Sans ces fichiers, il manque un emoji ou un prix de maison, mais les villes s'affichent.
+            const optional = path => GameData.text(branch, path).catch(() => "");
+            try {
+                const [files, commands, models, icons, levels, home, players] = await Promise.all([
+                    GameData.jsonFolder(branch, "Core/resources/cities"),
+                    GameData.json(branch, "Lang/fr/commands.json"),
+                    GameData.json(branch, "Lang/fr/models.json"),
+                    optional("Lib/src/CrowniclesIcons.ts"),
+                    optional("Lib/src/types/HomeLevel.ts"),
+                    optional("Lib/src/constants/HomeConstants.ts"),
+                    optional("Lib/src/constants/PlayersConstants.ts")
+                ]);
+                // Le type (ville ou village) est dans le fichier du lieu.
+                await Promise.all(files.map(async file => {
+                    const place = await GameData.json(branch, `Core/resources/mapLocations/${file.data.maps?.[0]}.json`).catch(() => ({}));
+                    file.data.type = place.type;
+                }));
+                if (current !== lastLoad) {
+                    return;
+                }
+                const texts = commands.report?.city ?? {};
+                const emojis = parseIcons(icons);
+                game = {
+                    cities: files.map(file => readCity(file, texts, models, emojis)).sort(byName),
+                    levels: parseHomeLevels(levels),
+                    rules: parseRules(home, players),
+                    roomStories: texts.inns?.roomsStories ?? {}
+                };
+                Tools.message(byId("message"), "");
+                byId("empty").hidden = game.cities.length > 0;
+                byId("results").hidden = !game.cities.length;
+                if (game.cities.length) {
+                    render();
+                }
+            }
+            catch (error) {
+                if (current !== lastLoad) {
+                    return;
+                }
+                byId("results").hidden = true;
+                byId("empty").hidden = true;
+                // Sans réseau, le navigateur répond en anglais.
+                const reason = error instanceof TypeError ? "GitHub ne répond pas : vérifie ta connexion." : error.message;
+                Tools.message(byId("message"), `Impossible de lire les villes. ${reason}`, "error");
+            }
+            finally {
+                if (current === lastLoad) {
+                    byId("results").removeAttribute("aria-busy");
+                }
             }
         }
 
-        let html = '<div class="shop-overview-grid">';
-        for (const [shopId, cityIds] of Object.entries(shopCities)) {
-            html += `<div class="shop-overview-card">
-                <h3>${SHOP_ICONS[shopId] || '🏪'} ${getShopLabel(shopId)}</h3>
-                <p>${getShopDescription(shopId)}</p>
-                <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:6px;">
-                    Disponible dans ${cityIds.length} ville${cityIds.length > 1 ? 's' : ''} :
-                </div>
-                <div class="shop-cities-list">
-                    ${cityIds.map(c => `<span class="badge badge-blue">${getCityName(c)}</span>`).join('')}
-                </div>
-            </div>`;
+        // ---------- Villes ----------
+
+        const homePrice = (city, level) => Math.round(level.cost * city.multiplier);
+
+        const menuRows = (items, other) => items.map(item => `
+            <tr${other ? " class=\"menu__other\"" : ""}><td>${escape(item.name)}</td><td>${number(item.price)}</td><td>+${number(item.gain)}</td></tr>`).join("");
+
+        const menuHead = (title, columns = true) => `
+            <tr class="menu__head"><th scope="col">${title}</th>${columns ? "<th scope=\"col\">Prix 💰</th><th scope=\"col\">Énergie ⚡</th>" : "<td></td><td></td>"}</tr>`;
+
+        function innPart(inn) {
+            const today = inn.meals.filter(meal => meal.today);
+            const others = inn.meals.filter(meal => !meal.today);
+            return `
+                <h3 class="city__part"><span class="place__icon" aria-hidden="true">🍺</span> ${escape(inn.name)}</h3>
+                <table class="menu">
+                    <tbody>${menuHead("Plats du jour")}${menuRows(today)}</tbody>
+                    ${others.length ? `<tbody>${menuHead("Les autres jours", false)}${menuRows(others, true)}</tbody>` : ""}
+                </table>
+                <table class="menu">
+                    <tbody>
+                        <tr class="menu__head"><th scope="col">Chambres</th><th scope="col">Prix 💰</th><th scope="col">Vie ❤️</th></tr>
+                        ${menuRows(inn.rooms)}
+                    </tbody>
+                </table>`;
         }
-        html += '</div>';
 
-        // Services section
-        html += `<div style="margin-top:20px;">
-            <div class="inn-full-card">
-                <h3 style="margin-bottom:10px;">⚒️ Services</h3>
-                <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:12px;">
-                    Chaque ville déclare ses services dans son fichier de ressources.
-                </p>
-                ${Object.keys(SERVICE_INFO).map(serviceId => {
-                    const info = getServiceInfo(serviceId);
-                    const citiesWith = CITY_FILES.filter(id => hasService(cities[id], serviceId));
-                    return `<div style="margin-bottom:10px;">
-                        <div style="font-size:0.9rem;font-weight:600;margin-bottom:4px;">${info.icon} ${info.label} (${citiesWith.length})</div>
-                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                            ${CITY_FILES.map(id => {
-                                const has = hasService(cities[id], serviceId);
-                                return `<span class="badge ${has ? 'badge-green' : 'badge-red'}">${getCityName(id)} ${has ? '✓' : '✗'}</span>`;
-                            }).join('')}
-                        </div>
-                    </div>`;
-                }).join('')}
-            </div>
-        </div>`;
+        const placeLine = place => `
+            <li class="place">
+                <span class="place__icon" aria-hidden="true">${escape(place.icon)}</span>
+                <span>${escape(place.name)}<span class="detail">${escape(place.description)}</span></span>
+            </li>`;
 
-        document.getElementById('tab-shops').innerHTML = html;
-    }
+        function cityCard(city) {
+            const places = [...city.shops, ...city.services];
+            const [firstHome] = game.levels;
+            return `
+                <article class="tool-card city">
+                    <div>
+                        <h2 class="city__name">${escape(city.name)}${city.type ? `<span class="tool-badge">${escape(city.type)}</span>` : ""}</h2>
+                        <p class="city__description">${escape(city.description)}</p>
+                    </div>
+                    <div>
+                        <h3 class="city__part">Boutiques et services</h3>
+                        ${places.length ? `<ul class="places">${places.map(placeLine).join("")}</ul>` : "<p class=\"story\">Rien ici.</p>"}
+                    </div>
+                    <div>${city.inns.map(innPart).join("") || "<p class=\"story\">Pas d'auberge.</p>"}</div>
+                    <div>
+                        <h3 class="city__part">Logement</h3>
+                        <dl class="housing">
+                            ${firstHome ? `<dt>Première maison</dt><dd>${coins(homePrice(city, firstHome))}</dd>` : ""}
+                            <dt>Appartement</dt><dd>${coins(city.apartment)}</dd>
+                        </dl>
+                    </div>
+                </article>`;
+        }
 
-    // ===== TAB SWITCHING =====
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab-btn').forEach((btn, i) => {
-            btn.classList.toggle('active', btn.textContent.includes(
-                tabId === 'overview' ? 'Vue' :
-                tabId === 'compare' ? 'Comparaison' :
-                tabId === 'inns' ? 'Auberges' : 'Boutiques'
-            ));
+        function renderCities() {
+            const { cities } = game;
+            const count = key => new Set(cities.flatMap(city => city[key].map(item => item.id))).size;
+            const total = key => cities.reduce((sum, city) => sum + city[key].length, 0);
+            byId("summary").textContent = [
+                plural(cities.length, "ville"),
+                plural(count("shops"), "boutique différente", "boutiques différentes"),
+                plural(count("services"), "service"),
+                plural(total("meals"), "plat"),
+                plural(total("rooms"), "chambre")
+            ].join(" · ");
+            byId("cities").innerHTML = cities.map(cityCard).join("");
+        }
+
+        // ---------- Comparer ----------
+
+        /** Le plus petit prix, ou le plus grand gain ; undefined s'il n'y a rien à comparer. */
+        const cheapest = items => items.length ? items.reduce((best, item) => item.price < best.price ? item : best) : undefined;
+        const highest = (items, key) => items.length ? items.reduce((best, item) => item[key] > best[key] ? item : best) : undefined;
+
+        /** Une ligne chiffrée ; order : -1 si le plus petit gagne, 1 si c'est le plus grand. */
+        function versusRow(title, values, order, show) {
+            const [a, b] = values.map(value => value?.score);
+            const wins = index => a !== undefined && b !== undefined && a !== b && (index === 0 ? a - b : b - a) * order > 0;
+            return `<tr><th scope="row">${title}</th>${values.map((value, index) => `
+                <td${wins(index) ? " class=\"best\"" : ""}>${value?.score === undefined ? NONE : show(value.score)}${value?.name ? `<span class="detail">${escape(value.name)}</span>` : ""}</td>`).join("")}</tr>`;
+        }
+
+        function renderVersus() {
+            const pair = ["first", "second"].map(id => game.cities.find(city => city.id === byId(id).value));
+            const group = title => `<tr class="group"><th colspan="3" scope="colgroup">${title}</th></tr>`;
+            const pick = (choose, key) => pair.map(city => {
+                const item = choose(city);
+                return item && { score: item[key], name: item.name };
+            });
+            const homes = level => pair.map(city => ({ score: homePrice(city, level) }));
+            const presence = key => {
+                const all = new Map(pair.flatMap(city => city[key].map(place => [place.id, place])));
+                return [...all.values()].sort(byName).map(place => `
+                    <tr><th scope="row"><span aria-hidden="true">${escape(place.icon)}</span> ${escape(place.name)}</th>${pair.map(city =>
+                        `<td>${city[key].some(({ id }) => id === place.id) ? "Oui" : "<span class=\"unit\">Non</span>"}</td>`).join("")}</tr>`).join("");
+            };
+            const energy = value => `+${number(value)} ⚡`;
+            const health = value => `+${number(value)} ❤️`;
+
+            byId("versusHead").innerHTML = `<tr><td></td>${pair.map(city => `<th scope="col"><span class="versus__city">${escape(city.name)}</span></th>`).join("")}</tr>`;
+            byId("versus").innerHTML = [
+                group("Boutiques et services"),
+                presence("shops"),
+                presence("services"),
+                group("Plats de la carte"),
+                versusRow("Le moins cher", pick(city => cheapest(city.meals), "price"), -1, coins),
+                versusRow("Le plus nourrissant", pick(city => highest(city.meals, "gain"), "gain"), 1, energy),
+                versusRow("Le plus rentable, pour 100 pièces", pick(city => highest(city.meals, "value"), "value"), 1, energy),
+                group("Chambres"),
+                versusRow("La moins chère", pick(city => cheapest(city.rooms), "price"), -1, coins),
+                versusRow("Celle qui soigne le plus", pick(city => highest(city.rooms, "gain"), "gain"), 1, health),
+                versusRow("La plus rentable, pour 100 pièces", pick(city => highest(city.rooms, "value"), "value"), 1, value => `+${number(value, 1)} ❤️`),
+                group("Logement"),
+                ...game.levels.length ? [
+                    versusRow("Première maison", homes(game.levels[0]), -1, coins),
+                    versusRow(`Passer au niveau ${game.levels.at(-1).level}`, homes(game.levels.at(-1)), -1, coins)
+                ] : [],
+                versusRow("Appartement", pair.map(city => ({ score: city.apartment })), -1, coins)
+            ].join("");
+            byId("pair").innerHTML = pair.map(cityCard).join("");
+        }
+
+        /** On ne compare pas une ville avec elle-même : celle qui est prise d'un côté n'est plus proposée de l'autre. */
+        function lockVersusChoices() {
+            for (const [id, other] of [["first", "second"], ["second", "first"]]) {
+                for (const option of byId(id).options) {
+                    option.disabled = option.value === byId(other).value;
+                }
+            }
+        }
+
+        // ---------- Auberges ----------
+
+        function sortableTable(id, gainTitle, rows, digits) {
+            const { key, descending } = sorting[id];
+            const columns = [
+                { key: "name", title: id === "meals" ? "Plat" : "Chambre" },
+                { key: "city", title: "Ville", className: "city-cell" },
+                { key: "price", title: "Prix 💰", className: "num" },
+                { key: "gain", title: gainTitle, className: "num" },
+                { key: "value", title: "Pour 100 pièces", className: "num" }
+            ];
+            const sorted = [...rows].sort((a, b) => {
+                const order = typeof a[key] === "string" ? a[key].localeCompare(b[key], "fr") : a[key] - b[key];
+                return (descending ? -order : order) || a.price - b.price;
+            });
+            byId(id).innerHTML = `
+                <thead><tr>${columns.map(column => `
+                    <th scope="col"${column.className ? ` class="${column.className}"` : ""} aria-sort="${column.key === key ? descending ? "descending" : "ascending" : "none"}"><button type="button" data-sort="${column.key}">${column.title}</button></th>`).join("")}
+                </tr></thead>
+                <tbody>${sorted.map(row => `
+                    <tr>
+                        <th scope="row">${escape(row.name)}${row.today ? " <span class=\"tool-badge tool-badge--green\">Aujourd'hui</span>" : ""}<span class="where unit">${escape(row.city)}</span></th>
+                        <td class="city-cell">${escape(row.city)}<span class="detail">${escape(row.inn)}</span></td>
+                        <td class="num">${number(row.price)}</td>
+                        <td class="num">+${number(row.gain)}</td>
+                        <td class="num">${number(row.value, digits)}</td>
+                    </tr>`).join("") || "<tr><td colspan=\"5\">Rien à montrer ici.</td></tr>"}</tbody>`;
+        }
+
+        function renderInns() {
+            const chosen = byId("innCity").value;
+            const cities = game.cities.filter(city => !chosen || city.id === chosen);
+            const rows = key => cities.flatMap(city => city.inns.flatMap(inn => inn[key].map(item => ({ ...item, city: city.name, inn: inn.name }))));
+            sortableTable("meals", "Énergie ⚡", rows("meals").filter(meal => meal.today || !byId("todayOnly").checked), 0);
+            sortableTable("rooms", "Vie ❤️", rows("rooms"), 1);
+
+            const { mealHours, bedHours } = game.rules;
+            byId("mealsHint").textContent = `Chaque jour, une auberge sert ${MEALS_PER_DAY} plats de sa carte.${mealHours ? ` On peut manger toutes les ${mealHours} heures.` : ""}`;
+            byId("roomsHint").textContent = bedHours ? `On peut dormir toutes les ${bedHours} heures, à l'auberge comme chez soi.` : "";
+            byId("roomsHint").hidden = !bedHours;
+
+            byId("inns").innerHTML = cities.flatMap(city => city.inns.map(inn => `
+                <article class="tool-card">
+                    <h3>${escape(inn.name)}<span class="card__city">${escape(city.name)}</span></h3>
+                    <p class="story">${escape(inn.story)}</p>
+                </article>`)).join("");
+
+            const rooms = new Map(cities.flatMap(city => city.rooms).map(room => [room.id, room]));
+            byId("roomStories").innerHTML = [...rooms.values()].filter(room => game.roomStories[room.id]).sort(byName).map(room => `
+                <div><h3>${escape(room.name)}</h3><p class="story">${escape(plain(game.roomStories[room.id]))}</p></div>`).join("");
+            byId("roomStoriesBox").hidden = !byId("roomStories").children.length;
+        }
+
+        // ---------- Boutiques et services ----------
+
+        function renderPlaces() {
+            const { cities } = game;
+            const rows = key => {
+                const all = new Map(cities.flatMap(city => city[key].map(place => [place.id, place])));
+                return [...all.values()]
+                    .map(place => ({ ...place, where: cities.filter(city => city[key].some(({ id }) => id === place.id)) }))
+                    .sort((a, b) => b.where.length - a.where.length || byName(a, b))
+                    .map(place => `
+                        <tr>
+                            <th scope="row" class="place-cell"><span class="place">
+                                <span class="place__icon" aria-hidden="true">${escape(place.icon)}</span>
+                                <span>${escape(place.name)}<span class="detail">${escape(place.description)}</span><span class="where">${escape(place.where.map(city => city.name).join(", "))}</span></span>
+                            </span></th>
+                            ${cities.map(city => place.where.includes(city)
+                                ? "<td class=\"cell-yes\"><span role=\"img\" aria-label=\"Oui\">✓</span></td>"
+                                : `<td class="cell-no"><span role="img" aria-label="Non">${NONE}</span></td>`).join("")}
+                        </tr>`).join("");
+            };
+            const head = `<tr><th scope="col">Boutique</th>${cities.map(city => `<th scope="col" class="centered">${escape(city.name)}</th>`).join("")}</tr>`;
+            const services = rows("services");
+            byId("places").innerHTML = `
+                <thead>${head}</thead>
+                <tbody>
+                    ${rows("shops")}
+                    ${services ? `<tr class="group"><th scope="colgroup">Services</th><td class="cell-no" colspan="${cities.length}"></td></tr>${services}` : ""}
+                </tbody>`;
+        }
+
+        // ---------- Logements ----------
+
+        /** 0.95 devient « −5 % ». */
+        function discount(multiplier) {
+            const percent = Math.round((multiplier - 1) * 100);
+            return percent === 0 ? "Prix de base" : `${percent > 0 ? "+" : "−"}${Math.abs(percent)} %`;
+        }
+
+        function renderHousing() {
+            const { levels, rules } = game;
+            const homes = [...game.cities].sort((a, b) => a.multiplier - b.multiplier || byName(a, b));
+            byId("homes").innerHTML = levels.length ? `
+                <thead><tr>
+                    <th scope="col">Ville</th><th scope="col" class="num">Tarif</th>
+                    ${levels.map(level => `<th scope="col" class="num">Niveau ${level.level}${level.playerLevel ? `<span class="detail">joueur ${level.playerLevel}</span>` : "<span class=\"detail\">première</span>"}</th>`).join("")}
+                    <th scope="col" class="num">Total</th>
+                </tr></thead>
+                <tbody>${homes.map(city => `
+                    <tr>
+                        <th scope="row">${escape(city.name)}</th><td class="num">${discount(city.multiplier)}</td>
+                        ${levels.map(level => `<td class="num">${number(homePrice(city, level))}</td>`).join("")}
+                        <td class="num"><strong>${number(levels.reduce((sum, level) => sum + homePrice(city, level), 0))}</strong></td>
+                    </tr>`).join("")}</tbody>` : "<tbody><tr><td>Les prix des maisons sont illisibles sur cette branche.</td></tr></tbody>";
+
+            const apartments = [...game.cities].sort((a, b) => (a.apartment ?? Infinity) - (b.apartment ?? Infinity) || byName(a, b));
+            byId("apartmentsHint").textContent = rules.rent
+                ? `Un appartement se loue quand ta maison est dans la même ville : il rapporte alors ${number(rules.rent)} pièces par jour, partout pareil.`
+                : "Le prix d'achat dans chaque ville.";
+            byId("apartments").innerHTML = `
+                <thead><tr><th scope="col">Ville</th><th scope="col" class="num">Prix 💰</th>${rules.rent ? "<th scope=\"col\" class=\"num\">Remboursé après</th>" : ""}</tr></thead>
+                <tbody>${apartments.map(city => `
+                    <tr>
+                        <th scope="row">${escape(city.name)}</th>
+                        <td class="num">${city.apartment ? number(city.apartment) : "Pas en vente"}</td>
+                        ${rules.rent ? `<td class="num">${city.apartment ? `${plural(Math.ceil(city.apartment / rules.rent), "jour")} <span class="unit">de loyer</span>` : NONE}</td>` : ""}
+                    </tr>`).join("")}</tbody>`;
+        }
+
+        // ---------- La page ----------
+
+        /** Remplit un choix de ville sans perdre celui qui était fait. */
+        function fillCities(select, fallback, first = []) {
+            const previous = select.value;
+            const options = game.cities.map(city => new Option(city.name, city.id));
+            select.replaceChildren(...first, ...options);
+            select.value = game.cities.some(city => city.id === previous) ? previous : fallback;
+        }
+
+        function render() {
+            const { cities } = game;
+            fillCities(byId("first"), cities[0].id);
+            const other = (cities.find(city => city.id !== byId("first").value) ?? cities[0]).id;
+            fillCities(byId("second"), other);
+            if (byId("second").value === byId("first").value) {
+                byId("second").value = other;
+            }
+            fillCities(byId("innCity"), "", [new Option("Toutes les villes", "")]);
+            lockVersusChoices();
+            renderCities();
+            renderVersus();
+            renderInns();
+            renderPlaces();
+            renderHousing();
+        }
+
+        function openTab(name) {
+            const chosen = TABS.includes(name) ? name : TABS[0];
+            for (const button of byId("tabs").children) {
+                button.classList.toggle("active", button.dataset.tab === chosen);
+                button.setAttribute("aria-pressed", String(button.dataset.tab === chosen));
+            }
+            for (const panel of document.querySelectorAll("[data-panel]")) {
+                panel.hidden = panel.dataset.panel !== chosen;
+            }
+        }
+
+        byId("tabs").addEventListener("click", event => {
+            const button = event.target.closest("[data-tab]");
+            if (button) {
+                // L'onglet suit l'adresse : le lien se partage.
+                history.replaceState(null, "", `#${button.dataset.tab}`);
+                openTab(button.dataset.tab);
+                button.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
         });
-        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-        document.getElementById(`tab-${tabId}`).classList.add('active');
-    }
+        window.addEventListener("hashchange", () => openTab(location.hash.slice(1)));
+
+        for (const id of ["first", "second"]) {
+            byId(id).addEventListener("change", () => {
+                lockVersusChoices();
+                renderVersus();
+            });
+        }
+        byId("innCity").addEventListener("change", renderInns);
+        byId("todayOnly").addEventListener("change", renderInns);
+
+        for (const id of Object.keys(sorting)) {
+            byId(id).addEventListener("click", event => {
+                const key = event.target.closest("[data-sort]")?.dataset.sort;
+                if (!key) {
+                    return;
+                }
+                const sort = sorting[id];
+                // Un gain se lit du plus grand au plus petit, un nom ou un prix dans l'autre sens.
+                sort.descending = sort.key === key ? !sort.descending : ["gain", "value"].includes(key);
+                sort.key = key;
+                renderInns();
+                byId(id).querySelector(`[data-sort="${key}"]`).focus();
+            });
+        }
+
+        openTab(location.hash.slice(1));
+        load(GameData.branchPicker(byId("branch"), { onChange: load }));
     </script>
 </body>
 </html>

@@ -1,239 +1,276 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Crownicles - Map Builder</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="../../assets/css/tools.css?v=4">
-    <script src="../../assets/js/tools.js?v=4"></script>
-    <link rel="stylesheet" href="styles.css?v=3" />
-  </head>
-  <body>
-    <div id="viewerBanner" class="viewer-banner hidden">MODE LECTURE SEULE</div>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Éditeur de carte · Crownicles</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../../assets/css/tools.css?v=4">
+	<script src="../../assets/js/tools.js?v=4"></script>
+	<script src="../../assets/js/game-data.js?v=4"></script>
+	<link rel="stylesheet" href="styles.css?v=4">
+	<!-- Une seule version pour tous les modules : sinon un navigateur mélange les anciens et les nouveaux. -->
+	<script type="importmap">
+	{
+		"imports": {
+			"./src/canvas.js": "./src/canvas.js?v=4",
+			"./src/categorize.js": "./src/categorize.js?v=4",
+			"./src/changes.js": "./src/changes.js?v=4",
+			"./src/constants.js": "./src/constants.js?v=4",
+			"./src/data.js": "./src/data.js?v=4",
+			"./src/feedback.js": "./src/feedback.js?v=4",
+			"./src/github.js": "./src/github.js?v=4",
+			"./src/history.js": "./src/history.js?v=4",
+			"./src/images.js": "./src/images.js?v=4",
+			"./src/interactions.js": "./src/interactions.js?v=4",
+			"./src/pages.js": "./src/pages.js?v=4",
+			"./src/panels.js": "./src/panels.js?v=4",
+			"./src/pr.js": "./src/pr.js?v=4",
+			"./src/render-pipeline.js": "./src/render-pipeline.js?v=4",
+			"./src/state.js": "./src/state.js?v=4",
+			"./src/sync.js": "./src/sync.js?v=4",
+			"./src/utils.js": "./src/utils.js?v=4",
+			"./src/zip.js": "./src/zip.js?v=4"
+		}
+	}
+	</script>
+	<script type="module" src="src/main.js?v=4"></script>
+</head>
+<body>
+	<header class="tool-head tool-head--app">
+		<div class="tool-head__icon" aria-hidden="true">🗺️</div>
+		<div class="tool-head__text">
+			<h1>Éditeur de carte</h1>
+			<p>Place les lieux et les chemins du jeu sur leurs cartes.</p>
+		</div>
+		<div class="tool-field map-field">
+			<label for="mapSelect">Carte</label>
+			<select id="mapSelect" disabled></select>
+		</div>
+		<div class="tool-field branch-field">
+			<label for="gameBranch">Branche du jeu</label>
+			<select id="gameBranch"></select>
+		</div>
+		<div class="head-actions">
+			<a class="tool-button tool-button--secondary" href="guide.html" target="_blank" rel="noopener">Guide</a>
+			<button id="publishOpen" class="tool-button" type="button">Publier</button>
+		</div>
+	</header>
 
-    <header class="toolbar">
-      <div class="toolbar-left">
-        <h1>🗺️ Éditeur de carte</h1>
-        <div class="mode-toggle">
-          <label><input type="radio" name="mode" value="viewer" checked /> Viewer</label>
-          <label><input type="radio" name="mode" value="editor" /> Editor</label>
-        </div>
-      </div>
+	<main class="editor">
+		<section class="stage" aria-label="Carte">
+			<div class="stage-bar">
+				<div class="segment" role="radiogroup" aria-label="Mode">
+					<label><input type="radio" name="mode" value="viewer" checked> Regarder</label>
+					<label><input type="radio" name="mode" value="editor"> Modifier</label>
+				</div>
+				<div class="edit-actions" id="editActions" hidden>
+					<button id="undoBtn" class="tool-button tool-button--secondary tool-button--small" type="button" disabled>Annuler</button>
+					<button id="redoBtn" class="tool-button tool-button--secondary tool-button--small" type="button" disabled>Rétablir</button>
+					<button id="newPageOpen" class="tool-button tool-button--secondary tool-button--small" type="button">Nouvelle carte</button>
+					<button id="syncOpen" class="tool-button tool-button--secondary tool-button--small" type="button" hidden></button>
+				</div>
+				<div class="stage-options">
+					<label class="tool-check"><input id="showLabels" type="checkbox"> Noms</label>
+					<label class="tool-check"><input id="showPaths" type="checkbox" checked> Chemins</label>
+					<select id="season" aria-label="Saison affichée">
+						<option value="normal">Hors saison</option>
+						<option value="halloween">Halloween</option>
+						<option value="christmas">Noël</option>
+					</select>
+					<div class="segment" role="radiogroup" aria-label="Langue de la carte">
+						<label title="Carte en français"><input type="radio" name="lang" value="fr" checked> FR</label>
+						<label title="Carte en anglais"><input type="radio" name="lang" value="en"> EN</label>
+					</div>
+				</div>
+			</div>
 
-      <div class="toolbar-center">
-        <label>Branche Crownicles
-          <input id="cwBranch" type="text" value="master" autocomplete="off" />
-        </label>
-        <label>Branche Website
-          <input id="wsBranch" type="text" value="master" autocomplete="off" />
-        </label>
-        <button id="loadAll" type="button">Charger</button>
-        <span id="rateLimit" class="rate-limit"></span>
-      </div>
+			<div id="canvasWrapper" class="canvas-wrapper">
+				<canvas id="mapCanvas" tabindex="0" aria-label="Carte : flèches pour se déplacer, plus et moins pour zoomer"></canvas>
+				<div class="stage-status">
+					<div id="stageMessage" class="tool-message tool-message--loading" role="status">Chargement des cartes…</div>
+					<button id="retry" class="tool-button tool-button--small" type="button" hidden>Réessayer</button>
+				</div>
+				<div class="zoom" role="group" aria-label="Zoom">
+					<button id="zoomIn" type="button" aria-label="Zoomer">+</button>
+					<button id="zoomOut" type="button" aria-label="Dézoomer">−</button>
+					<button id="zoomFit" type="button" title="Voir toute la carte">Tout</button>
+				</div>
+				<div id="dropOverlay" class="drop-overlay" hidden>Dépose l'image pour changer le fond</div>
+			</div>
+		</section>
 
-      <div class="toolbar-right">
-        <label class="pat-label">PAT GitHub
-          <input id="pat" type="password" autocomplete="off" placeholder="github_pat_…" />
-        </label>
-        <button id="savePat" type="button" class="small">Sauver token</button>
-        <button id="clearPat" type="button" class="small">Effacer</button>
-        <a id="guideLink" href="guide.html" target="_blank" class="small btn-link" title="Mode d'emploi complet">📖 Guide</a>
-        <button id="helpBtn" type="button" class="small" title="Raccourcis clavier">?</button>
-      </div>
-    </header>
+		<aside class="sidebar" aria-label="Lieux et chemins">
+			<section id="inspector" class="inspector" aria-live="polite"></section>
 
-    <details id="repoOverride" class="repo-override">
-      <summary>Dépôts avancés</summary>
-      <div class="repo-override-grid">
-        <label>Crownicles owner/repo
-          <input id="cwRepo" type="text" value="Crownicles/Crownicles" />
-        </label>
-        <label>Website owner/repo
-          <input id="wsRepo" type="text" value="Crownicles/Website" />
-        </label>
-        <label>mapCoords owner/repo
-          <input id="mapCoordsRepo" type="text" value="Crownicles/Tools" />
-        </label>
-        <label>Branche mapCoords
-          <input id="mapCoordsBranch" type="text" value="master" />
-        </label>
-        <label>Saison
-          <select id="season">
-            <option value="normal">Aucune (normal)</option>
-            <option value="halloween">Halloween 🎃</option>
-            <option value="christmas">Noël 🎄</option>
-          </select>
-        </label>
-        <label class="checkbox-inline">
-          <input id="dryRun" type="checkbox" /> Dry-run (ne pousse rien)
-        </label>
-      </div>
-    </details>
+			<section class="places">
+				<div id="listTabs" class="tool-tabs"></div>
+				<input id="listSearch" class="tool-search" type="search" placeholder="Chercher un lieu" aria-label="Chercher un lieu ou un chemin">
+				<ul id="placeList" class="place-list"></ul>
+			</section>
 
-    <div id="tabs" class="tabs"></div>
+			<details id="pageDetails" class="tool-details">
+				<summary>À propos de cette carte</summary>
+				<dl id="pageInfo" class="facts"></dl>
+				<div id="backgroundField" class="tool-field" hidden>
+					<label for="backgroundFile" id="backgroundLabel">Changer le fond</label>
+					<input id="backgroundFile" type="file" accept="image/jpeg">
+				</div>
+			</details>
 
-    <main class="main">
-      <section class="canvas-area">
-        <div class="canvas-controls">
-          <div class="canvas-controls-left">
-            <button id="zoomIn" type="button">+</button>
-            <button id="zoomOut" type="button">−</button>
-            <button id="zoomFit" type="button">Fit</button>
-            <button id="zoom100" type="button">100%</button>
-            <label><input type="radio" name="lang" value="fr" checked /> FR</label>
-            <label><input type="radio" name="lang" value="en" /> EN</label>
-            <label class="checkbox-inline"><input id="showLabels" type="checkbox" checked /> Labels</label>
-          </div>
-          <div class="canvas-controls-right">
-            <button id="undoBtn" type="button" title="Cmd/Ctrl+Z">↶ Undo</button>
-            <button id="redoBtn" type="button" title="Cmd/Ctrl+Shift+Z">↷ Redo</button>
-            <button id="renderBtn" type="button">Rendu images…</button>
-            <button id="exportBtn" type="button">Export coords ZIP</button>
-            <button id="syncBtn" type="button" title="Scan la branche Crownicles et crée une PR Tools avec les pages manquantes">Sync ← Crownicles</button>
-            <button id="prCwBtn" type="button" title="Ouvre une PR sur Crownicles/Tools avec les mapCoords/*.json modifiés (positions des croix)">PR Tools (coords)</button>
-            <button id="prWsBtn" type="button" title="Ouvre une PR sur Crownicles/Website avec les images rendues">PR Website (images)</button>
-          </div>
-        </div>
+			<details class="tool-details">
+				<summary>Raccourcis</summary>
+				<dl class="facts facts--keys">
+					<dt>Déplacer la carte</dt><dd>glisser, ou <kbd>Espace</kbd> + glisser</dd>
+					<dt>Zoomer</dt><dd>molette, <kbd>+</kbd> <kbd>−</kbd></dd>
+					<dt>Voir toute la carte</dt><dd><kbd>0</kbd></dd>
+					<dt>Déplacer la sélection</dt><dd>flèches, <kbd>Maj</kbd> pour 10 pixels</dd>
+					<dt>Retirer la sélection</dt><dd><kbd>Suppr</kbd></dd>
+					<dt>Désélectionner</dt><dd><kbd>Échap</kbd></dd>
+					<dt>Annuler</dt><dd><kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> + <kbd>Z</kbd></dd>
+					<dt>Rétablir</dt><dd>la même avec <kbd>Maj</kbd></dd>
+				</dl>
+			</details>
+		</aside>
+	</main>
 
-        <div id="canvasWrapper" class="canvas-wrapper">
-          <canvas id="mapCanvas" width="1200" height="800"></canvas>
-          <div id="canvasPlaceholder" class="canvas-placeholder hidden">
-            Aucun fond d'écran chargé. Glisse une image ici.
-          </div>
-        </div>
+	<dialog id="publishDialog" aria-labelledby="publishTitle">
+		<header>
+			<h2 id="publishTitle">Publier</h2>
+			<button class="close" type="button" data-close aria-label="Fermer">×</button>
+		</header>
+		<div class="tool-tabs" id="publishTabs">
+			<button type="button" data-panel="positionsPanel" class="active" aria-pressed="true">Positions</button>
+			<button type="button" data-panel="imagesPanel" aria-pressed="false">Images du site</button>
+		</div>
 
-        <div id="dropOverlay" class="drop-overlay hidden">Déposer pour définir le fond</div>
-      </section>
+		<div id="positionsPanel">
+			<p class="hint">Les positions vivent dans le dépôt des outils. Tes changements y arrivent par une pull request, à relire avant de compter.</p>
+			<ul id="changeList" class="change-list"></ul>
+			<div class="actions">
+				<button id="resetChanges" class="tool-button tool-button--secondary" type="button">Tout abandonner</button>
+				<button id="exportBtn" class="tool-button tool-button--secondary" type="button">Télécharger (ZIP)</button>
+				<button id="positionsPr" class="tool-button" type="button">Ouvrir la pull request</button>
+			</div>
+		</div>
 
-      <aside class="sidebar">
-        <section class="panel">
-          <h2>Statut sync</h2>
-          <details open><summary id="syncedHead">Synchronisés (0)</summary>
-            <ul id="syncedList" class="status-list"></ul>
-          </details>
-          <details><summary id="missingHead">Coords manquantes (0)</summary>
-            <ul id="missingList" class="status-list"></ul>
-          </details>
-          <details><summary id="orphanHead">Orphelins (0)</summary>
-            <ul id="orphanList" class="status-list"></ul>
-          </details>
-        </section>
+		<div id="imagesPanel" hidden>
+			<p class="hint">Le jeu montre au joueur une image par lieu et par chemin, avec le repère dessus. Fabrique-les ici, puis propose-les au site.</p>
+			<div class="fields">
+				<div class="tool-field">
+					<label for="renderScope">Quelles images</label>
+					<select id="renderScope">
+						<option value="page">Cette carte</option>
+						<option value="changed">Ce que j'ai modifié</option>
+						<option value="all">Toutes les cartes</option>
+					</select>
+				</div>
+				<div class="tool-field">
+					<label for="renderLangs">Langues</label>
+					<select id="renderLangs">
+						<option value="fr,en">Français et anglais</option>
+						<option value="fr">Français</option>
+						<option value="en">Anglais</option>
+					</select>
+				</div>
+				<div class="tool-field">
+					<label for="renderMaxDim">Grand côté (pixels)</label>
+					<input id="renderMaxDim" type="number" value="1920" min="256" max="8192" step="32">
+				</div>
+				<div class="tool-field">
+					<label for="renderQuality">Qualité : <span id="qualityLabel">90 %</span></label>
+					<input id="renderQuality" type="range" min="0.5" max="1" step="0.05" value="0.9">
+				</div>
+			</div>
+			<progress id="renderProgress" value="0" max="1" aria-label="Avancement" hidden></progress>
+			<div class="actions">
+				<span id="renderCount" class="hint"></span>
+				<button id="renderCancel" class="tool-button tool-button--secondary" type="button" hidden>Arrêter</button>
+				<button id="renderZip" class="tool-button tool-button--secondary" type="button">Télécharger (ZIP)</button>
+				<button id="renderPr" class="tool-button" type="button">Ouvrir la pull request</button>
+			</div>
+		</div>
 
-        <section class="panel">
-          <h2>Inspecteur</h2>
-          <div id="inspector" class="inspector">
-            <p class="hint">Sélectionne un marqueur.</p>
-          </div>
-        </section>
+		<div id="publishMessage" class="tool-message" hidden></div>
+		<pre id="dryRunLog" class="tool-code" hidden></pre>
 
-        <section class="panel">
-          <h2>État</h2>
-          <div id="status" class="status-subtle">Prêt.</div>
-        </section>
-      </aside>
-    </main>
+		<details id="accessDetails" class="tool-details">
+			<summary>Accès à GitHub <span id="patState" class="tool-badge"></span></summary>
+			<p class="hint">Il faut un token pour ouvrir une pull request. Il reste dans ce navigateur. <a href="guide.html#pat" target="_blank" rel="noopener">Comment en créer un</a></p>
+			<div class="token-row">
+				<div class="tool-field tool-field--wide">
+					<label for="pat">Token GitHub</label>
+					<input id="pat" type="password" autocomplete="off" placeholder="github_pat_…">
+				</div>
+				<button id="savePat" class="tool-button tool-button--secondary" type="button">Enregistrer</button>
+				<button id="clearPat" class="tool-button tool-button--secondary" type="button">Oublier</button>
+			</div>
+			<div class="fields">
+				<div class="tool-field">
+					<label for="coordsBranch">Branche des positions (Tools)</label>
+					<input id="coordsBranch" type="text" autocomplete="off" spellcheck="false">
+				</div>
+				<div class="tool-field">
+					<label for="siteBranch">Branche du site (Website)</label>
+					<input id="siteBranch" type="text" autocomplete="off" spellcheck="false">
+				</div>
+			</div>
+			<label class="tool-check"><input id="dryRun" type="checkbox"> Essai à blanc : montrer les envois sans rien envoyer</label>
+		</details>
+	</dialog>
 
-    <div id="contextMenu" class="context-menu hidden">
-      <button data-action="reset">Recentrer</button>
-      <button data-action="delete">Supprimer coords</button>
-      <button data-action="copy">Copier l'id</button>
-    </div>
+	<dialog id="newPageDialog" aria-labelledby="newPageTitle">
+		<form id="newPageForm" method="dialog">
+			<header>
+				<h2 id="newPageTitle">Nouvelle carte</h2>
+				<button class="close" type="button" data-close aria-label="Fermer">×</button>
+			</header>
+			<div class="fields">
+				<div class="tool-field">
+					<label for="npDisplay">Nom</label>
+					<input id="npDisplay" type="text" placeholder="Île des brumes" required>
+				</div>
+				<div class="tool-field">
+					<label for="npFilename">Nom du fichier</label>
+					<input id="npFilename" type="text" placeholder="misty_island" pattern="[a-z0-9_]+" title="Minuscules, chiffres et _" required>
+				</div>
+			</div>
+			<fieldset>
+				<legend>Groupes de lieux du jeu à y montrer</legend>
+				<div id="npAttrs"></div>
+			</fieldset>
+			<div class="fields">
+				<div class="tool-field">
+					<label for="npMin">Du lieu numéro (facultatif)</label>
+					<input id="npMin" type="number" min="0">
+				</div>
+				<div class="tool-field">
+					<label for="npMax">Au lieu numéro (facultatif)</label>
+					<input id="npMax" type="number" min="0">
+				</div>
+			</div>
+			<div id="npMessage" class="tool-message" hidden></div>
+			<div class="actions">
+				<button class="tool-button tool-button--secondary" type="button" data-close>Fermer</button>
+				<button class="tool-button" type="submit">Créer la carte</button>
+			</div>
+		</form>
+	</dialog>
 
-    <div id="newPageModal" class="modal hidden">
-      <div class="modal-content">
-        <h2>Nouvelle map page</h2>
-        <label>Filename (sans .json)<input id="npFilename" type="text" placeholder="my_island" /></label>
-        <label>Display name<input id="npDisplay" type="text" placeholder="Mon île" /></label>
-        <label>includeAttributes (séparés par virgule)<input id="npAttrs" type="text" placeholder="pve_island" /></label>
-        <label>idRange min<input id="npMin" type="number" /></label>
-        <label>idRange max<input id="npMax" type="number" /></label>
-        <div class="modal-actions">
-          <button id="npCancel" type="button">Annuler</button>
-          <button id="npCreate" type="button">Créer</button>
-        </div>
-      </div>
-    </div>
+	<dialog id="syncDialog" aria-labelledby="syncTitle">
+		<header>
+			<h2 id="syncTitle">Lieux sans carte</h2>
+			<button class="close" type="button" data-close aria-label="Fermer">×</button>
+		</header>
+		<p class="hint">Ces lieux du jeu n'apparaissent sur aucune carte. Choisis ce que tu veux ajouter ; rien n'est publié à cette étape.</p>
+		<ul id="syncList" class="sync-list"></ul>
+		<div id="syncMessage" class="tool-message" hidden></div>
+		<div class="actions">
+			<button class="tool-button tool-button--secondary" type="button" data-close>Fermer</button>
+			<button id="syncApply" class="tool-button" type="button">Ajouter</button>
+		</div>
+	</dialog>
 
-    <div id="syncModal" class="modal hidden">
-      <div class="modal-content modal-wide">
-        <h2>Synchroniser depuis Crownicles</h2>
-        <p class="hint">Scan de la branche <code id="syncBranchLabel">?</code> du dépôt <code id="syncRepoLabel">?</code>. Coche les éléments à intégrer puis pousse la PR sur <code id="syncTargetLabel">?</code>.</p>
-        <div id="syncModalBody" class="sync-diff"></div>
-        <div class="modal-actions">
-          <button id="syncCancel" type="button">Annuler</button>
-          <button id="syncApply" type="button">Appliquer (en mémoire)</button>
-          <button id="syncApplyPr" type="button">Appliquer + Pousser PR</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="renderModal" class="modal hidden">
-      <div class="modal-content">
-        <h2>Rendu d'images</h2>
-        <label>Portée
-          <select id="renderScope">
-            <option value="page">Onglet courant</option>
-            <option value="pageAllLangs">Onglet courant + toutes langues</option>
-            <option value="allPages">Tous les onglets</option>
-            <option value="allPagesAllLangs">Tous les onglets + toutes langues</option>
-          </select>
-        </label>
-        <label>Taille max longue dimension (px)
-          <input id="renderMaxDim" type="number" value="1920" min="256" step="32" />
-        </label>
-        <label>Qualité WebP : <span id="qualityLabel">0.90</span>
-          <input id="renderQuality" type="range" min="0.5" max="1.0" step="0.05" value="0.9" />
-        </label>
-        <label>Destination
-          <select id="renderDest">
-            <option value="zip">ZIP local</option>
-            <option value="pr">PR Website</option>
-          </select>
-        </label>
-        <div class="progress-wrap">
-          <div id="renderProgress" class="progress-bar"><span></span></div>
-          <div id="renderProgressLabel" class="status-subtle"></div>
-        </div>
-        <div class="modal-actions">
-          <button id="renderCancel" type="button">Annuler</button>
-          <button id="renderStart" type="button">Lancer</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="helpModal" class="modal hidden">
-      <div class="modal-content">
-        <h2>Raccourcis</h2>
-        <ul>
-          <li><kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> : Undo</li>
-          <li><kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> : Redo</li>
-          <li><kbd>Space</kbd> + drag : Pan</li>
-          <li>Mouse wheel : Zoom</li>
-          <li><kbd>Shift</kbd> en draggant : pas de snap</li>
-          <li>Clic-droit sur marker : menu contextuel</li>
-        </ul>
-        <p style="margin-top: 16px;">
-          Pour le mode d'emploi complet (PAT, workflow, dépannage…) :
-          <a href="guide.html" target="_blank">📖 Ouvrir le guide</a>
-        </p>
-        <div class="modal-actions">
-          <button id="helpClose" type="button">Fermer</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="dryRunPanel" class="dry-run-panel hidden">
-      <div class="dry-run-header">
-        <strong>Dry-run · appels API simulés</strong>
-        <button id="dryRunClose" type="button" class="small">×</button>
-      </div>
-      <pre id="dryRunLog"></pre>
-    </div>
-
-    <div id="toasts" class="toasts"></div>
-
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script type="module" src="src/main.js"></script>
-  </body>
+	<div id="toasts" class="toasts" role="status"></div>
+</body>
 </html>

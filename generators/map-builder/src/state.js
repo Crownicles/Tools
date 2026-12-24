@@ -1,54 +1,38 @@
 /**
- * Mutable runtime state shared across modules.
- *
- * In dev, this object is also exposed as `window.state` to ease debugging
- * (e.g. `state.locations` in DevTools console).
- *
- * If you need to write to state, prefer:
- *  - Direct property writes for primitives (state.lang = "en")
- *  - Helper functions for collections (history.pushUndo, etc.)
+ * L'état partagé entre les modules. Aussi lisible dans la console : window.state.
  */
-import {DEFAULTS} from "./constants.js";
+import {DEFAULT_BRANCH} from "./constants.js";
 
 export const state = {
 	mode: "viewer", // viewer | editor
 	lang: "fr",
-	showLabels: true,
-	pat: "",
-	rateLimitSuffix: "",
-	cwRepo: DEFAULTS.cwOwnerRepo,
-	wsRepo: DEFAULTS.wsOwnerRepo,
-	cwBranch: DEFAULTS.cwBranch,
-	wsBranch: DEFAULTS.wsBranch,
-	mapCoordsRepo: DEFAULTS.mapCoordsOwnerRepo,
-	mapCoordsBranch: DEFAULTS.mapCoordsBranch,
+	showLabels: false,      // les fonds portent déjà les noms
+	showPaths: true,
 	season: "normal",
+	pat: "",
 	dryRun: false,
-	// Data
-	locations: {},          // { id: { type, attribute, ... } }
-	links: [],              // [ { startMap, endMap, ... } ]
-	placeNames: {},         // { id: name }
-	mapPages: {},           // { mapPage: pageData (parsed JSON, possibly modified) }
-	originalMapPages: {},   // pristine copy from GitHub for diff detection
-	backgroundsCache: {},   // { mapPage: { fr: HTMLImageElement, en: HTMLImageElement } }
-	pendingBackgrounds: {}, // { mapPage: { fr: Blob, en: Blob } } for upload to website
-	// UI
+	coordsBranch: DEFAULT_BRANCH,
+	siteBranch: DEFAULT_BRANCH,
+	// Le jeu
+	locations: {},          // { id: { type, attribute, … } }
+	links: [],              // [ { startMap, endMap, … } ]
+	placeNames: {},         // { id: nom }
+	// Les cartes
+	mapPages: {},           // { fichier: contenu, avec les changements }
+	originalMapPages: {},   // le contenu lu sur GitHub, pour trouver les changements
+	manifest: [],           // les fichiers annoncés par _manifest.json
+	backgroundsCache: {},   // { carte: { fr: Promise<Image|null> } }
+	backgrounds: {},        // { carte: { fr: Image } }, ce qui est déjà lu
+	pendingBackgrounds: {}, // { carte: { fr: File } }, à publier
+	markerImages: {},       // { fichier: Image }
+	// L'affichage
 	currentTab: null,
-	view: {scale: 1, offsetX: 0, offsetY: 0},
-	// Selection / interaction
-	selected: null,         // { type: 'node'|'edge', key: string }
-	dragState: null,        // { key, type, startMouse, startCoord }
-	panState: null,         // { startMouse, startOffset }
-	spacePressed: false,
-	// Markers cache
-	markerImagesCache: {},  // { url: HTMLImageElement }
-	// Undo per tab
-	undoStacks: {},         // { mapPage: { undo: [], redo: [] } }
-	// Sync flow ephemeral
-	_syncDiff: null
+	categories: null,       // categorize() de la carte ouverte
+	list: "missing",        // missing | placed | extra
+	view: {scale: 1, offsetX: 0, offsetY: 0, fitted: true},
+	selected: null,         // { kind: 'node'|'edge', key }
+	hovered: null,
+	undoStacks: {}          // { carte: { undo: [], redo: [] } }
 };
 
-// Expose for DevTools debugging.
-if (typeof window !== "undefined") {
-	window.state = state;
-}
+window.state = state;

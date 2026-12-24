@@ -6,1581 +6,1046 @@
     <title>Économie du jeu · Outils Crownicles</title>
     <link rel="stylesheet" href="../assets/css/tools.css?v=4">
     <script src="../assets/js/tools.js?v=4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../assets/js/game-data.js?v=4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <style>
 @layer page {
-        :root {
-            --bg-primary: var(--wash);
-            --bg-secondary: var(--paper);
-            --bg-tertiary: var(--paper);
-            --accent: var(--ink);
-            --accent-light: var(--ink);
-            --accent-glow: var(--ink);
-            --text-primary: var(--ink);
-            --text-secondary: var(--muted);
-            --text-muted: var(--muted);
-            --success: var(--green);
-            --warning: var(--gold);
-            --danger: var(--red);
-            --info: #3B82F6;
-            --purple: #8B5CF6;
-            --pink: color-mix(in srgb, #EC4899 72%, var(--ink));
-            --teal: #14B8A6;
-            --border: var(--line);
-            --card-shadow: var(--card-shadow);
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: var(--font);
-            background: var(--wash);
-            color: var(--text-primary);
-            min-height: calc(100vh - var(--bar));
-            padding: 20px;
-        }
-
-        .container { max-width: 1500px; margin: 0 auto; }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 30px 20px;
-            background: var(--paper);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-        }
-
-        header h1 { color: var(--accent-light); font-size: 2rem; margin-bottom: 8px; }
-        header .subtitle { color: var(--text-secondary); font-size: 1.05rem; }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: var(--accent-light);
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-        .back-link:hover { text-decoration: underline; }
-
-        /* Controls */
-        .controls {
+        .top {
             display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
             flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .branch-select, .btn {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: var(--pill);
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-
-        .btn {
-            background: var(--accent);
-            color: var(--paper);
-            border: none;
-            font-weight: 700;
-            transition: opacity 0.2s;
-        }
-        .btn:hover { opacity: 0.85; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .rate-limit { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); }
-
-        /* Loading */
-        .loading { text-align: center; padding: 60px; color: var(--text-secondary); }
-        .loading-progress { margin-top: 12px; font-size: 0.85rem; color: var(--text-muted); }
-        .spinner {
-            display: inline-block; width: 32px; height: 32px;
-            border: 3px solid var(--bg-tertiary); border-top-color: var(--accent);
-            border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Tabs */
-        .tabs {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 24px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 4px;
-            border: 1px solid var(--border);
-            flex-wrap: wrap;
-        }
-
-        .tab {
-            padding: 10px 20px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            transition: all 0.15s;
-            border: none;
-            background: none;
-        }
-
-        .tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
-        .tab.active { background: var(--accent); color: var(--paper); }
-
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        /* Cards */
-        .card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--border);
-        }
-
-        .card h2 {
-            color: var(--accent-light);
-            font-size: 1.2rem;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-            gap: 20px;
-        }
-
-        .card-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 20px;
-        }
-
-        /* Stats */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .stat-box {
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            padding: 16px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-
-        .stat-box .value { font-size: 1.6rem; font-weight: 700; color: var(--accent-light); }
-        .stat-box .label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; }
-
-        /* Rarity colors */
-        .rarity-0 { color: var(--muted); }
-        .rarity-1 { color: var(--green); }
-        .rarity-2 { color: color-mix(in srgb, #3B82F6 72%, var(--ink)); }
-        .rarity-3 { color: color-mix(in srgb, #A855F7 72%, var(--ink)); }
-        .rarity-4 { color: var(--gold); }
-        .rarity-5 { color: var(--red); }
-        .rarity-6 { color: color-mix(in srgb, #EC4899 72%, var(--ink)); }
-        .rarity-7 { color: color-mix(in srgb, #14B8A6 72%, var(--ink)); }
-        .rarity-8 { color: color-mix(in srgb, #F97316 72%, var(--ink)); }
-
-        /* Tables */
-        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        th {
-            background: var(--bg-tertiary); color: var(--accent-light);
-            padding: 8px 12px; text-align: left; font-weight: 600;
-            position: sticky; top: 0; cursor: pointer; white-space: nowrap;
-        }
-        td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-        tr:hover td { background: color-mix(in srgb, #F59E0B 6%, transparent); }
-
-        .table-scroll { max-height: 500px; overflow-y: auto; }
-
-        /* Bar inline */
-        .inline-bar {
-            display: inline-block;
-            height: 8px;
-            border-radius: 4px;
-            min-width: 2px;
-            vertical-align: middle;
-            margin-left: 6px;
-        }
-
-        /* Nature colors */
-        .nature-health { color: var(--green); }
-        .nature-speed { color: color-mix(in srgb, #3B82F6 72%, var(--ink)); }
-        .nature-attack { color: var(--red); }
-        .nature-defense { color: var(--gold); }
-        .nature-time { color: color-mix(in srgb, #A855F7 72%, var(--ink)); }
-        .nature-money { color: var(--gold); }
-        .nature-energy { color: color-mix(in srgb, #14B8A6 72%, var(--ink)); }
-        .nature-none { color: var(--muted); }
-
-        canvas { width: 100% !important; }
-
-        /* Campaign timeline */
-        .timeline-container { overflow-x: auto; padding-bottom: 12px; }
-        .timeline {
-            display: flex;
-            gap: 2px;
-            min-width: max-content;
             align-items: flex-end;
-            height: 120px;
+            justify-content: space-between;
+            gap: 14px 24px;
         }
-        .timeline-bar {
-            width: 8px;
-            border-radius: 2px 2px 0 0;
-            position: relative;
-            cursor: pointer;
-            transition: opacity 0.15s;
-        }
-        .timeline-bar:hover { opacity: 0.7; }
-        .timeline-bar .tooltip {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            white-space: nowrap;
-            z-index: 10;
-            border: 1px solid var(--border);
-        }
-        .timeline-bar:hover .tooltip { display: block; }
 
-        /* League section */
-        .league-row {
+        .top .tool-tabs { min-width: 0; }
+        .top > .tool-field { flex: 0 1 220px; padding-bottom: 20px; }
+
+        .card-head {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px 20px;
+            margin-bottom: 14px;
         }
-        .league-badge {
-            width: 28px; height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.75rem;
-        }
-        .league-name { font-weight: 600; min-width: 120px; }
-        .league-range { color: var(--text-secondary); font-size: 0.85rem; flex: 1; }
-        .league-bar-bg {
-            flex: 2;
-            height: 10px;
-            background: var(--bg-tertiary);
-            border-radius: 5px;
-            overflow: hidden;
-        }
-        .league-bar-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
 
-        /* Mission reward comparison table */
-        .reward-cell { font-family: 'Consolas', monospace; font-size: 0.82rem; }
-        .reward-cell.highlight { color: var(--accent-light); font-weight: 700; }
+        .card-head > div:first-child { flex: 1 1 240px; }
+        .card-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+        .card-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; text-wrap: pretty; }
+        .card-head .tool-field { flex: 0 1 220px; }
 
-        @media (max-width: 768px) {
-            .card-grid, .card-grid-3 { grid-template-columns: 1fr; }
-            .stats-row { grid-template-columns: repeat(2, 1fr); }
-            .tabs { flex-direction: column; }
+        /* Deux cartes côte à côte ont la même hauteur : le plus petit graphique remplit la sienne. */
+        .tool-card { display: flex; flex-direction: column; }
+        .chart { position: relative; flex: 1 0 auto; min-height: 320px; }
+        .chart canvas { position: absolute; inset: 0; }
+        .tool-card > div:last-child:has(> .tool-table) { margin-bottom: -20px; }
+
+        .sub { color: var(--muted); font-size: 12.5px; }
+        td .sub { display: block; white-space: nowrap; }
+        .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }
+        .attacks { min-width: 260px; }
+        .name { min-width: 200px; }
+        .note { max-width: 760px; margin: -6px 0 20px; color: var(--muted); font-size: 13.5px; }
+        .yes { color: var(--green); font-weight: 700; }
+
+        @media (max-width: 600px) {
+            .top { display: block; }
+            .name { min-width: 150px; }
         }
 }
-</style>
+    </style>
 </head>
 <body>
 
-<div class="container tool-page">
-
+<main class="tool-page">
     <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">💰</span>
-            <div class="tool-head__text">
-                <h1>Économie du jeu</h1>
-                <p>Les objets, les récompenses des missions, la campagne, les classes et les ligues, lus dans les fichiers du jeu.</p>
-            </div>
-        </header>
+        <span class="tool-head__icon" aria-hidden="true">💰</span>
+        <div class="tool-head__text">
+            <h1>Économie du jeu</h1>
+            <p>Ce que rapportent les missions, la campagne et les ligues, ce que coûtent les villes, et la force des objets et des classes.</p>
+        </div>
+    </header>
 
-    <div class="controls tool-panel">
-        <select id="branch-select" class="branch-select">
-            <option value="develop">develop</option>
-        </select>
-        <button id="load-btn" class="btn tool-button" onclick="app.load()">Charger les données</button>
-        <span id="rate-limit" class="rate-limit"></span>
+    <div class="top">
+        <div class="tool-tabs" role="tablist" aria-label="Partie de l'économie" id="tabs">
+            <button type="button" data-tab="items">Équipement</button>
+            <button type="button" data-tab="missions">Missions</button>
+            <button type="button" data-tab="campaign">Campagne</button>
+            <button type="button" data-tab="classes">Classes</button>
+            <button type="button" data-tab="leagues">Ligues</button>
+            <button type="button" data-tab="cities">Villes</button>
+        </div>
+        <div class="tool-field">
+            <label for="branch">Branche du jeu</label>
+            <select id="branch"></select>
+        </div>
     </div>
 
-    <div id="content">
-        <div class="tool-empty">Cliquez sur "Charger les données" pour analyser les ressources depuis GitHub...</div>
-    </div>
-</div>
+    <div class="tool-message" id="message" hidden></div>
+    <button type="button" class="tool-button tool-button--secondary" id="retry" hidden>Réessayer</button>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+</main>
 
-<script src="../assets/js/github-branches.js?v=4"></script>
 <script>
-const OWNER = 'Crownicles';
-const REPO = 'Crownicles';
+"use strict";
 
-const RARITY_NAMES = ['Basique', 'Commun', 'Inhabituel', 'Exotique', 'Rare', 'Spécial', 'Épique', 'Légendaire', 'Mythique'];
-const RARITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
+const { escape } = Tools;
+const RESOURCES = "Core/resources";
+const CONSTANTS = "Lib/src/constants";
 
-const NATURE_NAMES = ['Aucune', 'Santé/jour', 'Vitesse', 'Attaque', 'Défense', 'Temps', 'Argent/jour', 'Énergie/jour'];
-const NATURE_COLORS = ['#64748b', '#22c55e', '#3b82f6', '#ef4444', '#f59e0b', '#a855f7', '#fbbf24', '#14b8a6'];
+/** Des teintes moyennes, lisibles en clair comme en sombre. */
+const COLOURS = {
+    red: "#DB5A54", amber: "#D9962B", blue: "#4A8BE8", green: "#3BA268", violet: "#8E6BE0", teal: "#1FA39A", pink: "#D9609E", grey: "#8A8A90"
+};
+const SERIES = [COLOURS.blue, COLOURS.red, COLOURS.green, COLOURS.amber, COLOURS.violet, COLOURS.teal, COLOURS.pink, COLOURS.grey];
 
-class GameEconomyDashboard {
-    constructor() {
-        this.data = {};
-        this.charts = {};
-        this.rateLimit = { remaining: '?', limit: '?' };
-        this.loadBranches();
+/** Les effets des objets et des potions, dans l'ordre de ItemNature. */
+const NATURES = [
+    { name: "Aucun effet" },
+    { name: "Vie", unit: "points de vie" },
+    { name: "Vitesse", unit: "points de vitesse" },
+    { name: "Attaque", unit: "points d'attaque" },
+    { name: "Défense", unit: "points de défense" },
+    { name: "Avance le temps", unit: "minutes" },
+    { name: "Argent", unit: "pièces" },
+    { name: "Énergie", unit: "points d'énergie" },
+    { name: "Remède" }
+];
+
+const TAGS = {
+    metallic: "Métallique", blade: "Lame", ranged: "À distance", blunt: "Contondant", fire: "Feu", holy: "Sacré", fist: "Poing",
+    shield: "Bouclier", heavyArmor: "Armure lourde", lightClothing: "Vêtement léger", drinkAlcohol: "Alcool"
+};
+
+const CLASS_KINDS = { basic: "Basique", attack: "Attaque", defense: "Défense", other: "Autre" };
+
+const CLASS_STATS = [
+    ["attack", "Attaque"], ["defense", "Défense"], ["speed", "Vitesse"], ["health", "Vie"], ["fightPoint", "Énergie"],
+    ["baseBreath", "Souffle"], ["maxBreath", "Souffle max"], ["breathRegen", "Souffle/tour"]
+];
+
+const SERVICES = {
+    blacksmith: "Forgeron", royalBlacksmith: "Forgeron royal", scrapDealer: "Ferrailleur", enchanter: "Enchanteur", bossArchivist: "Archiviste des îles"
+};
+
+const EMOTES = {
+    score: "🏅", money: "💰", xp: "⭐", gem: "💎", guildPoint: "🪩", health: "❤️", rage: "💢", glory: "✨", token: "🪙"
+};
+
+/** Ce qui remplace la variante d'une mission quand elle change d'une fois à l'autre. */
+const ANY_VARIANT = {
+    fightAttacks: "fois une attaque donnée",
+    goToPlace: "un lieu donné",
+    longExpedition: "une durée donnée",
+    travelHours: "une durée donnée",
+    fightMinTurns: "un certain nombre de",
+    fromPlaceToPlace: "Aller d'un lieu à un autre en temps limité",
+    finishWithAttack: "attaque donnée",
+    sellItemWithGivenCost: "X",
+    fightHealthPercent: "X",
+    chooseClassTier: "donné",
+    upgradeHomeLevel: "donné"
+};
+
+// ---------- Nombres et petits calculs ----------
+
+const number = (value, digits = 0) => value.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+const sum = values => values.reduce((total, value) => total + value, 0);
+const average = values => values.length ? sum(values) / values.length : 0;
+const plural = (count, one, many = `${one}s`) => `${number(count)} ${Math.abs(count) < 2 ? one : many}`;
+const range = values => {
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return min === max ? number(min) : `${number(min)} à ${number(max)}`;
+};
+
+// ---------- Lecture du jeu ----------
+
+/** Chaque fichier n'est lu qu'une fois par branche, à l'ouverture du premier onglet qui s'en sert. */
+const read = new Map();
+
+function once(branch, name, load) {
+    const key = `${branch}:${name}`;
+    if (!read.has(key)) {
+        const promise = load();
+        read.set(key, promise);
+        promise.catch(() => read.delete(key));
     }
+    return read.get(key);
+}
 
-    async loadBranches() {
-        try {
-            const branches = await fetchAllBranches(OWNER, REPO, res => this.trackRateLimit(res));
-            const sel = document.getElementById('branch-select');
-            sel.innerHTML = branches.map(b =>
-                `<option value="${b.name}" ${b.name === 'develop' ? 'selected' : ''}>${b.name}</option>`
-            ).join('');
-        } catch (e) { console.warn('Branches load failed:', e); }
+const folder = (branch, name, onProgress) => once(branch, name, async () =>
+    (await GameData.jsonFolder(branch, `${RESOURCES}/${name}`, onProgress)).map(({ id, data }) => ({ ...data, id })));
+
+const source = (branch, path) => once(branch, path, () => GameData.text(branch, path));
+
+/** Les textes français : { models, items, commands, discordBuilder }. */
+async function texts(branch, ...names) {
+    const files = await Promise.all(names.map(name => once(branch, `Lang/${name}`, () => GameData.json(branch, `Lang/fr/${name}.json`))));
+    return Object.fromEntries(names.map((name, index) => [name, files[index]]));
+}
+
+/** Un nombre écrit dans le code du jeu. */
+function constant(code, name) {
+    const match = code.match(new RegExp(`\\b${name}\\s*[:=]\\s*([\\d_.]+)`));
+    if (!match) {
+        throw new Error(`« ${name} » est introuvable dans le code du jeu : l'outil est à mettre à jour.`);
     }
+    return Number(match[1].replaceAll("_", ""));
+}
 
-    trackRateLimit(res) {
-        const remaining = res.headers.get('X-RateLimit-Remaining');
-        const limit = res.headers.get('X-RateLimit-Limit');
-        if (remaining !== null) {
-            this.rateLimit = { remaining, limit };
-            document.getElementById('rate-limit').textContent = `API: ${remaining}/${limit}`;
-        }
+/** Les tableaux de nombres du code du jeu qui portent ce nom, sans leurs commentaires. */
+function constantLists(code, name) {
+    const lists = [...code.replace(/\/\/.*$/gm, "").matchAll(new RegExp(`\\b${name}\\s*[:=]\\s*\\[([^\\]]*)\\]`, "g"))]
+        .map(match => match[1].split(",").map(value => value.trim()).filter(Boolean).map(Number));
+    if (!lists.length) {
+        throw new Error(`« ${name} » est introuvable dans le code du jeu : l'outil est à mettre à jour.`);
     }
+    return lists;
+}
 
-    async load() {
-        const branch = document.getElementById('branch-select').value;
-        const content = document.getElementById('content');
-        const rawBase = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${branch}`;
+// ---------- Textes du jeu ----------
 
-        const setProgress = (msg) => {
-            const el = document.getElementById('load-progress');
-            if (el) el.textContent = msg;
-        };
-
-        content.innerHTML = `<div class="loading"><div class="spinner"></div><div>Chargement des ressources...</div><div id="load-progress" class="loading-progress"></div></div>`;
-
-        try {
-            // Step 1: Get file lists via API
-            setProgress('Récupération des listes de fichiers...');
-            const [weaponsRes, armorsRes, objectsRes, potionsRes, classesRes, leaguesRes, missionsRes, citiesRes] = await Promise.all([
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/weapons?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/armors?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/objects?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/potions?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/classes?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/leagues?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/missions?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-                fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/Core/resources/cities?ref=${branch}`).then(r => { this.trackRateLimit(r); return r.json(); }),
-            ]);
-
-            // Step 2: Load all files via raw (no rate limit)
-            setProgress('Chargement des armes...');
-            const loadJsonFiles = async (fileList, folder) => {
-                if (!Array.isArray(fileList)) return [];
-                const jsons = fileList.filter(f => f.name.endsWith('.json'));
-                const results = await Promise.all(jsons.map(f =>
-                    fetch(`${rawBase}/Core/resources/${folder}/${f.name}`)
-                        .then(r => r.json())
-                        .then(data => ({ id: f.name.replace('.json', ''), ...data }))
-                        .catch(() => null)
-                ));
-                return results.filter(Boolean);
-            };
-
-            const [weapons, armors, objects, potions, classes, leagues, missions, cities] = await Promise.all([
-                loadJsonFiles(weaponsRes, 'weapons'),
-                loadJsonFiles(armorsRes, 'armors'),
-                loadJsonFiles(objectsRes, 'objects'),
-                loadJsonFiles(potionsRes, 'potions'),
-                loadJsonFiles(classesRes, 'classes'),
-                loadJsonFiles(leaguesRes, 'leagues'),
-                loadJsonFiles(missionsRes, 'missions'),
-                loadJsonFiles(citiesRes, 'cities'),
-            ]);
-
-            setProgress('Chargement de la campagne et des traductions...');
-            const [campaign, translations, commandsTranslations] = await Promise.all([
-                fetch(`${rawBase}/Core/resources/campaign.json`).then(r => r.json()).catch(() => ({ missions: [] })),
-                fetch(`${rawBase}/Lang/fr/models.json`).then(r => r.json()).catch(() => ({})),
-                fetch(`${rawBase}/Lang/fr/commands.json`).then(r => r.json()).catch(() => ({})),
-            ]);
-
-            this.data = { weapons, armors, objects, potions, classes, leagues, missions, campaign, translations, commandsTranslations, cities };
-            this.render();
-        } catch (err) {
-            content.innerHTML = `<div class="card" style="color: var(--danger);">Erreur: ${err.message}</div>`;
-        }
+/** Un texte du jeu, avec ses {{valeurs}}, ses renvois $t(…) et ses {emote:…}. Vaut null s'il n'existe pas. */
+function translate(lang, key, values = {}) {
+    const [file, path] = key.split(":");
+    const at = name => name.split(".").reduce((node, part) => node?.[part], lang[file]);
+    const template = at(path) ?? at(`${path}_${Math.abs(values.count) < 2 ? "one" : "other"}`);
+    if (typeof template !== "string") {
+        return null;
     }
+    return template
+        .replace(/\{\{(\w+)[^}]*\}\}/g, (_, name) => {
+            const value = name === "count" ? values.shown ?? values.count : values[name];
+            return typeof value === "number" ? number(value) : value ?? "…";
+        })
+        .replace(/\$t\(([^,)]+)[^)]*\)/g, (_, name) => translate(lang, name, values) ?? "…")
+        .replace(/\{emote:(?:unitValues\.)?([^}]+)\}/g, (_, name) => EMOTES[name] ?? "")
+        .replace(/\{command:(\w+)\}/g, (_, name) => `/${lang.discordBuilder?.[name]?.name ?? name}`)
+        .replaceAll("**", "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
-    render() {
-        Object.values(this.charts).forEach(c => c.destroy());
-        this.charts = {};
+const rarityName = (lang, rarity) => translate(lang, `items:rarities.${rarity}`) ?? `Rareté ${rarity}`;
 
-        const { weapons, armors, objects, potions, classes, leagues, missions, campaign, cities } = this.data;
-        const totalItems = weapons.length + armors.length + objects.length + potions.length;
-        const totalMissions = missions.length;
-        const campaignMissions = campaign.missions ? campaign.missions.length : 0;
-        const totalCities = cities ? cities.length : 0;
+const duration = minutes => [[Math.floor(minutes / 1440), "jour"], [Math.floor(minutes / 60) % 24, "heure"], [minutes % 60, "minute"]]
+    .filter(([count]) => count).map(([count, unit]) => plural(count, unit)).join(" et ");
 
-        const content = document.getElementById('content');
-        content.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${weapons.length}</div><div class="label">Armes</div></div>
-                <div class="stat-box"><div class="value">${armors.length}</div><div class="label">Armures</div></div>
-                <div class="stat-box"><div class="value">${objects.length}</div><div class="label">Objets</div></div>
-                <div class="stat-box"><div class="value">${potions.length}</div><div class="label">Potions</div></div>
-                <div class="stat-box"><div class="value">${classes.length}</div><div class="label">Classes</div></div>
-                <div class="stat-box"><div class="value">${totalMissions}</div><div class="label">Missions</div></div>
-                <div class="stat-box"><div class="value">${campaignMissions}</div><div class="label">Campagne</div></div>
-                <div class="stat-box"><div class="value">${leagues.length}</div><div class="label">Ligues</div></div>
-                <div class="stat-box"><div class="value">${totalCities}</div><div class="label">Villes</div></div>
-            </div>
+/** Les seuils de RISK_DISPLAY_CATEGORIES (ExpeditionConstants.ts). */
+const RISKS = [[10, "trivial"], [20, "veryLow"], [32, "low"], [45, "moderate"], [58, "high"], [72, "veryHigh"], [86, "extreme"], [Infinity, "desperate"]];
 
-            <div class="tabs tool-tabs" id="tabs">
-                <button class="tab active" data-tab="items">⚔️ Items</button>
-                <button class="tab" data-tab="missions">🎯 Missions</button>
-                <button class="tab" data-tab="campaign">🏰 Campagne</button>
-                <button class="tab" data-tab="classes">🛡️ Classes</button>
-                <button class="tab" data-tab="leagues">🏆 Ligues</button>
-                <button class="tab" data-tab="cities">🏙️ Villes</button>
-            </div>
-
-            <div id="tab-items" class="tab-content active"></div>
-            <div id="tab-missions" class="tab-content"></div>
-            <div id="tab-campaign" class="tab-content"></div>
-            <div id="tab-classes" class="tab-content"></div>
-            <div id="tab-leagues" class="tab-content"></div>
-            <div id="tab-cities" class="tab-content"></div>
-        `;
-
-        this.setupTabs();
-        this.renderItemsTab();
-        this.renderMissionsTab();
-        this.renderCampaignTab();
-        this.renderClassesTab();
-        this.renderLeaguesTab();
-        this.renderCitiesTab();
-    }
-
-    setupTabs() {
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+/** Le texte de la variante d'une mission, comme dans MissionUtils du jeu. */
+function variantText(lang, id, variant, count) {
+    const place = map => translate(lang, `models:map_locations.${map}.name`) ?? `lieu ${map}`;
+    switch (id) {
+        case "chooseClassTier":
+            return String(variant + 1);
+        case "dangerousExpedition":
+            return translate(lang, `commands:petExpedition.riskCategories.${RISKS.find(([max]) => variant <= max)[1]}`);
+        case "longExpedition":
+            return duration(variant);
+        case "travelHours":
+            return duration(variant * 60);
+        case "goToPlace":
+            return place(variant);
+        case "fromPlaceToPlace":
+            return translate(lang, `models:missionVariants.fromPlaceToPlace_${variant & 0x40000000 ? "order" : "noOrder"}`, {
+                place1: place(variant >> 20 & 0x3ff), place2: place(variant >> 10 & 0x3ff), time: variant & 0x3ff
             });
-        });
-    }
-
-    // ==================== ITEMS TAB ====================
-    renderItemsTab() {
-        const { weapons, armors, objects, potions, translations } = this.data;
-        const container = document.getElementById('tab-items');
-
-        // Rarity distribution for each category
-        const rarityDist = (items) => {
-            const dist = new Array(9).fill(0);
-            items.forEach(i => { if (i.rarity !== undefined) dist[i.rarity]++; });
-            return dist;
-        };
-
-        const wDist = rarityDist(weapons);
-        const aDist = rarityDist(armors);
-        const oDist = rarityDist(objects);
-        const pDist = rarityDist(potions);
-
-        // Object nature distribution
-        const natureDist = new Array(8).fill(0);
-        objects.forEach(o => { if (o.nature !== undefined) natureDist[o.nature]++; });
-
-        // Potion nature distribution
-        const potNatureDist = new Array(8).fill(0);
-        potions.forEach(p => { if (p.nature !== undefined) potNatureDist[p.nature]++; });
-
-        // Power analysis by rarity
-        const powerByRarity = (items, statKey) => {
-            const buckets = {};
-            items.forEach(i => {
-                const r = i.rarity ?? 0;
-                if (!buckets[r]) buckets[r] = [];
-                if (i[statKey] !== undefined) buckets[r].push(i[statKey]);
-            });
-            return Object.entries(buckets).sort((a, b) => a[0] - b[0]).map(([r, vals]) => ({
-                rarity: parseInt(r),
-                avg: vals.reduce((s, v) => s + v, 0) / vals.length,
-                min: Math.min(...vals),
-                max: Math.max(...vals),
-                count: vals.length,
-            }));
-        };
-
-        const weaponPower = powerByRarity(weapons, 'rawAttack');
-        const armorPower = powerByRarity(armors, 'rawDefense');
-        const objectPower = powerByRarity(objects, 'power');
-        const potionPower = powerByRarity(potions, 'power');
-
-        // Weapon tags distribution
-        const tagCounts = {};
-        weapons.forEach(w => {
-            if (w.tags) w.tags.forEach(t => tagCounts[t] = (tagCounts[t] || 0) + 1);
-        });
-
-        container.innerHTML = `
-            <div class="card-grid">
-                <div class="card">
-                    <h2>📊 Distribution par rareté</h2>
-                    <canvas id="chart-rarity-dist"></canvas>
-                </div>
-                <div class="card">
-                    <h2>🌿 Natures des objets passifs</h2>
-                    <canvas id="chart-object-nature"></canvas>
-                </div>
-            </div>
-            <div class="card-grid">
-                <div class="card">
-                    <h2>📈 Puissance moyenne par rareté</h2>
-                    <canvas id="chart-power-curve"></canvas>
-                </div>
-                <div class="card">
-                    <h2>🧪 Natures des potions</h2>
-                    <canvas id="chart-potion-nature"></canvas>
-                </div>
-            </div>
-            ${Object.keys(tagCounts).length > 0 ? `
-            <div class="card">
-                <h2>🏷️ Tags d'armes</h2>
-                <div class="stats-row">
-                    ${Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([tag, count]) =>
-                        `<div class="stat-box"><div class="value">${count}</div><div class="label">${tag}</div></div>`
-                    ).join('')}
-                </div>
-            </div>` : ''}
-            <div class="card">
-                <h2>📋 Statistiques détaillées par rareté</h2>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Rareté</th>
-                                <th>Armes</th>
-                                <th>Moy. Attaque</th>
-                                <th>Armures</th>
-                                <th>Moy. Défense</th>
-                                <th>Objets</th>
-                                <th>Moy. Puissance</th>
-                                <th>Potions</th>
-                                <th>Moy. Puissance</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${RARITY_NAMES.map((name, i) => {
-                                const wp = weaponPower.find(p => p.rarity === i);
-                                const ap = armorPower.find(p => p.rarity === i);
-                                const op = objectPower.find(p => p.rarity === i);
-                                const pp = potionPower.find(p => p.rarity === i);
-                                return `<tr>
-                                    <td><span class="rarity-${i}" style="font-weight: 700;">${name}</span></td>
-                                    <td>${wDist[i]}</td>
-                                    <td>${wp ? wp.avg.toFixed(1) + ` (${wp.min}–${wp.max})` : '—'}</td>
-                                    <td>${aDist[i]}</td>
-                                    <td>${ap ? ap.avg.toFixed(1) + ` (${ap.min}–${ap.max})` : '—'}</td>
-                                    <td>${oDist[i]}</td>
-                                    <td>${op ? op.avg.toFixed(1) + ` (${op.min}–${op.max})` : '—'}</td>
-                                    <td>${pDist[i]}</td>
-                                    <td>${pp ? pp.avg.toFixed(1) + ` (${pp.min}–${pp.max})` : '—'}</td>
-                                </tr>`;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-
-        // Charts
-        this.charts.rarityDist = new Chart(document.getElementById('chart-rarity-dist').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: RARITY_NAMES,
-                datasets: [
-                    { label: 'Armes', data: wDist, backgroundColor: '#ef444480', borderColor: '#ef4444', borderWidth: 1 },
-                    { label: 'Armures', data: aDist, backgroundColor: '#f59e0b80', borderColor: '#f59e0b', borderWidth: 1 },
-                    { label: 'Objets', data: oDist, backgroundColor: '#3b82f680', borderColor: '#3b82f6', borderWidth: 1 },
-                    { label: 'Potions', data: pDist, backgroundColor: '#22c55e80', borderColor: '#22c55e', borderWidth: 1 },
-                ]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { labels: { color: '#85858C' } } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-
-        this.charts.objectNature = new Chart(document.getElementById('chart-object-nature').getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: NATURE_NAMES.map((n, i) => `${n} (${natureDist[i]})`),
-                datasets: [{ data: natureDist, backgroundColor: NATURE_COLORS.map(c => c + 'cc'), borderColor: NATURE_COLORS, borderWidth: 2 }]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
-        });
-
-        this.charts.potionNature = new Chart(document.getElementById('chart-potion-nature').getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: NATURE_NAMES.map((n, i) => `${n} (${potNatureDist[i]})`),
-                datasets: [{ data: potNatureDist, backgroundColor: NATURE_COLORS.map(c => c + 'cc'), borderColor: NATURE_COLORS, borderWidth: 2 }]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
-        });
-
-        this.charts.powerCurve = new Chart(document.getElementById('chart-power-curve').getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: RARITY_NAMES,
-                datasets: [
-                    { label: 'Attaque (armes)', data: RARITY_NAMES.map((_, i) => { const p = weaponPower.find(x => x.rarity === i); return p ? p.avg : null; }), borderColor: '#ef4444', backgroundColor: '#ef444420', tension: 0.3, fill: true },
-                    { label: 'Défense (armures)', data: RARITY_NAMES.map((_, i) => { const p = armorPower.find(x => x.rarity === i); return p ? p.avg : null; }), borderColor: '#f59e0b', backgroundColor: '#f59e0b20', tension: 0.3, fill: true },
-                    { label: 'Puissance (objets)', data: RARITY_NAMES.map((_, i) => { const p = objectPower.find(x => x.rarity === i); return p ? p.avg : null; }), borderColor: '#3b82f6', backgroundColor: '#3b82f620', tension: 0.3, fill: true },
-                    { label: 'Puissance (potions)', data: RARITY_NAMES.map((_, i) => { const p = potionPower.find(x => x.rarity === i); return p ? p.avg : null; }), borderColor: '#22c55e', backgroundColor: '#22c55e20', tension: 0.3, fill: true },
-                ]
-            },
-            options: {
-                responsive: true,
-                spanGaps: true,
-                plugins: { legend: { labels: { color: '#85858C' } } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: 'Stat moyenne', color: '#85858C' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-    }
-
-    // ==================== MISSIONS TAB ====================
-    renderMissionsTab() {
-        const { missions, translations } = this.data;
-        const container = document.getElementById('tab-missions');
-
-        // Analyze missions
-        const missionStats = missions.map(m => {
-            const variantCount = m.objectives ? m.objectives.length : 0;
-            const totalGems = m.gems ? m.gems.reduce((s, v) => s + v, 0) : 0;
-            const totalXp = m.xp ? m.xp.reduce((s, v) => s + v, 0) : 0;
-            const totalMoney = m.money ? m.money.reduce((s, v) => s + v, 0) : 0;
-            const totalPoints = m.points ? m.points.reduce((s, v) => s + v, 0) : 0;
-            const avgGems = variantCount ? totalGems / variantCount : 0;
-            const avgXp = variantCount ? totalXp / variantCount : 0;
-            const name = translations.missions ? translations.missions[m.id] : m.id;
-
-            return { ...m, variantCount, totalGems, totalXp, totalMoney, totalPoints, avgGems, avgXp, name };
-        });
-
-        const campaignOnly = missionStats.filter(m => m.campaignOnly);
-        const hasGems = missionStats.filter(m => m.totalGems > 0);
-        const totalGemsAll = missionStats.reduce((s, m) => s + m.totalGems, 0);
-        const totalXpAll = missionStats.reduce((s, m) => s + m.totalXp, 0);
-
-        // Difficulty distribution
-        const diffCounts = { easy: 0, medium: 0, hard: 0 };
-        missionStats.forEach(m => {
-            if (m.difficulties) {
-                Object.entries(m.difficulties).forEach(([diff, variants]) => {
-                    diffCounts[diff] += variants.length;
-                });
-            }
-        });
-
-        // Top gem missions
-        const topGems = [...missionStats].sort((a, b) => b.totalGems - a.totalGems).slice(0, 15);
-
-        // Rewards scatter data
-        const scatterData = missionStats.filter(m => m.totalXp > 0 || m.totalGems > 0).map(m => ({
-            x: m.avgXp,
-            y: m.avgGems,
-            label: m.name || m.id,
-        }));
-
-        container.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${missions.length}</div><div class="label">Missions totales</div></div>
-                <div class="stat-box"><div class="value">${campaignOnly.length}</div><div class="label">Campagne uniquement</div></div>
-                <div class="stat-box"><div class="value">${hasGems.length}</div><div class="label">Avec gemmes</div></div>
-                <div class="stat-box"><div class="value">${totalGemsAll}</div><div class="label">Total gemmes (toutes variantes)</div></div>
-                <div class="stat-box"><div class="value">${totalXpAll}</div><div class="label">Total XP (toutes variantes)</div></div>
-            </div>
-
-            <div class="card-grid">
-                <div class="card">
-                    <h2>💎 Top 15 missions par gemmes</h2>
-                    <canvas id="chart-top-gems"></canvas>
-                </div>
-                <div class="card">
-                    <h2>📊 XP vs Gemmes (moyennes par variante)</h2>
-                    <canvas id="chart-xp-gems-scatter"></canvas>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>📋 Toutes les missions</h2>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Nom</th>
-                                <th>Variantes</th>
-                                <th>Total 💎</th>
-                                <th>Total XP</th>
-                                <th>Total 💰</th>
-                                <th>Total Points</th>
-                                <th>Campagne only</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${[...missionStats].sort((a, b) => b.totalGems - a.totalGems).map(m => `
-                                <tr>
-                                    <td style="font-family: monospace; font-size: 0.8rem;">${m.id}</td>
-                                    <td>${m.name || m.id}</td>
-                                    <td>${m.variantCount}</td>
-                                    <td class="reward-cell ${m.totalGems > 0 ? 'highlight' : ''}">${m.totalGems}</td>
-                                    <td class="reward-cell">${m.totalXp}</td>
-                                    <td class="reward-cell">${m.totalMoney}</td>
-                                    <td class="reward-cell">${m.totalPoints}</td>
-                                    <td>${m.campaignOnly ? '✅' : '—'}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-
-        // Top gems chart
-        this.charts.topGems = new Chart(document.getElementById('chart-top-gems').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: topGems.map(m => m.name || m.id),
-                datasets: [{
-                    label: 'Gemmes totales',
-                    data: topGems.map(m => m.totalGems),
-                    backgroundColor: '#8b5cf680',
-                    borderColor: '#8b5cf6',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
-                }
-            }
-        });
-
-        // Scatter: XP vs Gems
-        this.charts.scatter = new Chart(document.getElementById('chart-xp-gems-scatter').getContext('2d'), {
-            type: 'scatter',
-            data: {
-                datasets: [{
-                    label: 'Missions',
-                    data: scatterData.map(d => ({ x: d.x, y: d.y })),
-                    backgroundColor: '#f59e0b99',
-                    borderColor: '#f59e0b',
-                    pointRadius: 5,
-                    pointHoverRadius: 8,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => {
-                                const d = scatterData[ctx.dataIndex];
-                                return `${d.label}: XP=${d.x.toFixed(1)}, 💎=${d.y.toFixed(1)}`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'XP moyen/variante', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    y: { title: { display: true, text: 'Gemmes moy./variante', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, beginAtZero: true }
-                }
-            }
-        });
-    }
-
-    // ==================== CAMPAIGN TAB ====================
-    renderCampaignTab() {
-        const { campaign, missions, translations } = this.data;
-        const container = document.getElementById('tab-campaign');
-        const cms = campaign.missions || [];
-
-        if (cms.length === 0) {
-            container.innerHTML = '<div class="card">Aucune donnée de campagne trouvée.</div>';
-            return;
-        }
-
-        // Cumulative rewards
-        let cumGems = 0, cumXp = 0, cumMoney = 0;
-        const progression = cms.map((m, i) => {
-            cumGems += m.gemsToWin || 0;
-            cumXp += m.xpToWin || 0;
-            cumMoney += m.moneyToWin || 0;
-            return { index: i + 1, ...m, cumGems, cumXp, cumMoney };
-        });
-
-        // Mission frequency in campaign
-        const missionFreq = {};
-        cms.forEach(m => {
-            missionFreq[m.missionId] = (missionFreq[m.missionId] || 0) + 1;
-        });
-        const topFreq = Object.entries(missionFreq).sort((a, b) => b[1] - a[1]).slice(0, 15);
-
-        // Reward type breakdown
-        const totalGems = cumGems;
-        const totalXp = cumXp;
-        const totalMoney = cumMoney;
-
-        // Gems per mission timeline
-        const gemsTimeline = cms.map(m => m.gemsToWin || 0);
-
-        container.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${cms.length}</div><div class="label">Missions campagne</div></div>
-                <div class="stat-box"><div class="value">${totalGems}</div><div class="label">💎 Total gemmes</div></div>
-                <div class="stat-box"><div class="value">${totalXp}</div><div class="label">⭐ Total XP</div></div>
-                <div class="stat-box"><div class="value">${totalMoney}</div><div class="label">💰 Total argent</div></div>
-                <div class="stat-box"><div class="value">${Object.keys(missionFreq).length}</div><div class="label">Missions uniques</div></div>
-                <div class="stat-box"><div class="value">${(totalGems / cms.length).toFixed(1)}</div><div class="label">💎 Moy. par mission</div></div>
-            </div>
-
-            <div class="card">
-                <h2>📈 Progression cumulative des récompenses</h2>
-                <canvas id="chart-campaign-cumulative"></canvas>
-            </div>
-
-            <div class="card-grid">
-                <div class="card">
-                    <h2>💎 Gemmes par mission (timeline)</h2>
-                    <canvas id="chart-campaign-gems-timeline"></canvas>
-                </div>
-                <div class="card">
-                    <h2>🔄 Missions les plus fréquentes</h2>
-                    <canvas id="chart-campaign-freq"></canvas>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>🗺️ Timeline visuelle de la campagne</h2>
-                <div class="timeline-container">
-                    <div class="timeline" id="campaign-timeline"></div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>📋 Détail de la campagne</h2>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr><th>#</th><th>Mission</th><th>Variante</th><th>Objectif</th><th>💎</th><th>⭐ XP</th><th>💰</th><th>💎 Cumulé</th></tr>
-                        </thead>
-                        <tbody>
-                            ${progression.map(p => {
-                                const name = translations.missions ? (translations.missions[p.missionId] || p.missionId) : p.missionId;
-                                return `<tr>
-                                    <td>${p.index}</td>
-                                    <td>${name}</td>
-                                    <td>${p.missionVariant ?? '—'}</td>
-                                    <td>${p.missionObjective ?? '—'}</td>
-                                    <td class="reward-cell ${p.gemsToWin > 0 ? 'highlight' : ''}">${p.gemsToWin || 0}</td>
-                                    <td class="reward-cell">${p.xpToWin || 0}</td>
-                                    <td class="reward-cell">${p.moneyToWin || 0}</td>
-                                    <td style="color: var(--purple);">${p.cumGems}</td>
-                                </tr>`;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-
-        // Cumulative chart
-        this.charts.campaignCum = new Chart(document.getElementById('chart-campaign-cumulative').getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: progression.map(p => p.index),
-                datasets: [
-                    { label: '💎 Gemmes', data: progression.map(p => p.cumGems), borderColor: '#8b5cf6', backgroundColor: '#8b5cf610', tension: 0.2, fill: true, yAxisID: 'y' },
-                    { label: '⭐ XP', data: progression.map(p => p.cumXp), borderColor: '#22c55e', backgroundColor: '#22c55e10', tension: 0.2, fill: true, yAxisID: 'y1' },
-                    { label: '💰 Argent', data: progression.map(p => p.cumMoney), borderColor: '#f59e0b', backgroundColor: '#f59e0b10', tension: 0.2, fill: true, yAxisID: 'y1' },
-                ]
-            },
-            options: {
-                responsive: true,
-                interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { labels: { color: '#85858C' } } },
-                scales: {
-                    y: { type: 'linear', position: 'left', title: { display: true, text: 'Gemmes', color: '#8b5cf6' }, ticks: { color: '#8b5cf6' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    y1: { type: 'linear', position: 'right', title: { display: true, text: 'XP / Argent', color: '#22c55e' }, ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
-                    x: { title: { display: true, text: 'N° Mission', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-
-        // Gems timeline
-        this.charts.gemsTimeline = new Chart(document.getElementById('chart-campaign-gems-timeline').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: progression.map(p => p.index),
-                datasets: [{
-                    label: 'Gemmes',
-                    data: gemsTimeline,
-                    backgroundColor: gemsTimeline.map(g => g > 0 ? '#8b5cf680' : '#ef444440'),
-                    borderColor: gemsTimeline.map(g => g > 0 ? '#8b5cf6' : '#ef4444'),
-                    borderWidth: 1,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    x: { ticks: { color: '#85858C', maxTicksLimit: 30 }, grid: { display: false } }
-                }
-            }
-        });
-
-        // Frequency chart
-        this.charts.campaignFreq = new Chart(document.getElementById('chart-campaign-freq').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: topFreq.map(([id]) => translations.missions ? (translations.missions[id] || id) : id),
-                datasets: [{
-                    label: 'Apparitions',
-                    data: topFreq.map(([, c]) => c),
-                    backgroundColor: '#14b8a680',
-                    borderColor: '#14b8a6',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { beginAtZero: true, ticks: { color: '#85858C', stepSize: 1 }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
-                }
-            }
-        });
-
-        // Visual timeline
-        const maxGem = Math.max(...gemsTimeline, 1);
-        const timelineEl = document.getElementById('campaign-timeline');
-        timelineEl.innerHTML = progression.map(p => {
-            const gems = p.gemsToWin || 0;
-            const height = Math.max(4, (gems / maxGem) * 100);
-            const color = gems > 3 ? '#8b5cf6' : gems > 0 ? '#3b82f6' : '#334155';
-            const name = translations.missions ? (translations.missions[p.missionId] || p.missionId) : p.missionId;
-            return `<div class="timeline-bar" style="height: ${height}px; background: ${color};">
-                <div class="tooltip">#${p.index} ${name}<br>💎 ${gems} | ⭐ ${p.xpToWin || 0} | 💰 ${p.moneyToWin || 0}</div>
-            </div>`;
-        }).join('');
-    }
-
-    // ==================== CLASSES TAB ====================
-    renderClassesTab() {
-        const { classes, translations } = this.data;
-        const container = document.getElementById('tab-classes');
-
-        const getClassName = (id) => translations.classes ? (translations.classes[id] || `Classe ${id}`) : `Classe ${id}`;
-
-        const TIER_NAMES = {
-            0: 'Tier 0 — Débutant',
-            1: 'Tier 1 — Apprenti',
-            2: 'Tier 2 — Confirmé',
-            3: 'Tier 3 — Expert',
-            4: 'Tier 4 — Maître',
-        };
-
-        const KIND_LABELS = { basic: '⚔️ Basique', attack: '🗡️ Attaque', defense: '🛡️ Défense', other: '✨ Autre' };
-        const KIND_COLORS = { basic: '#94a3b8', attack: '#ef4444', defense: '#3b82f6', other: '#a855f7' };
-
-        // Stats config
-        const statKeys = ['attack', 'defense', 'speed', 'health', 'fightPoint', 'baseBreath', 'maxBreath', 'breathRegen'];
-        const statLabels = ['Attaque', 'Défense', 'Vitesse', 'Vie', 'Points combat', 'Souffle base', 'Souffle max', 'Regen souffle'];
-        const statColors = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6', '#14b8a6', '#ec4899', '#06b6d4'];
-
-        // Find all tiers
-        const tiers = [...new Set(classes.map(c => c.classGroup ?? 0))].sort((a, b) => a - b);
-
-        // Build tier selector pills
-        const tierPillsHtml = `
-            <div class="filter-pills" style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <button class="tier-pill active" data-tier="all" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); font-weight: 600; cursor: pointer; transition: all 0.2s;">
-                    Tous (${classes.length})
-                </button>
-                ${tiers.map(t => {
-                    const count = classes.filter(c => (c.classGroup ?? 0) === t).length;
-                    return `<button class="tier-pill" data-tier="${t}" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 500; cursor: pointer; transition: all 0.2s;">
-                        ${TIER_NAMES[t] || 'Tier ' + t} (${count})
-                    </button>`;
-                }).join('')}
-            </div>
-        `;
-
-        container.innerHTML = `
-            ${tierPillsHtml}
-
-            <div class="card">
-                <h2>🕸️ Comparaison radar des classes</h2>
-                <canvas id="chart-class-radar" style="max-height: 500px;"></canvas>
-            </div>
-
-            <div class="card-grid">
-                <div class="card">
-                    <h2>📊 Statistiques par classe</h2>
-                    <canvas id="chart-class-stats"></canvas>
-                </div>
-                <div class="card">
-                    <h2>💨 Économie de souffle</h2>
-                    <canvas id="chart-breath"></canvas>
-                </div>
-            </div>
-
-            <div class="card" id="classes-table-card">
-            </div>
-        `;
-
-        // Tier selection state
-        let selectedTier = 'all';
-
-        const getFilteredClasses = () => {
-            if (selectedTier === 'all') return [...classes];
-            return classes.filter(c => (c.classGroup ?? 0) === parseInt(selectedTier));
-        };
-
-        const radarColors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#06b6d4', '#f97316', '#84cc16'];
-
-        const renderChartsForTier = () => {
-            const filtered = getFilteredClasses().sort((a, b) => parseInt(a.id) - parseInt(b.id));
-            const maxVals = statKeys.map(k => Math.max(...classes.map(c => c[k] || 0)));
-
-            // Destroy old charts
-            if (this.charts.classRadar) this.charts.classRadar.destroy();
-            if (this.charts.classStats) this.charts.classStats.destroy();
-            if (this.charts.breath) this.charts.breath.destroy();
-
-            // Radar chart - show all filtered classes
-            this.charts.classRadar = new Chart(document.getElementById('chart-class-radar').getContext('2d'), {
-                type: 'radar',
-                data: {
-                    labels: statLabels,
-                    datasets: filtered.map((c, i) => ({
-                        label: getClassName(c.id),
-                        data: statKeys.map((k, j) => maxVals[j] ? ((c[k] || 0) / maxVals[j] * 100) : 0),
-                        borderColor: radarColors[i % radarColors.length],
-                        backgroundColor: radarColors[i % radarColors.length] + '15',
-                        pointBackgroundColor: radarColors[i % radarColors.length],
-                        borderWidth: 2,
-                    }))
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { labels: { color: '#85858C' } } },
-                    scales: {
-                        r: {
-                            ticks: { display: false },
-                            grid: { color: 'rgba(128,128,136,0.2)' },
-                            pointLabels: { color: '#85858C', font: { size: 11 } },
-                            suggestedMin: 0,
-                            suggestedMax: 100,
-                        }
-                    }
-                }
-            });
-
-            // Stats bar chart
-            this.charts.classStats = new Chart(document.getElementById('chart-class-stats').getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: filtered.map(c => getClassName(c.id)),
-                    datasets: ['attack', 'defense', 'speed', 'health'].map((k, i) => ({
-                        label: statLabels[i],
-                        data: filtered.map(c => c[k] || 0),
-                        backgroundColor: statColors[i] + '70',
-                        borderColor: statColors[i],
-                        borderWidth: 1,
-                    }))
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { labels: { color: '#85858C' } } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                        x: { ticks: { color: '#85858C', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
-                    }
-                }
-            });
-
-            // Breath economy
-            this.charts.breath = new Chart(document.getElementById('chart-breath').getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: filtered.map(c => getClassName(c.id)),
-                    datasets: [
-                        { label: 'Souffle base', data: filtered.map(c => c.baseBreath || 0), backgroundColor: '#14b8a670', borderColor: '#14b8a6', borderWidth: 1 },
-                        { label: 'Souffle max', data: filtered.map(c => c.maxBreath || 0), backgroundColor: '#3b82f670', borderColor: '#3b82f6', borderWidth: 1 },
-                        { label: 'Regen', data: filtered.map(c => c.breathRegen || 0), backgroundColor: '#22c55e70', borderColor: '#22c55e', borderWidth: 1 },
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { labels: { color: '#85858C' } } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                        x: { ticks: { color: '#85858C', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
-                    }
-                }
-            });
-
-            // Table
-            const tableCard = document.getElementById('classes-table-card');
-            tableCard.innerHTML = `
-                <h2>📋 Classes ${selectedTier === 'all' ? '— Toutes' : '— ' + (TIER_NAMES[selectedTier] || 'Tier ' + selectedTier)}</h2>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th><th>Nom</th><th>Type</th><th>Tier</th>
-                                ${statLabels.map(l => `<th>${l}</th>`).join('')}
-                                <th>Actions de combat</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${filtered.sort((a, b) => (a.classGroup ?? 0) - (b.classGroup ?? 0) || parseInt(a.id) - parseInt(b.id)).map(c => `
-                                <tr>
-                                    <td>${c.id}</td>
-                                    <td style="font-weight: 600;">${getClassName(c.id)}</td>
-                                    <td><span style="color: color-mix(in srgb, ${KIND_COLORS[c.classKind] || 'var(--muted)'} 60%, var(--ink))">${KIND_LABELS[c.classKind] || c.classKind || '—'}</span></td>
-                                    <td>${c.classGroup ?? '—'}</td>
-                                    ${statKeys.map((k, i) => `<td style="color: color-mix(in srgb, ${statColors[i]} 60%, var(--ink))">${c[k] ?? '—'}</td>`).join('')}
-                                    <td style="font-size: 0.75rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${(c.fightActionsIds || []).join(', ')}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        };
-
-        // Tier pill click handler
-        container.querySelectorAll('.tier-pill').forEach(pill => {
-            pill.addEventListener('click', () => {
-                container.querySelectorAll('.tier-pill').forEach(p => {
-                    p.classList.remove('active');
-                    p.style.background = 'transparent';
-                    p.style.color = 'var(--muted)';
-                    p.style.borderColor = 'var(--line)';
-                });
-                pill.classList.add('active');
-                pill.style.background = 'var(--accent)';
-                pill.style.color = 'var(--paper)';
-                pill.style.borderColor = 'var(--accent)';
-                selectedTier = pill.dataset.tier;
-                renderChartsForTier();
-            });
-        });
-
-        // Initial render
-        renderChartsForTier();
-    }
-
-    // ==================== LEAGUES TAB ====================
-    renderLeaguesTab() {
-        const { leagues, translations } = this.data;
-        const container = document.getElementById('tab-leagues');
-
-        const sorted = [...leagues].sort((a, b) => parseInt(a.id) - parseInt(b.id));
-        const getLeagueName = (id) => translations.leagues ? (translations.leagues[id] || `Ligue ${id}`) : `Ligue ${id}`;
-
-        const maxGlory = Math.max(...sorted.map(l => l.maxGloryPoints === -1 ? (l.minGloryPoints + 500) : l.maxGloryPoints));
-
-        container.innerHTML = `
-            <div class="card">
-                <h2>🏆 Ligues de Gloire</h2>
-                <div style="margin-bottom: 20px;">
-                    ${sorted.map(l => {
-                        const name = getLeagueName(l.id);
-                        const min = l.minGloryPoints ?? 0;
-                        const max = l.maxGloryPoints === -1 ? '∞' : l.maxGloryPoints;
-                        const barMax = l.maxGloryPoints === -1 ? maxGlory : l.maxGloryPoints;
-                        const barWidth = (barMax / maxGlory * 100);
-                        const barStart = (Math.max(0, min) / maxGlory * 100);
-
-                        return `<div class="league-row">
-                            <div class="league-badge" style="background: ${l.color || 'var(--ink)'}; color: var(--paper);">${l.id}</div>
-                            <div class="league-name" style="color: color-mix(in srgb, ${l.color || 'var(--muted)'} 50%, var(--ink))">${name}</div>
-                            <div class="league-range">${min} — ${max} pts</div>
-                            <div class="league-bar-bg">
-                                <div class="league-bar-fill" style="width: ${barWidth}%; background: ${l.color || 'var(--ink)'};"></div>
-                            </div>
-                        </div>`;
-                    }).join('')}
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>📊 Plages de points par ligue</h2>
-                <canvas id="chart-leagues"></canvas>
-            </div>
-        `;
-
-        // Leagues chart
-        this.charts.leagues = new Chart(document.getElementById('chart-leagues').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: sorted.map(l => getLeagueName(l.id)),
-                datasets: [{
-                    label: 'Points de gloire (plage)',
-                    data: sorted.map(l => {
-                        const min = Math.max(0, l.minGloryPoints ?? 0);
-                        const max = l.maxGloryPoints === -1 ? min + 500 : l.maxGloryPoints;
-                        return max - min;
-                    }),
-                    backgroundColor: sorted.map(l => (l.color || '#64748b') + '80'),
-                    borderColor: sorted.map(l => l.color || '#64748b'),
-                    borderWidth: 2,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => {
-                                const l = sorted[ctx.dataIndex];
-                                const max = l.maxGloryPoints === -1 ? '∞' : l.maxGloryPoints;
-                                return `${l.minGloryPoints} — ${max} points de gloire`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: 'Taille de la plage', color: '#85858C' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-    }
-
-    getName(category, id) {
-        const t = this.data.translations;
-        if (t && t[category] && t[category][id]) return t[category][id];
-        return id;
-    }
-
-    // ==================== CITIES TAB ====================
-    renderCitiesTab() {
-        const { cities, translations, commandsTranslations } = this.data;
-        const container = document.getElementById('tab-cities');
-        if (!cities || cities.length === 0) {
-            container.innerHTML = `<div class="card"><p>Aucune donnée de ville disponible.</p></div>`;
-            return;
-        }
-
-        const cityT = (commandsTranslations && commandsTranslations.report && commandsTranslations.report.city) || {};
-        const shopLabels = (cityT.shops) || {};
-        const innNames = (cityT.inns && cityT.inns.names) || {};
-        const mealLabels = (cityT.inns && cityT.inns.meals) || {};
-        const roomLabels = (cityT.inns && cityT.inns.rooms) || {};
-        const mapLocations = (translations && translations.map_locations) || {};
-
-        const shopLabel = (id) => (shopLabels[id] && shopLabels[id].label) || id;
-        const innLabel = (id) => innNames[id] || id;
-        const mealLabel = (id) => mealLabels[id] || id;
-        const roomLabel = (id) => roomLabels[id] || id;
-        const cityDisplayName = (city) => {
-            if (city.maps && city.maps.length > 0) {
-                const m = mapLocations[String(city.maps[0])];
-                if (m && m.name) return m.name;
-            }
-            return city.id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-        };
-
-        // Decorate cities with derived stats
-        const enriched = cities.map(c => {
-            const meals = (c.inns || []).flatMap(i => i.meals || []);
-            const rooms = (c.inns || []).flatMap(i => i.rooms || []);
-            const avgMealPrice = meals.length ? meals.reduce((s, m) => s + m.price, 0) / meals.length : 0;
-            const avgMealEnergy = meals.length ? meals.reduce((s, m) => s + m.energy, 0) / meals.length : 0;
-            const avgRoomPrice = rooms.length ? rooms.reduce((s, r) => s + r.price, 0) / rooms.length : 0;
-            const avgRoomHealth = rooms.length ? rooms.reduce((s, r) => s + r.health, 0) / rooms.length : 0;
-            const cheapestMealRatio = meals.length ? Math.min(...meals.map(m => m.price / m.energy)) : 0;
-            const cheapestRoomRatio = rooms.length ? Math.min(...rooms.map(r => r.price / r.health)) : 0;
-            return {
-                ...c,
-                displayName: cityDisplayName(c),
-                shopCount: (c.shops || []).length,
-                innCount: (c.inns || []).length,
-                mealCount: meals.length,
-                roomCount: rooms.length,
-                avgMealPrice,
-                avgMealEnergy,
-                avgRoomPrice,
-                avgRoomHealth,
-                cheapestMealRatio,
-                cheapestRoomRatio,
-                hasBlacksmith: c.hasBlacksmith !== false,
-            };
-        }).sort((a, b) => a.apartmentPrice - b.apartmentPrice);
-
-        // Global shop type distribution
-        const shopDist = {};
-        cities.forEach(c => (c.shops || []).forEach(s => { shopDist[s] = (shopDist[s] || 0) + 1; }));
-        const shopDistEntries = Object.entries(shopDist).sort((a, b) => b[1] - a[1]);
-
-        const totalMeals = enriched.reduce((s, c) => s + c.mealCount, 0);
-        const totalRooms = enriched.reduce((s, c) => s + c.roomCount, 0);
-        const totalShops = enriched.reduce((s, c) => s + c.shopCount, 0);
-        const avgApartment = enriched.reduce((s, c) => s + c.apartmentPrice, 0) / enriched.length;
-        const blacksmithCount = enriched.filter(c => c.hasBlacksmith).length;
-
-        container.innerHTML = `
-            <div class="stats-row">
-                <div class="stat-box"><div class="value">${enriched.length}</div><div class="label">Villes</div></div>
-                <div class="stat-box"><div class="value">${totalShops}</div><div class="label">Boutiques</div></div>
-                <div class="stat-box"><div class="value">${totalMeals}</div><div class="label">Plats</div></div>
-                <div class="stat-box"><div class="value">${totalRooms}</div><div class="label">Chambres</div></div>
-                <div class="stat-box"><div class="value">${blacksmithCount}/${enriched.length}</div><div class="label">Avec forgeron</div></div>
-                <div class="stat-box"><div class="value">${Math.round(avgApartment).toLocaleString('fr-FR')}</div><div class="label">Prix moyen appart.</div></div>
-            </div>
-
-            <div class="card-grid">
-                <div class="card">
-                    <h2>🏠 Prix des appartements</h2>
-                    <canvas id="chart-city-apartment"></canvas>
-                </div>
-                <div class="card">
-                    <h2>📈 Multiplicateur du prix des maisons</h2>
-                    <canvas id="chart-city-home-mult"></canvas>
-                </div>
-            </div>
-
-            <div class="card-grid">
-                <div class="card">
-                    <h2>🛒 Répartition des types de boutiques</h2>
-                    <canvas id="chart-city-shops"></canvas>
-                </div>
-                <div class="card">
-                    <h2>🍽️ Ratio prix/énergie des auberges (plus bas = meilleur)</h2>
-                    <canvas id="chart-city-meal-ratio"></canvas>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>📋 Vue d'ensemble des villes</h2>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Ville</th>
-                                <th>Appart.</th>
-                                <th>Mult. maison</th>
-                                <th>Forgeron</th>
-                                <th>Boutiques</th>
-                                <th>Auberge</th>
-                                <th>Plats</th>
-                                <th>Chambres</th>
-                                <th>Maps</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${enriched.map(c => `<tr>
-                                <td><strong>${c.displayName}</strong><br><span style="color: var(--text-muted); font-size: 0.75rem;">${c.id}</span></td>
-                                <td class="reward-cell">${c.apartmentPrice.toLocaleString('fr-FR')}</td>
-                                <td class="reward-cell ${c.homePriceMultiplier > 1 ? 'highlight' : ''}">×${c.homePriceMultiplier.toFixed(2)}</td>
-                                <td>${c.hasBlacksmith ? '<span style="color: var(--success);">✓</span>' : '<span style="color: var(--danger);">✗</span>'}</td>
-                                <td>${(c.shops || []).map(s => `<span title="${s}" style="display:inline-block;background:var(--bg-tertiary);padding:2px 8px;border-radius:6px;margin:1px;font-size:0.78rem;">${shopLabel(s)}</span>`).join(' ')}</td>
-                                <td>${(c.inns || []).map(i => innLabel(i.id)).join(', ') || '—'}</td>
-                                <td class="reward-cell">${c.mealCount}</td>
-                                <td class="reward-cell">${c.roomCount}</td>
-                                <td class="reward-cell" style="color: var(--text-muted);">${(c.maps || []).join(', ')}</td>
-                            </tr>`).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            ${enriched.map(c => `
-                <div class="card">
-                    <h2>🏙️ ${c.displayName}</h2>
-                    <div class="card-grid-3">
-                        <div>
-                            <h3 style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 8px;">🍽️ Plats</h3>
-                            <table>
-                                <thead><tr><th>Plat</th><th>Prix</th><th>Énergie</th><th>Ratio</th></tr></thead>
-                                <tbody>
-                                    ${(c.inns || []).flatMap(i => (i.meals || []).map(m => ({ ...m, innId: i.id })))
-                                        .sort((a, b) => a.price / a.energy - b.price / b.energy)
-                                        .map(m => `<tr>
-                                            <td>${mealLabel(m.id)}</td>
-                                            <td class="reward-cell">${m.price}</td>
-                                            <td class="reward-cell">${m.energy}</td>
-                                            <td class="reward-cell">${(m.price / m.energy).toFixed(2)}</td>
-                                        </tr>`).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div>
-                            <h3 style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 8px;">🛏️ Chambres</h3>
-                            <table>
-                                <thead><tr><th>Chambre</th><th>Prix</th><th>Soin</th><th>Ratio</th></tr></thead>
-                                <tbody>
-                                    ${(c.inns || []).flatMap(i => (i.rooms || []).map(r => ({ ...r, innId: i.id })))
-                                        .sort((a, b) => a.price / a.health - b.price / b.health)
-                                        .map(r => `<tr>
-                                            <td>${roomLabel(r.id)}</td>
-                                            <td class="reward-cell">${r.price}</td>
-                                            <td class="reward-cell">${r.health}</td>
-                                            <td class="reward-cell">${(r.price / r.health).toFixed(1)}</td>
-                                        </tr>`).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `).join('')}
-        `;
-
-        const cityColors = ['#f59e0b', '#3b82f6', '#22c55e', '#a855f7', '#ec4899', '#14b8a6', '#ef4444', '#8b5cf6'];
-        const cityLabels = enriched.map(c => c.displayName);
-
-        this.charts.cityApartment = new Chart(document.getElementById('chart-city-apartment').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: cityLabels,
-                datasets: [{
-                    label: 'Prix appartement (pièces)',
-                    data: enriched.map(c => c.apartmentPrice),
-                    backgroundColor: enriched.map((_, i) => cityColors[i % cityColors.length] + '80'),
-                    borderColor: enriched.map((_, i) => cityColors[i % cityColors.length]),
-                    borderWidth: 2,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-
-        this.charts.cityHomeMult = new Chart(document.getElementById('chart-city-home-mult').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: cityLabels,
-                datasets: [{
-                    label: 'Multiplicateur prix maison',
-                    data: enriched.map(c => c.homePriceMultiplier),
-                    backgroundColor: enriched.map(c => (c.homePriceMultiplier > 1 ? '#ef4444' : '#22c55e') + '80'),
-                    borderColor: enriched.map(c => c.homePriceMultiplier > 1 ? '#ef4444' : '#22c55e'),
-                    borderWidth: 2,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, suggestedMin: 0.9, suggestedMax: 1.1 },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
-
-        this.charts.cityShops = new Chart(document.getElementById('chart-city-shops').getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: shopDistEntries.map(([id, n]) => `${shopLabel(id)} (${n})`),
-                datasets: [{
-                    data: shopDistEntries.map(([, n]) => n),
-                    backgroundColor: shopDistEntries.map((_, i) => cityColors[i % cityColors.length] + 'cc'),
-                    borderColor: shopDistEntries.map((_, i) => cityColors[i % cityColors.length]),
-                    borderWidth: 2,
-                }]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
-        });
-
-        this.charts.cityMealRatio = new Chart(document.getElementById('chart-city-meal-ratio').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: cityLabels,
-                datasets: [
-                    {
-                        label: 'Ratio moyen prix/énergie (plats)',
-                        data: enriched.map(c => c.mealCount ? c.avgMealPrice / c.avgMealEnergy : 0),
-                        backgroundColor: '#3b82f680',
-                        borderColor: '#3b82f6',
-                        borderWidth: 2,
-                    },
-                    {
-                        label: 'Meilleur ratio plat',
-                        data: enriched.map(c => c.cheapestMealRatio),
-                        backgroundColor: '#22c55e80',
-                        borderColor: '#22c55e',
-                        borderWidth: 2,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { labels: { color: '#85858C' } } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: "Pièces par point d'énergie", color: '#85858C' } },
-                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
-                }
-            }
-        });
+        default:
+            return translate(lang, `models:missionVariants.${id}`, { variant, count }) ?? number(variant);
     }
 }
 
-const app = new GameEconomyDashboard();
+/** Le nom d'une mission pour toutes les fois où elle revient : « Faire 1 à 10 combats ». */
+function missionName(lang, id, objectives = [], variants = []) {
+    const count = objectives.length ? Math.max(...objectives) : 2;
+    const single = new Set(variants).size === 1;
+    return translate(lang, `models:missions.${id}`, {
+        count,
+        shown: objectives.length ? range(objectives) : "plusieurs",
+        variantText: single ? variantText(lang, id, variants[0], count) : ANY_VARIANT[id] ?? "donnée"
+    }) ?? id;
+}
+
+// ---------- Briques d'affichage ----------
+
+const panel = document.getElementById("panel");
+const $ = id => document.getElementById(id);
+
+const stats = entries => `<div class="tool-stats">${entries.map(([value, label]) =>
+    `<div class="tool-stat"><strong>${escape(value)}</strong>${escape(label)}</div>`).join("")}</div>`;
+
+const field = (id, label, options) => `<div class="tool-field"><label for="${id}">${escape(label)}</label><select id="${id}">${options.map(([value, name]) =>
+    `<option value="${escape(value)}">${escape(name)}</option>`).join("")}</select></div>`;
+
+const cardHead = (title, text = "", extra = "") => `<div class="card-head"><div><h2>${escape(title)}</h2>${text ? `<p>${escape(text)}</p>` : ""}</div>${extra}</div>`;
+
+const chartCard = (id, title, text, extra) => `<section class="tool-card">${cardHead(title, text, extra)}
+    <div class="chart"><canvas id="${id}" role="img" aria-label="${escape(title)}"></canvas></div></section>`;
+
+/** Les graphiques de l'onglet ouvert, par identifiant. */
+const drawn = new Map();
+
+/** Dessine un graphique, à la place du précédent s'il y en a un. height : hauteur minimale du cadre en pixels. */
+function draw(id, config, height) {
+    const canvas = $(id);
+    Chart.getChart(canvas)?.destroy();
+    if (height) {
+        canvas.parentElement.style.minHeight = `${height}px`;
+    }
+    drawn.set(id, config);
+    new Chart(canvas, { ...config, options: { responsive: true, maintainAspectRatio: false, ...config.options } });
+}
+
+/** Un graphique garde les couleurs de sa naissance : on le refait quand le thème change. */
+addEventListener("themechange", () => drawn.forEach((config, id) => draw(id, config)));
+
+function destroyCharts() {
+    drawn.forEach((_, id) => Chart.getChart(id)?.destroy());
+    drawn.clear();
+}
+
+/** Le nom d'une barre : sur deux lignes au besoin, puis coupé. */
+function barLabel(text) {
+    const width = innerWidth < 600 ? 20 : 38;
+    const cut = text.length > width ? text.lastIndexOf(" ", width) : -1;
+    const lines = cut < 1 ? [text] : [text.slice(0, cut), text.slice(cut + 1)];
+    return lines.map(line => line.length > width ? `${line.slice(0, width - 1).trimEnd()}…` : line);
+}
+
+/** Des barres couchées, une par ligne : les longs noms restent lisibles. */
+function bars(id, labels, datasets, { unit = "", digits = 0, stacked = false, legend = datasets.length > 1, tooltip } = {}) {
+    const thickness = datasets.length > 1 && !stacked ? 16 * datasets.length : 24;
+    draw(id, {
+        type: "bar",
+        data: { labels, datasets: datasets.map(dataset => ({ borderRadius: 4, categoryPercentage: 0.8, barPercentage: 0.9, ...dataset })) },
+        options: {
+            indexAxis: "y",
+            interaction: { mode: "index", axis: "y", intersect: false },
+            plugins: {
+                legend: { display: legend, position: "bottom", labels: { usePointStyle: true, boxHeight: 7 } },
+                tooltip: { callbacks: { label: tooltip ?? (item => `${datasets.length > 1 ? `${item.dataset.label} : ` : ""}${number(item.parsed.x, digits)} ${unit}`) } }
+            },
+            scales: {
+                x: { stacked, beginAtZero: true, ticks: { precision: digits ? undefined : 0, maxTicksLimit: innerWidth < 600 ? 5 : 7, maxRotation: 0 } },
+                y: {
+                    stacked,
+                    grid: { display: false },
+                    ticks: {
+                        autoSkip: false,
+                        callback(value) {
+                            return barLabel(this.getLabelForValue(value));
+                        }
+                    }
+                }
+            }
+        }
+    }, labels.length * (thickness + 8) + (legend ? 80 : 40));
+}
+
+/**
+ * Un tableau qui se trie en cliquant sur ses titres.
+ * columns : { label, value, show, num, className }, où value sert au tri et show donne le HTML (sinon value est écrit tel quel).
+ */
+function table(container, columns, rows, { sort = 0, descending = false, tall = false, empty = "Rien à montrer." } = {}) {
+    let state = { sort, descending };
+    const cell = (column, row) => {
+        const value = column.value(row);
+        const html = column.show ? column.show(row) : typeof value === "number" ? number(value, 1) : escape(value);
+        return `<td class="${column.num ? "num" : column.className ?? ""}">${html}</td>`;
+    };
+    const paint = () => {
+        const { value } = columns[state.sort];
+        const sorted = [...rows].sort((a, b) => {
+            const [left, right] = [value(a), value(b)];
+            const order = typeof left === "number" ? left - right : String(left).localeCompare(String(right), "fr");
+            return state.descending ? -order : order;
+        });
+        container.innerHTML = rows.length ? `<div class="tool-table ${tall ? "tool-table--tall" : ""}" tabindex="0"><table>
+            <thead><tr>${columns.map((column, index) => `<th scope="col" class="${column.num ? "num" : ""}" ${index === state.sort ? `aria-sort="${state.descending ? "descending" : "ascending"}"` : ""}><button type="button">${escape(column.label)}</button></th>`).join("")}</tr></thead>
+            <tbody>${sorted.map(row => `<tr>${columns.map(column => cell(column, row)).join("")}</tr>`).join("")}</tbody>
+        </table></div>` : `<div class="tool-empty">${escape(empty)}</div>`;
+        container.querySelectorAll("th > button").forEach((button, index) => button.addEventListener("click", () => {
+            state = { sort: index, descending: state.sort === index ? !state.descending : Boolean(columns[index].num) };
+            const left = container.firstElementChild.scrollLeft;
+            paint();
+            container.firstElementChild.scrollLeft = left;
+            container.querySelectorAll("th > button")[index].focus();
+        }));
+    };
+    paint();
+}
+
+/** Relie un champ à son dessin, et le dessine une première fois. */
+function follow(id, paint) {
+    const select = $(id);
+    select.addEventListener("change", () => paint(select.value));
+    paint(select.value);
+}
+
+/** Une recherche qui ignore les majuscules et les accents. */
+const plain = text => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+// ---------- Équipement ----------
+
+const CATEGORIES = [["weapons", "Armes", COLOURS.red], ["armors", "Armures", COLOURS.amber], ["objects", "Objets", COLOURS.blue], ["potions", "Potions", COLOURS.green]];
+
+async function loadItems(branch, progress) {
+    const done = {};
+    const [lists, inventory, constants, lang] = await Promise.all([
+        Promise.all(CATEGORIES.map(([name]) => folder(branch, name, (read, total) => {
+            done[name] = [read, total];
+            progress(sum(Object.values(done).map(([count]) => count)), sum(Object.values(done).map(([, count]) => count)));
+        }))),
+        source(branch, `${CONSTANTS}/InventoryConstants.ts`),
+        source(branch, `${CONSTANTS}/ItemConstants.ts`),
+        texts(branch, "items")
+    ]);
+    const [multipliers] = constantLists(inventory, "ITEMS_MAPPER");
+    // Même calcul que getBaseAttack (Weapon.ts) et getBaseDefense (Armor.ts).
+    const strength = (item, raw, bonus) => {
+        const multiplier = multipliers[item.rarity];
+        return Math.round(1.15053 * multiplier ** 2.3617 * (1.0569 + 0.1448 / multiplier) ** (item[raw] ?? 0)) + (item[bonus] ?? 0);
+    };
+    // Le numéro 0 est l'emplacement vide : poing, pas de bouclier, pas de potion.
+    const items = Object.fromEntries(CATEGORIES.map(([name], index) => [name, lists[index].filter(item => item.id !== "0")]));
+    items.weapons = items.weapons.map(item => ({ ...item, strength: strength(item, "rawAttack", "attack") }));
+    items.armors = items.armors.map(item => ({ ...item, strength: strength(item, "rawDefense", "defense") }));
+    // Dans RARITY : d'abord le prix de base de chaque rareté, puis les seuils du tirage au sort sur 10 000.
+    const [prices, thresholds] = constantLists(constants, "VALUES");
+    return { items, prices, thresholds, lang };
+}
+
+function renderItems({ items, prices, thresholds, lang }) {
+    const rarities = prices.map((_, rarity) => rarity).slice(1);
+    const names = rarities.map(rarity => rarityName(lang, rarity));
+    const of = (name, rarity) => items[name].filter(item => item.rarity === rarity);
+    const usable = NATURES.map((nature, index) => ({ ...nature, index })).filter(nature => nature.unit);
+
+    panel.innerHTML = `
+        ${stats(CATEGORIES.map(([name, label]) => [number(items[name].length), label]))}
+        <div class="tool-grid" style="--column: 100%"><section class="tool-card">
+            ${cardHead("Vue par rareté", "La force moyenne d'une arme ou d'une armure non améliorée, avec la plus faible et la plus forte. La chance est celle d'un tirage sans limite de rareté.")}
+            <div id="rarity-table"></div>
+        </section></div>
+        <div class="tool-grid" style="--column: 440px">
+            ${chartCard("rarity-chart", "Combien d'objets par rareté")}
+            ${chartCard("power-chart", "Force moyenne par rareté", "", field("power", "Effet", [["main", "Armes et armures"], ...usable.map(nature => [nature.index, nature.name])]))}
+            ${chartCard("nature-chart", "Effets des objets et des potions", "Un objet agit tous les jours ou à chaque combat, une potion seulement quand on la boit.")}
+            ${chartCard("tag-chart", "Étiquettes", "Les familles sur lesquelles jouent certaines attaques et missions.")}
+        </div>`;
+
+    const spread = list => list.length
+        ? `${number(average(list.map(item => item.strength)))}<span class="sub">${range(list.map(item => item.strength))}</span>` : "–";
+    table($("rarity-table"), [
+        { label: "Rareté", value: row => row.rarity, show: row => `<strong>${escape(row.name)}</strong>` },
+        { label: "Chance", num: true, value: row => row.chance, show: row => `${number(row.chance, 2)} %` },
+        { label: "Prix de base", num: true, value: row => prices[row.rarity], show: row => `${number(prices[row.rarity])} 💰` },
+        { label: "Armes", num: true, value: row => row.weapons.length },
+        { label: "Attaque", num: true, value: row => average(row.weapons.map(item => item.strength)), show: row => spread(row.weapons) },
+        { label: "Armures", num: true, value: row => row.armors.length },
+        { label: "Défense", num: true, value: row => average(row.armors.map(item => item.strength)), show: row => spread(row.armors) },
+        { label: "Objets", num: true, value: row => row.objects.length },
+        { label: "Potions", num: true, value: row => row.potions.length }
+    ], rarities.map((rarity, index) => ({
+        rarity,
+        name: names[index],
+        chance: (thresholds[index] - (thresholds[index - 1] ?? 0)) / 100,
+        ...Object.fromEntries(CATEGORIES.map(([name]) => [name, of(name, rarity)]))
+    })));
+
+    bars("rarity-chart", names, CATEGORIES.map(([name, label, colour]) => ({
+        label, backgroundColor: colour, data: rarities.map(rarity => of(name, rarity).length)
+    })), { stacked: true });
+
+    follow("power", choice => {
+        const main = choice === "main";
+        const shown = CATEGORIES.slice(...(main ? [0, 2] : [2, 4])).map(([name, label, colour]) => {
+            const groups = rarities.map(rarity => of(name, rarity)
+                .filter(item => main || item.nature === Number(choice))
+                .map(item => main ? item.strength : item.power));
+            return {
+                label: main ? { weapons: "Attaque des armes", armors: "Défense des armures" }[name] : label,
+                backgroundColor: colour, groups, data: groups.map(group => group.length ? average(group) : null)
+            };
+        });
+        bars("power-chart", names, shown, {
+            tooltip: item => {
+                const group = item.dataset.groups[item.dataIndex];
+                return group.length ? `${item.dataset.label} : ${number(item.parsed.x)} ${main ? "" : `${NATURES[choice].unit} `}en moyenne (${range(group)})` : `${item.dataset.label} : aucun`;
+            }
+        });
+    });
+
+    const known = [...new Set([...items.objects, ...items.potions].map(item => item.nature))].sort((a, b) => a - b);
+    bars("nature-chart", known.map(nature => NATURES[nature]?.name ?? `Effet ${nature}`), CATEGORIES.slice(2).map(([name, label, colour]) => ({
+        label, backgroundColor: colour, data: known.map(nature => items[name].filter(item => item.nature === nature).length)
+    })));
+
+    const all = Object.values(items).flat();
+    const tagged = tag => all.filter(item => item.tags?.includes(tag)).length;
+    const tags = [...new Set(all.flatMap(item => item.tags ?? []))].sort((a, b) => tagged(b) - tagged(a));
+    bars("tag-chart", tags.map(tag => TAGS[tag] ?? tag), CATEGORIES.map(([name, label, colour]) => ({
+        label, backgroundColor: colour, data: tags.map(tag => items[name].filter(item => item.tags?.includes(tag)).length)
+    })), { stacked: true });
+}
+
+// ---------- Missions ----------
+
+const DIFFICULTIES = [["easy", "Facile"], ["medium", "Moyenne"], ["hard", "Difficile"]];
+
+const readCampaign = branch => once(branch, "campaign", async () => (await GameData.json(branch, `${RESOURCES}/campaign.json`)).missions ?? []);
+
+async function loadMissions(branch, progress) {
+    const [missions, campaign, constants, lang] = await Promise.all([
+        folder(branch, "missions", progress),
+        readCampaign(branch),
+        source(branch, `${CONSTANTS}/Constants.ts`),
+        texts(branch, "models", "items", "commands", "discordBuilder")
+    ]);
+    return {
+        missions, campaign, lang,
+        moneyFactor: constant(constants, "DAILY_MISSION_MONEY_MULTIPLIER"),
+        pointsFactor: constant(constants, "DAILY_MISSION_POINTS_MULTIPLIER")
+    };
+}
+
+function renderMissions({ missions, campaign, moneyFactor, pointsFactor, lang }) {
+    /** Les récompenses moyennes des variantes qui peuvent vraiment tomber, comme le jeu les donne. */
+    const reward = (mission, indexes, daily) => {
+        const mean = (name, factor = 1) => average(indexes.map(index => (mission[name]?.[index] ?? 0) * factor));
+        return {
+            id: mission.id,
+            name: missionName(lang, mission.id, indexes.map(index => mission.objectives[index])),
+            variants: indexes.length,
+            difficulties: DIFFICULTIES.filter(([key]) => mission.difficulties?.[key]?.length).map(([, name]) => name),
+            // Seule la mission quotidienne donne des gemmes (MissionsController).
+            gems: daily ? mean("gems") : 0,
+            xp: mean("xp"),
+            money: mean("money", daily ? moneyFactor : 1),
+            points: mean("points", daily ? pointsFactor : 1)
+        };
+    };
+    const open = missions.filter(mission => !mission.campaignOnly);
+    const lists = {
+        daily: open.filter(mission => mission.dailyIndexes?.length).map(mission => reward(mission, mission.dailyIndexes, true)),
+        side: open.map(mission => [mission, [...new Set(Object.values(mission.difficulties ?? {}).flat())]])
+            .filter(([, indexes]) => indexes.length).map(([mission, indexes]) => reward(mission, indexes, false)),
+        campaign: missions.filter(mission => mission.campaignOnly).map(({ id }) => {
+            const steps = campaign.filter(step => step.missionId === id);
+            return { id, times: steps.length, name: missionName(lang, id, steps.map(step => step.missionObjective), steps.map(step => step.missionVariant)) };
+        })
+    };
+    const intro = {
+        daily: "Une mission tirée au sort chaque jour, la même pour tout le monde. C'est la seule, avec la campagne, qui donne des gemmes. Les moyennes comptent son bonus de points et sa baisse d'argent.",
+        side: "Les missions reçues en jouant. Elles ne donnent jamais de gemmes, même quand leur fichier en prévoit. Les moyennes comptent toutes les difficultés.",
+        campaign: "Ces missions n'arrivent que dans la campagne, qui fixe elle-même leurs récompenses."
+    };
+
+    panel.innerHTML = `
+        <div class="tool-panel">
+            ${field("mission-kind", "Missions", [
+                ["daily", `Quotidiennes (${lists.daily.length})`], ["side", `Secondaires (${lists.side.length})`], ["campaign", `Campagne seulement (${lists.campaign.length})`]
+            ])}
+            <div class="tool-field tool-field--wide"><label for="mission-search">Rechercher</label><input type="search" id="mission-search" placeholder="Combat, potion, expédition…"></div>
+        </div>
+        <p class="note" id="mission-intro"></p>
+        <div id="mission-charts">
+            <div id="mission-stats"></div>
+            <div class="tool-grid" style="--column: 440px">
+                ${chartCard("mission-top", "Les plus généreuses")}
+                ${chartCard("mission-scatter", "Deux récompenses face à face", "Un point par mission : en haut à droite, celles qui rapportent le plus.")}
+            </div>
+        </div>
+        <div id="mission-table"></div>`;
+
+    const paintTable = () => {
+        const kind = $("mission-kind").value;
+        const wanted = plain($("mission-search").value.trim());
+        const rows = lists[kind].filter(mission => plain(`${mission.name} ${mission.id}`).includes(wanted));
+        const columns = [{ label: "Mission", value: row => row.name, className: "name", show: row => `${escape(row.name)}<span class="sub">${escape(row.id)}</span>` }];
+        if (kind === "campaign") {
+            columns.push({ label: "Fois dans la campagne", num: true, value: row => row.times });
+        }
+        else {
+            columns.push(
+                ...kind === "daily" ? [{ label: "Gemmes 💎", num: true, value: row => row.gems }] : [],
+                { label: "Expérience ⭐", num: true, value: row => row.xp, show: row => number(row.xp) },
+                { label: "Argent 💰", num: true, value: row => row.money, show: row => number(row.money) },
+                { label: "Points 🏅", num: true, value: row => row.points, show: row => number(row.points) },
+                { label: "Variantes", num: true, value: row => row.variants },
+                ...kind === "side" ? [{ label: "Difficultés", value: row => row.difficulties.join(", ") }] : []
+            );
+        }
+        table($("mission-table"), columns, rows, { sort: 1, descending: true, tall: true, empty: "Aucune mission ne correspond à cette recherche." });
+    };
+
+    follow("mission-kind", kind => {
+        $("mission-intro").textContent = intro[kind];
+        $("mission-charts").hidden = kind === "campaign";
+        paintTable();
+        if (kind === "campaign") {
+            return;
+        }
+        const daily = kind === "daily";
+        const list = lists[kind];
+        const mean = name => average(list.map(mission => mission[name]));
+        $("mission-stats").innerHTML = stats([
+            ...daily ? [[number(mean("gems"), 1), "💎 gemmes par jour en moyenne"]] : [],
+            [number(mean("xp")), "⭐ expérience en moyenne"], [number(mean("money")), "💰 argent en moyenne"], [number(mean("points")), "🏅 points en moyenne"]
+        ]);
+        const [key, unit, colour] = daily ? ["gems", "gemmes", COLOURS.violet] : ["money", "pièces", COLOURS.amber];
+        const top = [...list].sort((a, b) => b[key] - a[key]).slice(0, 15);
+        $("mission-top").closest("section").querySelector("h2").textContent = `Les 15 qui donnent le plus ${daily ? "de gemmes" : "d'argent"}`;
+        bars("mission-top", top.map(mission => mission.name), [{ label: unit, backgroundColor: colour, data: top.map(mission => mission[key]) }], { unit, digits: 1 });
+        $("mission-scatter").closest("section").querySelector("h2").textContent = `Expérience et ${daily ? "gemmes" : "argent"}`;
+        draw("mission-scatter", {
+            type: "scatter",
+            data: { datasets: [{ data: list.map(mission => ({ x: mission.xp, y: mission[key] })), backgroundColor: `${colour}B3`, borderColor: colour, pointRadius: 6, pointHoverRadius: 8 }] },
+            options: {
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: item => `${list[item.dataIndex].name} : ${number(item.parsed.x)} d'expérience, ${number(item.parsed.y, 1)} ${unit}` } }
+                },
+                scales: {
+                    x: { beginAtZero: true, title: { display: true, text: "Expérience" } },
+                    y: { beginAtZero: true, title: { display: true, text: daily ? "Gemmes" : "Argent" } }
+                }
+            }
+        }, 440);
+    });
+    $("mission-search").addEventListener("input", paintTable);
+}
+
+// ---------- Campagne ----------
+
+async function loadCampaign(branch) {
+    const [missions, lang] = await Promise.all([
+        readCampaign(branch),
+        texts(branch, "models", "items", "commands", "discordBuilder")
+    ]);
+    return { missions, lang };
+}
+
+function renderCampaign({ missions, lang }) {
+    if (!missions.length) {
+        panel.innerHTML = '<div class="tool-empty">Cette branche n\'a pas de campagne.</div>';
+        return;
+    }
+    const rewards = [
+        ["gemsToWin", "Gemmes", "💎", COLOURS.violet], ["tokensToWin", "Jetons", "🪙", COLOURS.amber],
+        ["xpToWin", "Expérience", "⭐", COLOURS.green], ["moneyToWin", "Argent", "💰", COLOURS.blue]
+    ].filter(([key]) => missions.some(mission => mission[key]));
+    const running = Object.fromEntries(rewards.map(([key]) => [key, 0]));
+    const steps = missions.map((mission, index) => {
+        const total = {};
+        for (const [key] of rewards) {
+            total[key] = running[key] += mission[key] ?? 0;
+        }
+        const pet = mission.petRewardTypeId === undefined ? null : translate(lang, `models:pets.${mission.petRewardTypeId}_male`) ?? "familier";
+        return { ...mission, index: index + 1, total, pet, name: missionName(lang, mission.missionId, [mission.missionObjective], [mission.missionVariant]) };
+    });
+    const groups = Object.entries(Object.groupBy(steps, step => step.missionId)).map(([id, list]) => ({
+        name: missionName(lang, id, list.map(step => step.missionObjective), list.map(step => step.missionVariant)), count: list.length
+    }));
+    const repeated = groups.filter(group => group.count > 1).sort((a, b) => b.count - a.count).slice(0, 15);
+
+    panel.innerHTML = `
+        ${stats([
+            [number(steps.length), "missions"],
+            [number(groups.length), "missions différentes"],
+            ...rewards.map(([key, label, emote]) => [number(running[key]), `${emote} ${label.toLowerCase()} au total`]),
+            [number(running.gemsToWin / steps.length, 1), "💎 gemmes par mission"]
+        ])}
+        <div class="tool-grid" style="--column: 100%"><section class="tool-card">
+            ${cardHead("Récompense de chaque mission", "Une barre par mission, dans l'ordre de la campagne. Survole-la ou touche-la pour voir laquelle.", field("campaign-reward", "Récompense", rewards.map(([key, label]) => [key, label])))}
+            <div class="chart"><canvas id="campaign-chart" role="img" aria-label="Récompense de chaque mission"></canvas></div>
+        </section></div>
+        <div class="tool-grid" style="--column: 440px">
+            ${chartCard("campaign-total", "Total gagné au fil de la campagne", "Gemmes et jetons se lisent à gauche, le reste à droite.")}
+            ${chartCard("campaign-repeated", "Missions qui reviennent le plus")}
+        </div>
+        <h2 class="tool-title">Toute la campagne</h2>
+        <input type="search" class="tool-search" id="campaign-search" placeholder="Rechercher une mission" aria-label="Rechercher une mission">
+        <div id="campaign-table"></div>`;
+
+    const title = items => `${items[0].dataIndex + 1}. ${steps[items[0].dataIndex].name}`;
+    follow("campaign-reward", key => {
+        const [, label, , colour] = rewards.find(([name]) => name === key);
+        draw("campaign-chart", {
+            type: "bar",
+            data: { labels: steps.map(step => step.index), datasets: [{ label, data: steps.map(step => step[key] ?? 0), backgroundColor: colour, borderRadius: 2, categoryPercentage: 0.95, barPercentage: 0.9 }] },
+            options: {
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { title, label: item => rewards.map(([name, text]) => `${text} : ${number(steps[item.dataIndex][name] ?? 0)}`) } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 16, maxRotation: 0 }, title: { display: true, text: "Numéro de la mission" } }
+                }
+            }
+        });
+    });
+
+    const small = key => key === "gemsToWin" || key === "tokensToWin";
+    draw("campaign-total", {
+        type: "line",
+        data: {
+            labels: steps.map(step => step.index),
+            datasets: rewards.map(([key, label, , colour]) => ({
+                label, data: steps.map(step => step.total[key]), borderColor: colour, backgroundColor: colour, borderWidth: 2, pointRadius: 0, yAxisID: small(key) ? "y" : "y1"
+            }))
+        },
+        options: {
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxHeight: 7 } }, tooltip: { callbacks: { title } } },
+            scales: {
+                y: { beginAtZero: true },
+                y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false } },
+                x: { grid: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }
+            }
+        }
+    }, 440);
+    bars("campaign-repeated", repeated.map(group => group.name), [{ label: "fois", backgroundColor: COLOURS.teal, data: repeated.map(group => group.count) }], { unit: "fois" });
+
+    const paintTable = () => {
+        const wanted = plain($("campaign-search").value.trim());
+        table($("campaign-table"), [
+            { label: "N°", num: true, value: row => row.index },
+            { label: "Mission", value: row => row.name, className: "name", show: row => escape(row.name) + (row.pet ? ` <span class="tool-badge">Familier offert : ${escape(row.pet)}</span>` : "") },
+            ...rewards.map(([key, label, emote]) => ({ label: `${label} ${emote}`, num: true, value: row => row[key] ?? 0 })),
+            { label: "Total de gemmes", num: true, value: row => row.total.gemsToWin }
+        ], steps.filter(step => plain(`${step.name} ${step.missionId}`).includes(wanted)), { tall: true, empty: "Aucune mission ne correspond à cette recherche." });
+    };
+    $("campaign-search").addEventListener("input", paintTable);
+    paintTable();
+}
+
+// ---------- Classes ----------
+
+async function loadClasses(branch, progress) {
+    const [classes, lang] = await Promise.all([folder(branch, "classes", progress), texts(branch, "models")]);
+    return { classes, lang };
+}
+
+function renderClasses({ classes, lang }) {
+    const list = classes.map(entry => ({ ...entry, name: translate(lang, `models:classes.${entry.id}`) ?? `Classe ${entry.id}` }));
+    // Le jeu numérote les niveaux de classe à partir de 1 pour les joueurs (chooseClassTier).
+    const tiers = [...new Set(list.map(entry => entry.classGroup))].sort((a, b) => a - b);
+    const max = Object.fromEntries(CLASS_STATS.map(([key]) => [key, Math.max(...list.map(entry => entry[key] ?? 0))]));
+
+    panel.innerHTML = `
+        <div class="tool-panel">
+            ${field("tier", "Niveau de classe", [["all", `Toutes les classes (${list.length})`], ...tiers.map(tier => [tier, `Niveau ${tier + 1} (${list.filter(entry => entry.classGroup === tier).length})`])])}
+            ${field("class-stat", "Classer par", CLASS_STATS)}
+        </div>
+        <p class="note">Ce sont les valeurs de départ : en jeu, l'attaque, la défense, la vitesse, la vie et l'énergie augmentent avec le niveau du joueur. Le souffle est celui du début d'un combat, puis ce qu'il regagne à chaque tour.</p>
+        <div class="tool-grid" style="--column: 440px">
+            ${chartCard("class-ranking", "Classement")}
+            ${chartCard("class-radar", "Profil", "Chaque axe va de zéro à la meilleure classe du jeu.")}
+        </div>
+        <div id="class-table"></div>`;
+
+    const chosen = () => list.filter(entry => $("tier").value === "all" || entry.classGroup === Number($("tier").value));
+    const paintRanking = () => {
+        const [key, label] = CLASS_STATS.find(([name]) => name === $("class-stat").value);
+        const ranked = chosen().sort((a, b) => b[key] - a[key]);
+        $("class-ranking").closest("section").querySelector("h2").textContent = label;
+        bars("class-ranking", ranked.map(entry => entry.name), [{ label, backgroundColor: COLOURS.blue, data: ranked.map(entry => entry[key]) }]);
+    };
+    $("class-stat").addEventListener("change", paintRanking);
+
+    follow("tier", tier => {
+        paintRanking();
+        // 25 classes l'une sur l'autre seraient illisibles : on compare alors la moyenne de chaque niveau.
+        const lines = tier === "all"
+            ? tiers.map(value => ({ name: `Moyenne du niveau ${value + 1}`, ...Object.fromEntries(CLASS_STATS.map(([key]) => [key, average(list.filter(entry => entry.classGroup === value).map(entry => entry[key]))])) }))
+            : chosen();
+        draw("class-radar", {
+            type: "radar",
+            data: {
+                labels: CLASS_STATS.map(([, label]) => label),
+                datasets: lines.map((line, index) => ({
+                    label: line.name, data: CLASS_STATS.map(([key]) => Math.max(0, line[key]) / max[key] * 100), borderWidth: 2, pointRadius: 3,
+                    borderColor: SERIES[index % SERIES.length], pointBackgroundColor: SERIES[index % SERIES.length], backgroundColor: `${SERIES[index % SERIES.length]}14`
+                }))
+            },
+            options: {
+                plugins: {
+                    legend: { position: "bottom", labels: { usePointStyle: true, boxHeight: 7 } },
+                    tooltip: { callbacks: { label: item => `${item.dataset.label} : ${number(lines[item.datasetIndex][CLASS_STATS[item.dataIndex][0]], 1)}` } }
+                },
+                scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 } } }
+            }
+        }, innerWidth < 600 ? 380 : 480);
+
+        table($("class-table"), [
+            { label: "Classe", value: row => row.name, show: row => `<strong>${escape(row.name)}</strong>` },
+            { label: "Niveau", num: true, value: row => row.classGroup + 1 },
+            { label: "Type", value: row => CLASS_KINDS[row.classKind] ?? row.classKind },
+            ...CLASS_STATS.map(([key, label]) => ({ label, num: true, value: row => row[key] })),
+            { label: "Attaques", className: "attacks", value: row => (row.fightActionsIds ?? []).map(id => translate(lang, `models:fight_actions.${id}.name`, { count: 1 }) ?? id).join(", ") }
+        ], chosen(), { sort: 1 });
+    });
+}
+
+// ---------- Ligues ----------
+
+async function loadLeagues(branch, progress) {
+    const [leagues, constants, lang] = await Promise.all([
+        folder(branch, "leagues", progress),
+        source(branch, `${CONSTANTS}/LeagueInfoConstants.ts`),
+        texts(branch, "models", "items")
+    ]);
+    const [win] = constantLists(constants, "FIGHT_WIN_MONEY_REWARDS");
+    const [money] = constantLists(constants, "MONEY_TO_AWARD");
+    const [xp] = constantLists(constants, "XP_TO_AWARD");
+    const [from] = constantLists(constants, "ITEM_MINIMAL_RARITY");
+    const [to] = constantLists(constants, "ITEM_MAXIMAL_RARITY");
+    return {
+        lang,
+        leagues: leagues.map(league => {
+            const id = Number(league.id);
+            return { ...league, id, name: translate(lang, `models:leagues.${id}`) ?? `Ligue ${id}`, win: win[id], money: money[id], xp: xp[id], from: from[id], to: to[id] };
+        })
+    };
+}
+
+function renderLeagues({ leagues, lang }) {
+    const last = leagues.length - 1;
+    // Le premier palier commence à -1 et le dernier finit à 100 000 dans les fichiers : ce ne sont pas de vraies limites.
+    const start = league => Math.max(0, league.minGloryPoints);
+    const shortName = league => league.name.replace(/^Ligue /, "").replace(/^./, letter => letter.toUpperCase());
+    const labels = leagues.map(shortName);
+    const colours = leagues.map(league => league.color);
+
+    panel.innerHTML = `
+        <div class="tool-grid" style="--column: 100%"><section class="tool-card">
+            ${cardHead("Ce que donne chaque ligue", "La récompense de fin de saison se récupère le dimanche ; la victoire en combat classé paie à chaque fois, dans la limite du jour.")}
+            <div id="league-table"></div>
+        </section></div>
+        <div class="tool-grid" style="--column: 440px">
+            ${chartCard("league-reward", "Récompense de fin de saison")}
+            ${chartCard("league-glory", "Gloire demandée", "La gloire à atteindre pour entrer dans chaque ligue, et celle où l'on passe à la suivante.")}
+        </div>`;
+
+    table($("league-table"), [
+        { label: "Ligue", value: row => row.id, show: row => `<span class="dot" style="background: ${escape(row.color)}"></span><strong>${escape(shortName(row))}</strong>` },
+        { label: "Gloire ✨", num: true, value: start, show: row => row === leagues[last] ? `${number(start(row))} et plus` : `${number(start(row))} à ${number(row.maxGloryPoints)}` },
+        { label: "Victoire 💰", num: true, value: row => row.win },
+        { label: "Fin de saison 💰", num: true, value: row => row.money },
+        { label: "Fin de saison ⭐", num: true, value: row => row.xp },
+        { label: "Objet offert", value: row => row.from, show: row => `${escape(rarityName(lang, row.from))} à ${escape(rarityName(lang, row.to))}` }
+    ], leagues);
+
+    bars("league-reward", labels, [
+        { label: "Argent", backgroundColor: COLOURS.amber, data: leagues.map(league => league.money) },
+        { label: "Expérience", backgroundColor: COLOURS.green, data: leagues.map(league => league.xp) }
+    ]);
+    const end = start(leagues[last]) + 400;
+    bars("league-glory", labels, [{
+        label: "Gloire", backgroundColor: colours, borderSkipped: false,
+        data: leagues.map((league, index) => [start(league), index === last ? end : league.maxGloryPoints + 1])
+    }], { tooltip: item => item.dataIndex === last ? `${number(start(leagues[last]))} et plus` : `${number(start(leagues[item.dataIndex]))} à ${number(leagues[item.dataIndex].maxGloryPoints)}` });
+}
+
+// ---------- Villes ----------
+
+async function loadCities(branch, progress) {
+    const [cities, homes, levels, lang] = await Promise.all([
+        folder(branch, "cities", progress),
+        source(branch, `${CONSTANTS}/HomeConstants.ts`),
+        source(branch, "Lib/src/types/HomeLevel.ts"),
+        texts(branch, "models", "commands")
+    ]);
+    return {
+        lang,
+        rent: constant(homes, "DAILY_RENT"),
+        homes: [...levels.matchAll(/new HomeLevel\(\s*(\d+),\s*(\d+),\s*(\d+)/g)].map(([, level, player, cost]) => ({ level: Number(level), player: Number(player), cost: Number(cost) })),
+        cities: cities.map(city => ({
+            ...city,
+            name: translate(lang, `models:map_locations.${city.maps?.[0]}.name`) ?? city.id,
+            multiplier: city.homePriceMultiplier ?? 1,
+            shops: city.shops ?? [],
+            // Avant l'arrivée de la liste des services, un seul réglage disait si la ville avait un forgeron.
+            services: city.services ?? (city.hasBlacksmith === false ? [] : ["blacksmith"]),
+            inns: city.inns ?? []
+        })).sort((a, b) => (a.apartmentPrice ?? 0) - (b.apartmentPrice ?? 0))
+    };
+}
+
+function renderCities({ cities, homes, rent, lang }) {
+    if (!cities.length) {
+        panel.innerHTML = '<div class="tool-empty">Cette branche n\'a pas encore de villes.</div>';
+        return;
+    }
+    const text = path => translate(lang, `commands:report.city.${path}`);
+    const served = (kind, power, label) => cities.flatMap(city => city.inns.flatMap(inn => (inn[kind] ?? []).map(entry => ({
+        ...entry, city, inn: text(`inns.names.${inn.id}`) ?? inn.id, name: text(`inns.${kind}.${entry.id}`) ?? entry.id, value: entry[power], label
+    }))));
+    // Pour 100 points d'énergie ou pour 1 point de vie : des prix qui se comparent.
+    const meals = served("meals", "energy").map(meal => ({ ...meal, unitPrice: meal.price / meal.energy * 100 }));
+    const rooms = served("rooms", "health").map(room => ({ ...room, unitPrice: room.price / room.health }));
+    const shops = [...new Set(cities.flatMap(city => city.shops))];
+    const services = [...new Set(cities.flatMap(city => city.services))];
+    const names = cities.map(city => city.name);
+
+    panel.innerHTML = `
+        ${stats([
+            [number(cities.length), "villes"], [number(shops.length), "boutiques différentes"], [number(meals.length), "plats"], [number(rooms.length), "chambres"],
+            [number(average(cities.filter(city => city.apartmentPrice).map(city => city.apartmentPrice))), "💰 prix moyen d'un logis"], [number(rent), "💰 loyer d'un logis par jour"]
+        ])}
+        <h2 class="tool-title">Se loger</h2>
+        <p class="note">Un logis rapporte son loyer tant que la maison du joueur est dans la même ville.</p>
+        <div id="city-table"></div>
+        <div class="tool-grid" style="--column: 440px">
+            ${chartCard("city-apartment", "Prix d'un logis")}
+            ${chartCard("city-meals", "Se nourrir à l'auberge", "Le prix de 100 points d'énergie. Plus c'est court, mieux c'est.")}
+        </div>
+        <div class="tool-grid" style="--column: 100%"><section class="tool-card">
+            ${cardHead("Prix d'une maison", "Ce que coûte chaque niveau, achat ou amélioration, une fois compté le prix de la ville.")}
+            <div class="tool-table" tabindex="0"><table>
+                <thead><tr><th scope="col">Maison</th>${names.map(name => `<th scope="col" class="num">${escape(name)}</th>`).join("")}</tr></thead>
+                <tbody>${homes.map(home => `<tr><td><strong>Niveau ${home.level}</strong>${home.player ? `<span class="sub">joueur niveau ${home.player}</span>` : ""}</td>${cities.map(city =>
+                    `<td class="num">${number(Math.round(home.cost * city.multiplier))}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table></div>
+        </section></div>
+        <div class="tool-grid" style="--column: 100%"><section class="tool-card">
+            ${cardHead("Où trouver quoi", "L'enchanteur n'y est pas : il change de ville.")}
+            <div class="tool-table" tabindex="0"><table>
+                <thead><tr><th scope="col">Boutique ou service</th>${names.map(name => `<th scope="col">${escape(name)}</th>`).join("")}</tr></thead>
+                <tbody>${[
+                    ...shops.map(id => [text(`shops.${id}.label`) ?? id, city => city.shops.includes(id)]),
+                    ...services.map(id => [SERVICES[id] ?? id, city => city.services.includes(id)])
+                ].map(([name, has]) => `<tr><td>${escape(name)}</td>${cities.map(city => `<td>${has(city) ? '<span class="yes" role="img" aria-label="Oui">✓</span>' : '<span class="sub" aria-label="Non">–</span>'}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table></div>
+        </section></div>
+        <h2 class="tool-title">À l'auberge</h2>
+        <div class="tool-panel">${field("inn-city", "Ville", [["", "Toutes les villes"], ...cities.map(city => [city.id, city.name])])}</div>
+        <div class="tool-grid" style="--column: 440px">
+            <section class="tool-card">${cardHead("Plats", "Du moins cher au plus cher pour 100 points d'énergie. Une auberge en propose trois par jour.")}<div id="meal-table"></div></section>
+            <section class="tool-card">${cardHead("Chambres", "Du moins cher au plus cher pour un point de vie.")}<div id="room-table"></div></section>
+        </div>`;
+
+    table($("city-table"), [
+        { label: "Ville", value: row => row.name, show: row => `<strong>${escape(row.name)}</strong>` },
+        { label: "Logis 💰", num: true, value: row => row.apartmentPrice ?? 0, show: row => row.apartmentPrice ? number(row.apartmentPrice) : "–" },
+        { label: "Remboursé en", num: true, value: row => row.apartmentPrice ?? 0, show: row => row.apartmentPrice ? plural(Math.ceil(row.apartmentPrice / rent), "jour") : "–" },
+        { label: "Prix des maisons", num: true, value: row => row.multiplier, show: row => row.multiplier === 1 ? "normal" : `${row.multiplier > 1 ? "+" : "−"}${number(Math.abs(row.multiplier - 1) * 100, 1)} %` },
+        { label: "Auberge", value: row => row.inns.map(inn => text(`inns.names.${inn.id}`) ?? inn.id).join(", ") || "–" },
+        { label: "Plats", num: true, value: row => meals.filter(meal => meal.city === row).length },
+        { label: "Chambres", num: true, value: row => rooms.filter(room => room.city === row).length },
+        { label: "Boutiques", num: true, value: row => row.shops.length }
+    ], cities, { sort: 1 });
+
+    bars("city-apartment", names, [{ label: "Prix", backgroundColor: COLOURS.blue, data: cities.map(city => city.apartmentPrice ?? 0) }], { unit: "pièces" });
+    const prices = cities.map(city => meals.filter(meal => meal.city === city).map(meal => meal.unitPrice));
+    bars("city-meals", names, [
+        { label: "Plat moyen", backgroundColor: COLOURS.amber, data: prices.map(list => list.length ? average(list) : null) },
+        { label: "Meilleur plat", backgroundColor: COLOURS.green, data: prices.map(list => list.length ? Math.min(...list) : null) }
+    ], { unit: "pièces", digits: 1 });
+
+    follow("inn-city", id => {
+        const columns = (label, unit) => [
+            { label, value: row => row.name, show: row => `${escape(row.name)}<span class="sub">${escape(row.city.name)}</span>` },
+            { label: "Prix 💰", num: true, value: row => row.price },
+            { label: unit[0], num: true, value: row => row.value },
+            { label: unit[1], num: true, value: row => row.unitPrice }
+        ];
+        const here = entry => !id || entry.city.id === id;
+        table($("meal-table"), columns("Plat", ["Énergie ⚡", "Pour 100 ⚡"]), meals.filter(here), { sort: 3, tall: true, empty: "Aucun plat ici." });
+        table($("room-table"), columns("Chambre", ["Vie ❤️", "Pour 1 ❤️"]), rooms.filter(here), { sort: 3, tall: true, empty: "Aucune chambre ici." });
+    });
+}
+
+// ---------- Onglets et branche ----------
+
+const TABS = {
+    items: [loadItems, renderItems],
+    missions: [loadMissions, renderMissions],
+    campaign: [loadCampaign, renderCampaign],
+    classes: [loadClasses, renderClasses],
+    leagues: [loadLeagues, renderLeagues],
+    cities: [loadCities, renderCities]
+};
+const buttons = [...document.querySelectorAll("#tabs button")];
+let current = Object.hasOwn(TABS, location.hash.slice(1)) ? location.hash.slice(1) : "items";
+let asked = 0;
+
+/** Lit et montre l'onglet ouvert. Une réponse arrivée après un autre choix est ignorée. */
+async function show() {
+    const request = ++asked;
+    const branch = $("branch").value;
+    const [load, render] = TABS[current];
+    for (const button of buttons) {
+        const active = button.dataset.tab === current;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active);
+        button.tabIndex = active ? 0 : -1;
+        if (active) {
+            panel.setAttribute("aria-labelledby", button.id);
+            button.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+    }
+    destroyCharts();
+    panel.replaceChildren();
+    $("retry").hidden = true;
+    const progress = (done, total) => request === asked && Tools.message($("message"), `Lecture du jeu sur la branche ${branch} : ${done} fichiers sur ${total}`, "loading");
+    Tools.message($("message"), `Lecture du jeu sur la branche ${branch}…`, "loading");
+    try {
+        const data = await load(branch, progress);
+        if (request !== asked) {
+            return;
+        }
+        Tools.message($("message"), "");
+        render(data);
+    }
+    catch (error) {
+        if (request !== asked) {
+            return;
+        }
+        console.warn(error);
+        destroyCharts();
+        panel.replaceChildren();
+        Tools.message($("message"), error instanceof TypeError ? "Impossible de lire ces données. Vérifie ta connexion, ou choisis une autre branche." : error.message, "error");
+        $("retry").hidden = false;
+    }
+}
+
+function open(tab) {
+    if (tab !== current) {
+        current = tab;
+        history.replaceState(null, "", `${location.pathname}${location.search}#${tab}`);
+        show();
+    }
+}
+
+buttons.forEach((button, index) => {
+    button.id = `tab-${button.dataset.tab}`;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", "panel");
+    button.addEventListener("click", () => open(button.dataset.tab));
+    button.addEventListener("keydown", event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (step) {
+            const next = buttons[(index + step + buttons.length) % buttons.length];
+            next.focus();
+            next.scrollIntoView({ block: "nearest", inline: "nearest" });
+            open(next.dataset.tab);
+        }
+    });
+});
+addEventListener("hashchange", () => Object.hasOwn(TABS, location.hash.slice(1)) && open(location.hash.slice(1)));
+$("retry").addEventListener("click", show);
+GameData.branchPicker($("branch"), { value: "develop", onChange: show });
+Chart.defaults.locale = "fr-FR";
+Chart.defaults.animation = false;
+show();
 </script>
 </body>
 </html>

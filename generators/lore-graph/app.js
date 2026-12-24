@@ -1,421 +1,566 @@
 (() => {
-    const datasetName = new URLSearchParams(location.search).get("dataset") === "proposition" && window.LORE_PROPOSAL ? "proposition" : "actuel";
-    const DATA = datasetName === "proposition" ? window.LORE_PROPOSAL : window.LORE_DATA;
-    const REPO = "https://github.com/Crownicles/Crownicles/blob";
+    "use strict";
 
-    // The graph is a drawing: it reads the colours of the page when it is made, and the page is loaded again when they change.
-    const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const THEME = { text: themeColor("--ink"), ground: themeColor("--wash") };
-    window.addEventListener("themechange", () => location.reload());
+    const isProposal = new URLSearchParams(location.search).get("dataset") === "proposition" && Boolean(window.LORE_PROPOSAL);
+    const DATA = isProposal ? window.LORE_PROPOSAL : window.LORE_DATA;
+    const GAME = "https://github.com/Crownicles/Crownicles";
+    const PROPOSAL_DOC = "documents/crownicles-lore-proposition.md";
+    const TOOLS = "https://github.com/Crownicles/Tools/blob/master";
+    // Branches named by the sources that have since been merged and deleted
+    const MERGED_BRANCHES = { outcomerequirements: "develop" };
 
     const CATEGORIES = {
-        royalty: { label: "Royauté / noblesse", color: "#f59e0b", shape: "star" },
-        npc: { label: "PNJ", color: "#60a5fa", shape: "dot" },
-        merchant: { label: "Marchands / artisans", color: "#34d399", shape: "dot" },
-        deity: { label: "Divinités", color: "#fde047", shape: "diamond" },
-        spirit: { label: "Esprits / fantômes", color: "#c4b5fd", shape: "dot" },
-        legend: { label: "Légendes / figures historiques", color: "#fb923c", shape: "triangle" },
-        monster: { label: "Monstres / boss nommés", color: "#ef4444", shape: "triangleDown" },
-        pet: { label: "Familiers nommés", color: "#f472b6", shape: "dot" },
-        faction: { label: "Factions / groupes", color: "#2dd4bf", shape: "hexagon" },
-        reference: { label: "Références (pop culture)", color: "#a3a3a3", shape: "dot" },
-        meta: { label: "Méta (staff, joueurs réels)", color: "#78716c", shape: "dot" },
-        place: { label: "Lieux", color: "#64748b", shape: "square" },
+        royalty: { label: "Royauté et noblesse", color: "#C78A14", shape: "star" },
+        npc: { label: "Autres personnages", color: "#4A8AE6", shape: "dot" },
+        merchant: { label: "Marchands et artisans", color: "#35A36F", shape: "dot" },
+        deity: { label: "Divinités", color: "#8F6FE8", shape: "diamond" },
+        spirit: { label: "Esprits et fantômes", color: "#2FA5BC", shape: "dot" },
+        legend: { label: "Légendes", color: "#E2733A", shape: "triangle" },
+        monster: { label: "Monstres et boss", color: "#DB4B46", shape: "triangleDown" },
+        pet: { label: "Familiers", color: "#E06BA8", shape: "dot" },
+        faction: { label: "Groupes", color: "#1F8F8F", shape: "hexagon" },
+        reference: { label: "Références", color: "#8E8E96", shape: "dot" },
+        meta: { label: "Équipe et joueurs réels", color: "#A07A5C", shape: "dot" },
+        place: { label: "Lieux", color: "#7486A0", shape: "square" },
     };
-    const RELATIONS = {
-        family: { label: "Famille", color: "#f472b6" },
-        love: { label: "Amour", color: "#fb7185" },
-        ally: { label: "Alliés", color: "#4ade80" },
-        enemy: { label: "Ennemis", color: "#ef4444" },
-        rival: { label: "Rivaux", color: "#f97316" },
-        serves: { label: "Sert", color: "#facc15" },
-        rules: { label: "Règne sur", color: "#f59e0b" },
-        employs: { label: "Emploie", color: "#eab308" },
-        mentor: { label: "Mentor", color: "#a78bfa" },
-        trades: { label: "Commerce", color: "#34d399" },
-        created: { label: "A créé", color: "#22d3ee" },
-        worships: { label: "Vénère", color: "#fde047" },
-        member: { label: "Membre de", color: "#2dd4bf" },
-        knows: { label: "Connaît", color: "#94a3b8" },
-        located: { label: "Se trouve à", color: "#475569" },
-        other: { label: "Autre", color: "#64748b" },
-    };
+    const RELATION_GROUPS = [
+        { label: "Proches", color: "--green", types: { family: "Famille", love: "Amour", ally: "Alliés", mentor: "Mentor" } },
+        { label: "Opposés", color: "--red", types: { enemy: "Ennemis", rival: "Rivaux" } },
+        { label: "Pouvoir et service", color: "--gold", types: { rules: "Règne sur", serves: "Sert", employs: "Emploie", member: "Membre de", worships: "Vénère" } },
+        { label: "Autres", color: "--muted", types: { created: "A créé", trades: "Commerce", knows: "Connaît", located: "Se trouve à", other: "Divers" } },
+    ];
+    const RELATIONS = Object.fromEntries(RELATION_GROUPS.flatMap(({ color, types }) =>
+        Object.entries(types).map(([type, label]) => [type, { label, color }])));
+    const UNDIRECTED = new Set(["family", "ally", "enemy", "rival", "love", "knows", "trades"]);
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    const esc = Tools.escape;
     const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const plural = (n, word) => `${n.toLocaleString("fr-FR")} ${word}${n > 1 ? "s" : ""}`;
+    const byName = (a, b) => a.name.localeCompare(b.name, "fr");
+    const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    // ---------- Data ----------
 
     const entities = new Map();
-    for (const c of DATA.characters) {
-        entities.set(c.id, { ...c, category: CATEGORIES[c.category] ? c.category : "npc" });
-    }
-    for (const p of DATA.places) {
-        entities.set(p.id, { ...p, category: "place", named: true });
-    }
+    for (const c of DATA.characters) entities.set(c.id, { ...c, category: CATEGORIES[c.category] ? c.category : "npc" });
+    for (const p of DATA.places) entities.set(p.id, { ...p, category: "place", named: true });
     entities.set("player", {
-        id: "player", name: "Le joueur", category: "npc", named: false, role: "L'aventurier incarné par le joueur",
-        description: "L'aventurier incarné par le joueur. Ses liens montrent qui il croise, sert, affronte ou fait payer.", aliases: [], sources: [], quotes: [], locations: [],
+        id: "player", name: "Le joueur", category: "npc", named: true, role: "L'aventurier incarné par le joueur",
+        description: "Ses liens montrent qui il croise, sert, affronte ou fait payer.",
     });
 
     const relations = DATA.relations
         .filter((r) => entities.has(r.from) && entities.has(r.to))
         .map((r, i) => ({ ...r, id: `e${i}`, type: RELATIONS[r.type] ? r.type : "other" }));
+    const relationLabel = (r) => r.label || RELATIONS[r.type].label;
 
-    const degree = new Map();
-    const adjacency = new Map();
-    for (const r of relations) {
-        for (const [a, b] of [[r.from, r.to], [r.to, r.from]]) {
-            degree.set(a, (degree.get(a) || 0) + 1);
-            if (!adjacency.has(a)) adjacency.set(a, []);
-            adjacency.get(a).push({ other: b, rel: r, outgoing: a === r.from });
-        }
+    for (const e of entities.values()) {
+        e.links = [];
+        e.searchName = normalize(e.name);
+        e.searchText = normalize([e.name, ...(e.aliases || []), e.role, e.description].join(" "));
     }
+    for (const r of relations) {
+        entities.get(r.from).links.push({ other: r.to, rel: r, outgoing: true });
+        entities.get(r.to).links.push({ other: r.from, rel: r, outgoing: false });
+    }
+    const byLinks = (a, b) => b.links.length - a.links.length || byName(a, b);
+    const isCharacter = (e) => e.category !== "place" && e.id !== "player";
+
+    // Named characters with no link to another character: threads left for new quests
+    const orphans = [...entities.values()].filter((e) =>
+        isCharacter(e) && e.named !== false && !["meta", "reference"].includes(e.category)
+        && !e.links.some(({ other }) => isCharacter(entities.get(other)))).sort(byName);
 
     const state = {
         categories: new Set(Object.keys(CATEGORIES).filter((k) => k !== "meta")),
         relationTypes: new Set(Object.keys(RELATIONS)),
+        selected: null,
+        // Entry whose surroundings are shown alone
         focus: null,
-        physics: true,
+        tab: "visible",
+        visible: new Set(),
     };
 
-    const PLAYER_COLOR = THEME.text;
-    // Links to the player and to places are many and weak: they must not pull the layout together
-    const isWeakRelation = (r) => r.type === "located" || r.from === "player" || r.to === "player";
-    const playerDegree = degree.get("player") || 0;
-    // Nodes whose label is always drawn; the others appear when zooming in or when highlighted
-    const labelThreshold = [...degree.entries()].filter(([id]) => id !== "player")
-        .map(([, d]) => d).sort((a, b) => b - a)[Math.min(40, degree.size - 1)] || 0;
-    const alwaysLabelled = (id) => id === "player" || (degree.get(id) || 0) > labelThreshold;
+    const linksShown = (e) => e.links.filter(({ rel }) => state.relationTypes.has(rel.type));
 
-    function baseNode(e) {
-        const cat = CATEGORIES[e.category];
-        const isPlayer = e.id === "player";
-        const deg = isPlayer ? 12 : degree.get(e.id) || 0;
-        const color = isPlayer ? PLAYER_COLOR : cat.color;
-        return {
-            id: e.id,
-            label: e.name,
-            shape: isPlayer ? "star" : cat.shape,
-            size: isPlayer ? 30 : 8 + Math.sqrt(deg) * 4,
-            color: { background: color, border: e.named === false && !isPlayer ? THEME.text : color, highlight: { background: THEME.text, border: color }, hover: { background: color, border: THEME.text } },
-            borderWidth: e.named === false && !isPlayer ? 2 : 1,
-            shapeProperties: e.named === false && !isPlayer ? { borderDashes: [3, 3] } : {},
-            font: { color: THEME.text, size: isPlayer ? 30 : alwaysLabelled(e.id) ? 20 + Math.min(deg, 20) * 0.6 : 15, strokeWidth: 4, strokeColor: THEME.ground },
-            opacity: 1,
-            title: `${e.name}${e.role ? " — " + e.role : ""}`,
-        };
-    }
-    function baseEdge(r) {
-        const weak = isWeakRelation(r);
-        return {
-            id: r.id,
-            from: r.from,
-            to: r.to,
-            arrows: ["family", "ally", "enemy", "rival", "love", "knows", "trades"].includes(r.type) ? "" : { to: { scaleFactor: 0.5 } },
-            color: { color: RELATIONS[r.type].color, opacity: weak ? 0.25 : 0.6, highlight: THEME.text, hover: THEME.text },
-            dashes: r.type === "located",
-            width: weak ? 0.6 : 1.4,
-            length: weak ? 220 : undefined,
-            title: `${entities.get(r.from).name} → ${entities.get(r.to).name} : ${r.label || RELATIONS[r.type].label}`,
-            font: { color: THEME.text, size: 9, strokeWidth: 2, strokeColor: THEME.ground, align: "middle" },
-        };
+    function isAllowed(e) {
+        if (e.id === "player") return $("showPlayer").checked;
+        return state.categories.has(e.category) && (e.named !== false || $("showUnnamed").checked);
     }
 
-    const nodes = new vis.DataSet([...entities.values()].map(baseNode));
-    const edges = new vis.DataSet(relations.map(baseEdge));
-
-    const network = new vis.Network($("graph"), { nodes, edges }, {
-        physics: {
-            solver: "forceAtlas2Based",
-            forceAtlas2Based: { gravitationalConstant: -140, centralGravity: 0.02, springLength: 140, springConstant: 0.04, avoidOverlap: 1 },
-            stabilization: { iterations: 1200, updateInterval: 50 },
-            minVelocity: 0.75,
-        },
-        interaction: { hover: true, tooltipDelay: 150, hideEdgesOnDrag: true, hideEdgesOnZoom: true },
-        edges: { smooth: false },
-    });
-
-    function neighborhood(id, depth) {
+    function surroundings(id, depth) {
         const seen = new Set([id]);
         let frontier = [id];
         for (let d = 0; d < depth; d++) {
-            const next = [];
-            for (const n of frontier) {
-                for (const { other, rel } of adjacency.get(n) || []) {
-                    if (state.relationTypes.has(rel.type) && !seen.has(other)) {
-                        seen.add(other);
-                        next.push(other);
-                    }
-                }
-            }
-            frontier = next;
+            frontier = frontier.flatMap((n) => linksShown(entities.get(n)).map(({ other }) => other)).filter((other) => {
+                if (seen.has(other) || !isAllowed(entities.get(other))) return false;
+                seen.add(other);
+                return true;
+            });
         }
         return seen;
     }
 
-    function isNodeVisible(e) {
-        if (state.focus) {
-            return state.focus.has(e.id);
+    function computeVisible() {
+        const visible = state.focus
+            ? surroundings(state.focus, Number($("focusDepth").value))
+            : new Set([...entities.values()].filter((e) => isAllowed(e)
+                && ($("showIsolated").checked || linksShown(e).some(({ other }) => isAllowed(entities.get(other))))).map((e) => e.id));
+        // An entry opened from the list or from a sheet is always shown, even when a filter hides it
+        if (state.selected && !visible.has(state.selected)) {
+            surroundings(state.selected, 1).forEach((id) => visible.add(id));
         }
-        if (e.id === "player") return $("showPlayer").checked;
-        if (!state.categories.has(e.category)) return false;
-        if (e.category === "place" && !$("showPlaces").checked) return false;
-        if (e.named === false && !$("showUnnamed").checked) return false;
-        return $("showIsolated").checked || (adjacency.get(e.id) || []).some(({ other, rel }) =>
-            state.relationTypes.has(rel.type) && (other !== "player" || $("showPlayer").checked));
+        return visible;
     }
 
-    // Selected node and its direct neighbours; everything else is dimmed
-    let highlighted = null;
-    let zoomedIn = false;
-    let scale = 1;
+    // ---------- Graph ----------
 
-    function nodeLabel(e) {
-        const visibleLabel = highlighted ? highlighted.has(e.id) : zoomedIn || alwaysLabelled(e.id) || Boolean(state.focus);
-        return visibleLabel ? e.name : "";
-    }
-
-    // Labels keep a readable size on screen whatever the zoom level
-    function nodeFont(e) {
-        const screenSize = e.id === "player" ? 17 : alwaysLabelled(e.id) || (highlighted && highlighted.center === e.id) ? 13 : 11;
-        return { color: THEME.text, size: Math.max(8, Math.min(60, screenSize / scale)), strokeWidth: 4, strokeColor: THEME.ground };
-    }
-
-    function applyHighlight() {
-        nodes.update([...entities.values()].map((e) => ({
+    function createGraph() {
+        const nodes = new vis.DataSet([...entities.values()].map((e) => ({
             id: e.id,
-            label: nodeLabel(e),
-            font: nodeFont(e),
-            opacity: !highlighted || highlighted.has(e.id) ? 1 : 0.12,
+            shape: e.id === "player" ? "star" : CATEGORIES[e.category].shape,
+            title: e.role ? `${e.name} : ${e.role}` : e.name,
         })));
-        edges.update(relations.map((r) => {
-            const base = baseEdge(r);
-            const lit = highlighted && highlighted.has(r.from) && highlighted.has(r.to) && (highlighted.center === r.from || highlighted.center === r.to);
-            return {
-                id: r.id,
-                color: { ...base.color, opacity: !highlighted ? base.color.opacity : lit ? 0.95 : 0.04 },
-                width: lit ? 2.2 : base.width,
-            };
-        }));
-    }
+        // Links to the player and to places are many and weak: they must not pull the layout together
+        const isWeak = (r) => r.type === "located" || r.from === "player" || r.to === "player";
+        const edges = new vis.DataSet(relations.map((r) => ({
+            id: r.id, from: r.from, to: r.to,
+            arrows: UNDIRECTED.has(r.type) ? "" : { to: { scaleFactor: 0.5 } },
+            dashes: r.type === "located" ? [4, 6] : false,
+            length: isWeak(r) ? 220 : undefined,
+        })));
+        const network = new vis.Network($("graph"), { nodes, edges }, {
+            // The same drawing at every visit
+            layout: { randomSeed: 7, improvedLayout: false },
+            physics: {
+                solver: "forceAtlas2Based",
+                forceAtlas2Based: { gravitationalConstant: -140, centralGravity: 0.02, springLength: 140, springConstant: 0.04, avoidOverlap: 1 },
+                stabilization: { iterations: 800, updateInterval: 40 },
+                minVelocity: 0.75,
+            },
+            interaction: { hover: true, tooltipDelay: 150, selectConnectedEdges: false, hoverConnectedEdges: false },
+            nodes: { borderWidth: 2, borderWidthSelected: 2, chosen: false },
+            edges: { smooth: false, chosen: false },
+        });
 
-    function highlight(id) {
-        if (!id) {
-            highlighted = null;
-        } else {
-            highlighted = new Set([id, ...(adjacency.get(id) || []).filter(({ rel }) => state.relationTypes.has(rel.type)).map(({ other }) => other)]);
-            highlighted.center = id;
+        // The size when close, and the least it takes on screen when zooming out
+        const weight = (e) => Math.sqrt(e.id === "player" ? 40 : e.links.length);
+        const nodeSize = (e, scale) => Math.max(8 + weight(e) * 3.2, (3.6 + weight(e) * 0.9) / scale);
+        const zoomStep = () => Math.round(Math.log(network.getScale()) / Math.log(1.2));
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+        const animation = () => calm.matches ? false : { duration: 450 };
+        let ready = false;
+        let paintedStep = null;
+        let colors = {};
+        let nodeSizes = new Map();
+        // Names drawn on screen, so that a click on one selects its entry
+        let names = [];
+
+        /** The selected entry and its links, the rest being dimmed. Its surroundings alone are never dimmed. */
+        const nearSelected = () => state.selected && state.selected !== state.focus ? surroundings(state.selected, 1) : null;
+        const isLit = (r) => state.selected && (r.from === state.selected || r.to === state.selected);
+
+        /** Colours, sizes and visibility. Sizes depend on the zoom: nodes and links stay readable from afar. */
+        function paint() {
+            const scale = network.getScale();
+            paintedStep = zoomStep();
+            const css = Object.fromEntries(["--ink", "--muted", "--wash", "--paper", "--green", "--red", "--gold"].map((name) => [name, cssColor(name)]));
+            colors = { ...css, font: cssColor("--font") };
+            const near = nearSelected();
+            nodeSizes = new Map();
+            nodes.update([...entities.values()].map((e) => {
+                const color = e.id === "player" ? css["--ink"] : CATEGORIES[e.category].color;
+                const size = nodeSize(e, scale);
+                nodeSizes.set(e.id, size);
+                return {
+                    id: e.id,
+                    hidden: !state.visible.has(e.id),
+                    size,
+                    // A role without a proper name is hollow
+                    color: { background: e.named === false ? css["--wash"] : color, border: e.id === state.selected ? css["--ink"] : color },
+                    // Already in screen pixels, unlike the sizes
+                    borderWidth: e.id === state.selected ? 3 : 1.8,
+                    opacity: !near || near.has(e.id) ? 1 : 0.15,
+                };
+            }));
+            edges.update(relations.map((r) => {
+                const lit = isLit(r);
+                return {
+                    id: r.id,
+                    hidden: !(state.visible.has(r.from) && state.visible.has(r.to) && state.relationTypes.has(r.type)),
+                    color: { color: css[RELATIONS[r.type].color], opacity: lit ? 1 : near ? 0.06 : isWeak(r) ? 0.3 : 0.6 },
+                    width: (lit ? 2 : isWeak(r) ? 0.8 : 1.2) / Math.min(scale, 1),
+                };
+            }));
         }
-        applyHighlight();
+
+        /** Names, at the same size whatever the zoom, the most linked first, never one over another nor over another node. */
+        function drawNames(ctx) {
+            const scale = network.getScale();
+            const taken = [];
+            names = [];
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = colors["--wash"];
+            ctx.lineWidth = 4 / scale;
+            const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            const write = (text, x, y, size, weight, color, { onLink = false, obstacles = [] } = {}) => {
+                ctx.font = `${weight} ${size / scale}px ${colors.font}`;
+                const width = ctx.measureText(text).width * scale + 8;
+                const box = { left: x * scale - width / 2, right: x * scale + width / 2, top: y * scale - size * 0.65, bottom: y * scale + size * 0.65 };
+                if (taken.some((t) => overlaps(box, t)) || obstacles.some((o) => overlaps(box, o))) return null;
+                taken.push(box);
+                if (onLink) {
+                    ctx.fillStyle = colors["--wash"];
+                    ctx.fillRect(box.left / scale, box.top / scale, width / scale, size * 1.3 / scale);
+                }
+                ctx.strokeText(text, x, y);
+                ctx.fillStyle = color;
+                ctx.fillText(text, x, y);
+                return box;
+            };
+            const positions = network.getPositions([...state.visible]);
+            const shown = [...(nearSelected() || state.visible)].filter((id) => state.visible.has(id)).map((id) => entities.get(id))
+                .sort((a, b) => (b.id === state.selected) - (a.id === state.selected) || byLinks(a, b));
+            const obstacles = shown.map((e) => {
+                const [x, y, radius] = [positions[e.id].x * scale, positions[e.id].y * scale, nodeSizes.get(e.id) * scale * 0.8];
+                return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
+            });
+            for (const e of shown) {
+                const strong = e.id === state.selected || e.links.length > 9;
+                const size = strong ? 13.5 : 12;
+                const { x, y } = positions[e.id];
+                const box = write(e.name, x, y + nodeSizes.get(e.id) + (size * 0.65 + 4) / scale, size, strong ? 650 : 500, colors["--ink"], { obstacles: strong ? [] : obstacles });
+                if (box) names.push({ id: e.id, box });
+            }
+            const written = relations.filter((r) => state.selected ? isLit(r) : $("showEdgeLabels").checked);
+            for (const r of written) {
+                if (!state.relationTypes.has(r.type) || !positions[r.from] || !positions[r.to]) continue;
+                const [a, b] = [positions[r.from], positions[r.to]];
+                const text = relationLabel(r);
+                write(text.length > 38 ? `${text.slice(0, 37).trimEnd()}…` : text, (a.x + b.x) / 2, (a.y + b.y) / 2, 11, 500, colors["--muted"], { onLink: true, obstacles });
+            }
+        }
+
+        /** The entry under the pointer: its name, or the closest node within a finger's reach. */
+        function pick({ canvas }) {
+            const scale = network.getScale();
+            const [x, y] = [canvas.x * scale, canvas.y * scale];
+            const positions = network.getPositions([...state.visible]);
+            let best = null;
+            let bestDistance = 14;
+            for (const [id, position] of Object.entries(positions)) {
+                const distance = Math.hypot(position.x * scale - x, position.y * scale - y) - nodeSizes.get(id) * scale;
+                if (distance < bestDistance) {
+                    best = id;
+                    bestDistance = distance;
+                }
+            }
+            if (bestDistance <= 0) return best;
+            return names.find(({ box }) => x > box.left && x < box.right && y > box.top && y < box.bottom)?.id ?? best;
+        }
+
+        /** Brings the selected entry and its links into view, or else everything, with room for the names. */
+        function frame(animated = true) {
+            if (!ready) return;
+            const ids = state.selected && !state.focus ? [...surroundings(state.selected, 1)] : [...state.visible];
+            const positions = Object.values(network.getPositions(ids));
+            if (!positions.length) return;
+            const [xs, ys] = [positions.map((p) => p.x), positions.map((p) => p.y)];
+            const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+            const { clientWidth, clientHeight } = $("graph");
+            // The surroundings leave room for the bar above them
+            const above = state.focus ? $("focus").offsetHeight : 0;
+            const scale = Math.min(1.1, (clientWidth - Math.min(110, clientWidth * 0.18)) / (right - left || 1), (clientHeight - 90 - above) / (bottom - top || 1));
+            network.moveTo({ position: { x: (left + right) / 2, y: (top + bottom - above / scale) / 2 }, scale, animation: animated && animation() });
+        }
+
+        network.on("afterDrawing", (ctx) => {
+            if (!ready) return;
+            drawNames(ctx);
+            if (zoomStep() !== paintedStep) requestAnimationFrame(() => zoomStep() !== paintedStep && paint());
+        });
+        network.on("click", ({ pointer }) => select(pick(pointer), { fromGraph: true }));
+        network.on("doubleClick", ({ pointer }) => {
+            const id = pick(pointer);
+            if (id) isolate(id);
+        });
+        network.on("hoverNode", () => { $("graph").style.cursor = "pointer"; });
+        network.on("blurNode", () => { $("graph").style.cursor = ""; });
+        network.on("stabilizationProgress", ({ iterations, total }) => {
+            Tools.message($("message"), `Mise en place du graphe : ${Math.round(100 * iterations / total)} %`, "loading");
+        });
+        network.once("stabilizationIterationsDone", () => {
+            // A still layout is easier to read; "Laisser le graphe bouger" starts it again
+            network.setOptions({ physics: { enabled: $("physics").checked } });
+            Tools.message($("message"), "");
+            ready = true;
+            frame(false);
+            paint();
+        });
+
+        return {
+            paint,
+            frame,
+            redraw: () => network.redraw(),
+            zoom: (factor) => network.moveTo({ scale: network.getScale() * factor, animation: animation() }),
+            move: (enabled) => network.setOptions({ physics: { enabled } }),
+            image(done) {
+                const canvas = $("graph").querySelector("canvas");
+                const out = document.createElement("canvas");
+                out.width = canvas.width;
+                out.height = canvas.height;
+                const ctx = out.getContext("2d");
+                ctx.fillStyle = colors["--wash"];
+                ctx.fillRect(0, 0, out.width, out.height);
+                ctx.drawImage(canvas, 0, 0);
+                out.toBlob(done);
+            },
+        };
     }
 
+    // ---------- Side panel ----------
+
+    const mark = (e) => `<span class="mark mark--${CATEGORIES[e.category].shape}" style="--mark:${CATEGORIES[e.category].color}" aria-hidden="true"></span>`;
+
+    function row(e, note, end = "") {
+        return `<li><button type="button" class="row" data-goto="${esc(e.id)}">${mark(e)}
+            <span class="row__text"><b>${esc(e.name)}</b>${note ? `<small>${esc(note)}</small>` : ""}</span>
+            ${end ? `<span class="row__end">${end}</span>` : ""}</button></li>`;
+    }
+
+    function renderList() {
+        const query = normalize($("search").value.trim());
+        let found;
+        let note;
+        let empty;
+        if (query) {
+            const rank = (e) => e.searchName === query ? 0 : e.searchName.startsWith(query) ? 1 : e.searchName.includes(query) ? 2 : 3;
+            found = [...entities.values()].filter((e) => e.searchText.includes(query)).sort((a, b) => rank(a) - rank(b) || byLinks(a, b));
+            note = found.length ? `${plural(found.length, "résultat")}, y compris hors du graphe` : "";
+            empty = "Aucun personnage ni lieu ne correspond à cette recherche.";
+        }
+        else if (state.tab === "orphans") {
+            found = orphans;
+            note = found.length ? "Ils ont un nom, mais aucun lien avec un autre personnage : de bons départs pour une quête." : "";
+            empty = "Tous les personnages nommés ont un lien avec un autre.";
+        }
+        else {
+            found = [...state.visible].map((id) => entities.get(id)).sort(byLinks);
+            const characters = found.filter(isCharacter).length;
+            const places = found.filter((e) => e.category === "place").length;
+            const links = relations.filter((r) => state.relationTypes.has(r.type) && state.visible.has(r.from) && state.visible.has(r.to)).length;
+            note = found.length ? `${plural(characters, "personnage")}, ${plural(places, "lieu").replace("lieus", "lieux")} et ${plural(links, "lien")}.${found.some((e) => e.named === false) ? " Une forme vide est un rôle sans nom propre." : ""}` : "";
+            empty = "Tout est masqué. Rallume une catégorie ou une relation.";
+        }
+        $("tabs").hidden = Boolean(query);
+        $("listNote").textContent = note;
+        $("listNote").hidden = !note;
+        $("list").innerHTML = found.map((e) => row(e, e.role, e.links.length ? plural(e.links.length, "lien") : "")).join("");
+        $("listEmpty").textContent = empty;
+        $("listEmpty").hidden = found.length > 0;
+    }
+
+    function sourceLink(source) {
+        const [path, key] = String(source).split(/:(.*)/s);
+        if (!key) return path === PROPOSAL_DOC ? `<a href="${TOOLS}/${PROPOSAL_DOC}" target="_blank" rel="noopener">Document de la proposition</a>` : `<span>${esc(source)}</span>`;
+        // "branch/file:key" points to another ref than the extracted commit
+        const [, branch, file] = path.match(/^(?:(.+)\/)?([^/]+)$/);
+        const ref = branch ? MERGED_BRANCHES[branch] || branch : DATA.commit;
+        return `<a href="${GAME}/blob/${encodeURIComponent(ref)}/Lang/fr/${encodeURIComponent(file)}.json" target="_blank" rel="noopener">${esc(file)}:${esc(key)}</a>`;
+    }
+
+    function renderSheet(e) {
+        const relatedNames = new Set(e.links.flatMap(({ other }) => [entities.get(other).name, ...(entities.get(other).aliases || [])]).map(normalize));
+        const otherPlaces = (e.locations || []).filter((l) => !relatedNames.has(normalize(l)));
+        const linkList = (title, links) => links.length ? `<h3>${title}</h3><ul>${links
+            .sort((a, b) => a.rel.type.localeCompare(b.rel.type) || byName(entities.get(a.other), entities.get(b.other)))
+            .map(({ other, rel }) => row(entities.get(other), relationLabel(rel), relationLabel(rel) === RELATIONS[rel.type].label ? "" : RELATIONS[rel.type].label)).join("")}</ul>` : "";
+        const list = (values, render) => (values || []).map(render).join("");
+        $("sheet").innerHTML = `
+            <div class="sheet-actions">
+                <button type="button" class="tool-button tool-button--secondary tool-button--small" data-close>Retour à la liste</button>
+                ${e.links.length ? "<button type=\"button\" class=\"tool-button tool-button--small\" data-isolate>Isoler ses liens</button>" : ""}
+            </div>
+            <h2>${esc(e.name)}</h2>
+            <div class="badges">
+                ${e.id === "player" ? "" : `<span class="tool-badge">${mark(e)}${CATEGORIES[e.category].label}</span>`}
+                ${e.named === false ? "<span class=\"tool-badge\">Rôle sans nom propre</span>" : ""}
+                ${e.stub ? "<span class=\"tool-badge tool-badge--gold\">Fiche incomplète</span>" : ""}
+            </div>
+            ${e.role ? `<p class="text"><b>${esc(e.role)}</b></p>` : ""}
+            ${e.description ? `<p class="text">${esc(e.description)}</p>` : ""}
+            ${e.aliases?.length ? `<p class="text text--muted">Aussi appelé : ${e.aliases.map(esc).join(", ")}</p>` : ""}
+            ${list(e.quotes, (q) => `<blockquote>${esc(q)}</blockquote>`)}
+            ${otherPlaces.length ? `<p class="text text--muted">Aussi vu à : ${otherPlaces.map(esc).join(", ")}</p>` : ""}
+            ${e.links.length ? "" : "<p class=\"text text--muted\">Aucun lien connu.</p>"}
+            ${linkList("Ses liens", e.links.filter((l) => l.outgoing))}
+            ${linkList("Liens venus des autres", e.links.filter((l) => !l.outgoing))}
+            ${e.sources?.length ? `<details class="tool-details"><summary>${plural(e.sources.length, "source")}</summary><div class="sources">${e.sources.map(sourceLink).join("")}</div></details>` : ""}`;
+    }
+
+    // ---------- Actions ----------
+
+    /** After any change of filter, focus or selection. */
     function refresh() {
-        const visible = new Set();
-        nodes.update([...entities.values()].map((e) => {
-            const shown = isNodeVisible(e);
-            if (shown) visible.add(e.id);
-            return { id: e.id, hidden: !shown, label: nodeLabel(e), font: nodeFont(e) };
+        state.visible = computeVisible();
+        graph?.paint();
+        renderList();
+        $("focus").hidden = !state.focus;
+        $("focusName").textContent = state.focus ? `Autour de : ${entities.get(state.focus).name}` : "";
+    }
+
+    let listScroll = 0;
+    function select(id, { fromGraph = false } = {}) {
+        if (id === state.selected) return;
+        if (!state.selected) listScroll = $("side").scrollTop;
+        state.selected = id;
+        history.replaceState(null, "", id ? `#${encodeURIComponent(id)}` : location.pathname + location.search);
+        // Leaving the surroundings when following a link out of them
+        if (id && state.focus && !surroundings(state.focus, Number($("focusDepth").value)).has(id)) state.focus = null;
+        refresh();
+        $("sheet").hidden = !id;
+        $("browse").hidden = Boolean(id);
+        if (id) renderSheet(entities.get(id));
+        $("side").scrollTop = id ? 0 : listScroll;
+        // On a phone the panel is under the graph, and the nodes seen from afar are packed
+        const isStacked = getComputedStyle($("side")).overflowY === "visible";
+        if (fromGraph) {
+            if (id && isStacked) graph.frame();
+            return;
+        }
+        $(id ? "sheet" : "side").focus({ preventScroll: true });
+        graph?.frame();
+        if (id && isStacked) $("stage").scrollIntoView();
+    }
+
+    function isolate(id) {
+        state.focus = id;
+        refresh();
+        graph?.frame();
+    }
+
+    /** A row of on/off buttons kept in a Set, and the button that switches them all. */
+    function bindToggles(container, attribute, set, all) {
+        const buttons = [...container.querySelectorAll(`[${attribute}]`)];
+        const show = () => {
+            buttons.forEach((b) => b.setAttribute("aria-pressed", set.has(b.getAttribute(attribute))));
+            all.textContent = buttons.every((b) => set.has(b.getAttribute(attribute))) ? "Tout masquer" : "Tout afficher";
+        };
+        const change = (keys, on) => {
+            keys.forEach((key) => on ? set.add(key) : set.delete(key));
+            show();
+            refresh();
+        };
+        buttons.forEach((b) => b.addEventListener("click", () => {
+            const key = b.getAttribute(attribute);
+            change([key], !set.has(key));
         }));
-        const showLabels = $("showEdgeLabels").checked;
-        edges.update(relations.map((r) => ({
-            id: r.id,
-            hidden: !(visible.has(r.from) && visible.has(r.to) && state.relationTypes.has(r.type)),
-            label: showLabels ? (r.label || RELATIONS[r.type].label) : undefined,
-        })));
-        const chars = [...visible].filter((id) => id !== "player" && entities.get(id).category !== "place").length;
-        const places = [...visible].filter((id) => entities.get(id).category === "place").length;
-        $("stats").innerHTML = `
-            <div><b>${chars}</b> / ${DATA.characters.length} personnages affichés</div>
-            <div><b>${places}</b> / ${DATA.places.length} lieux</div>
-            <div><b>${relations.filter((r) => !edges.get(r.id).hidden).length}</b> / ${relations.length} relations</div>
-            <div class="muted">Source : Crownicles <code>${esc(DATA.commit)}</code></div>`;
-        $("btnClearFocus").hidden = !state.focus;
+        all.addEventListener("click", () => {
+            const keys = buttons.map((b) => b.getAttribute(attribute));
+            change(keys, !keys.every((key) => set.has(key)));
+        });
+        show();
     }
 
     function buildFilters() {
-        const catCounts = {};
-        entities.forEach((e) => { catCounts[e.category] = (catCounts[e.category] || 0) + 1; });
-        $("categoryFilters").innerHTML = Object.entries(CATEGORIES).filter(([k]) => catCounts[k]).map(([k, v]) => `
-            <label class="check"><input type="checkbox" data-cat="${k}" ${state.categories.has(k) ? "checked" : ""}>
-            <span class="swatch" style="background:${v.color}"></span>${v.label}<span class="count">${catCounts[k]}</span></label>`).join("");
-        const relCounts = {};
-        relations.forEach((r) => { relCounts[r.type] = (relCounts[r.type] || 0) + 1; });
-        $("relationFilters").innerHTML = Object.entries(RELATIONS).filter(([k]) => relCounts[k]).map(([k, v]) => `
-            <label class="check"><input type="checkbox" data-rel="${k}" checked>
-            <span class="swatch" style="background:${v.color}"></span>${v.label}<span class="count">${relCounts[k]}</span></label>`).join("");
-        document.querySelectorAll("[data-cat]").forEach((el) => el.addEventListener("change", () => {
-            el.checked ? state.categories.add(el.dataset.cat) : state.categories.delete(el.dataset.cat);
-            refresh();
-        }));
-        document.querySelectorAll("[data-rel]").forEach((el) => el.addEventListener("change", () => {
-            el.checked ? state.relationTypes.add(el.dataset.rel) : state.relationTypes.delete(el.dataset.rel);
-            refresh();
-        }));
-        document.querySelectorAll("[data-toggle-all]").forEach((link) => link.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            const attr = link.dataset.toggleAll === "cat" ? "data-cat" : "data-rel";
-            const boxes = [...document.querySelectorAll(`[${attr}]`)];
-            const target = !boxes.every((b) => b.checked);
-            boxes.forEach((b) => { b.checked = target; b.dispatchEvent(new Event("change")); });
-        }));
+        const count = (values) => values.reduce((counts, value) => counts.set(value, (counts.get(value) || 0) + 1), new Map());
+        const perCategory = count([...entities.values()].filter((e) => e.id !== "player").map((e) => e.category));
+        $("categories").innerHTML = Object.entries(CATEGORIES).filter(([k]) => perCategory.has(k)).map(([k, { label }]) =>
+            `<button type="button" class="chip" data-category="${k}">${mark({ category: k })}${label} <small>${perCategory.get(k)}</small></button>`).join("")
+            + "<button type=\"button\" class=\"link\" id=\"btnAllCategories\"></button>";
+        bindToggles($("categories"), "data-category", state.categories, $("btnAllCategories"));
+
+        const perType = count(relations.map((r) => r.type));
+        $("relationFilters").innerHTML = RELATION_GROUPS.map(({ label, color, types }) => {
+            const chips = Object.entries(types).filter(([type]) => perType.has(type)).map(([type, name]) =>
+                `<button type="button" class="chip" data-relation="${type}">${name} <small>${perType.get(type)}</small></button>`).join("");
+            return chips && `<div class="relation-group" style="--mark:var(${color})"><p>${label}</p>${chips}</div>`;
+        }).join("");
+        bindToggles($("relationFilters"), "data-relation", state.relationTypes, $("btnAllRelations"));
     }
 
-    function sourceLink(src) {
-        const [path, key] = String(src).split(/:(.*)/s);
-        if (!key) return esc(src);
-        // "branch/file:key" points to another ref than the extracted commit
-        const [, ref, file] = path.match(/^(?:(.+)\/)?([^/]+)$/);
-        const label = ref ? `${ref} › ${file}` : file;
-        return `<a href="${REPO}/${encodeURIComponent(ref || DATA.commit)}/Lang/fr/${encodeURIComponent(file)}.json" target="_blank" rel="noopener">${esc(label)}:${esc(key)}</a>`;
-    }
+    // ---------- Start ----------
 
-    function showDetails(id) {
-        const e = entities.get(id);
-        if (!e) return;
-        const cat = CATEGORIES[e.category];
-        const links = (adjacency.get(id) || []).sort((a, b) => a.rel.type.localeCompare(b.rel.type));
-        $("detailsEmpty").hidden = true;
-        const box = $("detailsContent");
-        box.hidden = false;
-        box.innerHTML = `
-            <h2 style="font-size:1.2rem;text-transform:none;color:var(--ink);letter-spacing:0">${esc(e.name)}</h2>
-            <span class="badge" style="background:${cat.color}">${cat.label}</span>
-            ${e.named === false ? "<span class=\"tag\">rôle non nommé</span>" : ""}
-            ${e.stub ? "<span class=\"tag\">fiche incomplète</span>" : ""}
-            ${e.role ? `<p><b>${esc(e.role)}</b></p>` : ""}
-            ${e.aliases?.length ? `<p class="muted">Alias : ${e.aliases.map(esc).join(", ")}</p>` : ""}
-            ${e.description ? `<p>${esc(e.description)}</p>` : ""}
-            ${e.quotes?.length ? e.quotes.map((q) => `<blockquote>${esc(q)}</blockquote>`).join("") : ""}
-            ${e.locations?.length ? `<h3>Lieux</h3>${e.locations.map((l) => `<span class="tag">${esc(l)}</span>`).join("")}` : ""}
-            <h3>Liens (${links.length})</h3>
-            <ul class="rel-list">${links.map(({ other, rel, outgoing }) => `
-                <li data-goto="${esc(other)}"><span class="swatch" style="background:${RELATIONS[rel.type].color}"></span>
-                ${outgoing ? "→" : "←"} <b>${esc(entities.get(other).name)}</b> — ${esc(rel.label || RELATIONS[rel.type].label)}
-                <span class="rel-type">${RELATIONS[rel.type].label}</span></li>`).join("") || "<li class=\"muted\">Aucun lien connu</li>"}</ul>
-            ${e.sources?.length ? `<h3>Sources</h3><div class="sources">${e.sources.map(sourceLink).join("<br>")}</div>` : ""}
-            <button class="wide" id="btnFocusThis">🔍 Focus sur ce nœud</button>`;
-        box.querySelectorAll("[data-goto]").forEach((li) => li.addEventListener("click", () => selectNode(li.dataset.goto)));
-        $("btnFocusThis").addEventListener("click", () => focusOn(id));
+    const fileName = isProposal ? "crownicles-lore-proposition" : "crownicles-lore";
+    $("datasetSelect").value = isProposal ? "proposition" : "actuel";
+    $("datasetSelect").addEventListener("change", () => {
+        location.href = location.pathname + ($("datasetSelect").value === "proposition" ? "?dataset=proposition" : "");
+    });
+    if (isProposal) {
+        $("subtitle").innerHTML = `Le lore réécrit, sans religion structurée. <a href="${TOOLS}/${PROPOSAL_DOC}" target="_blank" rel="noopener">Lire la proposition</a>`;
     }
-
-    function selectNode(id) {
-        if (nodes.get(id)?.hidden) {
-            focusOn(id);
-        }
-        network.selectNodes([id]);
-        network.focus(id, { scale: 1.1, animation: { duration: 500 } });
-        showDetails(id);
-        highlight(id);
+    else {
+        $("origin").innerHTML = `Relevé dans les textes français du jeu, <a href="${GAME}/commit/${encodeURIComponent(DATA.commit)}" target="_blank" rel="noopener">version ${esc(DATA.commit)}</a>. Les descriptions sont des résumés : vérifie la source avant de t'appuyer sur un détail.`;
     }
+    $("origin").hidden = isProposal;
+    // The player is the hub of the proposal; in the current lore its many links would swamp the graph
+    $("showPlayer").checked = isProposal;
+    $("showPlayerLabel").textContent = `Le joueur (${plural(entities.get("player").links.length, "lien")})`;
+    $("tabs").querySelector("[data-tab=orphans]").textContent = `À relier (${orphans.length})`;
 
-    function focusOn(id) {
-        state.focus = neighborhood(id, Number($("focusDepth").value));
-        refresh();
-        setTimeout(() => network.fit({ nodes: [...state.focus], animation: { duration: 500 } }), 50);
+    // Without the drawing library, the list and the sheets still work
+    const graph = window.vis ? createGraph() : null;
+    if (!graph) {
+        Tools.message($("message"), "Le graphe n'a pas pu se charger. Vérifie ta connexion puis recharge la page ; la liste reste utilisable.", "error");
+        document.querySelector(".zoom").hidden = true;
+        $("btnPng").disabled = true;
     }
+    buildFilters();
+    refresh();
 
-    function renderOrphans() {
-        const orphans = DATA.characters
-            .filter((c) => c.named !== false && !["meta", "reference"].includes(c.category) && !(adjacency.get(c.id) || []).some(({ other }) => other !== "player" && entities.get(other).category !== "place"))
-            .sort((a, b) => a.name.localeCompare(b.name));
-        $("orphans").innerHTML = orphans.map((c) => `<li data-goto="${esc(c.id)}"><span class="swatch" style="background:${CATEGORIES[entities.get(c.id).category].color}"></span> ${esc(c.name)} <span class="rel-type">${esc(c.role || "")}</span></li>`).join("");
-        $("orphans").querySelectorAll("[data-goto]").forEach((li) => li.addEventListener("click", () => selectNode(li.dataset.goto)));
-    }
+    const openHash = () => {
+        const id = [...entities.keys()].find((key) => `#${encodeURIComponent(key)}` === location.hash);
+        if (id) select(id);
+    };
+    window.addEventListener("hashchange", openHash);
+    openHash();
 
-    $("search").addEventListener("input", () => {
-        const q = normalize($("search").value.trim());
-        if (q.length < 2) {
-            $("searchResults").innerHTML = "";
-            return;
-        }
-        const rank = (e) => {
-            const name = normalize(e.name);
-            return name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : 3;
-        };
-        const hits = [...entities.values()].filter((e) =>
-            normalize([e.name, ...(e.aliases || []), e.role, e.description].join(" ")).includes(q))
-            .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
-            .slice(0, 30);
-        $("searchResults").innerHTML = hits.map((e) => `<li data-goto="${esc(e.id)}"><span class="swatch" style="background:${CATEGORIES[e.category].color}"></span> ${esc(e.name)}</li>`).join("") || "<li class=\"muted\">Aucun résultat</li>";
-        $("searchResults").querySelectorAll("[data-goto]").forEach((li) => li.addEventListener("click", () => selectNode(li.dataset.goto)));
+    $("search").addEventListener("input", renderList);
+    $("tabs").addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-tab]");
+        if (!tab) return;
+        state.tab = tab.dataset.tab;
+        $("tabs").querySelectorAll("[data-tab]").forEach((b) => {
+            b.classList.toggle("active", b === tab);
+            b.setAttribute("aria-pressed", b === tab);
+        });
+        renderList();
+    });
+    $("side").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-goto], [data-close], [data-isolate]");
+        if (!target) return;
+        if (target.dataset.goto) select(target.dataset.goto);
+        else if ("isolate" in target.dataset) isolate(state.selected);
+        else select(null);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && state.selected) select(null);
     });
 
-    ["showPlaces", "showPlayer", "showIsolated", "showUnnamed", "showEdgeLabels"].forEach((id) => $(id).addEventListener("change", refresh));
+    ["showPlayer", "showIsolated", "showUnnamed"].forEach((id) => $(id).addEventListener("change", refresh));
+    $("showEdgeLabels").addEventListener("change", () => graph?.redraw());
+    $("physics").addEventListener("change", () => graph?.move($("physics").checked));
+    $("focusDepth").addEventListener("change", () => {
+        refresh();
+        graph?.frame();
+    });
     $("btnClearFocus").addEventListener("click", () => {
         state.focus = null;
         refresh();
-        network.fit({ animation: { duration: 500 } });
+        graph?.frame();
     });
-    $("btnFit").addEventListener("click", () => network.fit({ animation: { duration: 500 } }));
-    $("btnPhysics").addEventListener("click", () => {
-        state.physics = !state.physics;
-        network.setOptions({ physics: { enabled: state.physics } });
-        $("btnPhysics").textContent = state.physics ? "⏸️ Figer" : "▶️ Animer";
+    $("btnFit").addEventListener("click", () => {
+        state.focus = null;
+        select(null, { fromGraph: true });
+        refresh();
+        graph?.frame();
     });
-    $("btnPng").addEventListener("click", () => {
-        const canvas = $("graph").querySelector("canvas");
-        const out = document.createElement("canvas");
-        out.width = canvas.width;
-        out.height = canvas.height;
-        const ctx = out.getContext("2d");
-        ctx.fillStyle = THEME.ground;
-        ctx.fillRect(0, 0, out.width, out.height);
-        ctx.drawImage(canvas, 0, 0);
-        const a = document.createElement("a");
-        a.href = out.toDataURL("image/png");
-        a.download = "crownicles-lore.png";
-        a.click();
-    });
-    $("btnJson").addEventListener("click", () => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" }));
-        a.download = "crownicles-lore.json";
-        a.click();
-    });
-
-    network.on("click", (params) => {
-        if (params.nodes.length) {
-            showDetails(params.nodes[0]);
-            highlight(params.nodes[0]);
-        } else {
-            highlight(null);
-        }
-    });
-    network.on("doubleClick", (params) => {
-        if (params.nodes.length) focusOn(params.nodes[0]);
-    });
-    let lastBucket = 0;
-    function onScaleChange() {
-        scale = network.getScale();
-        const bucket = Math.round(Math.log(scale) / Math.log(1.25));
-        if (bucket !== lastBucket) {
-            lastBucket = bucket;
-            zoomedIn = scale > 0.7;
-            applyHighlight();
-        }
-    }
-    network.on("zoom", onScaleChange);
-    network.on("animationFinished", onScaleChange);
-    network.once("stabilizationIterationsDone", () => {
-        network.fit();
-        onScaleChange();
-        // A frozen layout is easier to read; "Animer" restarts the simulation
-        state.physics = false;
-        network.setOptions({ physics: { enabled: false } });
-        $("btnPhysics").textContent = "▶️ Animer";
-    });
-
-    $("datasetSelect").value = datasetName;
-    // The player is the hub of the proposal; in the current lore its many links would swamp the layout
-    $("showPlayer").checked = datasetName === "proposition";
-    $("showPlayerLabel").textContent = `Le joueur (${playerDegree} liens)`;
-    $("datasetSelect").addEventListener("change", () => {
-        location.search = $("datasetSelect").value === "proposition" ? "?dataset=proposition" : "";
-    });
-    $("subtitle").textContent = datasetName === "proposition"
-        ? `Proposition de refonte du lore (sans religion structurée) : ${DATA.characters.length} personnages, ${DATA.places.length} lieux et ${relations.length} relations. Détails : documents/crownicles-lore-proposition.md.`
-        : `${DATA.characters.length} personnages, ${DATA.places.length} lieux et ${relations.length} relations extraits des fichiers de langue (fr) de Crownicles @ ${DATA.commit}.`;
-    buildFilters();
-    renderOrphans();
-    refresh();
+    $("btnZoomIn").addEventListener("click", () => graph?.zoom(1.4));
+    $("btnZoomOut").addEventListener("click", () => graph?.zoom(1 / 1.4));
+    $("btnPng").addEventListener("click", () => graph?.image((blob) => Tools.download(`${fileName}.png`, blob)));
+    $("btnJson").addEventListener("click", () => Tools.download(`${fileName}.json`, JSON.stringify(DATA, null, 2)));
+    window.addEventListener("themechange", () => graph?.paint());
 })();

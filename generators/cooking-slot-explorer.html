@@ -3,1624 +3,1636 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Emplacements du four · Outils Crownicles</title>
+<title>Emplacements du fourneau · Outils Crownicles</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
 <link rel="stylesheet" href="../assets/css/tools.css?v=4">
 <script src="../assets/js/tools.js?v=4"></script>
+<script src="../assets/js/game-data.js?v=4"></script>
 <style>
 @layer page {
-:root{
-    --bg-primary:var(--wash); --bg-secondary:var(--paper); --bg-tertiary:var(--wash);
-    --text-primary:var(--ink); --text-secondary:var(--muted); --text-muted:var(--muted);
-    --accent: var(--ink); --accent-2: color-mix(in srgb, var(--ink) 80%, var(--paper));
-    --border:var(--line); --success: var(--green); --warning: var(--gold); --danger: var(--red); --info:#3B82F6;
-    --potion:color-mix(in srgb, #7E22CE 60%, var(--ink)); --petfood:color-mix(in srgb, #BE185D 60%, var(--ink)); --material:color-mix(in srgb, #047857 60%, var(--ink));
-    --shadow: rgba(11, 11, 12, 0.06);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family: var(--font);background: var(--wash);color:var(--text-primary);padding:18px}
-.container{max-width:1700px;margin:0 auto}
-.card{background:var(--bg-secondary);border:1px solid var(--border);border-radius: var(--radius);box-shadow:0 2px 10px var(--shadow)}
-header{text-align:center;padding:20px;margin-bottom:18px}
-header h1{color:var(--accent);font-size:2rem;margin-bottom:6px}
-header .subtitle{color:var(--text-secondary)}
-.hidden{display:none !important}
+	:root {
+		--potion: #8B5CF6;
+		--petFood: #EC4899;
+		--material: #10B981;
+	}
 
-/* loader */
-.loader{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;padding:18px;margin-bottom:18px}
-.fg{display:flex;flex-direction:column;gap:4px}
-.fg label{color:var(--text-secondary);font-size:.8rem;font-weight:600}
-.fg input,.fg select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-tertiary);color:var(--text-primary);font-size:.92rem;min-width:150px}
-.fg input:focus,.fg select:focus{outline:none;border-color:var(--accent)}
-.btn{padding:11px 22px;border:none;border-radius: var(--pill);cursor:pointer;font-weight:600;font-size:.95rem;transition:.2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary{background: var(--ink);color: var(--paper)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow: var(--card-shadow)}
-.btn-ghost{background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border)}
-.btn-ghost:hover{background:var(--wash)}
-.btn-sm{padding:6px 12px;font-size:.82rem}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.spinner{width:17px;height:17px;border:2px solid var(--line);border-top-color:var(--line);border-radius:50%;animation:spin .8s linear infinite;display:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.status{width:100%;text-align:center;padding:9px;border-radius:8px;font-size:.9rem;display:none}
-.status.error{background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--danger);display:block}
-.status.success{background:color-mix(in srgb, var(--green) 13%, transparent);color:var(--green);display:block}
-.status.loading{background:color-mix(in srgb, #3B82F6 13%, transparent);color:var(--info);display:block}
-.status.warn{background:color-mix(in srgb, var(--gold) 15%, transparent);color:var(--gold);display:block}
+	.profile,
+	.fields {
+		display: grid;
+		flex: 1 1 100%;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		align-items: start;
+		gap: 14px 16px;
+		min-width: 0;
+	}
 
-/* profile panel */
-.profile{padding:16px 18px;margin-bottom:18px}
-.profile h3{font-size:1rem;margin-bottom:12px;color:var(--accent-2);display:flex;align-items:center;gap:8px}
-.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.pf{display:flex;flex-direction:column;gap:4px}
-.pf label{font-size:.76rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-.pf input,.pf select{padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg-tertiary);font-size:.9rem;width:100%}
-.pf .hint{font-size:.74rem;color:var(--text-muted)}
-.pf-row{display:flex;gap:6px;align-items:center}
-.pf-row input{flex:1}
-.check{display:flex;align-items:center;gap:8px;font-size:.88rem;padding-top:18px}
-.check input{width:auto}
-.profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.badge{display:inline-block;padding:3px 9px;border-radius: var(--radius);font-size:.75rem;font-weight:700}
-.badge-grade{background:color-mix(in srgb, #6366F1 14%, transparent);color:color-mix(in srgb, #4338CA 72%, var(--ink))}
+	.hint {
+		color: var(--muted);
+		font-size: 12.5px;
+		line-height: 1.4;
+	}
 
-/* stats */
-.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-.stat{flex:1;min-width:130px;padding:12px 16px;text-align:center}
-.stat .v{font-size:1.5rem;font-weight:800;color:var(--accent)}
-.stat .l{font-size:.78rem;color:var(--text-secondary);margin-top:2px}
+	button.hint {
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		text-decoration: underline;
+	}
 
-/* tabs */
-.tabs{display:flex;gap:6px;padding:6px;margin-bottom:18px;flex-wrap:wrap}
-.tab-btn{flex:1;min-width:150px;padding:11px 14px;border:none;background:transparent;color:var(--text-secondary);border-radius: var(--pill);cursor:pointer;font-weight:600;font-size:.92rem;transition:.2s}
-.tab-btn:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-.tab-btn.active{background:var(--accent);color: var(--paper)}
-.tab{display:none}
-.tab.active{display:block}
+	button.hint:hover {
+		color: var(--ink);
+	}
 
-.section{padding:16px 18px;margin-bottom:16px}
-.section h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.section .desc{color:var(--text-secondary);font-size:.86rem;margin-bottom:12px}
-.note{background:color-mix(in srgb, #F59E0B 10%, transparent);border-left:3px solid var(--warning);padding:10px 12px;border-radius:6px;font-size:.84rem;color:color-mix(in srgb, #92400E 72%, var(--ink));margin-bottom:12px}
-.note.info{background:color-mix(in srgb, #3B82F6 9%, transparent);border-left-color:var(--info);color:color-mix(in srgb, #1E40AF 72%, var(--ink))}
+	/* Un nombre ou une date entre ses deux boutons. */
+	.stepper {
+		display: flex;
+		gap: 6px;
+	}
 
-/* slot cards */
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.slot{border:1px solid var(--border);border-radius: var(--radius);overflow:hidden;background:var(--bg-secondary)}
-.slot-head{padding:10px 13px;background:var(--bg-tertiary);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.slot-head .t{font-weight:800}
-.slot-head .c{font-size:.76rem;color:var(--text-secondary)}
-.slot-body{padding:12px 13px}
-.slot.empty{opacity:.65}
-.slot.locked{opacity:.45;filter:grayscale(.6)}
-.recipe-name{font-weight:700;font-size:1rem;margin-bottom:4px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{padding:2px 8px;border-radius: var(--radius);font-size:.74rem;font-weight:700;background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border)}
-.chip.potion{background:color-mix(in srgb, #7E22CE 12%, transparent);color:var(--potion);border-color:color-mix(in srgb, #7E22CE 25%, transparent)}
-.chip.petFood{background:color-mix(in srgb, #BE185D 12%, transparent);color:var(--petfood);border-color:color-mix(in srgb, #BE185D 25%, transparent)}
-.chip.material{background:color-mix(in srgb, #047857 12%, transparent);color:var(--material);border-color:color-mix(in srgb, #047857 25%, transparent)}
-.chip.secret{background:color-mix(in srgb, #F59E0B 16%, transparent);color:color-mix(in srgb, #B45309 72%, var(--ink));border-color:color-mix(in srgb, #F59E0B 35%, transparent)}
-.chip.guaranteed{background:color-mix(in srgb, #22C55E 14%, transparent);color:color-mix(in srgb, #15803D 72%, var(--ink));border-color:color-mix(in srgb, #22C55E 30%, transparent)}
-.chip.danger{background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--danger);border-color:color-mix(in srgb, var(--red) 30%, transparent)}
-.cycle{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.cyc{padding:2px 7px;border-radius:6px;font-size:.72rem;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-muted)}
-.cyc.start{border-color:var(--accent-2);color:var(--accent-2);font-weight:700}
-.cyc.used{background:color-mix(in srgb, #22C55E 15%, transparent);border-color:color-mix(in srgb, #22C55E 40%, transparent);color:color-mix(in srgb, #15803D 72%, var(--ink));font-weight:700}
-.cyc.skipped{text-decoration:line-through;opacity:.55}
-.sub{font-size:.78rem;color:var(--text-muted);margin-top:8px}
-.ingr{font-size:.8rem;color:var(--text-secondary);margin-top:6px;line-height:1.6}
+	.stepper button {
+		flex: none;
+		width: 38px;
+		height: 42px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--paper);
+		color: var(--ink);
+		font-size: 18px;
+	}
 
-/* tables */
-.table-wrap{overflow:auto;max-height:640px;border:1px solid var(--border);border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:.84rem}
-th{position:sticky;top:0;background:var(--bg-tertiary);padding:9px 10px;text-align:left;font-weight:700;border-bottom:2px solid var(--border);white-space:nowrap;z-index:2}
-th.sortable{cursor:pointer;user-select:none}
-th.sortable:hover{color:var(--accent)}
-td{padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
-tbody tr:hover{background:var(--bg-tertiary)}
-tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+	.stepper button:hover {
+		border-color: var(--muted);
+		background: var(--wash);
+	}
 
-/* matrix */
-.matrix{overflow:auto;max-height:700px;border:1px solid var(--border);border-radius:10px}
-.matrix table{font-size:.76rem}
-.matrix td{padding:4px 7px;border-right:1px solid var(--border)}
-.cell{display:block;padding:2px 5px;border-radius:5px;font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis}
-.cell.potion{background:color-mix(in srgb, #7E22CE 13%, transparent);color:var(--potion)}
-.cell.petFood{background:color-mix(in srgb, #BE185D 13%, transparent);color:var(--petfood)}
-.cell.material{background:color-mix(in srgb, #047857 13%, transparent);color:var(--material)}
-.cell.none{background:color-mix(in srgb, var(--paper) 15%, transparent);color:var(--text-muted);font-style:italic}
-.cell .s{opacity:.75}
+	.guild {
+		align-self: center;
+	}
 
-/* bars */
-.bars{display:flex;flex-direction:column;gap:6px}
-.bar-row{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:.82rem}
-.bar-track{background:var(--bg-tertiary);border-radius:6px;height:16px;overflow:hidden}
-.bar-fill{height:100%;border-radius:6px;background: #6366F1}
-.bar-val{text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+	.intro {
+		max-width: 780px;
+		margin: 0 0 16px;
+		color: var(--muted);
+		font-size: 15px;
+		text-wrap: pretty;
+	}
 
-/* heatmap */
-.heat td{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+	.intro strong {
+		color: var(--ink);
+		font-weight: 650;
+	}
 
-/* constants editor */
-.const-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
-.const-box{display:flex;flex-direction:column;gap:6px}
-.const-box label{font-weight:700;font-size:.85rem}
-.const-box textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--bg-tertiary);min-height:150px;resize:vertical;line-height:1.45}
-.const-box textarea.invalid{border-color:var(--danger);background:color-mix(in srgb, var(--red) 6%, transparent)}
-.const-box .err{font-size:.76rem;color:var(--danger);min-height:14px}
+	/* ---------- Un emplacement ---------- */
 
-.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
-.empty-state .i{font-size:3.4rem;margin-bottom:12px}
-.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.legend .li{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-secondary)}
-.legend .sw{width:14px;height:14px;border-radius:4px}
+	.slot {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.slot__station {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 2px 10px;
+		color: var(--muted);
+		font-size: 13.5px;
+	}
+
+	.slot__station strong {
+		color: var(--ink);
+		font-weight: 650;
+	}
+
+	.slot h3 {
+		margin: 0;
+		font-size: 19px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.3;
+	}
+
+	.slot__level {
+		margin: 2px 0 0;
+		color: var(--muted);
+		font-size: 14px;
+	}
+
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.slot dl {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 5px 14px;
+		margin: 0;
+		font-size: 14px;
+	}
+
+	.slot dt {
+		color: var(--muted);
+	}
+
+	.slot dd {
+		margin: 0;
+	}
+
+	.why {
+		margin-top: auto;
+		padding-top: 10px;
+		border-top: 1px solid var(--line);
+		font-size: 13.5px;
+	}
+
+	.why summary {
+		color: var(--muted);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.why summary:hover {
+		color: var(--ink);
+	}
+
+	.why p {
+		margin: 8px 0 0;
+		color: var(--muted);
+	}
+
+	.why ol {
+		margin: 8px 0 0;
+		padding-left: 22px;
+	}
+
+	.why li {
+		padding: 1px 0;
+	}
+
+	.why li span {
+		color: var(--muted);
+	}
+
+	/* ---------- Tableaux ---------- */
+
+	.pinned-column :is(th, td):first-child {
+		position: sticky;
+		left: 0;
+		background: var(--paper);
+		white-space: nowrap;
+	}
+
+	/* Au-dessus des autres en-têtes, que le style commun met tous au même niveau. */
+	.pinned-column thead th:first-child {
+		z-index: 2 !important;
+	}
+
+	.rotation td {
+		min-width: 150px;
+		line-height: 1.35;
+	}
+
+	.rotation td:first-child {
+		min-width: 0;
+	}
+
+	.cell {
+		display: block;
+		padding: 6px 10px;
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--kind, var(--muted)) 13%, var(--paper));
+	}
+
+	.cell small,
+	.sub {
+		display: block;
+		color: var(--muted);
+		font-size: 12.5px;
+	}
+
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 16px;
+		margin: 0 0 12px;
+		color: var(--muted);
+		font-size: 13px;
+	}
+
+	.legend i {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		margin-right: 6px;
+		border-radius: 4px;
+		background: color-mix(in srgb, var(--kind) 45%, var(--paper));
+		vertical-align: -1px;
+	}
+
+	.never td:not(:first-child) {
+		color: var(--muted);
+	}
+
+	.pinned-column .current > td {
+		background: color-mix(in srgb, var(--gold-wash) 80%, var(--paper));
+		font-weight: 650;
+	}
+
+	.failure tbody td:not(:first-child) {
+		background: color-mix(in srgb, var(--red) var(--heat, 0%), var(--paper));
+	}
+
+	.failure tbody td.no-xp:not(:first-child) {
+		background: color-mix(in srgb, var(--muted) 16%, var(--paper));
+		color: var(--muted);
+	}
+
+	/* ---------- Barres ---------- */
+
+	.bar {
+		display: grid;
+		grid-template-columns: 170px minmax(40px, 1fr) 58px;
+		align-items: center;
+		gap: 12px;
+		padding: 5px 0;
+		font-size: 14px;
+	}
+
+	.bar i {
+		height: 8px;
+		overflow: hidden;
+		border-radius: var(--pill);
+		background: color-mix(in srgb, var(--muted) 16%, var(--paper));
+	}
+
+	.bar b {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--kind, var(--ink));
+	}
+
+	.bar span:last-child {
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.shares {
+		display: grid;
+		grid-template-columns: 1fr 2fr;
+		align-items: start;
+		gap: 14px;
+	}
+
+	.shares .tool-card:last-child .bars {
+		columns: 2;
+		column-gap: 40px;
+	}
+
+	.shares .bar {
+		break-inside: avoid;
+	}
+
+	/* ---------- Équilibrage ---------- */
+
+	.settings {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+
+	.changed {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin: 0 0 20px;
+	}
+
+	.settings input[type="number"] {
+		box-sizing: border-box;
+		width: 76px;
+		height: 38px;
+		padding: 0 8px;
+		font-size: 14px;
+	}
+
+	.settings td {
+		white-space: nowrap;
+	}
+
+	.types {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		min-width: 600px;
+	}
+
+	.types label {
+		position: relative;
+		padding: 4px 10px;
+		border: 1px solid var(--line);
+		border-radius: var(--pill);
+		color: var(--muted);
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.types label:has(:checked) {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+
+	.types label:has(:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	.types input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.values {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 12px 16px;
+	}
+
+	.values label {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 5px;
+		color: var(--muted);
+		font-size: 13px;
+	}
+
+	.values input[type="number"] {
+		width: 100%;
+	}
+
+	.tool-card h4 {
+		margin: 20px 0 10px;
+		font-size: 14px;
+	}
+
+	.tool-card > p {
+		max-width: 780px;
+		margin: -6px 0 14px;
+		color: var(--muted);
+		font-size: 14px;
+	}
+
+	@media (max-width: 900px) {
+		.shares {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.shares .tool-card:last-child .bars {
+			columns: 1;
+		}
+
+		.profile {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 14px 12px;
+		}
+
+		.profile > .full {
+			grid-column: 1 / -1;
+		}
+
+		.fields {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.values {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.pinned-column :is(th, td):first-child {
+			max-width: 160px;
+			white-space: normal;
+		}
+
+		.rotation td {
+			min-width: 130px;
+		}
+	}
 }
 </style>
 </head>
 <body>
-<div class="container tool-page">
-    <header class="tool-head">
-            <span class="tool-head__icon" aria-hidden="true">🔥</span>
-            <div class="tool-head__text">
-                <h1>Emplacements du four</h1>
-                <p>Rejoue la rotation du four (<code>CookingSlotRotation</code>) pour équilibrer les emplacements, la couverture des recettes et les grades.</p>
-            </div>
-        </header>
+<main class="tool-page">
+	<header class="tool-head">
+		<span class="tool-head__icon" aria-hidden="true">🔥</span>
+		<div class="tool-head__text">
+			<h1>Emplacements du fourneau</h1>
+			<p>Les recettes que le fourneau propose à un joueur, jour par jour et relance après relance, avec les mêmes calculs que le jeu.</p>
+		</div>
+	</header>
 
-    <div class="loader card tool-panel">
-        <div class="fg tool-field"><label for="repoOwner">Propriétaire</label><input type="text" id="repoOwner" value="Crownicles"></div>
-        <div class="fg tool-field"><label for="repoName">Dépôt</label><input type="text" id="repoName" value="Crownicles"></div>
-        <div class="fg tool-field"><label for="branchName">Branche</label><input type="text" id="branchName" value="master"></div>
-        <button class="btn btn-primary tool-button" id="loadBtn"><span class="spinner" id="spinner"></span><span id="loadBtnText">Charger depuis GitHub</span></button>
-        <button class="btn btn-ghost tool-button tool-button--secondary" id="clearCacheBtn" title="Force un rechargement complet depuis le dépôt">Vider le cache</button>
-        <div class="status" id="status"></div>
-        <div class="status warn" id="constStatus" style="display:none"></div>
-    </div>
+	<section class="tool-panel" aria-label="Situation simulée">
+		<div class="profile">
+			<div class="tool-field full">
+				<label for="day">Jour</label>
+				<div class="stepper">
+					<button type="button" data-step="day" data-by="-1" aria-label="Jour précédent">−</button>
+					<input type="date" id="day">
+					<button type="button" data-step="day" data-by="1" aria-label="Jour suivant">+</button>
+				</div>
+				<button type="button" class="hint" id="today" hidden>Revenir à aujourd'hui</button>
+				<span class="hint" id="dayHint">Change à minuit, heure UTC.</span>
+			</div>
+			<div class="tool-field full">
+				<label for="furnace">Allumages du fourneau</label>
+				<div class="stepper">
+					<button type="button" data-step="furnace" data-by="-1" aria-label="Un allumage de moins">−</button>
+					<input type="number" id="furnace" min="0" value="1" inputmode="numeric">
+					<button type="button" data-step="furnace" data-by="1" aria-label="Un allumage de plus">+</button>
+				</div>
+				<span class="hint">Depuis toujours : +1 à chaque relance.</span>
+			</div>
+			<div class="tool-field">
+				<label for="cookingLevel">Niveau de cuisine</label>
+				<input type="number" id="cookingLevel" min="0" max="200" value="15" inputmode="numeric">
+				<span class="hint" id="gradeHint"></span>
+			</div>
+			<div class="tool-field">
+				<label for="home">Niveau de la maison</label>
+				<select id="home"></select>
+				<span class="hint" id="homeHint"></span>
+			</div>
+			<div class="tool-field">
+				<label for="known">Recettes connues</label>
+				<select id="known">
+					<option value="progress">Selon sa progression</option>
+					<option value="all">Toutes</option>
+					<option value="default">Celles du départ</option>
+				</select>
+				<span class="hint" id="knownHint"></span>
+			</div>
+			<div class="tool-field">
+				<label for="branch">Version du jeu</label>
+				<select id="branch"></select>
+				<span class="hint" id="branchHint"></span>
+			</div>
+			<label class="tool-check guild full"><input type="checkbox" id="guild" checked> Membre d'une guilde</label>
+		</div>
+		<details class="tool-details">
+			<summary>Progression, recette épinglée et spécialités</summary>
+			<div class="fields">
+				<div class="tool-field" data-progress>
+					<label for="playerLevel">Niveau du joueur</label>
+					<input type="number" id="playerLevel" min="1" value="40" inputmode="numeric">
+					<span class="hint" id="playerLevelHint"></span>
+				</div>
+				<div class="tool-field" data-progress>
+					<label for="campaign">Missions de campagne finies</label>
+					<input type="number" id="campaign" min="0" value="45" inputmode="numeric">
+					<span class="hint" id="campaignHint"></span>
+				</div>
+				<div class="tool-field" data-progress>
+					<label for="gaspard">Achetées à Gaspard Jo</label>
+					<input type="number" id="gaspard" min="0" value="0" inputmode="numeric">
+					<span class="hint" id="gaspardHint"></span>
+				</div>
+				<div class="tool-field" data-progress>
+					<label for="farmer">Achetées au fermier</label>
+					<input type="number" id="farmer" min="0" value="0" inputmode="numeric">
+					<span class="hint" id="farmerHint"></span>
+				</div>
+				<div class="tool-field" data-progress>
+					<label for="boss">Apprises des boss d'île</label>
+					<input type="number" id="boss" min="0" value="0" inputmode="numeric">
+					<span class="hint" id="bossHint"></span>
+				</div>
+				<div class="tool-field" data-progress>
+					<label for="witch">Apprises de la sorcière</label>
+					<input type="number" id="witch" min="0" value="0" inputmode="numeric">
+					<span class="hint" id="witchHint"></span>
+				</div>
+				<div class="tool-field">
+					<label for="pinned">Recette épinglée</label>
+					<select id="pinned"></select>
+					<span class="hint">Toujours proposée, au premier emplacement qui l'accepte.</span>
+				</div>
+				<div class="tool-field"><label for="specialty0">Spécialité 1</label><select id="specialty0" class="specialty"></select><span class="hint"></span></div>
+				<div class="tool-field"><label for="specialty1">Spécialité 2</label><select id="specialty1" class="specialty"></select><span class="hint"></span></div>
+				<div class="tool-field"><label for="specialty2">Spécialité 3</label><select id="specialty2" class="specialty"></select><span class="hint"></span></div>
+			</div>
+		</details>
+	</section>
 
-    <div id="main" class="hidden">
-        <!-- PROFILE -->
-        <div class="profile card">
-            <h3>🧑‍🍳 Profil simulé <span class="badge badge-grade" id="gradeBadge">—</span></h3>
-            <div class="profile-grid">
-                <div class="pf"><label for="pCookingLevel">Niveau de cuisine</label><input type="number" id="pCookingLevel" min="0" max="150" value="15"><span class="hint" id="gradeHint"></span></div>
-                <div class="pf"><label for="pHomeLevel">Niveau de maison</label>
-                    <select id="pHomeLevel">
-                        <option value="1">1 — 0 slot</option><option value="2">2 — 1 slot</option>
-                        <option value="3">3 — 2 slots</option><option value="4">4 — 3 slots</option>
-                        <option value="5">5 — 4 slots</option><option value="6" selected>6 — 5 slots</option>
-                        <option value="7">7 — 5 slots</option><option value="8">8 — 5 slots</option>
-                    </select><span class="hint" id="slotsHint"></span></div>
-                <div class="pf"><label for="pFurnace">Position du four</label>
-                    <div class="pf-row">
-                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="furnaceMinus">−</button>
-                        <input type="number" id="pFurnace" min="0" value="0">
-                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="furnacePlus">+</button>
-                    </div><span class="hint">+1 à chaque cuisson</span></div>
-                <div class="pf"><label for="pDate">Jour simulé</label>
-                    <div class="pf-row">
-                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="dayMinus">−</button>
-                        <input type="date" id="pDate">
-                        <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="dayPlus">+</button>
-                    </div><span class="hint" id="daySeedHint"></span></div>
-                <div class="pf"><label for="pPlayerLevel">Niveau du joueur</label><input type="number" id="pPlayerLevel" min="1" max="200" value="40"><span class="hint" id="playerLevelHint"></span></div>
-                <div class="pf"><label for="pCampaign">Missions de campagne</label><input type="number" id="pCampaign" min="0" max="200" value="45"><span class="hint" id="campaignHint"></span></div>
-                <div class="pf"><label for="pGaspard">Recettes Gaspard &amp; Jo</label><input type="number" id="pGaspard" min="0" value="0"><span class="hint" id="gaspardHint"></span></div>
-                <div class="pf"><label for="pFarmer">Recettes Fermier</label><input type="number" id="pFarmer" min="0" value="0"><span class="hint" id="farmerHint"></span></div>
-                <div class="pf"><label for="pBoss">Recettes Boss d'île</label><input type="number" id="pBoss" min="0" value="0"><span class="hint" id="bossHint"></span></div>
-                <div class="pf"><label for="pWitch">Recettes Sorcière</label><input type="number" id="pWitch" min="0" value="0"><span class="hint" id="witchHint"></span></div>
-                <div class="pf"><label for="pOrder">Ordre de lecture des recettes</label>
-                    <select id="pOrder">
-                        <option value="alpha">Alphabétique (listing GitHub)</option>
-                        <option value="alphaDesc">Alphabétique inversé</option>
-                    </select><span class="hint">Le jeu lit le dossier via readdirSync</span></div>
-                <div class="check"><input type="checkbox" id="pGuild" checked><label for="pGuild">Membre d'une guilde <span class="hint">(débloque les recettes de nourriture)</span></label></div>
-            </div>
-            <div class="profile-actions">
-                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="discAll">📖 Tout découvrir</button>
-                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="discNone">🔒 Recettes de base uniquement</button>
-                <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="todayBtn">📅 Aujourd'hui</button>
-                <span class="hint" id="discoveredHint"></span>
-            </div>
-        </div>
+	<div class="tool-message" id="message" hidden></div>
 
-        <div class="stats" id="stats"></div>
+	<div id="main" hidden>
+		<div class="tool-tabs" role="tablist">
+			<button type="button" role="tab" class="active" aria-selected="true" data-tab="day">Fourneau du jour</button>
+			<button type="button" role="tab" aria-selected="false" data-tab="rotation">Rotation</button>
+			<button type="button" role="tab" aria-selected="false" data-tab="coverage">Couverture</button>
+			<button type="button" role="tab" aria-selected="false" data-tab="grades">Grades et XP</button>
+			<button type="button" role="tab" aria-selected="false" data-tab="balance">Équilibrage</button>
+		</div>
 
-        <div class="tabs card tool-tabs">
-            <button class="tab-btn active" data-tab="today">🔥 Slots du jour</button>
-            <button class="tab-btn" data-tab="rotation">Rotation</button>
-            <button class="tab-btn" data-tab="coverage">📊 Couverture &amp; équilibrage</button>
-            <button class="tab-btn" data-tab="grades">🎓 Grades &amp; XP</button>
-            <button class="tab-btn" data-tab="constants">⚙️ Constantes</button>
-        </div>
+		<div class="tool-message changed" id="changed" hidden>
+			<span>Les réglages d'équilibrage ont été modifiés : les résultats ne sont plus ceux du jeu.</span>
+			<button type="button" class="tool-button tool-button--secondary tool-button--small" data-reset>Revenir au jeu</button>
+		</div>
 
-        <!-- TAB TODAY -->
-        <div class="tab active" id="tab-today">
-            <div class="section card">
-                <h2>🔥 État du four</h2>
-                <p class="desc">Recettes proposées pour ce jour, cette position de four et ce profil. La trace montre pourquoi chaque type de recette du cycle a été retenu ou écarté.</p>
-                <div class="slots" id="slotsContainer"></div>
-            </div>
-        </div>
+		<section id="tab-day" role="tabpanel" aria-label="Fourneau du jour">
+			<p class="intro" id="dayIntro"></p>
+			<div class="tool-grid" id="slots" style="--column: 320px"></div>
+		</section>
 
-        <!-- TAB ROTATION -->
-        <div class="tab" id="tab-rotation">
-            <div class="section card">
-                <h2>🔄 Matrice de rotation</h2>
-                <div class="profile-grid" style="margin-bottom:14px">
-                    <div class="pf"><label for="rotAxis">Axe des lignes</label>
-                        <select id="rotAxis"><option value="furnace">Position du four</option><option value="day">Jour</option></select></div>
-                    <div class="pf"><label for="rotCount">Nombre de lignes</label><input type="number" id="rotCount" min="1" max="200" value="30"></div>
-                    <div class="pf"><label for="rotStart">Départ (offset)</label><input type="number" id="rotStart" min="0" value="0"></div>
-                </div>
-                <div class="legend">
-                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #7E22CE 50%, transparent)"></span>Potion</div>
-                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #BE185D 50%, transparent)"></span>Nourriture</div>
-                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #047857 50%, transparent)"></span>Matériau</div>
-                    <div class="li">🔒 recette secrète · ⭐ garantie « niveau joueur »</div>
-                </div>
-                <div class="matrix" id="rotationMatrix"></div>
-            </div>
-        </div>
+		<section id="tab-rotation" role="tabpanel" aria-label="Rotation" hidden>
+			<div class="tool-panel">
+				<div class="tool-field">
+					<label for="axis">Avancer</label>
+					<select id="axis">
+						<option value="furnace">D'un allumage par ligne</option>
+						<option value="day">D'un jour par ligne</option>
+					</select>
+				</div>
+				<div class="tool-field">
+					<label for="rows">Nombre de lignes</label>
+					<input type="number" id="rows" min="1" max="200" value="30" inputmode="numeric">
+				</div>
+			</div>
+			<p class="intro" id="rotationIntro"></p>
+			<div class="legend">
+				<span><i style="--kind: var(--potion)"></i>Potion</span>
+				<span><i style="--kind: var(--petFood)"></i>Nourriture pour familier</span>
+				<span><i style="--kind: var(--material)"></i>Matériau</span>
+				<span>⭐ garantie sans malus</span>
+				<span>❓ secrète</span>
+				<span>📌 épinglée</span>
+			</div>
+			<div class="tool-table tool-table--tall pinned-column rotation" id="rotation"></div>
+		</section>
 
-        <!-- TAB COVERAGE -->
-        <div class="tab" id="tab-coverage">
-            <div class="section card">
-                <h2>📊 Simulation de couverture</h2>
-                <p class="desc">Balaye une fenêtre de jours × positions de four et compte les apparitions de chaque recette. Sert à repérer les recettes jamais proposées et les déséquilibres de fréquence.</p>
-                <div class="profile-grid" style="margin-bottom:12px">
-                    <div class="pf"><label for="covDays">Nombre de jours</label><input type="number" id="covDays" min="1" max="365" value="60"></div>
-                    <div class="pf"><label for="covPos">Positions de four / jour</label><input type="number" id="covPos" min="1" max="200" value="20"></div>
-                    <div class="pf" style="justify-content:flex-end"><button class="btn btn-primary btn-sm tool-button tool-button--small" id="runCoverage">▶️ Lancer la simulation</button></div>
-                </div>
-                <div id="coverageStats" class="stats"></div>
-                <div id="coverageCharts"></div>
-            </div>
-            <div class="section card">
-                <h2>🚫 Recettes jamais proposées</h2>
-                <div id="neverShown"></div>
-            </div>
-            <div class="section card">
-                <h2>📋 Fréquence par recette</h2>
-                <div class="table-wrap" id="coverageTable"></div>
-            </div>
-        </div>
+		<section id="tab-coverage" role="tabpanel" aria-label="Couverture" hidden>
+			<div class="tool-panel">
+				<div class="tool-field">
+					<label for="days">Jours simulés</label>
+					<input type="number" id="days" min="1" max="365" value="60" inputmode="numeric">
+				</div>
+				<div class="tool-field">
+					<label for="perDay">Allumages par jour</label>
+					<input type="number" id="perDay" min="1" max="100" value="20" inputmode="numeric">
+				</div>
+			</div>
+			<p class="intro">Ce que ce joueur verrait à partir du jour choisi, en allumant son fourneau à chaque fois. L'emplacement des spécialités n'est pas compté.</p>
+			<div class="tool-stats" id="coverageStats"></div>
+			<div class="shares" id="coverageBars"></div>
+			<h2 class="tool-title">Chaque recette</h2>
+			<div class="tool-tabs" id="coverageFilter">
+				<button type="button" class="active" aria-pressed="true" data-filter="all"></button>
+				<button type="button" aria-pressed="false" data-filter="never"></button>
+			</div>
+			<div class="tool-table tool-table--tall pinned-column" id="coverage"></div>
+		</section>
 
-        <!-- TAB GRADES -->
-        <div class="tab" id="tab-grades">
-            <div class="section card">
-                <h2>🎓 Grades de cuisine</h2>
-                <div class="table-wrap" id="gradesTable"></div>
-            </div>
-            <div class="section card">
-                <h2>💥 Taux d'échec effectif (grade × niveau de recette)</h2>
-                <p class="desc">Taux d'échec = échec de base + pénalité × (niveau recette − niveau max sans malus). Une case <b>grisée</b> signifie qu'aucune XP n'est gagnée (écart ≥ seuil).</p>
-                <div class="table-wrap heat" id="failureMatrix"></div>
-            </div>
-            <div class="section card">
-                <h2>⭐ XP par recette et courbe de niveaux</h2>
-                <div class="profile-grid" style="margin-bottom:12px">
-                    <div class="pf"><label for="xpMaxLevel">Niveaux affichés</label><input type="number" id="xpMaxLevel" min="5" max="120" value="40"></div>
-                </div>
-                <div id="xpCurve"></div>
-                <div class="table-wrap" style="margin-top:14px" id="xpTable"></div>
-            </div>
-        </div>
+		<section id="tab-grades" role="tabpanel" aria-label="Grades et XP" hidden>
+			<h2 class="tool-title" style="margin-top: 0">Grades de cuisine</h2>
+			<div class="tool-table pinned-column" id="grades"></div>
+			<h2 class="tool-title">Chance de rater une recette</h2>
+			<p class="intro" id="failureIntro"></p>
+			<div class="tool-table pinned-column failure" id="failure"></div>
+			<h2 class="tool-title">XP de chaque recette</h2>
+			<p class="intro">Avec le grade du joueur choisi. La moyenne tient compte des échecs et des super réussites, qui doublent l'XP.</p>
+			<div class="tool-table tool-table--tall pinned-column" id="recipeXp"></div>
+			<h2 class="tool-title">XP de chaque niveau</h2>
+			<p class="intro" id="levelIntro"></p>
+			<div class="tool-panel">
+				<div class="tool-field">
+					<label for="levels">Niveaux affichés</label>
+					<input type="number" id="levels" min="1" max="200" value="40" inputmode="numeric">
+				</div>
+			</div>
+			<div class="tool-table tool-table--tall" id="levelXp"></div>
+		</section>
 
-        <!-- TAB CONSTANTS -->
-        <div class="tab" id="tab-constants">
-            <div class="section card">
-                <h2>⚙️ Constantes d'équilibrage</h2>
-                <p class="desc">Valeurs lues depuis la codebase. Modifiez-les et appliquez pour voir l'impact sur toutes les simulations, sans toucher au code.</p>
-                <div class="profile-actions" style="margin-top:0;margin-bottom:14px">
-                    <button class="btn btn-primary btn-sm tool-button tool-button--small" id="applyConst">✅ Appliquer</button>
-                    <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="resetConst">↩️ Réinitialiser</button>
-                    <button class="btn btn-ghost btn-sm tool-button tool-button--secondary tool-button--small" id="exportConst">💾 Exporter en JSON</button>
-                </div>
-                <div class="const-grid" id="constGrid"></div>
-            </div>
-        </div>
-    </div>
-
-    <div id="noData" class="card empty-state tool-empty">
-        <div class="i">🍳</div>
-        <p>Chargez les données depuis GitHub pour démarrer l'exploration</p>
-    </div>
-</div>
+		<section id="tab-balance" role="tabpanel" aria-label="Équilibrage" hidden>
+			<p class="intro">Les valeurs lues dans le code du jeu. Change-les pour voir aussitôt l'effet dans tous les onglets ; rien n'est envoyé nulle part.</p>
+			<div class="actions">
+				<button type="button" class="tool-button" id="export">Exporter en JSON</button>
+				<button type="button" class="tool-button tool-button--secondary" id="reset" data-reset>Revenir au jeu</button>
+			</div>
+			<div class="settings" id="settings"></div>
+		</section>
+	</div>
+</main>
 
 <script>
 "use strict";
 
-/* ============================================================
-   ÉTAT
-   ============================================================ */
-let recipesRaw = [];       // recettes dans l'ordre de listing GitHub (alphabétique)
-let recipes = [];          // recettes dans l'ordre de lecture choisi
-let recipesById = new Map();
-let materials = {};        // id -> {rarity,type}
-let translations = {};
-let C = null;              // constantes actives (éditables)
-let C_LOADED = null;       // constantes telles que lues dans le dépôt
-let coverageResult = null;
-let coverageSort = { key: "count", dir: -1 };
+const $ = id => document.getElementById(id);
+const { escape } = Tools;
 
-/* ============================================================
-   CONSTANTES DE REPLI (miroir de la codebase)
-   ============================================================ */
-const FALLBACK_CONSTANTS = {
-    SLOT_CONFIGS: [
-        { minLevel: 1, maxLevel: 3, potionsOnly: false, eligibleTypes: ["POTION_HEALTH","POTION_ENERGY","POTION_TIME_SPEEDUP","POTION_DEFENSE","POTION_ATTACK","POTION_SPEED","PETFOOD_SALAD","PETFOOD_CANDY","PETFOOD_MEAT"] },
-        { minLevel: 1, maxLevel: 5, potionsOnly: false, eligibleTypes: ["POTION_HEALTH","POTION_ENERGY","POTION_TIME_SPEEDUP","POTION_DEFENSE","POTION_ATTACK","POTION_SPEED","PETFOOD_SALAD","PETFOOD_CANDY","PETFOOD_MEAT","PETFOOD_ULTIMATE"] },
-        { minLevel: 1, maxLevel: 8, potionsOnly: false, eligibleTypes: ["POTION_HEALTH","POTION_ENERGY","POTION_TIME_SPEEDUP","POTION_DEFENSE","POTION_ATTACK","POTION_SPEED","PETFOOD_SALAD","PETFOOD_CANDY","PETFOOD_MEAT","PETFOOD_ULTIMATE","MATERIAL_CRAFT"] },
-        { minLevel: 3, maxLevel: 8, potionsOnly: true, eligibleTypes: ["POTION_HEALTH","POTION_ENERGY","POTION_TIME_SPEEDUP","POTION_DEFENSE","POTION_ATTACK","POTION_SPEED"] },
-        { minLevel: 4, maxLevel: 8, potionsOnly: false, eligibleTypes: ["POTION_HEALTH","POTION_ENERGY","POTION_TIME_SPEEDUP","POTION_DEFENSE","POTION_ATTACK","POTION_SPEED","PETFOOD_SALAD","PETFOOD_CANDY","PETFOOD_MEAT","PETFOOD_ULTIMATE","MATERIAL_CRAFT"] }
-    ],
-    SLOT_SEED_OFFSETS: [0, 7919, 15881, 23857, 31847],
-    COOKING_GRADES: [
-        { id:"kitchenHelper",  minLevel:0,  maxLevel:10,       failureRate:.10,  secretRecipeRate:.20,  maxRecipeLevelWithoutPenalty:2, materialSaveChance:0,   woodSaveChance:0,   bonusOutputChance:0 },
-        { id:"scullion",       minLevel:11, maxLevel:20,       failureRate:.08,  secretRecipeRate:.10,  maxRecipeLevelWithoutPenalty:3, materialSaveChance:.02, woodSaveChance:.01, bonusOutputChance:.01 },
-        { id:"cook",           minLevel:21, maxLevel:30,       failureRate:.07,  secretRecipeRate:.10,  maxRecipeLevelWithoutPenalty:4, materialSaveChance:.05, woodSaveChance:.02, bonusOutputChance:.02 },
-        { id:"roaster",        minLevel:31, maxLevel:40,       failureRate:.06,  secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:5, materialSaveChance:.08, woodSaveChance:.04, bonusOutputChance:.03 },
-        { id:"saucier",        minLevel:41, maxLevel:50,       failureRate:.05,  secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:5, materialSaveChance:.11, woodSaveChance:.06, bonusOutputChance:.04 },
-        { id:"steward",        minLevel:51, maxLevel:60,       failureRate:.04,  secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:6, materialSaveChance:.14, woodSaveChance:.08, bonusOutputChance:.05 },
-        { id:"tableChef",      minLevel:61, maxLevel:70,       failureRate:.03,  secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:7, materialSaveChance:.17, woodSaveChance:.10, bonusOutputChance:.06 },
-        { id:"stoveChef",      minLevel:71, maxLevel:80,       failureRate:.02,  secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:7, materialSaveChance:.20, woodSaveChance:.12, bonusOutputChance:.07 },
-        { id:"kitchenMaster",  minLevel:81, maxLevel:90,       failureRate:.015, secretRecipeRate:.05,  maxRecipeLevelWithoutPenalty:8, materialSaveChance:.22, woodSaveChance:.13, bonusOutputChance:.08 },
-        { id:"royalGrandChef", minLevel:91, maxLevel:Infinity, failureRate:.01,  secretRecipeRate:.005, maxRecipeLevelWithoutPenalty:8, materialSaveChance:.25, woodSaveChance:.15, bonusOutputChance:.10 }
-    ],
-    MIN_GUARANTEED_PLAYER_LEVEL_RECIPES: 2,
-    FAILURE_RATE_PER_EXTRA_LEVEL: 0.15,
-    NO_XP_LEVEL_THRESHOLD: 3,
-    PLANT_COOKING_XP: { 1:40, 2:120, 3:160, 4:360, 5:560, 6:800, 7:1120, 8:1440, 9:1840, 10:2320 },
-    MATERIAL_RARITY_COOKING_XP: { 1:60, 2:160, 3:320 },
-    CookingXpConstants: { PLANT_WEIGHT: 0.8, MATERIAL_WEIGHT: 0.2, FAILURE_XP_PER_LEVEL: 60 },
-    PLAYER_LEVEL_RECIPE_MILESTONES: [10,20,30,40,50,60,70,80,90,100],
-    CAMPAIGN_RECIPE_MILESTONES: [15,30,45,60,75,90,105,120,135,149],
-    CANDIDATE_INDEX_PRIMES: { DAY: 7, FURNACE: 13, SLOT: 97 },
-    SECRET_SEED_PRIMES: { DAY: 11, FURNACE: 23, SLOT: 131 },
-    LCG: { MULTIPLIER: 1103515245, INCREMENT: 12345, MAX_VALUE: 0x7fffffff },
-    XP: { BASE_VALUE: 325, COEFFICIENT: 1.041, MINUS: 188 }
+/* ---------- Ce que le jeu ne dit pas dans ses fichiers de données ---------- */
+
+/** Les types de recettes. Emojis : cookingRecipeTypes dans Lib/src/CrowniclesIcons.ts. */
+const TYPES = {
+	POTION_HEALTH: ["❤️", "Potion de soin"],
+	POTION_ENERGY: ["⚡", "Potion de vigueur"],
+	POTION_TIME_SPEEDUP: ["⌛", "Potion de célérité"],
+	POTION_DEFENSE: ["🛡️", "Potion de protection"],
+	POTION_ATTACK: ["🗡️", "Potion de force"],
+	POTION_SPEED: ["🚀", "Potion de vélocité"],
+	PETFOOD_SALAD: ["🥬", "Salade"],
+	PETFOOD_CANDY: ["🍬", "Bonbon"],
+	PETFOOD_MEAT: ["🍖", "Viande"],
+	PETFOOD_ULTIMATE: ["🍲", "Soupe ultime"],
+	MATERIAL_CRAFT: ["🧱", "Matériau"],
+	REMEDY_HERBAL_TEA: ["🍵", "Tisane médicinale"],
+	REMEDY_MOON_INFUSION: ["🌙", "Infusion de lucidité"],
+	REMEDY_HOT_SOUP: ["🍲", "Soupe chaude"],
+	REMEDY_HEALING_BALM: ["🌿", "Baume cicatrisant"]
 };
-
-const HOME_COOKING_SLOTS = { 1:0, 2:1, 3:2, 4:3, 5:4, 6:5, 7:5, 8:5 };
-
-const RECIPE_TYPE_INFO = {
-    POTION_HEALTH:       { emoji:"❤️",  label:"Potion Santé",     output:"potion" },
-    POTION_ENERGY:       { emoji:"⚡",  label:"Potion Énergie",   output:"potion" },
-    POTION_TIME_SPEEDUP: { emoji:"⏩",  label:"Potion Célérité",  output:"potion" },
-    POTION_DEFENSE:      { emoji:"🛡️",  label:"Potion Défense",   output:"potion" },
-    POTION_ATTACK:       { emoji:"⚔️",  label:"Potion Force",     output:"potion" },
-    POTION_SPEED:        { emoji:"💨",  label:"Potion Vélocité",  output:"potion" },
-    PETFOOD_SALAD:       { emoji:"🥗",  label:"Salade",           output:"petFood" },
-    PETFOOD_CANDY:       { emoji:"🍬",  label:"Friandise",        output:"petFood" },
-    PETFOOD_MEAT:        { emoji:"🍖",  label:"Viande",           output:"petFood" },
-    PETFOOD_ULTIMATE:    { emoji:"🍲",  label:"Soupe ultime",     output:"petFood" },
-    MATERIAL_CRAFT:      { emoji:"⚒️",  label:"Craft matériau",   output:"material" }
+const OUTPUTS = { potion: "Potions", petFood: "Nourriture pour familier", material: "Matériaux" };
+const SOURCES = {
+	DEFAULT: "Au départ",
+	ISLAND_BOSS: "Boss d'île",
+	CAMPAIGN_MILESTONE: "Campagne",
+	PLAYER_LEVEL_MILESTONE: "Niveau du joueur",
+	GASPARD_JO: "Gaspard Jo",
+	FARMER: "Fermier",
+	COOKING_LEVEL: "Niveau de cuisine",
+	WITCH: "Sorcière"
 };
-
-const OUTPUT_INFO = {
-    potion:   { emoji:"🧪", label:"Potion" },
-    petFood:  { emoji:"🍖", label:"Nourriture" },
-    material: { emoji:"⚒️", label:"Matériau" }
-};
-
-const SOURCE_INFO = {
-    DEFAULT:                { emoji:"📖", label:"Par défaut" },
-    ISLAND_BOSS:            { emoji:"🐉", label:"Boss d'île" },
-    CAMPAIGN_MILESTONE:     { emoji:"🏰", label:"Campagne" },
-    PLAYER_LEVEL_MILESTONE: { emoji:"📈", label:"Niveau joueur" },
-    GASPARD_JO:             { emoji:"🧙", label:"Gaspard & Jo" },
-    FARMER:                 { emoji:"🌾", label:"Fermier" },
-    COOKING_LEVEL:          { emoji:"👨‍🍳", label:"Niveau cuisine" },
-    WITCH:                  { emoji:"🧹", label:"Sorcière" }
-};
-
-const PLANT_FALLBACK_NAMES = {
-    1:"Herbe commune", 2:"Trèfle doré", 3:"Mousse lunaire", 4:"Racine de fer", 5:"Champignon nocturne",
-    6:"Feuille venimeuse", 7:"Bulbe de feu", 8:"Plante carnivore", 9:"Fleur de cristal", 10:"Arbre ancestral"
-};
-
-const ENUM_TABLES = {
-    RecipeType: null, // identité : RecipeType.X -> "X"
-    PlantId: { COMMON_HERB:1, GOLDEN_CLOVER:2, LUNAR_MOSS:3, IRON_ROOT:4, NIGHT_MUSHROOM:5, VENOMOUS_LEAF:6, FIRE_BULB:7, MEAT_PLANT:8, CRYSTAL_FLOWER:9, ANCIENT_TREE:10 },
-    MaterialRarity: { COMMON:1, UNCOMMON:2, RARE:3 }
-};
-
-/* ============================================================
-   PARSEUR DE LITTÉRAUX TYPESCRIPT (sans eval)
-   ============================================================ */
-function createTsLiteralReader(source) {
-    const memo = new Map();
-    const resolving = new Set();
-
-    function skip(i) {
-        while (i < source.length) {
-            const c = source[i];
-            if (c === " " || c === "\t" || c === "\n" || c === "\r") { i++; continue; }
-            if (c === "/" && source[i + 1] === "/") { while (i < source.length && source[i] !== "\n") i++; continue; }
-            if (c === "/" && source[i + 1] === "*") { i += 2; while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) i++; i += 2; continue; }
-            break;
-        }
-        return i;
-    }
-
-    function parseString(i) {
-        const quote = source[i];
-        let out = "";
-        i++;
-        while (i < source.length && source[i] !== quote) {
-            if (source[i] === "\\") { out += source[i + 1]; i += 2; }
-            else { out += source[i]; i++; }
-        }
-        return { value: out, next: i + 1 };
-    }
-
-    function parseIdentifier(i) {
-        const start = i;
-        while (i < source.length && /[A-Za-z0-9_$.]/.test(source[i])) i++;
-        return { path: source.slice(start, i), next: i };
-    }
-
-    function resolvePath(path) {
-        if (path === "Infinity") return Infinity;
-        if (path === "true") return true;
-        if (path === "false") return false;
-        if (path === "null") return null;
-        if (path === "undefined") return undefined;
-        const dot = path.indexOf(".");
-        if (dot === -1) return readConst(path);
-        const holder = path.slice(0, dot);
-        const member = path.slice(dot + 1);
-        if (holder in ENUM_TABLES) {
-            const table = ENUM_TABLES[holder];
-            return table === null ? member : (member in table ? table[member] : member);
-        }
-        return path;
-    }
-
-    function parseValue(i) {
-        i = skip(i);
-        const c = source[i];
-        if (c === '"' || c === "'" || c === "`") {
-            const r = parseString(i);
-            return { value: r.value, next: r.next };
-        }
-        if (c === "[") return parseArray(i);
-        if (c === "{") return parseObject(i);
-        if (/[-0-9]/.test(c)) {
-            const start = i;
-            if (c === "-") i++;
-            while (i < source.length && /[0-9a-fA-FxX._+-]/.test(source[i])) {
-                if ((source[i] === "+" || source[i] === "-") && !/[eE]/.test(source[i - 1])) break;
-                i++;
-            }
-            return { value: Number(source.slice(start, i).replace(/_/g, "")), next: i };
-        }
-        const id = parseIdentifier(i);
-        if (!id.path) throw new Error("Valeur inattendue à l'offset " + i);
-        return { value: resolvePath(id.path), next: id.next };
-    }
-
-    function parseArray(i) {
-        const out = [];
-        i = skip(i + 1);
-        while (i < source.length && source[i] !== "]") {
-            if (source[i] === ",") { i = skip(i + 1); continue; }
-            if (source.startsWith("...", i)) {
-                const id = parseIdentifier(skip(i + 3));
-                const spread = resolvePath(id.path);
-                if (Array.isArray(spread)) out.push(...spread);
-                i = skip(id.next);
-                continue;
-            }
-            const r = parseValue(i);
-            out.push(r.value);
-            i = skip(r.next);
-        }
-        return { value: out, next: i + 1 };
-    }
-
-    function parseObject(i) {
-        const out = {};
-        i = skip(i + 1);
-        while (i < source.length && source[i] !== "}") {
-            if (source[i] === ",") { i = skip(i + 1); continue; }
-            let key;
-            if (source[i] === "[") {
-                const r = parseValue(i + 1);
-                key = String(r.value);
-                i = skip(r.next);
-                if (source[i] === "]") i = skip(i + 1);
-            } else if (source[i] === '"' || source[i] === "'") {
-                const r = parseString(i);
-                key = r.value;
-                i = skip(r.next);
-            } else if (source.startsWith("...", i)) {
-                const id = parseIdentifier(skip(i + 3));
-                Object.assign(out, resolvePath(id.path) || {});
-                i = skip(id.next);
-                continue;
-            } else {
-                const id = parseIdentifier(i);
-                key = id.path;
-                i = skip(id.next);
-            }
-            if (source[i] !== ":") throw new Error("':' attendu après la clé " + key);
-            const val = parseValue(i + 1);
-            out[key] = val.value;
-            i = skip(val.next);
-        }
-        return { value: out, next: i + 1 };
-    }
-
-    function readConst(name) {
-        if (memo.has(name)) return memo.get(name);
-        if (resolving.has(name)) throw new Error("Référence circulaire sur " + name);
-        const re = new RegExp("(?:export\\s+)?(?:const|let|static\\s+readonly)\\s+" + name + "\\s*(?::[^=]+?)?=\\s*");
-        const match = re.exec(source);
-        if (!match) return undefined;
-        resolving.add(name);
-        try {
-            const parsed = parseValue(match.index + match[0].length);
-            memo.set(name, parsed.value);
-            return parsed.value;
-        } finally {
-            resolving.delete(name);
-        }
-    }
-
-    return readConst;
-}
-
-function extractConstantsFromSources(sources) {
-    const warnings = [];
-    const result = JSON.parse(JSON.stringify(FALLBACK_CONSTANTS, (k, v) => (v === Infinity ? "Infinity" : v)));
-    result.COOKING_GRADES.forEach(g => { if (g.maxLevel === "Infinity") g.maxLevel = Infinity; });
-
-    const readers = {};
-    for (const [file, src] of Object.entries(sources)) {
-        try { readers[file] = createTsLiteralReader(src); }
-        catch (e) { warnings.push(file + " : " + e.message); }
-    }
-
-    const wanted = [
-        ["cookingConstants", "SLOT_CONFIGS"], ["cookingConstants", "SLOT_SEED_OFFSETS"],
-        ["cookingConstants", "COOKING_GRADES"], ["cookingConstants", "MIN_GUARANTEED_PLAYER_LEVEL_RECIPES"],
-        ["cookingConstants", "FAILURE_RATE_PER_EXTRA_LEVEL"], ["cookingConstants", "NO_XP_LEVEL_THRESHOLD"],
-        ["cookingConstants", "PLANT_COOKING_XP"], ["cookingConstants", "MATERIAL_RARITY_COOKING_XP"],
-        ["cookingConstants", "CookingXpConstants"], ["cookingConstants", "PLAYER_LEVEL_RECIPE_MILESTONES"],
-        ["cookingConstants", "CAMPAIGN_RECIPE_MILESTONES"],
-        ["slotRotation", "CANDIDATE_INDEX_PRIMES"], ["slotRotation", "SECRET_SEED_PRIMES"], ["slotRotation", "LCG"],
-        ["constants", "XP"]
-    ];
-
-    for (const [file, name] of wanted) {
-        const reader = readers[file];
-        if (!reader) continue;
-        try {
-            const value = reader(name);
-            if (value === undefined) { warnings.push(name + " introuvable, valeur de repli utilisée"); continue; }
-            result[name] = value;
-        } catch (e) {
-            warnings.push(name + " : " + e.message + " (repli utilisé)");
-        }
-    }
-    return { constants: result, warnings };
-}
-
-/* ============================================================
-   PORT DE L'ALGORITHME (Core/src/core/cooking/CookingSlotRotation.ts)
-   Les expressions arithmétiques sont recopiées telles quelles pour
-   reproduire exactement les pertes de précision du moteur.
-   ============================================================ */
-function deterministicShuffle(array, seed) {
-    const result = [...array];
-    let lcgState = seed >>> 0;
-    if (lcgState === 0) lcgState = 1;
-    for (let i = result.length - 1; i > 0; i--) {
-        lcgState = (lcgState * 1103515245 + 12345) >>> 0;
-        const j = lcgState % (i + 1);
-        const tmp = result[i]; result[i] = result[j]; result[j] = tmp;
-    }
-    return result;
-}
-
-function getSlotCycle(slotIndex, daySeed) {
-    const config = C.SLOT_CONFIGS[slotIndex];
-    const slotSeed = daySeed + C.SLOT_SEED_OFFSETS[slotIndex];
-    return deterministicShuffle([...config.eligibleTypes], slotSeed);
-}
-
-function getBaseCandidateIndex(slotIndex, furnacePosition, daySeed, candidatesLength) {
-    const p = C.CANDIDATE_INDEX_PRIMES;
-    const tierSeed = daySeed * p.DAY + furnacePosition * p.FURNACE + slotIndex * p.SLOT;
-    return Math.abs(tierSeed) % candidatesLength;
-}
-
-function isRecipeSecret(slotIndex, furnacePosition, daySeed, secretRate) {
-    const p = C.SECRET_SEED_PRIMES;
-    const secretSeed = daySeed * p.DAY + furnacePosition * p.FURNACE + slotIndex * p.SLOT;
-    const pseudoRandom = ((secretSeed * C.LCG.MULTIPLIER + C.LCG.INCREMENT) & C.LCG.MAX_VALUE) / C.LCG.MAX_VALUE;
-    return pseudoRandom < secretRate;
-}
-
-/** Contexte de simulation : évite de refiltrer les candidats à chaque appel */
-function createSimulationContext(profile) {
-    const discovered = computeDiscoveredIds(profile);
-    const byType = new Map();
-    for (const r of recipes) {
-        if (!byType.has(r.recipeType)) byType.set(r.recipeType, []);
-        byType.get(r.recipeType).push(r);
-    }
-    const cache = new Map();
-    const grade = getCookingGrade(profile.cookingLevel);
-
-    function candidates(slotIndex, recipeType, maxLevelOverride) {
-        const key = slotIndex + "|" + recipeType + "|" + (maxLevelOverride === undefined ? "-" : maxLevelOverride);
-        if (cache.has(key)) return cache.get(key);
-        const slotConfig = C.SLOT_CONFIGS[slotIndex];
-        const effectiveMaxLevel = maxLevelOverride !== undefined ? Math.min(maxLevelOverride, slotConfig.maxLevel) : slotConfig.maxLevel;
-        const list = (byType.get(recipeType) || []).filter(r =>
-            r.level >= slotConfig.minLevel && r.level <= effectiveMaxLevel
-            && (r.discoveredByDefault || discovered.has(r.id))
-            && (profile.hasGuild || r.outputType !== "petFood"));
-        cache.set(key, list);
-        return list;
-    }
-
-    return { profile, discovered, grade, candidates };
-}
-
-function getCookingGrade(cookingLevel) {
-    for (const grade of C.COOKING_GRADES) {
-        if (cookingLevel >= grade.minLevel && cookingLevel <= grade.maxLevel) return grade;
-    }
-    return C.COOKING_GRADES[C.COOKING_GRADES.length - 1];
-}
-
-/** Réplique getRecipeForSlotExcluding en gardant la trace du parcours du cycle */
-function selectRecipeForSlot(ctx, slotIndex, furnacePosition, daySeed, excluded, maxRecipeLevel) {
-    const cycle = getSlotCycle(slotIndex, daySeed);
-    const startTypeIndex = furnacePosition % cycle.length;
-    const trace = [];
-    for (let offset = 0; offset < cycle.length; offset++) {
-        const recipeType = cycle[(startTypeIndex + offset) % cycle.length];
-        const pool = ctx.candidates(slotIndex, recipeType, maxRecipeLevel);
-        if (pool.length === 0) {
-            trace.push({ recipeType, reason: "aucun candidat", poolSize: 0 });
-            continue;
-        }
-        const baseIndex = getBaseCandidateIndex(slotIndex, furnacePosition, daySeed, pool.length);
-        for (let k = 0; k < pool.length; k++) {
-            const candidate = pool[(baseIndex + k) % pool.length];
-            if (!excluded.has(candidate.id)) {
-                trace.push({ recipeType, reason: "retenu", poolSize: pool.length, baseIndex, picked: candidate.id });
-                return { recipe: candidate, recipeType, cycle, startTypeIndex, poolSize: pool.length, baseIndex, trace };
-            }
-        }
-        trace.push({ recipeType, reason: "tous les candidats déjà utilisés", poolSize: pool.length, baseIndex });
-    }
-    return { recipe: null, recipeType: null, cycle, startTypeIndex, poolSize: 0, baseIndex: 0, trace };
-}
-
-/** Réplique getUniqueRecipesForSlots (passe 1 « garanties », puis passe 2) */
-function getSlotsForFurnace(ctx, furnacePosition, daySeed) {
-    const slotCount = Math.min(ctx.profile.cookingSlots, C.SLOT_CONFIGS.length);
-    const slots = new Array(slotCount).fill(null);
-    const used = new Set();
-    const maxNoPenalty = ctx.grade.maxRecipeLevelWithoutPenalty;
-
-    let guaranteed = 0;
-    for (let i = 0; i < slotCount && guaranteed < C.MIN_GUARANTEED_PLAYER_LEVEL_RECIPES; i++) {
-        if (C.SLOT_CONFIGS[i].minLevel > maxNoPenalty) continue;
-        const sel = selectRecipeForSlot(ctx, i, furnacePosition, daySeed, used, maxNoPenalty);
-        if (sel.recipe) {
-            slots[i] = Object.assign(sel, { guaranteed: true });
-            used.add(sel.recipe.id);
-            guaranteed++;
-        }
-    }
-
-    for (let i = 0; i < slotCount; i++) {
-        if (slots[i] !== null) continue;
-        const sel = selectRecipeForSlot(ctx, i, furnacePosition, daySeed, used, undefined);
-        slots[i] = Object.assign(sel, { guaranteed: false });
-        if (sel.recipe) used.add(sel.recipe.id);
-    }
-
-    for (let i = 0; i < slotCount; i++) {
-        slots[i].slotIndex = i;
-        slots[i].isSecret = slots[i].recipe ? isRecipeSecret(i, furnacePosition, daySeed, ctx.grade.secretRecipeRate) : false;
-    }
-    return slots;
-}
-
-/* ============================================================
-   MODÈLE DE DÉCOUVERTE DES RECETTES
-   ============================================================ */
-function sortedBySource(source) {
-    return recipes
-        .filter(r => !r.discoveredByDefault && r.discoverySource === source)
-        .sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
-}
-
-function computeDiscoveredIds(profile) {
-    const set = new Set();
-    for (const r of recipes) if (r.discoveredByDefault) set.add(r.id);
-
-    const progression = (source, milestones, progress) => {
-        const list = sortedBySource(source);
-        for (let i = 0; i < list.length && i < milestones.length; i++) {
-            if (progress >= milestones[i]) set.add(list[i].id);
-        }
-    };
-    progression("PLAYER_LEVEL_MILESTONE", C.PLAYER_LEVEL_RECIPE_MILESTONES, profile.playerLevel);
-    progression("CAMPAIGN_MILESTONE", C.CAMPAIGN_RECIPE_MILESTONES, profile.campaignMissions);
-
-    for (const r of sortedBySource("COOKING_LEVEL")) {
-        if (r.level <= profile.cookingLevel) set.add(r.id);
-    }
-    const counted = { GASPARD_JO: profile.gaspardJo, FARMER: profile.farmer, ISLAND_BOSS: profile.islandBoss, WITCH: profile.witch };
-    for (const [source, count] of Object.entries(counted)) {
-        sortedBySource(source).slice(0, count).forEach(r => set.add(r.id));
-    }
-    return set;
-}
-
-/* ============================================================
-   XP
-   ============================================================ */
-function calculateCookingXp(recipe) {
-    let plantXp = 0;
-    for (const p of recipe.plants || []) plantXp += (C.PLANT_COOKING_XP[p.plantId] || 0) * p.quantity;
-    let materialXp = 0;
-    for (const m of recipe.materials || []) {
-        const data = materials[m.materialId];
-        if (data) materialXp += (C.MATERIAL_RARITY_COOKING_XP[data.rarity] || 0) * m.quantity;
-    }
-    return Math.round(plantXp * C.CookingXpConstants.PLANT_WEIGHT + materialXp * C.CookingXpConstants.MATERIAL_WEIGHT);
-}
-
-function getFailureRate(grade, recipeLevel) {
-    if (recipeLevel <= grade.maxRecipeLevelWithoutPenalty) return grade.failureRate;
-    return grade.failureRate + C.FAILURE_RATE_PER_EXTRA_LEVEL * (recipeLevel - grade.maxRecipeLevelWithoutPenalty);
-}
-
-function getXpNeededForLevel(level) {
-    return Math.round(C.XP.BASE_VALUE * Math.pow(C.XP.COEFFICIENT, level + 1)) - C.XP.MINUS;
-}
-
-/* ============================================================
-   CHARGEMENT DES DONNÉES
-   Source principale : CDN jsDelivr (listing complet en une requête, pas de
-   quota agressif). Repli : API GitHub + raw.githubusercontent.
-   ============================================================ */
-const CACHE_PREFIX = "crownicles-cooking-slots-v1:";
-const CACHE_TTL_MS = 24 * 3600 * 1000;
-const RECIPES_DIR = "Core/resources/cooking/recipes";
-const MATERIALS_DIR = "Core/resources/materials";
-const TRANSLATIONS_PATH = "Lang/fr/models.json";
-const CONSTANT_FILES = {
-    cookingConstants: "Lib/src/constants/CookingConstants.ts",
-    slotRotation: "Core/src/core/cooking/CookingSlotRotation.ts",
-    constants: "Lib/src/constants/Constants.ts"
-};
-
-function setStatus(msg, type) {
-    const el = document.getElementById("status");
-    el.textContent = msg;
-    el.className = "status " + type;
-}
-
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-async function fetchWithRetry(url, attempts = 4) {
-    let delay = 500;
-    let lastStatus = 0;
-    for (let i = 0; i < attempts; i++) {
-        const resp = await fetch(url);
-        if (resp.ok) return resp;
-        lastStatus = resp.status;
-        if (resp.status !== 429 && resp.status !== 502 && resp.status !== 503) break;
-        await sleep(delay);
-        delay *= 2;
-    }
-    throw new Error(`${url.split("/").pop()} : HTTP ${lastStatus}`);
-}
-
-/** Charge une liste de chemins avec un pool de requêtes concurrentes */
-async function fetchMany(paths, urlOf, parse, onProgress, concurrency = 10) {
-    const results = new Array(paths.length).fill(null);
-    let next = 0, done = 0;
-    async function worker() {
-        while (next < paths.length) {
-            const index = next++;
-            try {
-                const resp = await fetchWithRetry(urlOf(paths[index]));
-                results[index] = await parse(resp, paths[index]);
-            } catch (e) { /* fichier ignoré */ }
-            done++;
-            if (done % 10 === 0 || done === paths.length) onProgress(done, paths.length);
-        }
-    }
-    await Promise.all(Array.from({ length: Math.min(concurrency, paths.length) }, worker));
-    return results.filter(Boolean);
-}
-
-async function createJsDelivrSource(owner, repo, branch) {
-    const listing = await (await fetchWithRetry(
-        `https://data.jsdelivr.com/v1/packages/gh/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}@${encodeURIComponent(branch)}?structure=flat`)).json();
-    const files = (listing.files || []).map(f => f.name);
-    if (files.length === 0) throw new Error("listing jsDelivr vide");
-    return {
-        label: "jsDelivr",
-        listJson: dir => files.filter(p => p.startsWith("/" + dir + "/") && p.endsWith(".json"))
-            .map(p => p.slice(dir.length + 2)).sort(),
-        url: path => `https://cdn.jsdelivr.net/gh/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}@${encodeURIComponent(branch)}/${path}`
-    };
-}
-
-async function createGithubSource(owner, repo, branch) {
-    const listings = {};
-    for (const dir of [RECIPES_DIR, MATERIALS_DIR]) {
-        const resp = await fetchWithRetry(
-            `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${dir}?ref=${encodeURIComponent(branch)}`);
-        const entries = await resp.json();
-        listings[dir] = entries.filter(e => e.type === "file" && e.name.endsWith(".json")).map(e => e.name).sort();
-    }
-    return {
-        label: "GitHub",
-        listJson: dir => listings[dir] || [],
-        url: path => `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${path}`
-    };
-}
-
-function cacheKey(owner, repo, branch) { return `${CACHE_PREFIX}${owner}/${repo}@${branch}`; }
-
-function readCache(owner, repo, branch) {
-    try {
-        const raw = localStorage.getItem(cacheKey(owner, repo, branch));
-        if (!raw) return null;
-        const payload = JSON.parse(raw);
-        if (Date.now() - payload.savedAt > CACHE_TTL_MS) return null;
-        return payload;
-    } catch (e) { return null; }
-}
-
-function writeCache(owner, repo, branch, payload) {
-    try { localStorage.setItem(cacheKey(owner, repo, branch), JSON.stringify(Object.assign({ savedAt: Date.now() }, payload))); }
-    catch (e) { /* quota dépassé : le cache est optionnel */ }
-}
-
-function clearCache() {
-    for (const key of Object.keys(localStorage)) {
-        if (key.startsWith(CACHE_PREFIX)) localStorage.removeItem(key);
-    }
-    setStatus("🗑️ Cache local vidé", "success");
-}
-
-async function downloadRepositoryData(owner, repo, branch) {
-    let source;
-    try { source = await createJsDelivrSource(owner, repo, branch); }
-    catch (e) { source = await createGithubSource(owner, repo, branch); }
-
-    setStatus(`📡 [${source.label}] Chargement des recettes...`, "loading");
-    const recipeFiles = source.listJson(RECIPES_DIR);
-    if (recipeFiles.length === 0) throw new Error("aucune recette trouvée sur cette branche");
-    const loadedRecipes = await fetchMany(recipeFiles,
-        name => source.url(`${RECIPES_DIR}/${name}`),
-        async (resp, name) => Object.assign({ id: name.replace(/\.json$/, "") }, await resp.json()),
-        (done, total) => setStatus(`📡 Recettes : ${done}/${total}...`, "loading"));
-
-    setStatus("📡 Chargement des matériaux...", "loading");
-    const loadedMaterials = await fetchMany(source.listJson(MATERIALS_DIR),
-        name => source.url(`${MATERIALS_DIR}/${name}`),
-        async (resp, name) => Object.assign({ id: parseInt(name, 10) }, await resp.json()),
-        (done, total) => setStatus(`📡 Matériaux : ${done}/${total}...`, "loading"));
-
-    setStatus("📡 Traductions et constantes d'équilibrage...", "loading");
-    const loadedTranslations = await (await fetchWithRetry(source.url(TRANSLATIONS_PATH))).json();
-    const constantSources = {};
-    for (const [key, path] of Object.entries(CONSTANT_FILES)) {
-        try { constantSources[key] = await (await fetchWithRetry(source.url(path))).text(); }
-        catch (e) { /* repli sur les constantes intégrées */ }
-    }
-
-    return {
-        recipes: loadedRecipes,
-        materials: loadedMaterials,
-        translations: loadedTranslations,
-        constantSources
-    };
-}
-
-function applyRepositoryData(payload) {
-    recipesRaw = payload.recipes;
-    recipesById = new Map(recipesRaw.map(r => [r.id, r]));
-    materials = {};
-    for (const m of payload.materials) materials[m.id] = { rarity: m.rarity, type: m.type };
-    translations = payload.translations;
-
-    const extracted = extractConstantsFromSources(payload.constantSources);
-    C_LOADED = extracted.constants;
-    C = JSON.parse(JSON.stringify(C_LOADED, replacerInfinity), reviverInfinity);
-
-    const constStatus = document.getElementById("constStatus");
-    if (extracted.warnings.length > 0) {
-        constStatus.textContent = "⚠️ Constantes partiellement lues : " + extracted.warnings.join(" · ");
-        constStatus.style.display = "block";
-    } else {
-        constStatus.style.display = "none";
-    }
-
-    document.getElementById("main").classList.remove("hidden");
-    document.getElementById("noData").classList.add("hidden");
-    initProfileBounds();
-    buildConstantsEditor();
-    applyRecipeOrder();
-    renderAll();
-}
-
-async function loadFromGithub() {
-    const owner = document.getElementById("repoOwner").value.trim();
-    const repo = document.getElementById("repoName").value.trim();
-    const branch = document.getElementById("branchName").value.trim();
-    if (!owner || !repo || !branch) { setStatus("⚠️ Remplissez tous les champs", "error"); return; }
-
-    const btn = document.getElementById("loadBtn");
-    const spinner = document.getElementById("spinner");
-    const btnText = document.getElementById("loadBtnText");
-    btn.disabled = true; spinner.style.display = "block"; btnText.textContent = "Chargement...";
-
-    try {
-        const cached = readCache(owner, repo, branch);
-        let payload = cached;
-        if (payload) {
-            setStatus("💾 Données restaurées depuis le cache local", "loading");
-        } else {
-            payload = await downloadRepositoryData(owner, repo, branch);
-            writeCache(owner, repo, branch, payload);
-        }
-        applyRepositoryData(payload);
-        setStatus(`✅ ${recipesRaw.length} recettes, ${Object.keys(materials).length} matériaux, ${C.COOKING_GRADES.length} grades`
-            + (cached ? " (cache local, videz-le pour rafraîchir)" : ""), "success");
-    } catch (err) {
-        setStatus("❌ Erreur : " + err.message, "error");
-    } finally {
-        btn.disabled = false; spinner.style.display = "none"; btnText.textContent = "Charger depuis GitHub";
-    }
-}
-
-const replacerInfinity = (k, v) => (v === Infinity ? "__Infinity__" : v);
-const reviverInfinity = (k, v) => (v === "__Infinity__" ? Infinity : v);
-
-/* ============================================================
-   HELPERS D'AFFICHAGE
-   ============================================================ */
-function esc(str) {
-    return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-function recipeName(recipe) {
-    return (translations.cooking && translations.cooking.recipes && translations.cooking.recipes[recipe.id]) || recipe.id;
-}
-function gradeName(grade) {
-    return (translations.cooking && translations.cooking.grades && translations.cooking.grades[grade.id]) || grade.id;
-}
-function plantName(id) {
-    return (translations.plants && translations.plants[String(id)]) || PLANT_FALLBACK_NAMES[id] || ("Plante #" + id);
-}
-function materialName(id) {
-    return (translations.materials && translations.materials[String(id)]) || ("Matériau #" + id);
-}
-function typeInfo(type) {
-    return RECIPE_TYPE_INFO[type] || { emoji: "❓", label: type, output: "potion" };
-}
-function sourceInfo(recipe) {
-    return SOURCE_INFO[recipe.discoveredByDefault ? "DEFAULT" : (recipe.discoverySource || "DEFAULT")] || SOURCE_INFO.DEFAULT;
-}
-function pct(v, digits = 1) { return (v * 100).toFixed(digits) + " %"; }
-function num(v) { return v.toLocaleString("fr-FR"); }
-
-/* ============================================================
-   PROFIL
-   ============================================================ */
-function readProfile() {
-    const homeLevel = parseInt(document.getElementById("pHomeLevel").value, 10);
-    return {
-        cookingLevel: parseInt(document.getElementById("pCookingLevel").value, 10) || 0,
-        cookingSlots: HOME_COOKING_SLOTS[homeLevel] || 0,
-        homeLevel,
-        furnacePosition: parseInt(document.getElementById("pFurnace").value, 10) || 0,
-        daySeed: dateToDaySeed(document.getElementById("pDate").value),
-        playerLevel: parseInt(document.getElementById("pPlayerLevel").value, 10) || 1,
-        campaignMissions: parseInt(document.getElementById("pCampaign").value, 10) || 0,
-        gaspardJo: parseInt(document.getElementById("pGaspard").value, 10) || 0,
-        farmer: parseInt(document.getElementById("pFarmer").value, 10) || 0,
-        islandBoss: parseInt(document.getElementById("pBoss").value, 10) || 0,
-        witch: parseInt(document.getElementById("pWitch").value, 10) || 0,
-        hasGuild: document.getElementById("pGuild").checked
-    };
-}
-
-function dateToDaySeed(value) {
-    const ms = value ? new Date(value + "T12:00:00Z").valueOf() : Date.now();
-    return Math.floor(ms / 86400000);
-}
-
-function daySeedToDate(seed) {
-    return new Date(seed * 86400000 + 43200000).toISOString().slice(0, 10);
-}
-
-function shiftDay(delta) {
-    const input = document.getElementById("pDate");
-    input.value = daySeedToDate(dateToDaySeed(input.value) + delta);
-    renderAll();
-}
-
-function initProfileBounds() {
-    document.getElementById("pDate").value = new Date().toISOString().slice(0, 10);
-    const setMax = (id, source) => {
-        const max = sortedBySource(source).length;
-        document.getElementById(id).max = String(max);
-    };
-    recipes = recipesRaw;
-    setMax("pGaspard", "GASPARD_JO");
-    setMax("pFarmer", "FARMER");
-    setMax("pBoss", "ISLAND_BOSS");
-    setMax("pWitch", "WITCH");
-}
-
-function applyRecipeOrder() {
-    const order = document.getElementById("pOrder").value;
-    recipes = [...recipesRaw].sort((a, b) => a.id.localeCompare(b.id));
-    if (order === "alphaDesc") recipes.reverse();
-}
-
-function setDiscoveryToMax(max) {
-    const setters = [
-        ["pPlayerLevel", max ? 200 : 1],
-        ["pCampaign", max ? 200 : 0],
-        ["pGaspard", max ? sortedBySource("GASPARD_JO").length : 0],
-        ["pFarmer", max ? sortedBySource("FARMER").length : 0],
-        ["pBoss", max ? sortedBySource("ISLAND_BOSS").length : 0],
-        ["pWitch", max ? sortedBySource("WITCH").length : 0]
-    ];
-    for (const [id, value] of setters) document.getElementById(id).value = String(value);
-    renderAll();
-}
-
-/* ============================================================
-   RENDU GLOBAL
-   ============================================================ */
-function renderAll() {
-    applyRecipeOrder();
-    const profile = readProfile();
-    const ctx = createSimulationContext(profile);
-    renderProfileHints(profile, ctx);
-    renderStats(profile, ctx);
-    renderToday(profile, ctx);
-    renderRotation(profile, ctx);
-    renderGrades(profile, ctx);
-    if (coverageResult) renderCoverage(coverageResult);
-}
-
-function renderProfileHints(profile, ctx) {
-    document.getElementById("gradeBadge").textContent = gradeName(ctx.grade) + " (niv. " + profile.cookingLevel + ")";
-    document.getElementById("gradeHint").textContent =
-        `échec ${pct(ctx.grade.failureRate)} · secret ${pct(ctx.grade.secretRecipeRate)} · recettes niv. ≤ ${ctx.grade.maxRecipeLevelWithoutPenalty} sans malus`;
-    document.getElementById("slotsHint").textContent = profile.cookingSlots + " slot(s) de cuisson";
-    document.getElementById("daySeedHint").textContent = "daySeed = " + profile.daySeed;
-    document.getElementById("discoveredHint").textContent =
-        `${ctx.discovered.size} / ${recipes.length} recettes connues`;
-
-    const hint = (id, source, milestones) => {
-        const total = sortedBySource(source).length;
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = milestones
-            ? `paliers : ${milestones.slice(0, total).join(", ")}`
-            : `max ${total}`;
-    };
-    hint("playerLevelHint", "PLAYER_LEVEL_MILESTONE", C.PLAYER_LEVEL_RECIPE_MILESTONES);
-    hint("campaignHint", "CAMPAIGN_MILESTONE", C.CAMPAIGN_RECIPE_MILESTONES);
-    hint("gaspardHint", "GASPARD_JO", null);
-    hint("farmerHint", "FARMER", null);
-    hint("bossHint", "ISLAND_BOSS", null);
-    hint("witchHint", "WITCH", null);
-}
-
-function renderStats(profile, ctx) {
-    const eligibleForSomeSlot = recipes.filter(r => C.SLOT_CONFIGS.some(cfg =>
-        cfg.eligibleTypes.includes(r.recipeType) && r.level >= cfg.minLevel && r.level <= cfg.maxLevel)).length;
-    const reachableNow = recipes.filter(r => ctx.discovered.has(r.id)
-        && (profile.hasGuild || r.outputType !== "petFood")
-        && C.SLOT_CONFIGS.slice(0, profile.cookingSlots).some(cfg =>
-            cfg.eligibleTypes.includes(r.recipeType) && r.level >= cfg.minLevel && r.level <= cfg.maxLevel)).length;
-
-    const cards = [
-        { v: recipes.length, l: "Recettes" },
-        { v: ctx.discovered.size, l: "Découvertes" },
-        { v: reachableNow, l: "Atteignables ici" },
-        { v: eligibleForSomeSlot, l: "Éligibles à un slot" },
-        { v: profile.cookingSlots, l: "Slots ouverts" },
-        { v: pct(ctx.grade.secretRecipeRate, 1), l: "Taux de secret" }
-    ];
-    document.getElementById("stats").innerHTML = cards
-        .map(c => `<div class="stat card"><div class="v">${esc(c.v)}</div><div class="l">${esc(c.l)}</div></div>`)
-        .join("");
-}
-
-/* ---------- Onglet : slots du jour ---------- */
-function renderToday(profile, ctx) {
-    const container = document.getElementById("slotsContainer");
-    if (profile.cookingSlots === 0) {
-        container.innerHTML = `<div class="note">Ce niveau de maison n'ouvre aucun slot de cuisson.</div>`;
-        return;
-    }
-    const slots = getSlotsForFurnace(ctx, profile.furnacePosition, profile.daySeed);
-    let html = "";
-    for (let i = 0; i < C.SLOT_CONFIGS.length; i++) {
-        const cfg = C.SLOT_CONFIGS[i];
-        const sel = slots[i];
-        if (!sel) {
-            html += `<div class="slot locked">
-                <div class="slot-head"><span class="t">Slot ${i + 1}</span><span class="c">verrouillé</span></div>
-                <div class="slot-body"><div class="sub">Nécessite un niveau de maison supérieur.</div>
-                <div class="sub">Niveaux de recette ${cfg.minLevel}–${cfg.maxLevel}${cfg.potionsOnly ? " · potions uniquement" : ""}</div></div></div>`;
-            continue;
-        }
-        html += buildSlotCard(i, cfg, sel, ctx);
-    }
-    container.innerHTML = html;
-}
-
-function buildSlotCard(index, cfg, sel, ctx) {
-    const recipe = sel.recipe;
-    const cycleHtml = sel.cycle.map((t, k) => {
-        const info = typeInfo(t);
-        const isStart = k === sel.startTypeIndex;
-        const used = recipe && t === sel.recipeType;
-        const traceEntry = sel.trace.find(e => e.recipeType === t);
-        const skipped = traceEntry && traceEntry.reason !== "retenu";
-        const classes = ["cyc", isStart ? "start" : "", used ? "used" : "", skipped && !used ? "skipped" : ""].filter(Boolean).join(" ");
-        const title = traceEntry ? `${info.label} — ${traceEntry.reason} (${traceEntry.poolSize} candidat(s))` : info.label;
-        return `<span class="${classes}" title="${esc(title)}">${k === sel.startTypeIndex ? "▶ " : ""}${info.emoji}</span>`;
-    }).join("");
-
-    if (!recipe) {
-        return `<div class="slot empty">
-            <div class="slot-head"><span class="t">Slot ${index + 1}</span><span class="c">niv. ${cfg.minLevel}–${cfg.maxLevel}${cfg.potionsOnly ? " · potions" : ""}</span></div>
-            <div class="slot-body">
-                <div class="recipe-name">Aucune recette disponible</div>
-                <div class="sub">Tous les types du cycle sont sans candidat pour ce profil.</div>
-                <div class="cycle">${cycleHtml}</div>
-            </div></div>`;
-    }
-
-    const info = typeInfo(recipe.recipeType);
-    const plants = (recipe.plants || []).map(p => `${p.quantity}× ${esc(plantName(p.plantId))}`).join(", ") || "—";
-    const mats = (recipe.materials || []).map(m => `${m.quantity}× ${esc(materialName(m.materialId))}`).join(", ") || "—";
-    const failure = getFailureRate(ctx.grade, recipe.level);
-    const levelDiff = recipe.level - ctx.grade.maxRecipeLevelWithoutPenalty;
-    const noXp = levelDiff >= C.NO_XP_LEVEL_THRESHOLD;
-    const src = sourceInfo(recipe);
-
-    return `<div class="slot">
-        <div class="slot-head">
-            <span class="t">Slot ${index + 1} ${info.emoji}</span>
-            <span class="c">niv. ${cfg.minLevel}–${cfg.maxLevel}${cfg.potionsOnly ? " · potions" : ""}</span>
-        </div>
-        <div class="slot-body">
-            <div class="recipe-name">${sel.isSecret ? "❓ ???" : esc(recipeName(recipe))}</div>
-            <div class="sub mono">${esc(recipe.id)}</div>
-            <div class="meta">
-                <span class="chip ${recipe.outputType}">${OUTPUT_INFO[recipe.outputType].emoji} ${OUTPUT_INFO[recipe.outputType].label}</span>
-                <span class="chip">Niv. ${recipe.level}</span>
-                <span class="chip">${info.emoji} ${esc(info.label)}</span>
-                <span class="chip">${src.emoji} ${esc(src.label)}</span>
-                ${sel.isSecret ? '<span class="chip secret">🔒 Secrète</span>' : ""}
-                ${sel.guaranteed ? '<span class="chip guaranteed">⭐ Garantie niveau joueur</span>' : ""}
-                <span class="chip ${failure > 0.3 ? "danger" : ""}">💥 ${pct(failure)}</span>
-                ${noXp ? '<span class="chip danger">0 XP</span>' : `<span class="chip">⭐ ${num(calculateCookingXp(recipe))} XP</span>`}
-            </div>
-            <div class="ingr">🌿 ${plants}<br>⚒️ ${mats}</div>
-            <div class="sub">Pool du type retenu : ${sel.poolSize} recette(s) · index de départ ${sel.baseIndex}</div>
-            <div class="cycle">${cycleHtml}</div>
-        </div>
-    </div>`;
-}
-
-/* ---------- Onglet : rotation ---------- */
-function renderRotation(profile, ctx) {
-    const axis = document.getElementById("rotAxis").value;
-    const count = Math.max(1, parseInt(document.getElementById("rotCount").value, 10) || 30);
-    const start = Math.max(0, parseInt(document.getElementById("rotStart").value, 10) || 0);
-    const slotCount = profile.cookingSlots;
-    const container = document.getElementById("rotationMatrix");
-
-    if (slotCount === 0) { container.innerHTML = `<div class="note">Aucun slot ouvert à ce niveau de maison.</div>`; return; }
-
-    let head = `<tr><th>${axis === "furnace" ? "Position four" : "Jour"}</th>`;
-    for (let s = 0; s < slotCount; s++) head += `<th>Slot ${s + 1}</th>`;
-    head += "</tr>";
-
-    let body = "";
-    for (let i = 0; i < count; i++) {
-        const furnace = axis === "furnace" ? start + i : profile.furnacePosition;
-        const daySeed = axis === "day" ? profile.daySeed + start + i : profile.daySeed;
-        const slots = getSlotsForFurnace(ctx, furnace, daySeed);
-        const label = axis === "furnace" ? `#${furnace}` : daySeedToDate(daySeed);
-        body += `<tr><td class="mono">${esc(label)}</td>`;
-        for (let s = 0; s < slotCount; s++) {
-            const sel = slots[s];
-            if (!sel || !sel.recipe) { body += `<td><span class="cell none">—</span></td>`; continue; }
-            const r = sel.recipe;
-            const marks = (sel.isSecret ? "🔒" : "") + (sel.guaranteed ? "⭐" : "");
-            body += `<td><span class="cell ${r.outputType}" title="${esc(r.id)}">${typeInfo(r.recipeType).emoji} ${esc(recipeName(r))} <span class="s">(${r.level})${marks}</span></span></td>`;
-        }
-        body += "</tr>";
-    }
-    container.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
-}
-
-/* ---------- Onglet : couverture ---------- */
-function runCoverage() {
-    const profile = readProfile();
-    const ctx = createSimulationContext(profile);
-    const days = Math.max(1, parseInt(document.getElementById("covDays").value, 10) || 60);
-    const positions = Math.max(1, parseInt(document.getElementById("covPos").value, 10) || 20);
-
-    const counts = new Map();     // recipeId -> { total, perSlot[], secret }
-    let totalSlots = 0, filledSlots = 0, secretSlots = 0, guaranteedSlots = 0, levelSum = 0;
-    const perOutput = { potion: 0, petFood: 0, material: 0 };
-    const perType = {};
-    const distinctPerFurnace = [];
-
-    for (let d = 0; d < days; d++) {
-        for (let p = 0; p < positions; p++) {
-            const slots = getSlotsForFurnace(ctx, p, profile.daySeed + d);
-            const distinct = new Set();
-            for (const sel of slots) {
-                totalSlots++;
-                if (!sel || !sel.recipe) continue;
-                filledSlots++;
-                if (sel.isSecret) secretSlots++;
-                if (sel.guaranteed) guaranteedSlots++;
-                const r = sel.recipe;
-                levelSum += r.level;
-                perOutput[r.outputType] = (perOutput[r.outputType] || 0) + 1;
-                perType[r.recipeType] = (perType[r.recipeType] || 0) + 1;
-                distinct.add(r.id);
-                let entry = counts.get(r.id);
-                if (!entry) { entry = { total: 0, perSlot: new Array(C.SLOT_CONFIGS.length).fill(0), secret: 0 }; counts.set(r.id, entry); }
-                entry.total++;
-                entry.perSlot[sel.slotIndex]++;
-                if (sel.isSecret) entry.secret++;
-            }
-            distinctPerFurnace.push(distinct.size);
-        }
-    }
-
-    coverageResult = {
-        profile, ctx, days, positions, counts, totalSlots, filledSlots, secretSlots,
-        guaranteedSlots, levelSum, perOutput, perType,
-        avgDistinct: distinctPerFurnace.reduce((a, b) => a + b, 0) / Math.max(1, distinctPerFurnace.length)
-    };
-    renderCoverage(coverageResult);
-}
-
-function renderCoverage(res) {
-    const { counts, totalSlots, filledSlots, secretSlots, guaranteedSlots, levelSum, perOutput, perType, ctx, profile } = res;
-
-    const shown = counts.size;
-    const cards = [
-        { v: num(res.days * res.positions), l: "Fours simulés" },
-        { v: num(filledSlots), l: "Slots remplis" },
-        { v: `${shown} / ${ctx.discovered.size}`, l: "Recettes vues / connues" },
-        { v: pct(filledSlots ? secretSlots / filledSlots : 0), l: "Slots secrets" },
-        { v: pct(filledSlots ? guaranteedSlots / filledSlots : 0), l: "Slots garantis ⭐" },
-        { v: (filledSlots ? levelSum / filledSlots : 0).toFixed(2), l: "Niveau moyen proposé" },
-        { v: res.avgDistinct.toFixed(2), l: "Recettes distinctes / four" },
-        { v: pct(totalSlots ? 1 - filledSlots / totalSlots : 0), l: "Slots vides" }
-    ];
-    document.getElementById("coverageStats").innerHTML = cards
-        .map(c => `<div class="stat card"><div class="v">${esc(c.v)}</div><div class="l">${esc(c.l)}</div></div>`).join("");
-
-    // Répartitions
-    const outputBars = Object.entries(perOutput).filter(([, v]) => v > 0)
-        .sort((a, b) => b[1] - a[1])
-        .map(([k, v]) => barRow(`${OUTPUT_INFO[k].emoji} ${OUTPUT_INFO[k].label}`, v, filledSlots));
-    const typeBars = Object.entries(perType).sort((a, b) => b[1] - a[1])
-        .map(([k, v]) => barRow(`${typeInfo(k).emoji} ${typeInfo(k).label}`, v, filledSlots));
-    document.getElementById("coverageCharts").innerHTML = `
-        <h3 style="font-size:.95rem;margin:14px 0 8px">Répartition par nature de production</h3>
-        <div class="bars">${outputBars.join("")}</div>
-        <h3 style="font-size:.95rem;margin:18px 0 8px">Répartition par type de recette</h3>
-        <div class="bars">${typeBars.join("")}</div>`;
-
-    // Jamais proposées
-    const never = recipes.filter(r => !counts.has(r.id));
-    document.getElementById("neverShown").innerHTML = never.length === 0
-        ? `<div class="note info">✅ Toutes les recettes ont été proposées au moins une fois sur la fenêtre simulée.</div>`
-        : `<div class="note">${never.length} recette(s) jamais proposée(s) sur ${res.days} jour(s) × ${res.positions} position(s).</div>
-           <div class="table-wrap"><table><thead><tr>
-             <th>Recette</th><th>ID</th><th>Niv.</th><th>Type</th><th>Production</th><th>Source</th><th>Raison</th>
-           </tr></thead><tbody>${never.map(r => {
-                const reason = neverShownReason(r, ctx, profile);
-                return `<tr class="zero"><td>${esc(recipeName(r))}</td><td class="mono">${esc(r.id)}</td>
-                    <td class="num">${r.level}</td><td>${typeInfo(r.recipeType).emoji} ${esc(typeInfo(r.recipeType).label)}</td>
-                    <td>${OUTPUT_INFO[r.outputType].emoji} ${OUTPUT_INFO[r.outputType].label}</td>
-                    <td>${sourceInfo(r).emoji} ${esc(sourceInfo(r).label)}</td><td>${esc(reason)}</td></tr>`;
-             }).join("")}</tbody></table></div>`;
-
-    renderCoverageTable(res);
-}
-
-function neverShownReason(recipe, ctx, profile) {
-    if (!ctx.discovered.has(recipe.id)) return "non découverte par ce profil";
-    if (!profile.hasGuild && recipe.outputType === "petFood") return "nourriture bloquée (pas de guilde)";
-    const openSlots = C.SLOT_CONFIGS.slice(0, profile.cookingSlots);
-    const eligible = openSlots.some(cfg => cfg.eligibleTypes.includes(recipe.recipeType)
-        && recipe.level >= cfg.minLevel && recipe.level <= cfg.maxLevel);
-    if (!eligible) {
-        const anySlot = C.SLOT_CONFIGS.some(cfg => cfg.eligibleTypes.includes(recipe.recipeType)
-            && recipe.level >= cfg.minLevel && recipe.level <= cfg.maxLevel);
-        return anySlot ? "aucun slot ouvert ne l'accepte" : "niveau hors plage de tous les slots";
-    }
-    return "jamais tirée (concurrence dans le pool)";
-}
-
-function barRow(label, value, total) {
-    const ratio = total ? value / total : 0;
-    return `<div class="bar-row"><div>${esc(label)}</div>
-        <div class="bar-track"><div class="bar-fill" style="width:${(ratio * 100).toFixed(2)}%"></div></div>
-        <div class="bar-val">${num(value)} · ${pct(ratio)}</div></div>`;
-}
-
-function renderCoverageTable(res) {
-    const slotCount = res.profile.cookingSlots;
-    const rows = recipes.map(r => {
-        const entry = res.counts.get(r.id) || { total: 0, perSlot: new Array(C.SLOT_CONFIGS.length).fill(0), secret: 0 };
-        return {
-            recipe: r, name: recipeName(r), count: entry.total,
-            share: res.filledSlots ? entry.total / res.filledSlots : 0,
-            secret: entry.total ? entry.secret / entry.total : 0,
-            perSlot: entry.perSlot
-        };
-    });
-
-    const key = coverageSort.key, dir = coverageSort.dir;
-    rows.sort((a, b) => {
-        let va, vb;
-        if (key === "name") { va = a.name; vb = b.name; return dir * va.localeCompare(vb); }
-        if (key === "level") { va = a.recipe.level; vb = b.recipe.level; }
-        else if (key === "type") { return dir * a.recipe.recipeType.localeCompare(b.recipe.recipeType); }
-        else if (key === "secret") { va = a.secret; vb = b.secret; }
-        else { va = a.count; vb = b.count; }
-        return dir * (va - vb);
-    });
-
-    const th = (label, k, cls) => `<th class="sortable ${cls || ""}" data-sort="${k}">${label}${coverageSort.key === k ? (coverageSort.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
-    let head = `<tr>${th("Recette", "name")}${th("Niv.", "level", "num")}${th("Type", "type")}<th>Production</th><th>Source</th>${th("Apparitions", "count", "num")}<th class="num">Part</th>${th("% secret", "secret", "num")}`;
-    for (let s = 0; s < slotCount; s++) head += `<th class="num">S${s + 1}</th>`;
-    head += "</tr>";
-
-    const body = rows.map(row => {
-        const r = row.recipe;
-        let cells = `<tr class="${row.count === 0 ? "zero" : ""}">
-            <td>${esc(row.name)}</td><td class="num">${r.level}</td>
-            <td>${typeInfo(r.recipeType).emoji} ${esc(typeInfo(r.recipeType).label)}</td>
-            <td>${OUTPUT_INFO[r.outputType].emoji} ${OUTPUT_INFO[r.outputType].label}</td>
-            <td>${sourceInfo(r).emoji} ${esc(sourceInfo(r).label)}</td>
-            <td class="num">${num(row.count)}</td><td class="num">${pct(row.share, 2)}</td>
-            <td class="num">${row.count ? pct(row.secret, 0) : "—"}</td>`;
-        for (let s = 0; s < slotCount; s++) cells += `<td class="num">${row.perSlot[s] ? num(row.perSlot[s]) : "·"}</td>`;
-        return cells + "</tr>";
-    }).join("");
-
-    const container = document.getElementById("coverageTable");
-    container.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
-    container.querySelectorAll("th.sortable").forEach(el => {
-        el.addEventListener("click", () => {
-            const k = el.dataset.sort;
-            coverageSort = { key: k, dir: coverageSort.key === k ? -coverageSort.dir : (k === "name" || k === "type" ? 1 : -1) };
-            renderCoverageTable(res);
-        });
-    });
-}
-
-/* ---------- Onglet : grades & XP ---------- */
-function renderGrades(profile, ctx) {
-    const head = `<tr><th>Grade</th><th class="num">Niveaux</th><th class="num">Échec</th><th class="num">Secret</th>
-        <th class="num">Niv. max sans malus</th><th class="num">Éco. matériau</th><th class="num">Éco. bois</th><th class="num">Bonus production</th></tr>`;
-    const body = C.COOKING_GRADES.map(g => {
-        const isCurrent = g.id === ctx.grade.id;
-        return `<tr style="${isCurrent ? "background:rgba(99,102,241,.09);font-weight:700" : ""}">
-            <td>${esc(gradeName(g))}${isCurrent ? " 👈" : ""}</td>
-            <td class="num">${g.minLevel}–${g.maxLevel === Infinity ? "∞" : g.maxLevel}</td>
-            <td class="num">${pct(g.failureRate)}</td><td class="num">${pct(g.secretRecipeRate)}</td>
-            <td class="num">${g.maxRecipeLevelWithoutPenalty}</td><td class="num">${pct(g.materialSaveChance)}</td>
-            <td class="num">${pct(g.woodSaveChance)}</td><td class="num">${pct(g.bonusOutputChance)}</td></tr>`;
-    }).join("");
-    document.getElementById("gradesTable").innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
-
-    const maxRecipeLevel = Math.max(...recipes.map(r => r.level), 8);
-    let mHead = "<tr><th>Grade</th>";
-    for (let lvl = 1; lvl <= maxRecipeLevel; lvl++) mHead += `<th class="num">Niv. ${lvl}</th>`;
-    mHead += "</tr>";
-    const mBody = C.COOKING_GRADES.map(g => {
-        let row = `<tr><td style="text-align:left">${esc(gradeName(g))}</td>`;
-        for (let lvl = 1; lvl <= maxRecipeLevel; lvl++) {
-            const rate = Math.min(getFailureRate(g, lvl), 1);
-            const noXp = lvl - g.maxRecipeLevelWithoutPenalty >= C.NO_XP_LEVEL_THRESHOLD;
-            const alpha = Math.min(rate * 1.4, 0.85);
-            const bg = noXp ? "background:rgba(100,116,139,.28);color:var(--ink)" : `background:rgba(239,68,68,${alpha.toFixed(3)});color:var(--ink)`;
-            row += `<td style="${bg}" title="${noXp ? "Aucune XP gagnée" : ""}">${(rate * 100).toFixed(1)}</td>`;
-        }
-        return row + "</tr>";
-    }).join("");
-    document.getElementById("failureMatrix").innerHTML = `<table><thead>${mHead}</thead><tbody>${mBody}</tbody></table>`;
-
-    renderXp(profile, ctx);
-}
-
-function renderXp(profile, ctx) {
-    const maxLevel = Math.max(5, parseInt(document.getElementById("xpMaxLevel").value, 10) || 40);
-    const xpValues = [];
-    let cumulative = 0;
-    for (let lvl = 0; lvl < maxLevel; lvl++) {
-        const needed = getXpNeededForLevel(lvl);
-        cumulative += needed;
-        xpValues.push({ level: lvl, needed, cumulative });
-    }
-    const maxNeeded = Math.max(...xpValues.map(v => v.needed));
-
-    const craftable = recipes
-        .filter(r => ctx.discovered.has(r.id) && (profile.hasGuild || r.outputType !== "petFood")
-            && r.level - ctx.grade.maxRecipeLevelWithoutPenalty < C.NO_XP_LEVEL_THRESHOLD)
-        .map(r => calculateCookingXp(r) * (1 - Math.min(getFailureRate(ctx.grade, r.level), 1))
-            + C.CookingXpConstants.FAILURE_XP_PER_LEVEL * r.level * Math.min(getFailureRate(ctx.grade, r.level), 1));
-    const avgXp = craftable.length ? craftable.reduce((a, b) => a + b, 0) / craftable.length : 0;
-
-    document.getElementById("xpCurve").innerHTML = `
-        <div class="note info">XP moyenne par cuisson pour ce profil (échecs pondérés, hors bonus de production) : <b>${avgXp.toFixed(0)} XP</b>.
-        Le nombre de cuissons est estimé avec cette moyenne.</div>
-        <div class="bars">${xpValues.map(v => `
-            <div class="bar-row"><div>Niveau ${v.level} → ${v.level + 1}</div>
-            <div class="bar-track"><div class="bar-fill" style="width:${(v.needed / maxNeeded * 100).toFixed(2)}%"></div></div>
-            <div class="bar-val">${num(v.needed)}</div></div>`).join("")}</div>`;
-
-    const head = `<tr><th>Niveau</th><th class="num">XP requise</th><th class="num">XP cumulée</th><th class="num">Cuissons estimées</th><th>Grade atteint</th></tr>`;
-    const body = xpValues.map(v => `<tr>
-        <td class="num">${v.level}</td><td class="num">${num(v.needed)}</td><td class="num">${num(v.cumulative)}</td>
-        <td class="num">${avgXp > 0 ? num(Math.ceil(v.needed / avgXp)) : "—"}</td>
-        <td>${esc(gradeName(getCookingGrade(v.level)))}</td></tr>`).join("");
-
-    const recipeXpHead = `<tr><th>Recette</th><th class="num">Niv.</th><th>Type</th><th class="num">XP réussite</th><th class="num">XP échec</th><th class="num">Échec (profil)</th><th class="num">XP moyenne</th></tr>`;
-    const recipeXpBody = recipes
-        .map(r => {
-            const rate = Math.min(getFailureRate(ctx.grade, r.level), 1);
-            const noXp = r.level - ctx.grade.maxRecipeLevelWithoutPenalty >= C.NO_XP_LEVEL_THRESHOLD;
-            const success = calculateCookingXp(r);
-            const fail = C.CookingXpConstants.FAILURE_XP_PER_LEVEL * r.level;
-            const avg = noXp ? 0 : success * (1 - rate) + fail * rate;
-            return { r, rate, noXp, success, fail, avg };
-        })
-        .sort((a, b) => b.avg - a.avg)
-        .map(e => `<tr class="${e.noXp ? "zero" : ""}">
-            <td>${esc(recipeName(e.r))}</td><td class="num">${e.r.level}</td>
-            <td>${typeInfo(e.r.recipeType).emoji} ${esc(typeInfo(e.r.recipeType).label)}</td>
-            <td class="num">${e.noXp ? "0" : num(e.success)}</td><td class="num">${e.noXp ? "0" : num(e.fail)}</td>
-            <td class="num">${pct(e.rate)}</td><td class="num">${e.avg.toFixed(0)}</td></tr>`).join("");
-
-    document.getElementById("xpTable").innerHTML =
-        `<table><thead>${head}</thead><tbody>${body}</tbody></table>
-         <table style="margin-top:0"><thead>${recipeXpHead}</thead><tbody>${recipeXpBody}</tbody></table>`;
-}
-
-/* ---------- Onglet : constantes ---------- */
-const EDITABLE_CONSTANTS = [
-    "SLOT_CONFIGS", "SLOT_SEED_OFFSETS", "COOKING_GRADES", "MIN_GUARANTEED_PLAYER_LEVEL_RECIPES",
-    "FAILURE_RATE_PER_EXTRA_LEVEL", "NO_XP_LEVEL_THRESHOLD", "CANDIDATE_INDEX_PRIMES", "SECRET_SEED_PRIMES",
-    "LCG", "PLANT_COOKING_XP", "MATERIAL_RARITY_COOKING_XP", "CookingXpConstants",
-    "PLAYER_LEVEL_RECIPE_MILESTONES", "CAMPAIGN_RECIPE_MILESTONES", "XP"
+const STATION_EMOJIS = ["🏠", "🫕", "⚒️", "🧪", "🔥", "👨‍🍳"];
+const RARITIES = { 1: "Matériau commun", 2: "Matériau peu commun", 3: "Matériau rare" };
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const CONSTANTS = [
+	"SLOT_CONFIGS", "SLOT_SEED_OFFSETS", "COOKING_GRADES", "MIN_GUARANTEED_PLAYER_LEVEL_RECIPES",
+	"FAILURE_RATE_PER_EXTRA_LEVEL", "NO_XP_LEVEL_THRESHOLD", "PLANT_COOKING_XP", "MATERIAL_RARITY_COOKING_XP",
+	"CookingXpConstants", "PLAYER_LEVEL_RECIPE_MILESTONES", "CAMPAIGN_RECIPE_MILESTONES",
+	"CANDIDATE_INDEX_PRIMES", "SECRET_SEED_PRIMES", "LCG", "XP"
 ];
 
-function buildConstantsEditor() {
-    document.getElementById("constGrid").innerHTML = EDITABLE_CONSTANTS.map(name => `
-        <div class="const-box">
-            <label for="const-${name}">${name}</label>
-            <textarea id="const-${name}" data-const="${name}" spellcheck="false">${esc(JSON.stringify(C[name], replacerInfinity, 1))}</textarea>
-            <div class="err" id="err-${name}"></div>
-        </div>`).join("");
+/** La branche chargée, telle que loadGame la rend. */
+let game = null;
+/** Les constantes utilisées, que l'onglet Équilibrage peut changer. */
+let C = null;
+let tab = "day";
+let coverageSort = { key: "count", up: false };
+let coverageOnlyNever = false;
+
+/* ---------- Lecture du code du jeu ---------- */
+
+/** Lit des constantes écrites en littéraux TypeScript, sans jamais exécuter le code. */
+function constantReader(source) {
+	const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+	const enums = {};
+	for (const [, name, body] of code.matchAll(/enum (\w+)\s*\{([^}]*)\}/g)) {
+		enums[name] = Object.fromEntries([...body.matchAll(/(\w+)\s*=\s*("[^"]*"|-?\d+)/g)].map(([, key, value]) => [key, JSON.parse(value)]));
+	}
+	let at = 0;
+
+	function take(pattern) {
+		const match = new RegExp(`\\s*(?:${pattern})`, "y");
+		match.lastIndex = at;
+		const found = match.exec(code);
+		if (found) {
+			at = match.lastIndex;
+		}
+		return found && found[0].trim();
+	}
+
+	function expect(pattern) {
+		return take(pattern) ?? (() => {
+			throw new Error(`Code du jeu illisible près de « ${code.slice(at, at + 40).trim()} ».`);
+		})();
+	}
+
+	function value() {
+		if (take("\\[")) {
+			const list = [];
+			while (!take("\\]")) {
+				take("\\.\\.\\.") ? list.push(...value()) : list.push(value());
+				take(",");
+			}
+			return list;
+		}
+		if (take("\\{")) {
+			const object = {};
+			while (!take("\\}")) {
+				let key;
+				if (take("\\[")) {
+					key = value();
+					expect("\\]");
+				}
+				else {
+					key = expect("\\w+");
+				}
+				expect(":");
+				object[key] = value();
+				take(",");
+			}
+			return object;
+		}
+		const text = take("\"[^\"]*\"");
+		if (text) {
+			return JSON.parse(text);
+		}
+		const number = take("-?(?:0x[\\da-fA-F]+|\\d[\\d_]*(?:\\.\\d+)?)");
+		if (number) {
+			return Number(number.replaceAll("_", ""));
+		}
+		const [name, member] = expect("[A-Za-z_]\\w*(?:\\.\\w+)?").split(".");
+		if (member) {
+			return enums[name]?.[member] ?? member;
+		}
+		return { true: true, false: false, Infinity, null: null }[name] ?? read(name);
+	}
+
+	function read(name) {
+		const start = new RegExp(`(?:const|static readonly) ${name}\\b(?:\\s*:[^=]+)?\\s*=`).exec(code);
+		if (!start) {
+			return undefined;
+		}
+		const back = at;
+		at = start.index + start[0].length;
+		const result = value();
+		at = back;
+		return result;
+	}
+
+	return read;
 }
 
-function applyConstants() {
-    let ok = true;
-    const next = JSON.parse(JSON.stringify(C, replacerInfinity), reviverInfinity);
-    for (const name of EDITABLE_CONSTANTS) {
-        const area = document.getElementById("const-" + name);
-        const err = document.getElementById("err-" + name);
-        try {
-            next[name] = JSON.parse(area.value, reviverInfinity);
-            area.classList.remove("invalid");
-            err.textContent = "";
-        } catch (e) {
-            area.classList.add("invalid");
-            err.textContent = "JSON invalide : " + e.message;
-            ok = false;
-        }
-    }
-    if (!ok) return;
-    C = next;
-    coverageResult = null;
-    document.getElementById("coverageStats").innerHTML = "";
-    document.getElementById("coverageCharts").innerHTML = "";
-    document.getElementById("neverShown").innerHTML = "";
-    document.getElementById("coverageTable").innerHTML = "";
-    renderAll();
-    setStatus("✅ Constantes appliquées — relancez la simulation de couverture", "success");
+async function loadGame(branch, onProgress) {
+	const files = [
+		"Lib/src/constants/CookingConstants.ts", "Core/src/core/cooking/CookingSlotRotation.ts", "Lib/src/constants/Constants.ts",
+		"Lib/src/constants/PlantConstants.ts", "Lib/src/types/MaterialRarity.ts", "Lib/src/types/HomeLevel.ts"
+	];
+	const [recipeFiles, materialFiles, words, ...sources] = await Promise.all([
+		GameData.jsonFolder(branch, "Core/resources/cooking/recipes", onProgress),
+		GameData.jsonFolder(branch, "Core/resources/materials"),
+		GameData.json(branch, "Lang/fr/models.json"),
+		...files.map(path => GameData.text(branch, path))
+	]);
+	if (!recipeFiles.length) {
+		throw new Error("Cette version du jeu n'a pas encore de recettes de cuisine.");
+	}
+
+	const read = constantReader(sources.join("\n"));
+	const constants = Object.fromEntries(CONSTANTS.map(name => [name, read(name)]));
+	const missing = CONSTANTS.filter(name => constants[name] === undefined);
+	if (missing.length) {
+		throw new Error(`Cette version du jeu range sa cuisine autrement : ${missing.join(", ")} introuvable.`);
+	}
+	const badge = read("MASTER_CHEF_BADGE_COOKING_LEVEL");
+
+	return {
+		// Le jeu lit le dossier dans l'ordre des octets, et les emplacements en dépendent.
+		recipes: recipeFiles.map(({ id, data }) => ({ ...data, id })).sort((a, b) => (`${a.id}.json` < `${b.id}.json` ? -1 : 1)),
+		rarities: Object.fromEntries(materialFiles.map(({ id, data }) => [id, data.rarity])),
+		words,
+		constants,
+		homes: [...sources[5].matchAll(/new HomeLevel\((\d+),[\s\S]*?cookingSlots: (\d+)/g)].map(([, level, slots]) => ({ level: Number(level), slots: Number(slots) })),
+		specialtyBadgeLevel: badge,
+		// Deux règles qui changent d'une branche à l'autre.
+		skipsEmptyTypes: /eligibleTypes\.filter\(/.test(sources[1]),
+		specialtiesLeaveRotation: /new Set<string>\(excludedRecipeIds\)/.test(sources[1])
+	};
 }
 
-function resetConstants() {
-    C = JSON.parse(JSON.stringify(C_LOADED, replacerInfinity), reviverInfinity);
-    buildConstantsEditor();
-    coverageResult = null;
-    renderAll();
-    setStatus("↩️ Constantes réinitialisées aux valeurs du dépôt", "success");
+/* ---------- Les calculs du jeu (Core/src/core/cooking) ----------
+   Les formules sont recopiées telles quelles : leurs pertes de précision comptent dans le résultat. */
+
+/** RandomUtils.deterministicShuffle */
+function deterministicShuffle(array, seed) {
+	const result = [...array];
+	let state = seed >>> 0;
+	if (state === 0) {
+		state = 1;
+	}
+	for (let i = result.length - 1; i > 0; i--) {
+		state = (state * 1103515245 + 12345) >>> 0;
+		const j = state % (i + 1);
+		[result[i], result[j]] = [result[j], result[i]];
+	}
+	return result;
 }
 
-function exportConstants() {
-    const blob = new Blob([JSON.stringify(C, replacerInfinity, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "cooking-constants.json";
-    a.click();
-    URL.revokeObjectURL(url);
+function getCookingGrade(level) {
+	return C.COOKING_GRADES.find(grade => level >= grade.minLevel && level <= grade.maxLevel) ?? C.COOKING_GRADES.at(-1);
 }
 
-/* ============================================================
-   ÉVÉNEMENTS
-   ============================================================ */
-function switchTab(name) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + name));
+function isSecret(slotIndex, furnace, day, rate) {
+	const primes = C.SECRET_SEED_PRIMES;
+	const seed = day * primes.DAY + furnace * primes.FURNACE + slotIndex * primes.SLOT;
+	return ((seed * C.LCG.MULTIPLIER + C.LCG.INCREMENT) & C.LCG.MAX_VALUE) / C.LCG.MAX_VALUE < rate;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("loadBtn").addEventListener("click", loadFromGithub);
-    document.getElementById("clearCacheBtn").addEventListener("click", clearCache);
-    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+const inLevels = (recipe, config, max = config.maxLevel) => recipe.level >= config.minLevel && recipe.level <= Math.min(max, config.maxLevel);
+const fitsSlot = (recipe, config) => inLevels(recipe, config) && config.eligibleTypes.includes(recipe.recipeType);
 
-    const rerenderIds = ["pCookingLevel", "pHomeLevel", "pFurnace", "pDate", "pPlayerLevel", "pCampaign",
-        "pGaspard", "pFarmer", "pBoss", "pWitch", "pGuild", "pOrder", "rotAxis", "rotCount", "rotStart", "xpMaxLevel"];
-    for (const id of rerenderIds) {
-        const el = document.getElementById(id);
-        el.addEventListener("change", renderAll);
-        if (el.type === "number") el.addEventListener("input", renderAll);
-    }
+/** Les recettes d'une source, dans l'ordre où elle les apprend (RecipeDiscoveryService.getSourceRecipes). */
+function sourceRecipes(source) {
+	return game.recipes
+		.filter(recipe => !recipe.discoveredByDefault && (recipe.discoverySource === source || recipe.additionalDiscoverySources?.includes(source)))
+		.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
+}
 
-    const step = (id, delta) => {
-        const el = document.getElementById(id);
-        el.value = String(Math.max(0, (parseInt(el.value, 10) || 0) + delta));
-        renderAll();
-    };
-    document.getElementById("furnaceMinus").addEventListener("click", () => step("pFurnace", -1));
-    document.getElementById("furnacePlus").addEventListener("click", () => step("pFurnace", 1));
-    document.getElementById("dayMinus").addEventListener("click", () => shiftDay(-1));
-    document.getElementById("dayPlus").addEventListener("click", () => shiftDay(1));
-    document.getElementById("todayBtn").addEventListener("click", () => {
-        document.getElementById("pDate").value = new Date().toISOString().slice(0, 10);
-        renderAll();
-    });
-    document.getElementById("discAll").addEventListener("click", () => setDiscoveryToMax(true));
-    document.getElementById("discNone").addEventListener("click", () => setDiscoveryToMax(false));
-    document.getElementById("runCoverage").addEventListener("click", runCoverage);
-    document.getElementById("applyConst").addEventListener("click", applyConstants);
-    document.getElementById("resetConst").addEventListener("click", resetConstants);
-    document.getElementById("exportConst").addEventListener("click", exportConstants);
+function knownRecipes(player) {
+	if (player.known === "all") {
+		return new Set(game.recipes.map(recipe => recipe.id));
+	}
+	const known = new Set(game.recipes.filter(recipe => recipe.discoveredByDefault).map(recipe => recipe.id));
+	if (player.known === "default") {
+		return known;
+	}
+	const reached = (source, milestones, progress) => sourceRecipes(source).slice(0, milestones.length)
+		.forEach((recipe, i) => progress >= milestones[i] && known.add(recipe.id));
+	reached("PLAYER_LEVEL_MILESTONE", C.PLAYER_LEVEL_RECIPE_MILESTONES, player.playerLevel);
+	reached("CAMPAIGN_MILESTONE", C.CAMPAIGN_RECIPE_MILESTONES, player.campaign);
+
+	// Le niveau d'une recette se compare au grade : elle arrive avec le premier grade qui la prépare sans malus.
+	for (const recipe of sourceRecipes("COOKING_LEVEL")) {
+		const grade = C.COOKING_GRADES.find(({ maxRecipeLevelWithoutPenalty }) => maxRecipeLevelWithoutPenalty >= recipe.level);
+		if (grade && player.cookingLevel >= grade.minLevel) {
+			known.add(recipe.id);
+		}
+	}
+
+	// Les autres sources donnent à chaque fois la première recette encore inconnue.
+	for (const [source, count] of [["FARMER", player.farmer], ["GASPARD_JO", player.gaspard], ["ISLAND_BOSS", player.boss], ["WITCH", player.witch]]) {
+		sourceRecipes(source).filter(recipe => !known.has(recipe.id)).slice(0, count).forEach(recipe => known.add(recipe.id));
+	}
+	return known;
+}
+
+/** Les niveaux de cuisine qui ouvrent les spécialités (SPECIALTY_UNLOCK_COOKING_LEVELS). */
+function specialtyLevels() {
+	return game.specialtyBadgeLevel === undefined
+		? []
+		: [C.COOKING_GRADES.at(-2).minLevel, C.COOKING_GRADES.at(-1).minLevel, game.specialtyBadgeLevel];
+}
+
+/** Le fourneau d'un joueur : light(allumages, jour) donne ce que chaque emplacement propose. */
+function createFurnace(player) {
+	const known = knownRecipes(player);
+	const grade = getCookingGrade(player.cookingLevel);
+	const maxLevel = grade.maxRecipeLevelWithoutPenalty;
+	const slotCount = Math.min(player.slots, C.SLOT_CONFIGS.length);
+	const byId = new Map(game.recipes.map(recipe => [recipe.id, recipe]));
+	const allowed = recipe => known.has(recipe.id) && (player.guild || recipe.outputType !== "petFood");
+
+	const specialties = [...new Set(player.specialties)].map(id => byId.get(id))
+		.filter(recipe => recipe && known.has(recipe.id))
+		.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id))
+		.slice(0, specialtyLevels().filter(level => player.cookingLevel >= level).length);
+	const specialtyIds = new Set(specialties.map(recipe => recipe.id));
+	const pinned = byId.get(player.pinned);
+	const pinnedSlot = pinned && allowed(pinned) && !specialtyIds.has(pinned.id)
+		? C.SLOT_CONFIGS.findIndex((config, i) => i < slotCount && fitsSlot(pinned, config))
+		: -1;
+
+	const cycles = new Map();
+	function cycleOf(slotIndex, day) {
+		const key = day * C.SLOT_CONFIGS.length + slotIndex;
+		if (!cycles.has(key)) {
+			const config = C.SLOT_CONFIGS[slotIndex];
+			const types = game.skipsEmptyTypes
+				? config.eligibleTypes.filter(type => game.recipes.some(recipe => recipe.recipeType === type && inLevels(recipe, config)))
+				: config.eligibleTypes;
+			cycles.set(key, deterministicShuffle(types, day + C.SLOT_SEED_OFFSETS[slotIndex]));
+		}
+		return cycles.get(key);
+	}
+
+	const pools = new Map();
+	function poolOf(slotIndex, type, max) {
+		const key = `${slotIndex} ${type} ${max}`;
+		if (!pools.has(key)) {
+			pools.set(key, game.recipes.filter(recipe => recipe.recipeType === type && inLevels(recipe, C.SLOT_CONFIGS[slotIndex], max) && allowed(recipe)));
+		}
+		return pools.get(key);
+	}
+
+	/** getRecipeForSlotExcluding, avec les types essayés en chemin. */
+	function pick(slotIndex, furnace, day, used, max) {
+		const cycle = cycleOf(slotIndex, day);
+		const tried = [];
+		for (let offset = 0; offset < cycle.length; offset++) {
+			const type = cycle[(furnace % cycle.length + offset) % cycle.length];
+			const pool = poolOf(slotIndex, type, max);
+			tried.push({ type, size: pool.length });
+			const primes = C.CANDIDATE_INDEX_PRIMES;
+			const first = Math.abs(day * primes.DAY + furnace * primes.FURNACE + slotIndex * primes.SLOT) % pool.length;
+			for (let i = 0; i < pool.length; i++) {
+				const recipe = pool[(first + i) % pool.length];
+				if (!used.has(recipe.id)) {
+					return { recipe, tried };
+				}
+			}
+		}
+		return { recipe: null, tried };
+	}
+
+	/** CookingService.getSlotRecipes */
+	function light(furnace, day) {
+		const slots = new Array(slotCount).fill(null);
+		const used = new Set(game.specialtiesLeaveRotation ? specialtyIds : []);
+		let guaranteed = 0;
+		for (let i = 0; i < slotCount && guaranteed < C.MIN_GUARANTEED_PLAYER_LEVEL_RECIPES; i++) {
+			if (C.SLOT_CONFIGS[i].minLevel > maxLevel) {
+				continue;
+			}
+			const choice = pick(i, furnace, day, used, maxLevel);
+			if (choice.recipe) {
+				slots[i] = { ...choice, guaranteed: true };
+				used.add(choice.recipe.id);
+				guaranteed++;
+			}
+		}
+		for (let i = 0; i < slotCount; i++) {
+			if (!slots[i]) {
+				slots[i] = pick(i, furnace, day, used);
+				if (slots[i].recipe) {
+					used.add(slots[i].recipe.id);
+				}
+			}
+		}
+
+		// La recette épinglée prend son emplacement ; si la rotation l'avait mise ailleurs, les deux s'échangent.
+		if (pinnedSlot !== -1) {
+			const natural = slots.findIndex(slot => slot.recipe?.id === pinned.id);
+			if (natural !== pinnedSlot) {
+				if (natural !== -1) {
+					slots[natural] = { ...slots[pinnedSlot], swapped: true };
+				}
+				slots[pinnedSlot] = { recipe: pinned, forced: true };
+			}
+		}
+		slots.forEach((slot, i) => {
+			slot.index = i;
+			slot.pinned = Boolean(slot.recipe) && slot.recipe === pinned;
+			slot.secret = Boolean(slot.recipe) && !slot.pinned && !specialtyIds.has(slot.recipe.id) && isSecret(i, furnace, day, grade.secretRecipeRate);
+		});
+		return slots;
+	}
+
+	/** L'emplacement des spécialités en montre une à la fois. */
+	const specialty = furnace => specialties.length ? specialties[furnace % specialties.length] : null;
+
+	return { player, known, grade, slotCount, specialties, specialty, light, allowed };
+}
+
+function cookingXp(recipe) {
+	const plants = recipe.plants.reduce((sum, { plantId, quantity }) => sum + (C.PLANT_COOKING_XP[plantId] ?? 0) * quantity, 0);
+	const materials = recipe.materials.reduce((sum, { materialId, quantity }) => sum + (C.MATERIAL_RARITY_COOKING_XP[game.rarities[materialId]] ?? 0) * quantity, 0);
+	return Math.round(plants * C.CookingXpConstants.PLANT_WEIGHT + materials * C.CookingXpConstants.MATERIAL_WEIGHT);
+}
+
+function failureRate(grade, level) {
+	const extra = Math.max(0, level - grade.maxRecipeLevelWithoutPenalty);
+	return Math.min(1, grade.failureRate + C.FAILURE_RATE_PER_EXTRA_LEVEL * extra);
+}
+
+const givesXp = (grade, level) => level - grade.maxRecipeLevelWithoutPenalty < C.NO_XP_LEVEL_THRESHOLD;
+
+/** L'XP d'une recette pour un grade : réussie, ratée et en moyenne (une super réussite double l'XP). */
+function recipeXp(recipe, grade) {
+	const failure = failureRate(grade, recipe.level);
+	const earns = givesXp(grade, recipe.level);
+	const success = earns ? cookingXp(recipe) : 0;
+	const fail = earns ? C.CookingXpConstants.FAILURE_XP_PER_LEVEL * recipe.level : 0;
+	return { failure, earns, success, fail, average: success * (1 - failure) * (1 + grade.bonusOutputChance) + fail * failure };
+}
+
+const xpForLevel = level => Math.round(C.XP.BASE_VALUE * Math.pow(C.XP.COEFFICIENT, level + 1)) - C.XP.MINUS;
+
+/* ---------- Mots et nombres ---------- */
+
+/** Un texte de models.json ; « $t(models:potions.98) » renvoie vers un autre. */
+function word(path, fallback) {
+	const text = path.split(".").reduce((node, key) => node?.[key], game.words);
+	return typeof text === "string" ? text.replace(/\$t\(models:([\w.]+)\)/g, (_, other) => word(other, other)) : fallback;
+}
+
+const recipeName = recipe => word(`cooking.recipes.${recipe.id}`, recipe.id);
+const gradeName = grade => word(`cooking.grades.${grade.id}`, grade.id);
+const stationName = index => word(`cooking.stations.${index}`, `Emplacement ${index + 1}`);
+const typeOf = type => TYPES[type] ?? ["🍳", type];
+const sourceName = recipe => recipe.discoveredByDefault
+	? SOURCES.DEFAULT
+	: [recipe.discoverySource, ...recipe.additionalDiscoverySources ?? []].map(source => SOURCES[source] ?? source).join(", ");
+
+const number = (value, digits = 0) => value.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+const percent = (value, digits = 1) => `${number(value * 100, digits)} %`;
+const plural = (count, one, many = `${one}s`) => `${number(count)} ${count > 1 ? many : one}`;
+const today = () => Math.floor(Date.now() / DAY_MS);
+const dayToIso = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
+const dayName = (day, options) => new Date(day * DAY_MS).toLocaleDateString("fr-FR", { timeZone: "UTC", ...options });
+
+/* ---------- Le joueur simulé ---------- */
+
+/** Un champ entier, ramené dans ses bornes. */
+function readNumber(id) {
+	const field = $(id);
+	const value = Math.trunc(Number(field.value)) || 0;
+	return Math.min(field.max === "" ? Infinity : Number(field.max), Math.max(Number(field.min), value));
+}
+
+function readDay() {
+	const day = Math.floor(Date.parse($("day").value) / DAY_MS);
+	return Number.isFinite(day) ? day : today();
+}
+
+function readPlayer() {
+	return {
+		cookingLevel: readNumber("cookingLevel"),
+		slots: Number($("home").selectedOptions[0]?.dataset.slots ?? 0),
+		known: $("known").value,
+		guild: $("guild").checked,
+		playerLevel: readNumber("playerLevel"),
+		campaign: readNumber("campaign"),
+		gaspard: readNumber("gaspard"),
+		farmer: readNumber("farmer"),
+		boss: readNumber("boss"),
+		witch: readNumber("witch"),
+		pinned: $("pinned").value,
+		specialties: [...document.querySelectorAll(".specialty")].map(select => select.value).filter(Boolean)
+	};
+}
+
+/** Les listes et les bornes qui dépendent de la branche. */
+function prepareFields() {
+	const home = $("home");
+	const chosen = home.value || "6";
+	home.replaceChildren(...game.homes.map(({ level, slots }) => {
+		const option = new Option(`Niveau ${level}`, level, false, String(level) === chosen);
+		option.dataset.slots = slots;
+		return option;
+	}));
+
+	const groups = Object.entries(OUTPUTS).map(([output, label]) => {
+		const list = game.recipes.filter(recipe => recipe.outputType === output)
+			.sort((a, b) => a.level - b.level || recipeName(a).localeCompare(recipeName(b), "fr"));
+		return `<optgroup label="${escape(label)}">${list.map(recipe => `<option value="${escape(recipe.id)}">${escape(recipeName(recipe))} (niv. ${recipe.level})</option>`).join("")}</optgroup>`;
+	}).join("");
+	for (const select of [$("pinned"), ...document.querySelectorAll(".specialty")]) {
+		const value = select.value;
+		select.innerHTML = `<option value="">Aucune</option>${groups}`;
+		select.value = value;
+		if (select.selectedIndex === -1) {
+			select.value = "";
+		}
+	}
+
+	for (const [id, source, note] of [["gaspard", "GASPARD_JO"], ["farmer", "FARMER"], ["boss", "ISLAND_BOSS"], ["witch", "WITCH", " En jeu, l'ordre dépend de l'ingrédient."]]) {
+		const count = sourceRecipes(source).length;
+		$(id).max = count;
+		$(`${id}Hint`).textContent = `${count} au plus.${note ?? ""}`;
+	}
+}
+
+function showHints(furnace) {
+	const { player, grade, known, slotCount } = furnace;
+	const day = readDay();
+	$("branchHint").textContent = { master: "Le jeu en ligne.", develop: "La prochaine mise à jour." }[$("branch").value] ?? "Un travail en cours.";
+	$("today").hidden = day === today();
+	$("dayHint").hidden = day !== today();
+	$("gradeHint").textContent = `Grade : ${gradeName(grade)}`;
+	$("homeHint").textContent = plural(slotCount, "emplacement");
+	$("knownHint").textContent = `${number(known.size)} sur ${number(game.recipes.length)}`;
+	document.querySelectorAll("[data-progress]").forEach(field => {
+		field.hidden = player.known !== "progress";
+	});
+
+	const next = (milestones, progress, source) => {
+		const milestone = milestones.slice(0, sourceRecipes(source).length).find(value => value > progress);
+		return milestone === undefined ? "Toutes les recettes débloquées." : `Prochaine recette à ${number(milestone)}.`;
+	};
+	$("playerLevelHint").textContent = next(C.PLAYER_LEVEL_RECIPE_MILESTONES, player.playerLevel, "PLAYER_LEVEL_MILESTONE");
+	$("campaignHint").textContent = next(C.CAMPAIGN_RECIPE_MILESTONES, player.campaign, "CAMPAIGN_MILESTONE");
+
+	const levels = specialtyLevels();
+	document.querySelectorAll(".specialty").forEach((select, i) => {
+		const open = levels[i] !== undefined && player.cookingLevel >= levels[i];
+		select.disabled = !open;
+		select.nextElementSibling.textContent = levels[i] === undefined
+			? "N'existe pas dans cette version."
+			: open ? "Proposée tour à tour avec les autres." : `Dès le niveau ${levels[i]} de cuisine.`;
+	});
+}
+
+/* ---------- Fourneau du jour ---------- */
+
+function ingredients(recipe) {
+	return [
+		...recipe.plants.map(({ plantId, quantity }) => `${quantity}\u00A0×\u00A0${word(`plants.${plantId}`, `plante ${plantId}`)}`),
+		...recipe.materials.map(({ materialId, quantity }) => `${quantity}\u00A0×\u00A0${word(`materials.${materialId}`, `matériau ${materialId}`)}`)
+	].join(", ");
+}
+
+function output(recipe) {
+	if (recipe.outputType === "material") {
+		return `${recipe.outputMaterialQuantity} × ${word(`materials.${recipe.outputMaterialId}`, `matériau ${recipe.outputMaterialId}`)}`;
+	}
+	return recipe.petFood ? plural(recipe.petFood.quantity, "ration") : "1 potion";
+}
+
+function levelsOf(config) {
+	return `Recettes de niveau ${config.minLevel} à ${config.maxLevel}`;
+}
+
+function stationHead(index, right) {
+	return `<div class="slot__station"><strong>${STATION_EMOJIS[index] ?? "🍳"} ${escape(stationName(index))}</strong><span>${escape(right)}</span></div>`;
+}
+
+function recipeBody(recipe, grade, badges) {
+	const [emoji, type] = typeOf(recipe.recipeType);
+	const xp = recipeXp(recipe, grade);
+	if (!xp.earns) {
+		badges.push(["red", "Trop difficile : aucune XP"]);
+	}
+	return `<div><h3>${emoji} ${escape(recipeName(recipe))}</h3><p class="slot__level">Niveau ${recipe.level} · ${escape(type)}</p></div>
+		${badges.length ? `<div class="badges">${badges.map(([colour, text]) => `<span class="tool-badge tool-badge--${colour}">${escape(text)}</span>`).join("")}</div>` : ""}
+		<dl>
+			<dt>Demande</dt><dd>${escape(ingredients(recipe))}</dd>
+			<dt>Donne</dt><dd>${escape(output(recipe))}</dd>
+			<dt>Échec</dt><dd>${percent(xp.failure)}</dd>
+			${xp.earns ? `<dt>XP</dt><dd>${number(xp.success)} réussie, ${number(xp.fail)} ratée</dd>` : ""}
+			<dt>Apprise</dt><dd>${escape(sourceName(recipe))}</dd>
+		</dl>`;
+}
+
+function explain(slot, furnace) {
+	if (slot.forced) {
+		return "<p>C'est la recette épinglée : elle remplace celle de la rotation.</p>";
+	}
+	const lines = slot.tried.map(({ type, size }, i) => {
+		const [emoji, name] = typeOf(type);
+		const last = slot.recipe && i === slot.tried.length - 1;
+		const reason = last
+			? `retenu, ${plural(size, "recette possible", "recettes possibles")}`
+			: size ? "déjà sur un autre emplacement" : "aucune recette connue à ce niveau";
+		return `<li>${emoji} ${escape(name)} <span>: ${reason}</span></li>`;
+	}).join("");
+	const rule = slot.guaranteed
+		? `<p>Le fourneau garantit ${plural(C.MIN_GUARANTEED_PLAYER_LEVEL_RECIPES, "recette")} sans malus. Ici, il ne cherche donc que jusqu'au niveau ${furnace.grade.maxRecipeLevelWithoutPenalty}.</p>`
+		: "";
+	const swapped = slot.swapped ? "<p>Cette recette a échangé sa place avec la recette épinglée.</p>" : "";
+	return `${swapped}${rule}<p>Types essayés, dans l'ordre du jour :</p><ol>${lines}</ol>`;
+}
+
+function renderDay(furnace) {
+	const day = readDay();
+	const position = readNumber("furnace");
+	const { grade, player } = furnace;
+	$("dayIntro").innerHTML = `Le <strong>${escape(dayName(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</strong>, après <strong>${plural(position, "allumage")}</strong>.
+		${escape(gradeName(grade))} : ${percent(grade.failureRate)} d'échec jusqu'au niveau ${grade.maxRecipeLevelWithoutPenalty}, ${percent(grade.secretRecipeRate)} de recettes secrètes.`;
+
+	const slots = furnace.light(position, day);
+	const cards = C.SLOT_CONFIGS.map((config, i) => {
+		const slot = slots[i];
+		if (!slot) {
+			const home = game.homes.find(({ slots: count }) => count > i);
+			return `<article class="tool-card slot">${stationHead(i, levelsOf(config))}<p class="slot__level">${home ? `S'ouvre avec une maison de niveau ${home.level}.` : "Fermé."}</p></article>`;
+		}
+		if (!slot.recipe) {
+			return `<article class="tool-card slot">${stationHead(i, levelsOf(config))}<div><h3>Aucune recette</h3><p class="slot__level">Ce joueur n'en connaît aucune que cet emplacement puisse proposer.</p></div>
+				<details class="why"><summary>Pourquoi ?</summary>${explain(slot, furnace)}</details></article>`;
+		}
+		const badges = [];
+		if (slot.pinned) {
+			badges.push(["gold", "Épinglée"]);
+		}
+		if (slot.guaranteed) {
+			badges.push(["green", "Garantie sans malus"]);
+		}
+		if (slot.secret) {
+			badges.push(["gold", "Secrète : le joueur voit « ??? »"]);
+		}
+		return `<article class="tool-card slot">${stationHead(i, levelsOf(config))}${recipeBody(slot.recipe, grade, badges)}
+			<details class="why"><summary>Pourquoi cette recette ?</summary>${explain(slot, furnace)}</details></article>`;
+	});
+
+	const specialty = furnace.specialty(position);
+	const index = C.SLOT_CONFIGS.length;
+	const levels = specialtyLevels();
+	if (specialty) {
+		cards.push(`<article class="tool-card slot">${stationHead(index, `${position % furnace.specialties.length + 1} sur ${furnace.specialties.length}`)}${recipeBody(specialty, grade, [])}</article>`);
+	}
+	else if (levels.length) {
+		cards.push(`<article class="tool-card slot">${stationHead(index, "Au choix du joueur")}<p class="slot__level">${player.cookingLevel >= levels[0]
+			? "Aucune spécialité choisie. Ajoute-la dans la progression du joueur."
+			: `S'ouvre au niveau ${levels[0]} de cuisine.`}</p></article>`);
+	}
+	$("slots").innerHTML = cards.join("");
+}
+
+/* ---------- Rotation ---------- */
+
+function renderRotation(furnace) {
+	const byDay = $("axis").value === "day";
+	const day = readDay();
+	const position = readNumber("furnace");
+	$("rotationIntro").innerHTML = byDay
+		? `À partir du jour choisi, en restant à <strong>${plural(position, "allumage")}</strong>. L'ordre des types change chaque jour.`
+		: `Le <strong>${escape(dayName(day, { day: "numeric", month: "long", year: "numeric" }))}</strong>, en relançant le fourneau à chaque ligne.`;
+	if (!furnace.slotCount && !furnace.specialties.length) {
+		$("rotation").innerHTML = "<table><tbody><tr><td>Cette maison n'a pas encore de fourneau.</td></tr></tbody></table>";
+		return;
+	}
+
+	const cell = (recipe, marks) => recipe
+		? `<td><span class="cell" style="--kind: var(--${escape(recipe.outputType)})">${typeOf(recipe.recipeType)[0]} ${escape(recipeName(recipe))}<small>Niveau ${recipe.level}${marks}</small></span></td>`
+		: "<td><span class=\"sub\">Aucune recette</span></td>";
+	const columns = Array.from({ length: furnace.slotCount }, (_, i) => i);
+	if (furnace.specialties.length) {
+		columns.push(C.SLOT_CONFIGS.length);
+	}
+	const rows = Array.from({ length: readNumber("rows") }, (_, i) => {
+		const at = byDay ? position : position + i;
+		const on = byDay ? day + i : day;
+		const slots = furnace.light(at, on).map(slot => cell(slot.recipe, `${slot.guaranteed ? " ⭐" : ""}${slot.secret ? " ❓" : ""}${slot.pinned ? " 📌" : ""}`));
+		if (furnace.specialties.length) {
+			slots.push(cell(furnace.specialty(at), ""));
+		}
+		return `<tr><td>${byDay ? escape(dayName(on, { weekday: "short", day: "numeric", month: "short" })) : number(at)}</td>${slots.join("")}</tr>`;
+	});
+	$("rotation").innerHTML = `<table><thead><tr><th scope="col">${byDay ? "Jour" : "Allumages"}</th>${columns.map(i => `<th scope="col">${STATION_EMOJIS[i] ?? "🍳"} ${escape(stationName(i))}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+
+/* ---------- Couverture ---------- */
+
+function whyNever(recipe, furnace) {
+	if (!furnace.known.has(recipe.id)) {
+		return "Pas encore apprise";
+	}
+	if (!furnace.allowed(recipe)) {
+		return "Réservée aux membres d'une guilde";
+	}
+	if (C.SLOT_CONFIGS.slice(0, furnace.slotCount).some(config => fitsSlot(recipe, config))) {
+		return "Possible, mais jamais tirée";
+	}
+	return C.SLOT_CONFIGS.some(config => fitsSlot(recipe, config)) ? "Demande un emplacement encore fermé" : "Aucun emplacement ne l'accepte";
+}
+
+function simulate(furnace) {
+	const days = readNumber("days");
+	const perDay = readNumber("perDay");
+	const day = readDay();
+	const position = readNumber("furnace");
+	const result = { furnaces: days * perDay, filled: 0, empty: 0, secret: 0, guaranteed: 0, levels: 0, outputs: {}, types: {}, recipes: new Map() };
+	for (let i = 0; i < result.furnaces; i++) {
+		for (const slot of furnace.light(position + i, day + Math.floor(i / perDay))) {
+			const { recipe } = slot;
+			if (!recipe) {
+				result.empty++;
+				continue;
+			}
+			result.filled++;
+			result.levels += recipe.level;
+			result.outputs[recipe.outputType] = (result.outputs[recipe.outputType] ?? 0) + 1;
+			result.types[recipe.recipeType] = (result.types[recipe.recipeType] ?? 0) + 1;
+			if (!result.recipes.has(recipe.id)) {
+				result.recipes.set(recipe.id, { count: 0, secret: 0, slots: new Array(furnace.slotCount).fill(0) });
+			}
+			const seen = result.recipes.get(recipe.id);
+			seen.count++;
+			seen.slots[slot.index]++;
+			if (slot.secret) {
+				seen.secret++;
+				result.secret++;
+			}
+			if (slot.guaranteed) {
+				result.guaranteed++;
+			}
+		}
+	}
+	return result;
+}
+
+function bars(title, counts, total, label) {
+	const lines = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([key, count]) => {
+		const { text, kind } = label(key);
+		return `<div class="bar"${kind ? ` style="--kind: var(--${escape(kind)})"` : ""}><span>${escape(text)}</span><i><b style="width: ${(count / total * 100).toFixed(1)}%"></b></i><span>${percent(count / total)}</span></div>`;
+	});
+	return `<div class="tool-card"><h3>${title}</h3><div class="bars">${lines.join("") || "Rien à montrer."}</div></div>`;
+}
+
+let coverageRows = null;
+
+function renderCoverage(furnace) {
+	const result = simulate(furnace);
+	const share = value => percent(result.filled ? value / result.filled : 0);
+	const stats = [
+		[number(result.furnaces), "allumages simulés"],
+		[`${number(result.recipes.size)} / ${number(furnace.known.size)}`, "recettes connues proposées"],
+		[number(result.filled ? result.levels / result.filled : 0, 1), "niveau moyen proposé"],
+		[share(result.guaranteed), "garanties sans malus"],
+		[share(result.secret), "secrètes"],
+		[percent(result.filled ? result.empty / (result.filled + result.empty) : 1), "emplacements vides"]
+	];
+	$("coverageStats").innerHTML = stats.map(([value, label]) => `<div class="tool-stat"><strong>${value}</strong>${label}</div>`).join("");
+	$("coverageBars").innerHTML = bars("Ce que donnent les recettes", result.outputs, result.filled, key => ({ text: OUTPUTS[key] ?? key, kind: key }))
+		+ bars("Types de recettes", result.types, result.filled, key => ({ text: typeOf(key).join(" ") }));
+
+	coverageRows = {
+		furnace,
+		filled: result.filled,
+		list: game.recipes.map(recipe => {
+			const seen = result.recipes.get(recipe.id) ?? { count: 0, secret: 0, slots: new Array(furnace.slotCount).fill(0) };
+			return { recipe, name: recipeName(recipe), level: recipe.level, type: typeOf(recipe.recipeType)[1], source: sourceName(recipe), ...seen, secretShare: seen.count ? seen.secret / seen.count : -1 };
+		})
+	};
+	renderCoverageTable();
+}
+
+function renderCoverageTable() {
+	const { furnace, filled, list } = coverageRows;
+	const never = list.filter(row => !row.count);
+	const [all, none] = $("coverageFilter").children;
+	all.textContent = `Toutes (${list.length})`;
+	none.textContent = `Jamais proposées (${never.length})`;
+	for (const button of [all, none]) {
+		const active = (button === none) === coverageOnlyNever;
+		button.classList.toggle("active", active);
+		button.setAttribute("aria-pressed", active);
+	}
+
+	const { key, up } = coverageSort;
+	const rows = (coverageOnlyNever ? never : [...list]).sort((a, b) => {
+		const order = typeof a[key] === "string" ? a[key].localeCompare(b[key], "fr") : a[key] - b[key];
+		return (up ? order : -order) || a.name.localeCompare(b.name, "fr");
+	});
+	const head = (column, label, numeric) => `<th scope="col"${numeric ? " class=\"num\"" : ""}${column === key ? ` aria-sort="${up ? "ascending" : "descending"}"` : ""}><button type="button" data-sort="${column}">${label}</button></th>`;
+	const body = rows.map(row => `<tr${row.count ? "" : " class=\"never\""}>
+		<td>${typeOf(row.recipe.recipeType)[0]} ${escape(row.name)}${row.count ? "" : `<span class="sub">${escape(whyNever(row.recipe, furnace))}</span>`}</td>
+		<td class="num">${row.level}</td><td>${escape(row.type)}</td><td>${escape(row.source)}</td>
+		<td class="num">${number(row.count)}</td><td class="num">${row.count ? percent(row.count / filled, 2) : "–"}</td><td class="num">${row.count ? percent(row.secretShare, 0) : "–"}</td>
+		${row.slots.map(count => `<td class="num">${count ? number(count) : "–"}</td>`).join("")}</tr>`).join("");
+	$("coverage").innerHTML = rows.length
+		? `<table><thead><tr>${head("name", "Recette")}${head("level", "Niveau", true)}${head("type", "Type")}${head("source", "Apprise")}${head("count", "Proposée", true)}<th scope="col" class="num">Part</th>${head("secretShare", "Secrète", true)}
+			${Array.from({ length: furnace.slotCount }, (_, i) => `<th scope="col" class="num">${escape(stationName(i))}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`
+		: "<table><tbody><tr><td>Toutes les recettes ont été proposées au moins une fois.</td></tr></tbody></table>";
+}
+
+/* ---------- Grades et XP ---------- */
+
+function renderGrades({ grade: current, allowed }) {
+	const row = (grade, cells) => `<tr${grade === current ? " class=\"current\"" : ""}><td>${escape(gradeName(grade))}</td>${cells}</tr>`;
+	$("grades").innerHTML = `<table><thead><tr><th scope="col">Grade</th>${["Niveaux", "Échec", "Recettes secrètes", "Niveau sans malus", "Matériau économisé", "Bois économisé", "Super réussite"].map(label => `<th scope="col" class="num">${label}</th>`).join("")}</tr></thead><tbody>${C.COOKING_GRADES.map(grade => row(grade, [
+		grade.maxLevel === Infinity ? `${grade.minLevel} et plus` : `${grade.minLevel} à ${grade.maxLevel}`,
+		percent(grade.failureRate), percent(grade.secretRecipeRate), grade.maxRecipeLevelWithoutPenalty,
+		percent(grade.materialSaveChance), percent(grade.woodSaveChance), percent(grade.bonusOutputChance)
+	].map(value => `<td class="num">${value}</td>`).join(""))).join("")}</tbody></table>`;
+
+	const levels = Array.from({ length: Math.max(...game.recipes.map(recipe => recipe.level)) }, (_, i) => i + 1);
+	$("failureIntro").textContent = `Chaque niveau de recette au-dessus de celui du grade ajoute ${percent(C.FAILURE_RATE_PER_EXTRA_LEVEL)} d'échec. En gris : la recette ne rapporte plus d'XP, à partir de ${plural(C.NO_XP_LEVEL_THRESHOLD, "niveau", "niveaux")} d'écart.`;
+	$("failure").innerHTML = `<table><thead><tr><th scope="col">Grade</th>${levels.map(level => `<th scope="col" class="num">Niv. ${level}</th>`).join("")}</tr></thead><tbody>${C.COOKING_GRADES.map(grade => row(grade, levels.map(level => {
+		const rate = failureRate(grade, level);
+		return `<td${givesXp(grade, level) ? ` class="num" style="--heat: ${(rate * 60).toFixed(0)}%"` : " class=\"num no-xp\" title=\"Aucune XP\""}>${percent(rate)}</td>`;
+	}).join(""))).join("")}</tbody></table>`;
+
+	const recipes = game.recipes.map(recipe => ({ recipe, ...recipeXp(recipe, current) })).sort((a, b) => b.average - a.average || a.recipe.level - b.recipe.level);
+	$("recipeXp").innerHTML = `<table><thead><tr><th scope="col">Recette</th>${["Niveau", "Échec", "XP réussie", "XP ratée", "XP moyenne"].map(label => `<th scope="col" class="num">${label}</th>`).join("")}</tr></thead><tbody>${recipes.map(({ recipe, failure, earns, success, fail, average }) => `<tr${earns ? "" : " class=\"never\""}>
+		<td>${typeOf(recipe.recipeType)[0]} ${escape(recipeName(recipe))}</td><td class="num">${recipe.level}</td><td class="num">${percent(failure)}</td><td class="num">${number(success)}</td><td class="num">${number(fail)}</td><td class="num">${number(average)}</td></tr>`).join("")}</tbody></table>`;
+
+	const cookable = recipes.filter(({ recipe, earns }) => earns && allowed(recipe));
+	const average = cookable.length ? cookable.reduce((sum, { average: xp }) => sum + xp, 0) / cookable.length : 0;
+	$("levelIntro").innerHTML = average
+		? `Les cuissons sont estimées à <strong>${number(average)} XP</strong> chacune : la moyenne des recettes que ce joueur connaît, avec son grade actuel.`
+		: "Ce joueur ne connaît aucune recette qui rapporte de l'XP.";
+	let total = 0;
+	$("levelXp").innerHTML = `<table><thead><tr><th scope="col">Passer au niveau</th><th scope="col">Grade</th><th scope="col" class="num">XP demandée</th><th scope="col" class="num">XP totale</th><th scope="col" class="num">Cuissons estimées</th></tr></thead><tbody>${Array.from({ length: readNumber("levels") }, (_, level) => {
+		const needed = xpForLevel(level);
+		total += needed;
+		return `<tr><td>${level + 1}</td><td>${escape(gradeName(getCookingGrade(level + 1)))}</td><td class="num">${number(needed)}</td><td class="num">${number(total)}</td><td class="num">${average ? number(Math.ceil(needed / average)) : "–"}</td></tr>`;
+	}).join("")}</tbody></table>`;
+}
+
+/* ---------- Équilibrage ---------- */
+
+/** Un champ relié à une valeur de C par son chemin ; les taux s'écrivent en pour cent. */
+function input(path, label, isPercent = false) {
+	const value = path.split(".").reduce((node, key) => node[key], C);
+	return value === Infinity
+		? "sans limite"
+		: `<input type="number" step="any" data-path="${path}"${isPercent ? " data-percent" : ""} aria-label="${escape(label)}" value="${isPercent ? Number((value * 100).toFixed(6)) : value}">`;
+}
+
+function values(fields) {
+	return `<div class="values">${fields.map(([path, label, isPercent]) => `<label>${escape(label)}${input(path, label, isPercent)}</label>`).join("")}</div>`;
+}
+
+const listOf = (name, label) => C[name].map((_, i) => [`${name}.${i}`, label(i)]);
+
+/** Tous les types qu'un emplacement peut prendre, dans l'ordre du jeu : le tirage dépend de cet ordre. */
+function allTypes() {
+	const lists = game.constants.SLOT_CONFIGS.map(config => config.eligibleTypes).sort((a, b) => b.length - a.length);
+	return [...new Set(lists.flat())];
+}
+
+function renderSettings() {
+	const gradeColumns = [["minLevel", "Dès le niveau"], ["maxLevel", "Jusqu'au"], ["failureRate", "Échec (%)", true], ["secretRecipeRate", "Secrètes (%)", true], ["maxRecipeLevelWithoutPenalty", "Niveau sans malus"],
+		["materialSaveChance", "Matériau gardé (%)", true], ["woodSaveChance", "Bois gardé (%)", true], ["bonusOutputChance", "Super réussite (%)", true]];
+	const table = (first, columns, rows) => `<div class="tool-table pinned-column"><table><thead><tr><th scope="col">${first}</th>${columns.map(label => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+	$("settings").innerHTML = `
+		<div class="tool-card"><h3>Emplacements</h3>
+			${table("Emplacement", ["Niveau min.", "Niveau max.", "Types de recettes"], C.SLOT_CONFIGS.map((config, i) => `<tr><td>${STATION_EMOJIS[i] ?? "🍳"} ${escape(stationName(i))}</td>
+				<td>${input(`SLOT_CONFIGS.${i}.minLevel`, `${stationName(i)}, niveau minimum`)}</td><td>${input(`SLOT_CONFIGS.${i}.maxLevel`, `${stationName(i)}, niveau maximum`)}</td>
+				<td><div class="types">${allTypes().map(type => `<label><input type="checkbox" data-slot="${i}" data-type="${escape(type)}"${config.eligibleTypes.includes(type) ? " checked" : ""}>${escape(typeOf(type).join(" "))}</label>`).join("")}</div></td></tr>`).join(""))}
+		</div>
+		<div class="tool-card"><h3>Grades</h3>
+			${table("Grade", gradeColumns.map(([, label]) => label), C.COOKING_GRADES.map((grade, i) => `<tr><td>${escape(gradeName(grade))}</td>${gradeColumns.map(([key, label, isPercent]) => `<td>${input(`COOKING_GRADES.${i}.${key}`, `${gradeName(grade)}, ${label}`, isPercent)}</td>`).join("")}</tr>`).join(""))}
+		</div>
+		<div class="tool-card"><h3>Règles de cuisson</h3>${values([
+			["MIN_GUARANTEED_PLAYER_LEVEL_RECIPES", "Recettes garanties sans malus"],
+			["FAILURE_RATE_PER_EXTRA_LEVEL", "Échec par niveau en trop (%)", true],
+			["NO_XP_LEVEL_THRESHOLD", "Écart de niveau sans XP"]
+		])}</div>
+		<div class="tool-card"><h3>XP de cuisine</h3>
+			<p>Une recette rapporte l'XP de ses plantes et de ses matériaux, chacune multipliée par son poids.</p>
+			${values([
+				["CookingXpConstants.PLANT_WEIGHT", "Poids des plantes"], ["CookingXpConstants.MATERIAL_WEIGHT", "Poids des matériaux"], ["CookingXpConstants.FAILURE_XP_PER_LEVEL", "XP ratée, par niveau"],
+				["XP.BASE_VALUE", "XP de base d'un niveau"], ["XP.COEFFICIENT", "Croissance par niveau"], ["XP.MINUS", "XP retirée à chaque niveau"]
+			])}
+			<h4>Plantes</h4>${values(Object.keys(C.PLANT_COOKING_XP).map(id => [`PLANT_COOKING_XP.${id}`, word(`plants.${id}`, `Plante ${id}`)]))}
+			<h4>Matériaux</h4>${values(Object.keys(C.MATERIAL_RARITY_COOKING_XP).map(id => [`MATERIAL_RARITY_COOKING_XP.${id}`, RARITIES[id] ?? `Rareté ${id}`]))}
+		</div>
+		<div class="tool-card"><h3>Paliers qui apprennent une recette</h3>
+			<h4>Niveau du joueur</h4>${values(listOf("PLAYER_LEVEL_RECIPE_MILESTONES", i => `Recette ${i + 1}`))}
+			<h4>Missions de campagne</h4>${values(listOf("CAMPAIGN_RECIPE_MILESTONES", i => `Recette ${i + 1}`))}
+		</div>
+		<details class="tool-details"><summary>Nombres du tirage</summary>
+			<p class="hint">Ils mélangent le jour, les allumages et l'emplacement pour choisir les recettes.</p>
+			<h4>Choix de la recette</h4>${values([["CANDIDATE_INDEX_PRIMES.DAY", "Jour"], ["CANDIDATE_INDEX_PRIMES.FURNACE", "Allumages"], ["CANDIDATE_INDEX_PRIMES.SLOT", "Emplacement"]])}
+			<h4>Recettes secrètes</h4>${values([["SECRET_SEED_PRIMES.DAY", "Jour"], ["SECRET_SEED_PRIMES.FURNACE", "Allumages"], ["SECRET_SEED_PRIMES.SLOT", "Emplacement"], ["LCG.MULTIPLIER", "Multiplicateur"], ["LCG.INCREMENT", "Incrément"], ["LCG.MAX_VALUE", "Maximum"]])}
+			<h4>Décalage du mélange</h4>${values(listOf("SLOT_SEED_OFFSETS", stationName))}
+		</details>`;
+}
+
+const isChanged = () => JSON.stringify(C) !== JSON.stringify(game.constants);
+
+function showChanged() {
+	const changed = isChanged();
+	$("changed").hidden = !changed;
+	$("reset").disabled = !changed;
+}
+
+function changeSetting({ target }) {
+	if (target.dataset.type) {
+		const config = C.SLOT_CONFIGS[target.dataset.slot];
+		const chosen = new Set(config.eligibleTypes);
+		target.checked ? chosen.add(target.dataset.type) : chosen.delete(target.dataset.type);
+		config.eligibleTypes = allTypes().filter(type => chosen.has(type));
+	}
+	else if (target.dataset.path) {
+		if (target.value === "" || !Number.isFinite(Number(target.value))) {
+			return;
+		}
+		const keys = target.dataset.path.split(".");
+		const last = keys.pop();
+		const value = Number(target.value);
+		keys.reduce((node, key) => node[key], C)[last] = "percent" in target.dataset ? Number((value / 100).toFixed(8)) : value;
+	}
+	showChanged();
+	render();
+}
+
+/* ---------- Affichage ---------- */
+
+const RENDERERS = { day: renderDay, rotation: renderRotation, coverage: renderCoverage, grades: renderGrades };
+
+function render() {
+	if (!game) {
+		return;
+	}
+	const furnace = createFurnace(readPlayer());
+	showHints(furnace);
+	RENDERERS[tab]?.(furnace);
+}
+
+let waiting = 0;
+/** Pendant la frappe, on attend un court répit avant de recalculer. */
+function renderSoon() {
+	clearTimeout(waiting);
+	waiting = setTimeout(render, 120);
+}
+
+function openTab(name) {
+	tab = name;
+	document.querySelectorAll("[data-tab]").forEach(button => {
+		const active = button.dataset.tab === name;
+		button.classList.toggle("active", active);
+		button.setAttribute("aria-selected", active);
+		$(`tab-${button.dataset.tab}`).hidden = !active;
+	});
+	render();
+}
+
+let loading = 0;
+async function load(branch) {
+	const turn = ++loading;
+	const say = (text, kind) => turn === loading && Tools.message($("message"), text, kind);
+	game = null;
+	$("main").hidden = true;
+	say("Lecture des recettes du jeu…", "loading");
+	try {
+		const loaded = await loadGame(branch, (done, total) => say(`Lecture des recettes du jeu… ${done} sur ${total}`, "loading"));
+		if (turn !== loading) {
+			return;
+		}
+		game = loaded;
+		C = structuredClone(game.constants);
+		prepareFields();
+		renderSettings();
+		showChanged();
+		$("main").hidden = false;
+		say("");
+		render();
+	}
+	catch (error) {
+		console.warn(error);
+		say(error instanceof TypeError ? "Impossible de lire le jeu sur GitHub. Vérifie ta connexion, puis recharge la page." : error.message, "error");
+	}
+}
+
+$("day").value = dayToIso(today());
+document.querySelector(".tool-panel").addEventListener("input", renderSoon);
+for (const id of ["axis", "rows", "days", "perDay", "levels"]) {
+	$(id).addEventListener("input", renderSoon);
+}
+// Une valeur hors bornes ou vide redevient celle qui sert au calcul.
+document.querySelector("main").addEventListener("change", ({ target }) => {
+	if (target.id === "day" && !target.value) {
+		target.value = dayToIso(today());
+	}
+	else if (target.type === "number" && target.id) {
+		target.value = readNumber(target.id);
+	}
 });
+document.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
+	const by = Number(button.dataset.by);
+	if (button.dataset.step === "day") {
+		$("day").value = dayToIso(readDay() + by);
+	}
+	else {
+		$("furnace").value = Math.max(0, readNumber("furnace") + by);
+	}
+	render();
+}));
+$("today").addEventListener("click", () => {
+	$("day").value = dayToIso(today());
+	render();
+	$("day").focus();
+});
+document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => openTab(button.dataset.tab)));
+$("coverageFilter").addEventListener("click", ({ target }) => {
+	if (target.dataset.filter) {
+		coverageOnlyNever = target.dataset.filter === "never";
+		renderCoverageTable();
+	}
+});
+$("coverage").addEventListener("click", ({ target }) => {
+	const key = target.dataset.sort;
+	if (key) {
+		const text = ["name", "type", "source"].includes(key);
+		coverageSort = { key, up: coverageSort.key === key ? !coverageSort.up : text };
+		renderCoverageTable();
+		$("coverage").querySelector(`[data-sort="${key}"]`).focus();
+	}
+});
+$("settings").addEventListener("input", changeSetting);
+$("settings").addEventListener("change", ({ target }) => {
+	if (target.dataset.path && target.value === "") {
+		const value = target.dataset.path.split(".").reduce((node, key) => node[key], C);
+		target.value = "percent" in target.dataset ? Number((value * 100).toFixed(6)) : value;
+	}
+});
+document.querySelectorAll("[data-reset]").forEach(button => button.addEventListener("click", () => {
+	C = structuredClone(game.constants);
+	renderSettings();
+	showChanged();
+	render();
+}));
+$("export").addEventListener("click", () => {
+	Tools.download("cuisine-equilibrage.json", JSON.stringify(C, (key, value) => value === Infinity ? "Infinity" : value, 2));
+});
+
+load(GameData.branchPicker($("branch"), { value: "master", onChange: load }));
 </script>
 </body>
 </html>
