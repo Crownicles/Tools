@@ -5,8 +5,8 @@ Ce repo présente différents outils pour travailler sur Crownicles
 
 ## Documents
 
-- [Brief artistique de Crownicles - édition 2 (HTML)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.html) - Guide visuel des personnages, monstres, lieux, événements et écrans
-- [Brief artistique de Crownicles - édition 2 (PDF)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.pdf) - Version imprimable destinée au graphiste
+- [Les décors à illustrer - édition 3 (HTML)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.html) - Les 18 décors qui couvrent tous les lieux du jeu, pour les illustrateurs
+- [Les décors à illustrer - édition 3 (PDF)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.pdf) - Version imprimable destinée au graphiste
 
 ## Générateurs
 

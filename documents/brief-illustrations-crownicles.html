@@ -1,630 +1,202 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crownicles - Brief artistique du jeu - Edition 2</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<style>
-  @page { size: A4; margin: 14mm; }
-  :root {
-    --ink: #0b0b0c;
-    --muted: #6e6e73;
-    --faint: #8a8a90;
-    --paper: #ffffff;
-    --wash: #f4f4f5;
-    --line: #e6e6e8;
-    --terracotta: #b95e4b;
-    --gold: #c8963c;
-    --blue: #2f6fd0;
-    --green: #3f9a5c;
-    --red: #d2504b;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  html { background: #d9d6d0; }
-  body {
-    margin: 0;
-    color: var(--ink);
-    background: var(--wash);
-    font-family: Inter, "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 9pt;
-    line-height: 1.43;
-    -webkit-font-smoothing: antialiased;
-  }
-  h1, h2, h3, h4 { margin: 0 0 .45em; line-height: 1.1; }
-  h1 { font-size: 28pt; font-weight: 800; letter-spacing: 0; }
-  h2 { font-size: 19pt; font-weight: 700; }
-  h3 { font-size: 13pt; font-weight: 700; margin-top: 1.05em; }
-  h4 { font-size: 10.5pt; font-weight: 700; margin-top: .8em; }
-  p { margin: .35em 0 .75em; }
-  ul, ol { margin: .35em 0 .8em 1.15em; padding: 0; }
-  li { margin: .2em 0; }
-  strong { font-weight: 700; }
-  code { font-family: "SFMono-Regular", Consolas, monospace; font-size: .88em; background: var(--wash); padding: 1px 4px; border-radius: 4px; }
-  .page { page-break-before: always; }
-  .page:first-of-type { page-break-before: auto; }
-  .cover {
-    min-height: 249mm;
-    padding: 18mm 17mm;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    page-break-after: always;
-  }
-  .cover-kicker, .eyebrow {
-    color: var(--muted);
-    font-size: 7.5pt;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  .cover h1 { margin-top: 17mm; max-width: 155mm; }
-  .cover-rule { width: 28mm; height: 4px; margin: 11mm 0; border-radius: 99px; background: var(--terracotta); }
-  .cover-subtitle { max-width: 135mm; color: var(--muted); font-size: 14pt; line-height: 1.35; }
-  .cover-bottom { display: flex; align-items: end; justify-content: space-between; gap: 14mm; border-top: 1px solid var(--line); padding-top: 9mm; }
-  .cover-meta { color: var(--muted); font-size: 8.5pt; }
-  .pill { border: 1px solid var(--line); border-radius: 99px; padding: 7px 11px; font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-  .lead { max-width: 178mm; color: var(--muted); font-size: 11.5pt; line-height: 1.4; }
-  .section-intro { max-width: 175mm; color: var(--muted); }
-  .callout { margin: 10px 0 14px; padding: 10px 12px; border-left: 4px solid var(--terracotta); border-radius: var(--radius); background: var(--paper); }
-  .callout.gold { border-color: var(--gold); }
-  .callout.blue { border-color: var(--blue); }
-  .callout.green { border-color: var(--green); }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .panel { margin: 8px 0 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-  .panel h3, .panel h4 { margin-top: 0; }
-  .rule-card { min-height: 86px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-  .rule-card h3 { margin-bottom: 7px; }
-  .rule-card p { color: var(--muted); }
-  .look-card { padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); break-inside: avoid; }
-  .look-card h3 { margin-top: 0; color: var(--ink); }
-  .look-card h3 span { color: var(--terracotta); }
-  .look-card p { margin-bottom: 6px; }
-  .label { display: inline-block; min-width: 24mm; color: var(--muted); font-size: 7.8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; vertical-align: top; }
-  .value { display: inline; }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 8pt; }
-  th { padding: 6px; border-bottom: 1px solid var(--ink); color: var(--ink); background: var(--paper); text-align: left; font-size: 7.6pt; line-height: 1.15; }
-  td { padding: 5px 6px; border: 1px solid var(--line); background: var(--paper); vertical-align: top; line-height: 1.32; }
-  tr { break-inside: avoid; }
-  .place { width: 31mm; font-weight: 700; }
-  .mini-name { width: 39mm; font-weight: 700; }
-  .monster-name { width: 34mm; font-weight: 700; }
-  .monster-place { width: 33mm; color: var(--muted); }
-  .monster-table { margin-top: 6px; font-size: 7.5pt; }
-  .monster-table th { padding: 4px; font-size: 7.1pt; }
-  .monster-table td { padding: 3px 4px; line-height: 1.22; }
-  .screen-name { width: 42mm; font-weight: 700; }
-  .screen-group { color: var(--muted); font-weight: 700; }
-  .small { color: var(--muted); font-size: 8pt; }
-  .muted { color: var(--muted); }
-  .checklist { list-style: none; margin-left: 0; }
-  .checklist li { position: relative; padding-left: 18px; }
-  .checklist li:before { content: "□"; position: absolute; left: 0; color: var(--terracotta); font-weight: 700; }
-  .swatch-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 9px 0 13px; }
-  .swatch { padding: 9px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-  .swatch b { display: block; font-size: 12pt; }
-  .swatch span { color: var(--muted); font-size: 7.5pt; }
-  .swatch.terra b { color: var(--terracotta); }
-  .swatch.gold b { color: var(--gold); }
-  .swatch.blue b { color: var(--blue); }
-  .swatch.green b { color: var(--green); }
-  .swatch.red b { color: var(--red); }
-  .footer-note { margin-top: 16px; padding-top: 7px; border-top: 1px solid var(--line); color: var(--muted); font-size: 7.5pt; }
-  .page-number { float: right; color: var(--faint); font-size: 7.5pt; }
-  @media print {
-    :root {
-      --ink: #000000;
-      --muted: #444444;
-      --faint: #666666;
-      --paper: #ffffff;
-      --wash: #ffffff;
-      --line: #aaaaaa;
-      --terracotta: #000000;
-      --gold: #000000;
-      --blue: #000000;
-      --green: #000000;
-      --red: #000000;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crownicles : les décors à illustrer</title>
+  <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+  <script src="../assets/js/tools.js?v=2"></script>
+  <style>
+    @page { size: A4; margin: 13mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 15px/1.5 var(--font); }
+    main { max-width: 920px; margin: 0 auto; padding: 40px 20px 72px; }
+    h1 { margin: 0 0 10px; font-size: 40px; font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; }
+    h2 { margin: 40px 0 4px; font-size: 24px; font-weight: 800; line-height: 1.2; }
+    h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font-size: 16px; line-height: 1.25; }
+    h3 span { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12.5px; }
+    a { color: inherit; }
+    p { margin: 0 0 8px; }
+    .lead { max-width: 640px; color: var(--muted); font-size: 18px; line-height: 1.45; }
+    .note, .places, .second { color: var(--muted); }
+    .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+    .figures div, .decor, .rules { border-radius: var(--radius); background: var(--paper); box-shadow: var(--card-shadow); }
+    .figures div { padding: 16px 18px; }
+    .figures b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; }
+    .rules { margin: 12px 0 0; padding: 16px 20px 16px 38px; }
+    .rules li { margin: 5px 0; }
+    .decors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .decor { padding: 16px 18px; break-inside: avoid; }
+    .second b { color: var(--ink); font-weight: 600; }
+    .places { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+    @media (max-width: 640px) {
+      h1 { font-size: 32px; }
+      .decors, .figures { grid-template-columns: minmax(0, 1fr); }
     }
-    html, body { background: #ffffff; }
-    .cover, .panel, .rule-card, .look-card, .callout, .swatch, th, td, code { background: #ffffff; }
-    .cover { border-color: #000000; }
-    .character-page { font-size: 8.2pt; }
-    .character-page .look-card { padding: 8px 10px; }
-    .character-page .look-card p { margin-bottom: 3px; line-height: 1.32; }
-    .character-page .label { min-width: 22mm; font-size: 7.2pt; }
-  }
-</style>
+    @media print {
+      :root, :root[data-theme="dark"] { --ink: #0B0B0C; --muted: #55555A; --paper: #fff; --wash: #fff; --line: #DDDDE0; --brand: #B95E4B; color-scheme: light; }
+      html, body { background: #fff; }
+      body { font-size: 9.6pt; line-height: 1.42; }
+      main { max-width: none; padding: 0; }
+      h1 { font-size: 27pt; }
+      h2 { margin-top: 20px; font-size: 16pt; break-after: avoid; }
+      h3 { font-size: 11.5pt; }
+      h3 span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .lead { font-size: 12pt; }
+      .places { font-size: 8.4pt; }
+      .figures div, .decor, .rules { border: 1px solid var(--line); box-shadow: none; }
+      .decor { padding: 11px 13px; }
+      .decors, .figures { gap: 9px; }
+      .islands { break-before: page; margin-top: 0; }
+    }
+  </style>
 </head>
 <body>
-<section class="cover">
-  <div>
-    <div class="cover-kicker">Crownicles / dossier de direction artistique</div>
-    <h1>Illustrer le monde<br>de Crownicles</h1>
-    <div class="cover-rule"></div>
-    <div class="cover-subtitle">Un guide visuel pour comprendre le jeu, dessiner ses personnages et donner une illustration cohérente à chaque écran.</div>
-  </div>
-  <div class="cover-bottom">
-    <div class="cover-meta">Édition 2 · 23 août 2026<br>Document de référence pour l'artiste</div>
-    <div class="pill">Personnages · lieux · scènes</div>
-  </div>
-</section>
+  <main>
+    <h1>Les décors à illustrer</h1>
+    <p class="lead">Crownicles est un jeu d'aventure médiéval qui se lit. L'application est presque terminée : il lui manque des paysages, pour que l'on sente où se trouve son personnage.</p>
 
-<section class="page">
-  <div class="eyebrow">Le jeu en une page</div>
-  <h2>Bienvenue dans Crownicles</h2>
-  <p class="lead">Crownicles est un jeu d'aventure textuel dans un univers fantasy. Le joueur incarne un aventurier qui voyage entre des villages, des villes, des forêts, des montagnes, des déserts et des îles mystérieuses.</p>
-  <div class="two-col">
-    <div class="panel">
-      <h3>Ce que fait le joueur</h3>
-      <ul>
-        <li>Choisir une destination et voyager sur les routes.</li>
-        <li>Rencontrer des personnages, des animaux et des situations imprévues.</li>
-        <li>Prendre des décisions qui peuvent aider ou mettre en danger l'aventurier.</li>
-        <li>Combattre d'autres aventuriers ou des monstres.</li>
-        <li>Gérer son équipement, son familier, sa maison et sa guilde.</li>
-        <li>Progresser dans une compétition liée à la princesse du royaume.</li>
-      </ul>
+    <div class="figures">
+      <div><b>18</b>décors à dessiner</div>
+      <div><b>1 ou 2</b>dessins par décor</div>
+      <div><b>54</b>lieux du jeu couverts</div>
     </div>
-    <div class="panel">
-      <h3>Le ton à viser</h3>
-      <ul>
-        <li>Une aventure fantasy lisible et expressive.</li>
-        <li>Un monde chaleureux dans les villages, plus inquiétant dans les forêts et les lieux hantés.</li>
-        <li>Des personnages légèrement théâtraux, immédiatement reconnaissables.</li>
-        <li>De l'humour dans les rencontres ordinaires, de la majesté pour les boss et la cour royale.</li>
-        <li>Du danger réel, mais pas une fantasy uniformément sombre.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="callout gold"><strong>Fil conducteur visuel :</strong> chaque écran doit donner l'impression que l'aventurier vient d'entrer dans un endroit précis ou de croiser quelqu'un. Même un écran de gestion doit avoir une ambiance : maison, forge, refuge, taverne, salle de guilde ou paysage.</div>
-  <h3>Les grands axes du monde</h3>
-  <div class="three-col">
-    <div class="rule-card"><h3>Le continent</h3><p>Routes habitées, villages, commerces, magie quotidienne et compétition royale.</p></div>
-    <div class="rule-card"><h3>Les îles</h3><p>Expéditions dangereuses, environnements extrêmes et monstres qui dominent leur territoire.</p></div>
-    <div class="rule-card"><h3>La vie de l'aventurier</h3><p>Familier, maison, cuisine, équipement, guilde, ligue et progression personnelle.</p></div>
-  </div>
-</section>
 
-<section class="page">
-  <div class="eyebrow">Règles de lecture</div>
-  <h2>Une illustration qui reste réutilisable</h2>
-  <p class="section-intro">Le même personnage peut réapparaître dans plusieurs histoires. Le même lieu peut accueillir plusieurs événements. L'illustration doit donc raconter une situation sans enfermer le dessin dans une seule phrase.</p>
-  <div class="three-col">
-    <div class="rule-card"><h3>Fond</h3><p>Un décor reconnaissable, avec une zone calme où l'interface peut se poser. Il doit fonctionner seul et avec plusieurs personnages.</p></div>
-    <div class="rule-card"><h3>Personnage</h3><p>Une silhouette détourée ou isolable, identifiable en petit format et réutilisable sur plusieurs décors.</p></div>
-    <div class="rule-card"><h3>Situation</h3><p>Un accessoire ou un geste qui explique l'événement : chaudron, charrette, autel, coffre, lettre, arme ou nourriture.</p></div>
-  </div>
-  <h3>Composition mobile</h3>
-  <ul class="checklist">
-    <li>Prévoir une lecture immédiate dans un cadre vertical étroit.</li>
-    <li>Garder le sujet principal dans la zone centrale et éviter les détails indispensables sur les bords.</li>
-    <li>Laisser une zone relativement calme pour les textes et les choix de l'interface.</li>
-    <li>Prévoir un recadrage possible en portrait, en vignette carrée et en bandeau.</li>
-    <li>Les personnages doivent rester lisibles par leur silhouette avant même que l'on voie les détails du visage.</li>
-    <li>Aucun texte, nom, chiffre, bouton, logo ou émoji ne doit être dessiné dans l'illustration.</li>
-  </ul>
-  <h3>Direction générale</h3>
-  <div class="swatch-row">
-    <div class="swatch terra"><b>Terre cuite</b><span>Monde habité, aventure quotidienne</span></div>
-    <div class="swatch gold"><b>Or</b><span>Roi, trésor, bénédiction, rareté</span></div>
-    <div class="swatch blue"><b>Bleu</b><span>Glace, eau, ciel, magie</span></div>
-    <div class="swatch green"><b>Vert</b><span>Nature, soin, familiers, récoltes</span></div>
-    <div class="swatch red"><b>Rouge</b><span>Danger, magma, blessure, menace</span></div>
-  </div>
-  <p class="small">La couleur sert à distinguer les familles de lieux et d'émotions. Elle ne doit pas remplacer la lisibilité de la silhouette ou de l'action.</p>
-  <div class="callout blue"><strong>La carte du continent existe déjà.</strong> Elle doit être réutilisée telle quelle. Il n'est pas nécessaire de redessiner une carte du continent pour ce projet.</div>
-</section>
+    <h2>Ce qu'il faut savoir</h2>
+    <ul class="rules">
+      <li><b>Un seul dessin par décor suffit.</b> Il sert à tous les lieux écrits en bas de sa fiche. Le deuxième est facultatif.</li>
+      <li><b>Des lieux, sans personnages.</b> Pas de héros, de monstre ni d'animal au premier plan : le texte du jeu raconte les rencontres.</li>
+      <li><b>Le ton :</b> chaleureux sur le continent, dangereux sur les îles, jamais lugubre partout. Le style de <a href="https://crownicles.com">crownicles.com</a> sert de repère.</li>
+      <li><b>Le format :</b> paysage 3:2, au moins 2400 × 1600 pixels. L'essentiel reste au centre, car l'image sera parfois recadrée en bandeau ou en carré sur un téléphone.</li>
+      <li><b>Aucun texte</b> dans l'image, ni logo, ni bouton. Les enseignes et les panneaux restent vides.</li>
+      <li><b>Pour commencer :</b> la route, la forêt et le village. On valide le style ensemble sur ces trois-là avant de continuer.</li>
+    </ul>
 
-<section class="page character-page">
-  <div class="eyebrow">Personnages récurrents</div>
-  <h2>Les figures que le joueur doit reconnaître</h2>
-  <p class="section-intro">Ces personnages reviennent dans plusieurs rencontres. Leur apparence doit être stable d'une illustration à l'autre, même si leur pose, leur expression ou leur décor changent.</p>
-  <div class="look-card"><h3><span>01</span> Gruffo</h3><p><span class="label">Silhouette</span><span class="value">Homme âgé, petit et tassé, silhouette rabougrie. Donner une impression de corps habitué à vivre parmi les fioles et les expériences.</span></p><p><span class="label">Visage</span><span class="value">Visage marqué par les années, regard vif et soupçonneux. Il doit pouvoir sembler à la fois savant passionné et charlatan douteux.</span></p><p><span class="label">Vêtements</span><span class="value">Vêtements de voyage usés, tablier ou manteau taché par les manipulations alchimiques. Éviter le costume de mage noble : Gruffo travaille dans une tente et dans une hutte.</span></p><p><span class="label">Objets</span><span class="value">Alambic, paillasse, fioles de plusieurs couleurs, chaudron, couvertures et petite tente. Une fiole doit souvent être proche de sa main.</span></p><p><span class="label">Attitude</span><span class="value">Gestes rapides, sourire ambigu, curiosité scientifique. Il peut tendre une potion avec enthousiasme ou se montrer impatient et méfiant.</span></p><p><span class="label">Rencontres</span><span class="value">Plage Sentinelle et Route Marécageuse. La même silhouette doit fonctionner dans une tente sur une dune et dans une hutte humide.</span></p></div>
-  <div class="look-card"><h3><span>02</span> Xetrix</h3><p><span class="label">Silhouette</span><span class="value">Ermite forestier, homme mince et solitaire, habitué à marcher et à cueillir dans les bois.</span></p><p><span class="label">Visage</span><span class="value">Traits marqués par la vie isolée. Regard difficile à lire : il peut être accueillant ou cacher une ruse.</span></p><p><span class="label">Vêtements</span><span class="value">Tenue simple, usée et pratique pour la forêt ; cape ou capuche possible, sans donner une allure de sorcier officiel.</span></p><p><span class="label">Objets</span><span class="value">Panier de cueillette, plantes, champignons, couteau de récolte et petite maison isolée.</span></p><p><span class="label">Attitude</span><span class="value">Personnage calme au premier regard, mais dont le sourire peut devenir trompeur. Il doit donner envie de s'approcher tout en inspirant une légère prudence.</span></p><p><span class="label">Rencontre</span><span class="value">Forêt Célestrum dans l'événement de l'Ermite.</span></p></div>
-  <div class="look-card"><h3><span>03</span> Xirtex</h3><p><span class="label">Silhouette</span><span class="value">Vieil homme barbu, silhouette sèche mais encore robuste, visage largement caché par une capuche.</span></p><p><span class="label">Vêtements</span><span class="value">Grande cape ou robe de voyage poussiéreuse, capuche large, vêtements adaptés à une vie dans le désert.</span></p><p><span class="label">Objets</span><span class="value">Tente qui lui sert de maison, feu de camp, théière, bols, coffres à bijoux et objets précieux.</span></p><p><span class="label">Attitude</span><span class="value">Rire surprenant, gestes familiers, hospitalité qui peut devenir inquiétante. Il peut tendre une tasse, tirer le joueur par le bras ou cacher une dague.</span></p><p><span class="label">Rencontre</span><span class="value">Oasis de la Vallée des Rois.</span></p></div>
-  <div class="look-card"><h3><span>04</span> Velanna</h3><p><span class="label">Silhouette</span><span class="value">Guerrière adulte, posture droite et silencieuse, mouvements très maîtrisés.</span></p><p><span class="label">Visage</span><span class="value">Visage nettement balafré. Le regard est direct, critique et peu impressionné par le joueur.</span></p><p><span class="label">Vêtements</span><span class="value">Armure de cuir usée, marquée par des dizaines de combats. Pas d'armure brillante : elle voyage, se bat et entretient elle-même son équipement.</span></p><p><span class="label">Objets</span><span class="value">Dague à lame noircie avec le nom Velanna gravé dessus, sacoche, talisman de pierre noire veinée d'or.</span></p><p><span class="label">Attitude</span><span class="value">Elle apparaît sans bruit, nettoie sa dague, croise les bras ou pose une main ferme sur l'épaule du joueur. Son autorité vient de son expérience, pas de son rang.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent, lors des rencontres liées au talisman et aux expéditions.</span></p></div>
-</section>
+    <section>
+      <h2>Le continent</h2>
+      <p class="note">Là où l'on passe presque tout son temps. À faire en premier.</p>
+      <div class="decors">
+        <article class="decor">
+          <h3><span>1</span>La route</h3>
+          <p>Un chemin de terre qui file vers l'horizon, des talus, une borne, quelques arbres au loin.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un grand carrefour, avec des traces de charrettes.</p>
+          <p class="places">Voie champêtre, Grand Axe, Croisement des Destins, Grande Rue, Route des Merveilles, Chemin du Dédale, Route vers le château du Roi</p>
+        </article>
+        <article class="decor">
+          <h3><span>2</span>La plaine</h3>
+          <p>Des champs ouverts, une clôture, des herbes hautes, une lumière généreuse.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> la même plaine au vent, vide et nordique.</p>
+          <p class="places">L'Étendue, Le Berceau</p>
+        </article>
+        <article class="decor">
+          <h3><span>3</span>La forêt</h3>
+          <p>De grands troncs, des racines, un sentier couvert de feuilles, une clairière éclairée.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un bois plus serré et inquiétant, avec un feu de camp abandonné.</p>
+          <p class="places">Forêt Célestrum, Forêt Du Vieillard, Bois Hurlant</p>
+        </article>
+        <article class="decor">
+          <h3><span>4</span>L'eau douce</h3>
+          <p>Une rive, un petit pont de bois, des roseaux et des rochers mouillés.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un marais brumeux, avec une passerelle abîmée.</p>
+          <p class="places">Rivière aux Crabes, Rivière Vacarme, Lac Mirage, Chemin aux Loups, Route Marécageuse</p>
+        </article>
+        <article class="decor">
+          <h3><span>5</span>La plage</h3>
+          <p>Du sable, des dunes, la mer calme, quelques objets rejetés par les vagues.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> la même plage au coucher du soleil.</p>
+          <p class="places">Plage Sentinelle, La Dune</p>
+        </article>
+        <article class="decor">
+          <h3><span>6</span>Le désert</h3>
+          <p>Une oasis entre les rochers : un peu d'eau, des palmiers, un ciel immense.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un campement la nuit, avec une tente et un feu.</p>
+          <p class="places">Vallée des Rois</p>
+        </article>
+        <article class="decor">
+          <h3><span>7</span>La montagne</h3>
+          <p>Un sentier étroit, des falaises, du vent, une vue très dégagée.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> une vieille tour isolée sur un escarpement.</p>
+          <p class="places">Mont Célestrum, Route Grimpante</p>
+        </article>
+        <article class="decor">
+          <h3><span>8</span>Le village</h3>
+          <p>Des maisons basses, un puits, un étal simple, un chemin de terre.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> l'intérieur d'une auberge : comptoir, feu, tonneaux.</p>
+          <p class="places">Boug-Coton, Village Coco</p>
+        </article>
+        <article class="decor">
+          <h3><span>9</span>La ville</h3>
+          <p>Une rue pavée, des façades rapprochées, des étals et des enseignes sans texte.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un atelier de forgeron : enclume, brasier, outils.</p>
+          <p class="places">Claire de Ville, Mergagnan, Ville Forte</p>
+        </article>
+        <article class="decor">
+          <h3><span>10</span>Le château</h3>
+          <p>Des murailles claires, une porte monumentale, des bannières.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> la grande salle : trône, tapis, chandelles.</p>
+          <p class="places">Cour du Château, Portes du château, Salle de réception</p>
+        </article>
+        <article class="decor">
+          <h3><span>11</span>La maison hantée</h3>
+          <p>Une demeure délabrée dans la brume, une seule fenêtre éclairée.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un couloir trop long, au plancher usé.</p>
+          <p class="places">Maison hantée, Sentier brumeux</p>
+        </article>
+      </div>
+    </section>
 
-<section class="page character-page">
-  <div class="eyebrow">Personnages récurrents</div>
-  <h2>Talvar, Rowan, Mylène et Théobald</h2>
-  <div class="look-card"><h3><span>05</span> Talvar</h3><p><span class="label">Silhouette</span><span class="value">Vieux nain trapu, voûté, parfois légèrement boiteux. Malgré son âge, il reste vif lorsqu'un familier attire son attention.</span></p><p><span class="label">Visage</span><span class="value">Cheveux argentés, barbe interminable ; dans certains textes elle est tressée de fils d'or. Yeux verts, visage ridé et regard bienveillant ou sévère.</span></p><p><span class="label">Vêtements</span><span class="value">Vêtements rustiques de voyage, solides et usés. Il doit avoir l'air de vivre dehors, au pied de la montagne, plutôt que dans une ville.</span></p><p><span class="label">Objets</span><span class="value">Besace en cuir remplie de graines et de remèdes pour animaux. Des papillons peuvent l'accompagner.</span></p><p><span class="label">Attitude</span><span class="value">Protecteur des bêtes, très expressif face aux familiers. Il peut s'illuminer de joie, sermonner un joueur ou examiner un animal avec une gravité presque sacrée.</span></p><p><span class="label">Rencontre</span><span class="value">Routes autour du Mont Célestrum, de la Forêt Célestrum et du Village Coco.</span></p></div>
-  <div class="look-card"><h3><span>06</span> Sir Rowan</h3><p><span class="label">Silhouette</span><span class="value">Chevalier vieillissant, carrure encore solide, démarche d'ancien militaire.</span></p><p><span class="label">Visage</span><span class="value">Cheveux grisonnants ou argentés, visage buriné, yeux perçants mais souvent bienveillants.</span></p><p><span class="label">Vêtements</span><span class="value">Armure patinée, impeccablement entretenue, portant les cicatrices de nombreux combats. Elle doit montrer la discipline et l'expérience.</span></p><p><span class="label">Objets</span><span class="value">Épée tenue près du corps, fourreau, éventuellement carnet ou geste de démonstration martiale.</span></p><p><span class="label">Attitude</span><span class="value">Posture droite, regard qui jauge les appuis du joueur, geste de professeur. Il explique, observe et corrige plus qu'il ne menace.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent, pendant les conseils sur le combat.</span></p></div>
-  <div class="look-card"><h3><span>07</span> Mylène</h3><p><span class="label">Silhouette</span><span class="value">Fermière robuste, active, habituée à porter des paniers et à travailler la terre.</span></p><p><span class="label">Visage</span><span class="value">Joues rougies par le soleil, sourire large et franc. Regard chaleureux, énergie directe.</span></p><p><span class="label">Vêtements</span><span class="value">Vêtements de travail simples, tablier ou manches retroussées, chapeau de paille cabossé possible.</span></p><p><span class="label">Objets</span><span class="value">Mains terreuses, fourche, brouette débordante de légumes, paniers, champ verdoyant ou potager.</span></p><p><span class="label">Attitude</span><span class="value">Elle interpelle le voyageur depuis sa parcelle, insiste pour partager sa récolte et refuse qu'il reparte les mains vides.</span></p><p><span class="label">Rencontre</span><span class="value">Routes qui touchent des plaines, notamment autour du Berceau et de l'Étendue.</span></p></div>
-  <div class="look-card"><h3><span>08</span> Théobald</h3><p><span class="label">Silhouette</span><span class="value">Vieil homme aux mains calleuses, souvent agenouillé ou penché sur ses plants.</span></p><p><span class="label">Visage</span><span class="value">Visage buriné par le soleil, expression joyeuse et attentive lorsqu'il parle d'une plante.</span></p><p><span class="label">Vêtements</span><span class="value">Tablier terreux, chapeau fleuri, tenue de jardinier itinérant.</span></p><p><span class="label">Objets</span><span class="value">Arrosoir, graines, petits semis, plante en pot, outils de jardinage et petit lopin de terre installé au bord du chemin.</span></p><p><span class="label">Attitude</span><span class="value">Il connaît chaque plante par son nom et aime partager son savoir. Son énergie est calme, patiente et légèrement malicieuse.</span></p><p><span class="label">Rencontre</span><span class="value">Routes qui touchent une forêt : Forêt du Vieillard, Bois Hurlant ou Forêt Célestrum.</span></p></div>
-</section>
+    <section>
+      <h2 class="islands">Les îles</h2>
+      <p class="note">Trois expéditions dangereuses, chacune avec ses couleurs : rouge et noir, blanc et bleu, turquoise et noir.</p>
+      <div class="decors">
+        <article class="decor">
+          <h3><span>12</span>Le bateau</h3>
+          <p>Un vieux navire bien entretenu : cordages, caisses, pont humide, horizon ouvert.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> l'embarcadère, juste avant le départ.</p>
+          <p class="places">Bateau pour quitter l'île</p>
+        </article>
+        <article class="decor">
+          <h3><span>13</span>Île volcanique, en surface</h3>
+          <p>Un sol noir, des arbres brûlés, des cendres dans l'air, le volcan au fond.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un village en ruines sous la cendre.</p>
+          <p class="places">Plage noire, Forêt de la pénombre, Village en ruines, Chemin escarpé</p>
+        </article>
+        <article class="decor">
+          <h3><span>14</span>Île volcanique, sous terre</h3>
+          <p>Des galeries, des étais de mine, des fissures rougies par la lave.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> le cœur du volcan, un lac de magma.</p>
+          <p class="places">Mine brumeuse, Volcan grondant</p>
+        </article>
+        <article class="decor">
+          <h3><span>15</span>Île glacée, en surface</h3>
+          <p>De la neige, du vent, un pic au loin, une lumière blanche et bleue.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> deux portes de pierre gigantesques, prises dans la glace.</p>
+          <p class="places">Rivage gla-gla, Toundra, Portes sacrées, Pic enneigé, Village dévasté</p>
+        </article>
+        <article class="decor">
+          <h3><span>16</span>Île glacée, sous terre</h3>
+          <p>Une caverne de cristaux qui se reflètent dans une eau sombre.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> un nid immense, avec un œuf nacré.</p>
+          <p class="places">Caverne de cristal, Lac souterrain, Nid glacé</p>
+        </article>
+        <article class="decor">
+          <h3><span>17</span>Île maritime, en surface</h3>
+          <p>Un lagon turquoise, des coquillages, des récifs, une épave au loin.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> la crique la nuit, dans une brume verte.</p>
+          <p class="places">Plage de coquillage, Creux du Lagon, Crique du Revenant</p>
+        </article>
+        <article class="decor">
+          <h3><span>18</span>Île maritime, dans les profondeurs</h3>
+          <p>Une grotte à moitié noyée, des rayons de lumière dans une eau très profonde.</p>
+          <p class="second"><b>Pour un deuxième dessin :</b> l'abîme presque noir, avec une lueur tout en bas.</p>
+          <p class="places">Caverne Maritime, Cave des murmures, Gouffre des Profondeurs, Ravin des Abysses</p>
+        </article>
+      </div>
+    </section>
 
-<section class="page character-page">
-  <div class="eyebrow">Personnages récurrents</div>
-  <h2>Aldéric, Gaspard-Jo, Gorim et la sorcière</h2>
-  <div class="look-card"><h3><span>09</span> Aldéric l'antiquaire</h3><p><span class="label">Silhouette</span><span class="value">Homme d'âge mûr, distingué, chaleureux, silhouette de marchand qui a beaucoup voyagé.</span></p><p><span class="label">Visage</span><span class="value">Sourire amical, regard curieux, expression de conteur qui connaît l'histoire de chaque objet.</span></p><p><span class="label">Vêtements</span><span class="value">Tenue vintage et pittoresque, mélange de tissus anciens et d'accessoires mystérieux. Il doit être plus élégant qu'un marchand ordinaire.</span></p><p><span class="label">Objets</span><span class="value">Charrette en bois remplie d'antiquités, objets emballés, coffrets, curiosités et étiquettes sans texte lisible.</span></p><p><span class="label">Attitude</span><span class="value">Il présente un objet avec soin, incline son chapeau et raconte son histoire. Sa charrette ressemble à un petit musée ambulant.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent, avec une affinité visuelle particulière pour la Route des Merveilles.</span></p></div>
-  <div class="look-card"><h3><span>10</span> Gaspard-Jo</h3><p><span class="label">Silhouette</span><span class="value">Marchand de soupe sympathique, silhouette généreuse et accueillante.</span></p><p><span class="label">Vêtements</span><span class="value">Tenue de cuisinier-marchand, tablier, vêtements de voyage et accessoires pratiques.</span></p><p><span class="label">Objets</span><span class="value">Roulotte avec cheminée, marmite, bols, paniers de victuailles et vieux grimoire de recettes.</span></p><p><span class="label">Attitude</span><span class="value">Sourire complice, geste de généreux bienfaiteur, toujours prêt à tendre une soupe ou une recette au joueur.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent.</span></p></div>
-  <div class="look-card"><h3><span>11</span> Gorim le Brise-Fer</h3><p><span class="label">Silhouette</span><span class="value">Responsable du recyclage des équipements. Proposition visuelle : homme solide, épaules larges, posture de travailleur habitué au métal.</span></p><p><span class="label">Vêtements</span><span class="value">Tablier épais, gants, vêtements renforcés, traces de poussière métallique. Éviter le forgeron noble ou flamboyant.</span></p><p><span class="label">Objets</span><span class="value">Tas d'équipements démontés, marteau, pinces, enclume basse, caisses de matériaux et pièces de métal.</span></p><p><span class="label">Attitude</span><span class="value">Concentré, efficace, peu bavard. Il évalue un équipement en le retournant et en cherche immédiatement les parties récupérables.</span></p><p><span class="label">Rencontre</span><span class="value">Service du ferrailleur à Ville Forte.</span></p></div>
-  <div class="look-card"><h3><span>12</span> La sorcière</h3><p><span class="label">Silhouette</span><span class="value">Vieille femme très fine, voûtée et squelettique, gestes parfois maladroits.</span></p><p><span class="label">Visage</span><span class="value">Nez long et fin, peau presque grise, regard malicieux. Elle est souvent silencieuse et semble abîmée par les années.</span></p><p><span class="label">Vêtements</span><span class="value">Lambeaux de tissus ternes, sales et presque poussiéreux. Ils tombent en morceaux sans devenir une caricature de sorcière à grand chapeau.</span></p><p><span class="label">Objets</span><span class="value">Énorme chaudron, fumée, fioles, ingrédients étranges : os, araignée, serpent, œil, rose fanée, cristal de glace, écaille de dragon.</span></p><p><span class="label">Attitude</span><span class="value">Elle veut être aidée mais ne maîtrise pas toujours ce qu'elle prépare. Ses maladresses doivent être visibles dans la posture, la fumée et les éclaboussures.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent, maison hantée et château royal.</span></p></div>
-</section>
-
-<section class="page character-page">
-  <div class="eyebrow">Oracles et figures royales</div>
-  <h2>Magie, soin et pouvoir</h2>
-  <div class="look-card"><h3><span>13</span> L'oracle de l'autel</h3><p><span class="label">Silhouette</span><span class="value">Personnage immobile, presque comme une statue, placé devant un autel.</span></p><p><span class="label">Visage</span><span class="value">Visage entièrement ou largement dissimulé sous un voile de lin sombre. Les yeux peuvent être à peine visibles.</span></p><p><span class="label">Vêtements</span><span class="value">Vêtement long et sobre, silhouette verticale, présence rituelle plutôt que guerrière.</span></p><p><span class="label">Objets</span><span class="value">Autel de pierre, runes anciennes, lueur dorée, cagnotte symbolisée par des pièces ou une lumière absorbée par la pierre.</span></p><p><span class="label">Attitude</span><span class="value">Mains ouvertes vers le ciel, gestes lents, patience et gravité. Il recueille les offrandes et veille sur les bénédictions.</span></p><p><span class="label">Rencontre</span><span class="value">Continent, sur un sentier noyé de brume ou dans une clairière calme.</span></p></div>
-  <div class="look-card"><h3><span>14</span> L'oracle astronome</h3><p><span class="label">Silhouette</span><span class="value">Homme mystérieux et itinérant. Donner une allure d'observateur du ciel, différente de l'oracle de l'autel.</span></p><p><span class="label">Vêtements</span><span class="value">Manteau de voyage, étoffes pratiques, quelques détails célestes très discrets ; pas de costume de mage de combat.</span></p><p><span class="label">Objets</span><span class="value">Lunette astronomique, carnet, carte du ciel sans texte lisible, petit instrument posé au sol.</span></p><p><span class="label">Attitude</span><span class="value">Il lève la tête, s'allonge parfois au sol ou observe longuement avant de répondre. L'impression doit être contemplative et légèrement étrange.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent.</span></p></div>
-  <div class="look-card"><h3><span>15</span> Hilda la guérisseuse</h3><p><span class="label">Silhouette</span><span class="value">Jeune femme vive et rassurante. Son apparence précise est libre, mais elle doit être immédiatement associée au soin.</span></p><p><span class="label">Vêtements</span><span class="value">Tenue de voyage claire, tablier ou manteau de soigneuse, détails verts ou bleus.</span></p><p><span class="label">Objets</span><span class="value">Sacoche, fioles, petit remède présenté au joueur.</span></p><p><span class="label">Attitude</span><span class="value">Sourire ouvert, geste de proposer ou d'appliquer un remède. Elle doit être l'opposé visuel de la sorcière : propre, optimiste et rassurante.</span></p><p><span class="label">Rencontre</span><span class="value">Routes du continent, dans les rencontres de récupération d'énergie.</span></p></div>
-  <div class="look-card"><h3><span>16</span> Le roi</h3><p><span class="label">Silhouette</span><span class="value">Souverain reconnaissable par sa posture, sa cape et son entourage plus que par un costume surchargé.</span></p><p><span class="label">Vêtements</span><span class="value">Vêtements royaux, couronne ou manteau de cérémonie. Dans les scènes extérieures, il peut être à cheval sur un grand cheval blanc.</span></p><p><span class="label">Objets</span><span class="value">Carrosse royal, sceau, lettre, cheval blanc, escorte de soldats.</span></p><p><span class="label">Attitude</span><span class="value">Autorité calme, regard qui évalue l'aventurier, gestes mesurés. Il ne doit pas ressembler à un tyran ou à un roi de guerre.</span></p><p><span class="label">Rencontre</span><span class="value">Château, cour royale, cortèges et événements sur les routes royales.</span></p></div>
-  <div class="look-card"><h3><span>17</span> La princesse</h3><p><span class="label">Silhouette</span><span class="value">Personnage rarement accessible directement. Son identité doit être lisible depuis un carrosse protégé ou une apparition très brève.</span></p><p><span class="label">Vêtements</span><span class="value">Tenue de cour élégante, couleurs claires ou détails précieux, sans surcharge qui empêcherait de la reconnaître dans le carrosse.</span></p><p><span class="label">Objets</span><span class="value">Carrosse riche, rideaux, escorte de chevaliers. Dans un texte, le joueur peut seulement apercevoir ses doigts fins saluant la foule.</span></p><p><span class="label">Attitude</span><span class="value">Présence distante et protégée. Elle est un horizon romantique et politique de l'aventure, pas une vendeuse ou une combattante ordinaire.</span></p><p><span class="label">Rencontre</span><span class="value">Cortèges, château et scènes de voyage.</span></p></div>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Rôles secondaires</div>
-  <h2>Les silhouettes anonymes</h2>
-  <p class="section-intro">Ces rôles apparaissent dans les événements, mais ne nécessitent pas chacun un personnage entièrement nouveau. Ils doivent former une petite famille de silhouettes cohérentes avec des accessoires qui racontent leur métier.</p>
-  <table>
-    <thead><tr><th>Rôle</th><th>Apparence et accessoires</th><th>Attitude</th><th>Lieux</th></tr></thead>
-    <tbody>
-      <tr><td class="place">Garde royal / chevalier</td><td>Armure entretenue, casque ou heaume, lance, épée, bouclier, cape aux couleurs de la couronne.</td><td>Discipliné, en formation, protecteur du carrosse ou arrêtant un suspect.</td><td>Château, cour, routes royales.</td></tr>
-      <tr><td class="place">Bailli</td><td>Officier de justice, vêtement de cour, registre ou sceptre de fonction, estrade de jugement.</td><td>Autorité froide, écoute limitée, posture de décision.</td><td>Salle de justice du château.</td></tr>
-      <tr><td class="place">Bandit / assassin</td><td>Silhouette masquée ou encapuchonnée, cuir sombre, lame courte, arc ou arbalète.</td><td>Furtif, menaçant, prêt à fuir entre les arbres ou les toits.</td><td>Bois Hurlant, routes, château.</td></tr>
-      <tr><td class="place">Capitaine / marin</td><td>Vêtement de marin, manteau, longue-vue, corde, emblème royal possible, pont de navire.</td><td>Gestes larges, habitude de donner des ordres, sourire de recruteur.</td><td>Bateau, embarcadère, départ vers les îles.</td></tr>
-      <tr><td class="place">Aubergiste</td><td>Tablier, comptoir, clé, chope, tonneaux, marmite et linge de service.</td><td>Accueillant ou fatigué, occupé par les voyageurs et les repas.</td><td>Auberges, villages et villes.</td></tr>
-      <tr><td class="place">Marchand ambulant</td><td>Charrette, balance, caisses, tissus, petits objets et vêtements de voyage.</td><td>Présente un produit, négocie, sourit ou devient méfiant face à un voleur.</td><td>Routes, marchés et villages.</td></tr>
-      <tr><td class="place">Artisan / forgeron</td><td>Tablier épais, gants, enclume, marteau, métal et établi.</td><td>Concentré sur son ouvrage, examine une arme ou frappe le métal.</td><td>Villes, forge et ateliers.</td></tr>
-      <tr><td class="place">Vétérinaire / soigneur</td><td>Sacoche, bandages, instruments simples, plantes et présence d'un familier.</td><td>Rassurant, attentif à l'animal, gestes calmes.</td><td>Mergagnan, Claire de Ville et routes.</td></tr>
-      <tr><td class="place">Paysan / villageois</td><td>Vêtements de travail, panier, outils, enfants ou animaux domestiques.</td><td>Curieux, serviable, inquiet ou impressionné par les exploits du joueur.</td><td>Plaines, villages et routes.</td></tr>
-      <tr><td class="place">Moine / prêtre</td><td>Robe simple, pendentif, bougie, livre ou gestes de prière.</td><td>Calme, contemplatif, tourné vers la bénédiction ou la guérison.</td><td>Routes et événements de soin.</td></tr>
-    </tbody>
-  </table>
-  <p class="small">Une même base de silhouette peut changer de métier avec un tablier, une arme, une sacoche ou un accessoire. Ce qui doit varier, c'est le geste et l'objet en main.</p>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les monstres</div>
-  <h2>Les créatures des îles</h2>
-  <p class="section-intro">Chaque monstre doit avoir une illustration propre. Les monstres sont les figures les plus importantes des îles : leur silhouette doit être lisible en combat et leur environnement doit renforcer leur identité.</p>
-  <table class="monster-table">
-    <thead><tr><th class="monster-name">Monstre</th><th class="monster-place">Lieu</th><th>Silhouette, textures et signes distinctifs</th></tr></thead>
-    <tbody>
-      <tr><td class="monster-name">Troll de la forêt</td><td class="monster-place">Forêt de la pénombre</td><td>Très grand corps massif, peau rugueuse tachée de suie volcanique, épaules lourdes, yeux rougeoyants. Faire sentir une force primitive et une agressivité immédiate.</td></tr>
-      <tr><td class="monster-name">Mutant Vaseux</td><td class="monster-place">Forêt de la pénombre</td><td>Masse gélatineuse vert sombre, contours instables. Son visage, ses vêtements et ses armes peuvent reprendre l'apparence du joueur comme un reflet déformé.</td></tr>
-      <tr><td class="monster-name">Squelette</td><td class="monster-place">Village en ruines</td><td>Restes d'un ancien guerrier, os visibles, armure et arme usées. Il doit sembler presque fragile au premier regard, mais sa posture et son regard vide doivent annoncer le danger.</td></tr>
-      <tr><td class="monster-name">Araignée</td><td class="monster-place">Mine brumeuse</td><td>Araignée gigantesque et très poilue, abdomen lourd, pattes longues, crochets et fils de toile. De petites araignées et un nid peuvent apparaître autour d'elle.</td></tr>
-      <tr><td class="monster-name">Golem de pierre</td><td class="monster-place">Chemin escarpé</td><td>Colosse fait de blocs de roche assemblés, très large et très lourd. Fissures, poussière et morceaux de montagne dans le corps ; il avance lentement mais semble impossible à arrêter.</td></tr>
-      <tr><td class="monster-name">Titan de magma</td><td class="monster-place">Volcan grondant</td><td>Colosse de lave, roche et magma, avec des fissures lumineuses dans tout le corps. La chaleur doit déformer l'air autour de lui et donner une impression de puissance finale.</td></tr>
-      <tr><td class="monster-name">Loup blanc</td><td class="monster-place">Toundra</td><td>Grand prédateur arctique, fourrure blanche presque confondue avec la neige, yeux bleus et crocs nets. Posture basse, prête à bondir, avec une intelligence sauvage dans le regard.</td></tr>
-      <tr><td class="monster-name">Élémentaire brillant</td><td class="monster-place">Caverne de cristal</td><td>Humanoïde composé de cristaux, environ deux fois plus grand que le joueur. La lumière traverse son corps et se décompose en couleurs d'arc-en-ciel ; la beauté doit rester menaçante.</td></tr>
-      <tr><td class="monster-name">Gardien céleste</td><td class="monster-place">Portes sacrées</td><td>Statue gigantesque qui vient de s'animer. Pierre froide, inscriptions anciennes, marteau divin disproportionné et posture de gardien qui interdit le passage.</td></tr>
-      <tr><td class="monster-name">Seigneur des glaces</td><td class="monster-place">Pic enneigé</td><td>Dragon de glace colossal aux écailles cristallines. Ailes puissantes, souffle qui transforme l'air en brouillard glacé, yeux bleu arctique et présence de seigneur des sommets.</td></tr>
-      <tr><td class="monster-name">Crocodile</td><td class="monster-place">Lac souterrain</td><td>Crocodile géant adapté au froid, peau épaisse et écailleuse portant des traces de combats, crocs préhistoriques et yeux jaunes. Il émerge d'une eau sombre et glaciale.</td></tr>
-      <tr><td class="monster-name">Yuki-Onna</td><td class="monster-place">Village dévasté</td><td>Femme-esprit en kimono blanc immaculé, longs cheveux noirs, peau d'albâtre et lueur spectrale. Sa beauté doit basculer dans l'horreur avec des yeux semblables à des puits de glace.</td></tr>
-      <tr><td class="monster-name">Reine des glaces</td><td class="monster-place">Nid glacé</td><td>Dragonne gigantesque aux écailles irisées comme des diamants. Ailes repliées dans une caverne, œuf nacré derrière elle, regard bleu profond et fureur maternelle.</td></tr>
-      <tr><td class="monster-name">Tortue Géante</td><td class="monster-place">Creux du Lagon</td><td>Tortue millénaire de la taille d'un petit navire. Carapace-forteresse couverte de corne, d'algues et de lichen ; yeux sages ; jets d'eau très puissants quand elle se sent menacée.</td></tr>
-      <tr><td class="monster-name">Esprit des mers</td><td class="monster-place">Caverne Maritime</td><td>Entité translucide faite de brume et d'eau, yeux bleu abyssal. Le corps peut se dissoudre et réapparaître derrière le joueur, comme une vague qui aurait pris forme humaine.</td></tr>
-      <tr><td class="monster-name">Capitaine Crow</td><td class="monster-place">Crique du Revenant</td><td>Spectre humanoïde du pirate le plus redouté des mers. Brume autour du corps, yeux comme des braises rouges, sabre parcouru d'énergie maudite et silhouette de capitaine défunt.</td></tr>
-      <tr><td class="monster-name">Sirène</td><td class="monster-place">Cave des murmures</td><td>Créature mi-femme mi-poisson assise sur un rocher. Beauté hypnotique, yeux envoûtants, griffes acérées et bassin turquoise. Le chant doit être visible par les vibrations de la caverne.</td></tr>
-      <tr><td class="monster-name">Kraken</td><td class="monster-place">Gouffre des Profondeurs</td><td>Tentacules massifs sortant d'une eau noire, ventouses capables de broyer la roche, yeux jaunes et intelligence malveillante. Un jet d'encre ou un début de maelström donne l'échelle.</td></tr>
-      <tr><td class="monster-name">Léviathan</td><td class="monster-place">Ravin des Abysses</td><td>Bête primordiale immense dans une eau presque sans lumière. Pupilles bleu électrique, éclairs entre les crocs, eau qui tourne en maelström et présence qui dépasse le cadre.</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les décors des îles</div>
-  <h2>Trois mondes extrêmes</h2>
-  <div class="three-col">
-    <div class="look-card"><h3>Île volcanique</h3><p><strong>Atmosphère :</strong> chaleur, cendres, visibilité réduite, sol noir et rougeurs de lave.</p><p><strong>Formes :</strong> arbres noircis, rochers coupants, fumée, fissures et reliefs qui semblent encore actifs.</p><p><strong>Monstres :</strong> troll, mutant vaseux, squelette, araignée, golem et titan de magma.</p></div>
-    <div class="look-card"><h3>Île glacée</h3><p><strong>Atmosphère :</strong> vent permanent, neige, silence, lumière blanche et bleue.</p><p><strong>Formes :</strong> marches glacées, cristaux, ruines, pics, murs de glace et lac souterrain.</p><p><strong>Monstres :</strong> loup blanc, élémentaire brillant, gardien céleste, dragons, crocodile et Yuki-Onna.</p></div>
-    <div class="look-card"><h3>Île maritime</h3><p><strong>Atmosphère :</strong> lagons turquoise, grottes à marée basse, eaux noires et profondeur abyssale.</p><p><strong>Formes :</strong> corail, coquillages, récifs, épaves, rochers mouillés, rayons de lumière sous l'eau.</p><p><strong>Monstres :</strong> tortue géante, esprit des mers, Capitaine Crow, sirène, Kraken et Léviathan.</p></div>
-  </div>
-  <h3>Le bateau</h3>
-  <div class="panel"><p>Le bateau est le passage entre le continent et les îles. Il peut être vieux mais entretenu, avec des cordages, un pont humide, une longue-vue, des caisses et un équipage. Il doit donner envie de partir tout en rappelant que le voyage vers l'île est une prise de risque.</p></div>
-  <h3>Les lieux hantés</h3>
-  <div class="panel"><p>La Maison hantée et les scènes associées utilisent une brume épaisse, des fenêtres fissurées, un plancher qui craque, des couloirs trop longs et une présence jamais complètement visible. La peur vient de ce qui manque dans l'image autant que de ce qui y apparaît.</p></div>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les lieux du continent</div>
-  <h2>Les fonds réutilisables</h2>
-  <p class="section-intro">La carte du continent est déjà disponible. Les illustrations à créer sont des décors de scènes, de rapports et de menus, pas une nouvelle carte.</p>
-  <table>
-    <thead><tr><th class="place">Décor</th><th>Ce que l'on doit voir</th><th>Personnages et situations associés</th></tr></thead>
-    <tbody>
-      <tr><td class="place">Route de campagne</td><td>Chemin, herbes, bornes, talus, arbres éloignés et horizon ouvert.</td><td>Voyage, rencontres ordinaires, coursier, joueur, marchand et incidents de route.</td></tr>
-      <tr><td class="place">Plaine et champ</td><td>Champ cultivé, terre fraîche, paniers, clôture et lumière généreuse.</td><td>Mylène, villageois, récoltes, animaux et événements de campagne.</td></tr>
-      <tr><td class="place">Forêt ancienne</td><td>Troncs hauts, sentier couvert de feuilles, racines, clairière et lumière filtrée.</td><td>Théobald, Xetrix, animaux, chasseurs, voyageurs perdus et bandits.</td></tr>
-      <tr><td class="place">Bois mal famé</td><td>Forêt plus serrée, chemin encaissé, traces de camp, cordes, armes ou silhouettes lointaines.</td><td>Bandits, assassins, embuscades et événements de danger.</td></tr>
-      <tr><td class="place">Route marécageuse</td><td>Boue, flaques, eau stagnante, végétation épaisse, passerelle abîmée et brume basse.</td><td>Gruffo, voyageurs épuisés, raccourcis dangereux et événements de perte de temps.</td></tr>
-      <tr><td class="place">Rivière et lac</td><td>Rive, pont, courant, rochers mouillés, roseaux et reflets de ciel.</td><td>Pêcheurs, ponts fragiles, voyageurs, récoltes et événements de baignade.</td></tr>
-      <tr><td class="place">Désert et oasis</td><td>Sable chaud, petite étendue d'eau, palmiers, rochers, ombre rare et ciel immense.</td><td>Xirtex, voyageurs assoiffés, voleurs, rencontres de repos et dangers du désert.</td></tr>
-      <tr><td class="place">Montagne</td><td>Pente, pierres, vent, vue dégagée, sentier étroit et falaises.</td><td>Sir Rowan, Talvar, grimpeurs, chevaliers et événements de hauteur.</td></tr>
-      <tr><td class="place">Village rural</td><td>Maisons basses, puits, étals simples, chemin de terre et habitants.</td><td>Marchands, paysans, aubergistes, enfants, guérisseurs et événements de village.</td></tr>
-      <tr><td class="place">Grande ville</td><td>Rue pavée, façades rapprochées, enseignes sans texte lisible, foule et place commerçante.</td><td>Boutiques, artisans, Bourse, vétérinaire, joueurs et événements urbains.</td></tr>
-      <tr><td class="place">Marché</td><td>Étals, tissus, caisses, charrettes, foule et objets colorés.</td><td>Aldéric, marchands, voleurs, jeux, spectacles et événements de commerce.</td></tr>
-      <tr><td class="place">Château et cour</td><td>Pierre claire, murailles, esplanade, portes monumentales, carrosse et bannières.</td><td>Roi, princesse, garde royale, bailli, nobles, prison et justice.</td></tr>
-      <tr><td class="place">Auberge et taverne</td><td>Comptoir, feu, tables, tonneaux, chambres, plats et voyageurs.</td><td>Repos, repas, rumeurs, personnages de passage et scènes de nuit.</td></tr>
-      <tr><td class="place">Maison hantée</td><td>Demeure délabrée, brume, couloirs sombres, ombres derrière les fenêtres.</td><td>Sorcière, spectre, présence invisible et événements inquiétants.</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les mini-événements</div>
-  <h2>Une image pour chaque rencontre courte</h2>
-  <p class="section-intro">Les mini-événements sont des rencontres qui interrompent le voyage. Ils doivent être immédiatement compréhensibles, même si le texte ou la récompense varie.</p>
-  <table>
-    <thead><tr><th class="mini-name">Mini-événement</th><th>Ce que l'illustration doit montrer</th><th>Décor ou personnage à réutiliser</th></tr></thead>
-    <tbody>
-      <tr><td class="mini-name">Avance sur la route</td><td>Aventurier qui se met à courir, avec mouvement lisible et chemin qui s'étire derrière lui.</td><td>Route de campagne, silhouette du joueur.</td></tr>
-      <tr><td class="mini-name">Autel des bénédictions</td><td>Oracle voilé, autel de pierre, runes dorées et brume légère.</td><td>Oracle de l'autel, clairière calme.</td></tr>
-      <tr><td class="mini-name">Familier difficile</td><td>Familier qui tire sur sa laisse ou refuse d'avancer, joueur dépassé.</td><td>Familier et propriétaire.</td></tr>
-      <tr><td class="mini-name">Mésaventure</td><td>Aventurier surpris par un incident de route : chute, branche, animal ou bourse perdue.</td><td>Route de campagne, accessoires interchangeables.</td></tr>
-      <tr><td class="mini-name">Conseil de l'équipage</td><td>Marin sur le pont, vent dans les voiles, horizon marin et geste de conseil.</td><td>Bateau.</td></tr>
-      <tr><td class="mini-name">Bonus de guilde sur l'île</td><td>Groupe d'aventuriers réunis dans un environnement hostile, entraide visible.</td><td>Décor de l'île et salle de guilde.</td></tr>
-      <tr><td class="mini-name">Missive royale</td><td>Coursier essoufflé tendant une lettre scellée, ou lettre portée par un oiseau.</td><td>Route ou village, sceau royal.</td></tr>
-      <tr><td class="mini-name">Charrette de transport</td><td>Conducteur louche faisant signe depuis une charrette brinquebalante.</td><td>Route de campagne, marchand générique.</td></tr>
-      <tr><td class="mini-name">Rencontre de classe</td><td>Ancien aventurier ou marchand présentant une arme, une armure ou une potion.</td><td>Route, personnage secondaire.</td></tr>
-      <tr><td class="mini-name">Aucun incident</td><td>Route calme, paysage ouvert, aucun personnage au premier plan.</td><td>Route de campagne.</td></tr>
-      <tr><td class="mini-name">Talvar et un familier</td><td>Talvar penché vers un animal, émerveillé ou sévère selon l'état du familier.</td><td>Talvar, Forêt Célestrum.</td></tr>
-      <tr><td class="mini-name">Aldéric l'antiquaire</td><td>Aldéric ouvre une caisse ou présente un objet depuis sa charrette-musée.</td><td>Aldéric, marché ou route.</td></tr>
-      <tr><td class="mini-name">Velanna et le talisman</td><td>Velanna tient le talisman de pierre noire veinée d'or, un familier près du joueur.</td><td>Velanna, route de montagne ou forêt.</td></tr>
-      <tr><td class="mini-name">Mylène la fermière</td><td>Mylène sort d'un champ avec un panier de légumes, mains terreuses et sourire large.</td><td>Mylène, champ.</td></tr>
-      <tr><td class="mini-name">Animal agressif</td><td>Aventurier face à une bête qui grogne ou bondit, posture de combat improvisée.</td><td>Forêt ou route, animal générique.</td></tr>
-      <tr><td class="mini-name">Objet trouvé</td><td>Aventurier ramassant un objet brillant au bord du chemin.</td><td>Route, gros plan sur l'objet.</td></tr>
-      <tr><td class="mini-name">Collecte de matériaux</td><td>Aventurier qui extrait, coupe ou ramasse une ressource naturelle.</td><td>Forêt, plaine ou montagne.</td></tr>
-      <tr><td class="mini-name">Collecte sur l'île</td><td>Ressource ramassée dans un environnement volcanique, glacé ou marin.</td><td>Décor de l'île.</td></tr>
-      <tr><td class="mini-name">Mission apportée</td><td>Coursier, panneau de missions ou parchemin présenté au joueur.</td><td>Route ou village.</td></tr>
-      <tr><td class="mini-name">Familier découvert</td><td>Petit animal seul dans les herbes ou près d'un chemin, regard tourné vers le joueur.</td><td>Nature et familier générique.</td></tr>
-      <tr><td class="mini-name">Fiole trouvée</td><td>Fiole brillante posée dans l'herbe, la boue ou près d'une pierre.</td><td>Route, lumière ciblée.</td></tr>
-      <tr><td class="mini-name">Théobald le jardinier</td><td>Théobald au bord d'un petit jardin avec arrosoir, semis et chapeau fleuri.</td><td>Théobald, forêt ou lisière.</td></tr>
-      <tr><td class="mini-name">Départ vers l'île</td><td>Capitaine faisant signe près d'un bateau prêt à partir.</td><td>Bateau et embarcadère.</td></tr>
-      <tr><td class="mini-name">Jeu des gobelets</td><td>Escroc derrière une table aux quatre gobelets, joueur coincé devant le jeu.</td><td>Marché ou route, accessoires de jeu.</td></tr>
-      <tr><td class="mini-name">Présence hantée</td><td>Maison délabrée dans la brume, silhouette indistincte derrière une fenêtre.</td><td>Maison hantée.</td></tr>
-      <tr><td class="mini-name">Sir Rowan</td><td>Rowan observe la posture du joueur et montre une technique avec son épée.</td><td>Sir Rowan, route.</td></tr>
-      <tr><td class="mini-name">Rencontre d'un joueur</td><td>Deux aventuriers se croisent, l'un pouvant être blessé, perdu, célèbre ou accompagné.</td><td>Route de campagne, silhouettes variables.</td></tr>
-      <tr><td class="mini-name">Message de ligue</td><td>Oiseau ou coursier apporte un message lié au classement.</td><td>Route, parchemin sans texte lisible.</td></tr>
-      <tr><td class="mini-name">Voyageur de Limoges</td><td>Étranger encapuchonné racontant une cité lointaine et ses fours sacrés.</td><td>Route, petite touche d'architecture lumineuse dans son récit.</td></tr>
-      <tr><td class="mini-name">Loterie</td><td>Organisateur devant une table de jeu, gestes de bonimenteur et lots visibles.</td><td>Marché ou route.</td></tr>
-      <tr><td class="mini-name">Familier en promenade</td><td>Animal fouillant les hautes herbes pendant que son propriétaire le regarde.</td><td>Nature et familier.</td></tr>
-      <tr><td class="mini-name">Familier porteur de jeton</td><td>Animal d'un autre joueur laisse tomber un objet brillant de sa gueule.</td><td>Route et deux familiers si possible.</td></tr>
-      <tr><td class="mini-name">Familier qui renifle</td><td>Animal immobile, oreilles dressées, reniflant un taillis sombre.</td><td>Lisière ou forêt.</td></tr>
-      <tr><td class="mini-name">Marchand ambulant</td><td>Marchand ou marchande présente un objet depuis une charrette.</td><td>Marchand générique, route.</td></tr>
-      <tr><td class="mini-name">Incident mineur</td><td>Aventurier confronté à un petit problème : sac déchiré, racine, branche ou fatigue.</td><td>Route de campagne.</td></tr>
-      <tr><td class="mini-name">Oracle astronome</td><td>Oracle avec lunette, ciel nocturne et posture d'observation prolongée.</td><td>Route, ciel étoilé.</td></tr>
-      <tr><td class="mini-name">Histoire d'un héros</td><td>Barde, conteur, affiche ou livre racontant l'histoire d'un aventurier célèbre.</td><td>Route, village ou auberge.</td></tr>
-      <tr><td class="mini-name">Gaspard-Jo</td><td>Gaspard-Jo tend une soupe depuis sa roulotte fumante.</td><td>Gaspard-Jo, route.</td></tr>
-      <tr><td class="mini-name">Hilda la guérisseuse</td><td>Hilda propose un petit flacon ou applique son remède à l'aventurier.</td><td>Hilda, route.</td></tr>
-      <tr><td class="mini-name">Repos sur l'île</td><td>Aventurier assis sur un banc ou un rocher dans un décor insulaire.</td><td>Île volcanique, glacée ou maritime.</td></tr>
-      <tr><td class="mini-name">Renommée de guilde</td><td>Groupe d'aventuriers reconnaît une guilde et s'incline ou salue.</td><td>Route, silhouettes de joueurs.</td></tr>
-      <tr><td class="mini-name">Fruits et provisions</td><td>Aventurier sous un arbre fruitier ou recevant des provisions.</td><td>Plaine, arbre reconnaissable.</td></tr>
-      <tr><td class="mini-name">Victoire contre une bête</td><td>Aventurier essoufflé, arme abaissée et animal qui fuit au second plan.</td><td>Forêt ou route.</td></tr>
-      <tr><td class="mini-name">Sorcière et chaudron</td><td>Sorcière devant le chaudron, fumée colorée et ingrédients autour d'elle.</td><td>Sorcière, cabane ou brume.</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les grands événements</div>
-  <h2>Les situations par décor</h2>
-  <p class="section-intro">Les grands événements sont plus longs et proposent plusieurs choix. L'image doit montrer la situation de départ : ce que le joueur découvre avant de décider. Les conséquences peuvent changer, mais le décor et la situation initiale restent les mêmes.</p>
-  <table>
-    <thead><tr><th class="place">Lieu</th><th>Nombre de situations</th><th>Ce que le joueur peut découvrir</th><th>Personnages et accessoires à prévoir</th></tr></thead>
-    <tbody>
-      <tr><td class="place">Plage Sentinelle</td><td>3</td><td>Plage, baignade, crustacés et tente de Gruffo au coucher du soleil.</td><td>Gruffo, tente, alambic, mer, mouettes et objets abandonnés.</td></tr>
-      <tr><td class="place">Voie champêtre</td><td>2</td><td>Route simple entre ville et campagne, arbre tombé ou obstacle.</td><td>Aventurier, arbre, charrette ou outil.</td></tr>
-      <tr><td class="place">Le Berceau</td><td>2</td><td>Grande plaine ouverte, champs et traces de passage.</td><td>Paysans, animaux, ressources et route lointaine.</td></tr>
-      <tr><td class="place">Forêt du Vieillard</td><td>3</td><td>Forêt profonde, maison isolée, cueillette et chemins qui se perdent.</td><td>Xetrix, panier, champignons, maison et silhouettes entre les arbres.</td></tr>
-      <tr><td class="place">Chemin du Dédale</td><td>3</td><td>Chemin naturel compliqué, ruines, chasseurs et pièges.</td><td>Voyageur, chasseur, animaux, rochers et embranchements.</td></tr>
-      <tr><td class="place">Boug-Coton</td><td>5</td><td>Village paisible, auberge, habitants et scènes de marché local.</td><td>Aubergiste, villageois, enfants, charrettes et plats.</td></tr>
-      <tr><td class="place">Vallée des Rois</td><td>3</td><td>Désert, oasis, campement et rencontres avec un vieil ermite.</td><td>Xirtex, tente, feu, eau, sable et coffre.</td></tr>
-      <tr><td class="place">Croisement des Destins</td><td>2</td><td>Grand carrefour, voyageurs qui se croisent et décisions de route.</td><td>Charrettes, panneaux sans texte, aventuriers et animaux de bât.</td></tr>
-      <tr><td class="place">Grande Rue</td><td>2</td><td>Ancienne route commerciale, vieux pavés et traces d'un passé plus animé.</td><td>Marchand, charrette, ruines et objet perdu.</td></tr>
-      <tr><td class="place">Ville Forte</td><td>3</td><td>Ville partiellement détruite, fortifications, maisons et habitants méfiants.</td><td>Gardes, paysans, bandits, maisons en ruines.</td></tr>
-      <tr><td class="place">Grand Axe</td><td>2</td><td>Route très empruntée, convois et risques d'embuscade.</td><td>Convoi, brigands, chevaux, armes et voyageurs pressés.</td></tr>
-      <tr><td class="place">L'Étendue</td><td>2</td><td>Grande plaine nordique, horizon vide et ressources dispersées.</td><td>Voyageurs isolés, herbes, vent et animal lointain.</td></tr>
-      <tr><td class="place">Route Marécageuse</td><td>2</td><td>Raccourci dangereux, pont délabré et chemin vers l'alchimiste.</td><td>Gruffo, femme au carrefour, eau boueuse, pont et potion.</td></tr>
-      <tr><td class="place">Lac Mirage</td><td>3</td><td>Lac calme, brume, cabane, plantes et reflets trompeurs.</td><td>Pêcheur, cabane, lac miroir et présences indistinctes.</td></tr>
-      <tr><td class="place">Mont Célestrum</td><td>3</td><td>Sentiers de montagne, hauteurs, ponts et légendes anciennes.</td><td>Talvar, pèlerins, rochers, vent et relief monumental.</td></tr>
-      <tr><td class="place">Chemin aux Loups</td><td>2</td><td>Petit chemin dangereux au bord d'une rivière.</td><td>Animal, voyageur, eau rapide et chemin étroit.</td></tr>
-      <tr><td class="place">Village Coco</td><td>4</td><td>Village-oasis, stands, animaux, habitants et étendue d'eau.</td><td>Marchands, villageois, palmiers, fruits et Xirtex selon la scène.</td></tr>
-      <tr><td class="place">Rivière Vacarme</td><td>2</td><td>Courant bruyant, pont, traversée et dangers de l'eau.</td><td>Voyageur, pont, cordes, eau blanche et rochers.</td></tr>
-      <tr><td class="place">La Dune</td><td>2</td><td>Sable mouvant, plage et repos dans un environnement aride.</td><td>Aventurier, eau, corde, soleil dur et relief de dune.</td></tr>
-      <tr><td class="place">Route des Merveilles</td><td>3</td><td>Marché temporaire, échoppes abandonnées et spectacle de rue.</td><td>Aldéric, marchands, étals, objets, foule et charrettes.</td></tr>
-      <tr><td class="place">Bois Hurlant</td><td>2</td><td>Forêt de bandits, passage clandestin, piège et menace invisible.</td><td>Bandits masqués, armes, feu de camp et traces de passage.</td></tr>
-      <tr><td class="place">Claire de Ville</td><td>6</td><td>Grande ville marchande, fêtes, rues, gardes et activités de la population.</td><td>Marchands, artisans, garde, foule, carrosses et enseignes sans texte.</td></tr>
-      <tr><td class="place">Route Grimpante</td><td>4</td><td>Escarpements, tour, falaise, cordes et chemin difficile.</td><td>Grimpeur, archers, aventurier, rochers et tour isolée.</td></tr>
-      <tr><td class="place">Rivière aux Crabes</td><td>3</td><td>Pêche, crabes, quai, concours et objets remontés des filets.</td><td>Pêcheurs, seau, ligne, crabe noir, quai et public.</td></tr>
-      <tr><td class="place">Mergagnan</td><td>4</td><td>Ville paisible, plage, ateliers, rues et activités des habitants.</td><td>Vétérinaire, marchands, pêcheurs, maisons et plage.</td></tr>
-      <tr><td class="place">Forêt Célestrum</td><td>4</td><td>Forêt au pied de la montagne, brouillard, animaux et chemins secrets.</td><td>Talvar, Théobald, gardes, bandits, campements et végétation dense.</td></tr>
-      <tr><td class="place">Portes du château</td><td>1</td><td>Fissure dans la muraille et accès interdit à la cité royale.</td><td>Garde, muraille, ouverture, outils de fortune.</td></tr>
-      <tr><td class="place">Salle de réception</td><td>1</td><td>Grande salle d'apparat, nobles et événement mondain.</td><td>Nobles, serviteurs, œuvres d'art, chandelles et architecture royale.</td></tr>
-      <tr><td class="place">Maison hantée</td><td>1</td><td>Demeure impossible à situer, couloirs, cave et présence surnaturelle.</td><td>Sorcière, chauves-souris, spectre, poussière et brume.</td></tr>
-      <tr><td class="place">Cour du Château</td><td>3</td><td>Passage de la garde, carrosse royal, tentative d'assassinat et justice.</td><td>Roi, princesse, garde royale, chevaliers, foule, arbalète et carrosse.</td></tr>
-      <tr><td class="place">Bateau pour quitter l'île</td><td>1</td><td>Vieux bateau réparé, départ et retour du joueur sur le continent.</td><td>Marins, cordages, caisses, embruns et horizon ouvert.</td></tr>
-    </tbody>
-  </table>
-  <p class="small">Les lieux ci-dessus couvrent l'ensemble des grands événements du jeu. Plusieurs événements utilisent le même décor avec un personnage ou un accessoire différent.</p>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les écrans d'aventure</div>
-  <h2>Chaque rapport doit avoir une ambiance</h2>
-  <table>
-    <thead><tr><th class="screen-name">Écran</th><th>Visuel principal</th><th>Ce qui doit être lisible</th></tr></thead>
-    <tbody>
-      <tr><td class="screen-name">Aventure</td><td>Lieu courant du joueur : ville, route, île ou événement.</td><td>L'aventurier est quelque part, jamais dans un vide abstrait.</td></tr>
-      <tr><td class="screen-name">Voyage en cours</td><td>Route avec départ et arrivée, aventurier en mouvement.</td><td>Le trajet et la progression.</td></tr>
-      <tr><td class="screen-name">Choix de destination</td><td>Carrefour ou panneau de routes.</td><td>Plusieurs directions possibles.</td></tr>
-      <tr><td class="screen-name">Carte</td><td>Carte du continent existante, réutilisée telle quelle.</td><td>Ne pas produire une nouvelle carte.</td></tr>
-      <tr><td class="screen-name">Mini-événement</td><td>Illustration dédiée du mini-événement choisi.</td><td>Le personnage ou l'action qui interrompt le voyage.</td></tr>
-      <tr><td class="screen-name">Événement</td><td>Fond du lieu et situation de départ.</td><td>Le problème auquel le joueur doit répondre.</td></tr>
-      <tr><td class="screen-name">Altérations d'état</td><td>Aventurier affecté par une brume, un froid, une blessure ou un état visible.</td><td>La différence entre être normal, malade, confus, endormi ou blessé.</td></tr>
-      <tr><td class="screen-name">Île mystérieuse</td><td>Fond de l'île avec chemin et point de repère.</td><td>Isolement, progression et danger.</td></tr>
-      <tr><td class="screen-name">Réapparition</td><td>Aventurier à terre ou revenant dans une lumière douce.</td><td>Retour au jeu après la mort.</td></tr>
-      <tr><td class="screen-name">Soin d'altération</td><td>Comptoir de soin, fiole ou guérisseur.</td><td>Le joueur cherche à se remettre en état.</td></tr>
-      <tr><td class="screen-name">Marchand de jetons</td><td>Petit comptoir de voyage avec jetons et sacoche.</td><td>Avancer le voyage et sortir d'un état bloquant.</td></tr>
-      <tr><td class="screen-name">Combat de monstre</td><td>Monstre concerné dans son environnement.</td><td>La créature et la menace qu'elle représente.</td></tr>
-    </tbody>
-  </table>
-  <h3>Écrans de ville et de maison</h3>
-  <table>
-    <thead><tr><th class="screen-name">Écrans concernés</th><th>Illustration commune</th><th>Variations à prévoir</th></tr></thead>
-    <tbody>
-      <tr><td class="screen-name">Ville, Notaire, Logis</td><td>Rue ou place de ville avec architecture identifiable.</td><td>Façade, notaire, clés, plans de maison.</td></tr>
-      <tr><td class="screen-name">Forgeron, Forgeron royal, Ferrailleur, Enchanteur</td><td>Atelier avec brasier, établis et outils.</td><td>Forgeron au travail, Gorim parmi les pièces démontées, effets magiques.</td></tr>
-      <tr><td class="screen-name">Auberge, Ravitaillement, Boutique générale, Marchand de matériaux</td><td>Comptoir, étal ou salle d'auberge.</td><td>Repas, caisses, nourriture, marchand et clients.</td></tr>
-      <tr><td class="screen-name">Tanneur, Herboriste, Bûcheron, Vétérinaire, Bourse</td><td>Échoppe spécialisée dans la ville concernée.</td><td>Cuirs et sacs, plantes, bois, animal soigné, balance et registres.</td></tr>
-      <tr><td class="screen-name">Marché royal</td><td>Étal royal dans un décor de château.</td><td>Or, gemmes, sceau et objets du roi.</td></tr>
-      <tr><td class="screen-name">Maison, Lit, Coffre, Jardin, Cuisine, Station d'amélioration, Logis</td><td>Intérieur chaleureux de l'aventurier.</td><td>Lit, coffre, plants, fourneaux, établi et pièces de stockage.</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les écrans personnels</div>
-  <h2>Profil, familier et guilde</h2>
-  <table>
-    <thead><tr><th class="screen-name">Écrans concernés</th><th>Visuel principal</th><th>Objets ou personnages visibles</th></tr></thead>
-    <tbody>
-      <tr><td class="screen-name">Profil, Classes, Informations sur les classes</td><td>Aventurier en pied ou buste, carnet et signes de classe.</td><td>Arme, posture de classe, statistiques représentées par l'équipement.</td></tr>
-      <tr><td class="screen-name">Inventaire, Équiper, Vendre, Boire une potion</td><td>Aventurier devant coffre ou table d'équipement.</td><td>Armes, armures, potions et objets présentés sans texte intégré.</td></tr>
-      <tr><td class="screen-name">Bonus journalier, Badges, Missions, Raretés</td><td>Parchemin, coffre ouvert et récompenses.</td><td>Objets, badges, cartes de mission et niveaux de rareté.</td></tr>
-      <tr><td class="screen-name">Bénédictions</td><td>Autel ou oracle dans une lumière dorée.</td><td>Oracle, runes, pièces et lumière collective.</td></tr>
-      <tr><td class="screen-name">Notifications, Services utilitaires</td><td>Aventurier avec messager, cloche ou carnet.</td><td>Courriers, alertes, aide et objets de communication.</td></tr>
-      <tr><td class="screen-name">Familier</td><td>Aventurier assis ou debout avec son animal.</td><td>L'espèce varie grâce aux icônes et aux noms, mais la relation doit rester visible.</td></tr>
-      <tr><td class="screen-name">Expéditions</td><td>Familier devant un paysage lointain, ou déjà parti sur une route.</td><td>Carte d'île ou de biome, sac de provisions et talisman.</td></tr>
-      <tr><td class="screen-name">Nourrir, Renommer, Vendre, Transférer, Libérer</td><td>Familier et propriétaire dans une scène simple.</td><td>Nourriture, plume, refuge, porte ouverte ou geste d'adieu.</td></tr>
-      <tr><td class="screen-name">Pouvoirs des familiers</td><td>Galerie de familiers en action.</td><td>Quelques espèces emblématiques, effets de soin, défense ou attaque.</td></tr>
-      <tr><td class="screen-name">Guilde, Gestion, Créer une guilde</td><td>Salle commune avec grande bannière.</td><td>Membres, table, registre, invitation et hiérarchie.</td></tr>
-      <tr><td class="screen-name">Bonus de guilde, Refuge, Entrepôt</td><td>Domaine avec réserve et animaux.</td><td>Coffres de nourriture, familiers hébergés et récompenses.</td></tr>
-      <tr><td class="screen-name">Domaine, Boutique, Refuge du domaine, Entrepôt du domaine, Ménagerie</td><td>Ensemble fortifié du domaine de guilde.</td><td>Bâtiments, boutique, enclos, stocks et entraînement animal.</td></tr>
-    </tbody>
-  </table>
-  <div class="callout green"><strong>Le familier est une relation, pas seulement un animal.</strong> Dans les écrans personnels, montrer régulièrement le joueur et son compagnon ensemble : regard partagé, main posée sur la tête, nourriture donnée ou départ vers une expédition.</div>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Les écrans de combat</div>
-  <h2>Arène, duel et victoire</h2>
-  <table>
-    <thead><tr><th class="screen-name">Écran</th><th>Visuel principal</th><th>Variations</th></tr></thead>
-    <tbody>
-      <tr><td class="screen-name">Arène</td><td>Arène sobre, deux espaces opposés et silhouettes de combattants.</td><td>Pas de foule obligatoire ; l'écran doit rester lisible et concentré sur le duel.</td></tr>
-      <tr><td class="screen-name">Recherche de combat</td><td>Deux silhouettes ou deux portraits face à face, avant le début du duel.</td><td>Classes, armes et familiers peuvent changer.</td></tr>
-      <tr><td class="screen-name">Combat en cours</td><td>Deux combattants séparés par un espace de confrontation.</td><td>Monstre, joueur, familier, action magique, attaque, défense et attente.</td></tr>
-      <tr><td class="screen-name">Résultat du combat</td><td>Victoire : adversaire à terre et lumière de récompense. Défaite : aventurier épuisé ou à terre.</td><td>Deux états clairement différents, mais dans la même arène.</td></tr>
-      <tr><td class="screen-name">Historique des combats</td><td>Parchemin ou mur de trophées, avec traces de duels.</td><td>Épées croisées, bouclier, victoire, défaite et nul.</td></tr>
-      <tr><td class="screen-name">Ligue</td><td>Arène et emblèmes de classement.</td><td>Échelons, trophée, récompense de saison.</td></tr>
-      <tr><td class="screen-name">Classements</td><td>Tableau de tournoi ou galerie de champions.</td><td>Joueurs et guildes peuvent être représentés par des silhouettes ou portraits réutilisés.</td></tr>
-    </tbody>
-  </table>
-  <h3>Gestes de combat à rendre lisibles</h3>
-  <div class="three-col">
-    <div class="rule-card"><h3>Physique</h3><p>Arme, bouclier, charge, projection, coup de massue, morsure ou coup de queue.</p></div>
-    <div class="rule-card"><h3>Magique</h3><p>Lumière, ombre, feu, glace, foudre, poison, bénédiction ou pétrification.</p></div>
-    <div class="rule-card"><h3>État</h3><p>Personnage ralenti, endormi, gelé, confus, protégé, blessé ou en train de récupérer.</p></div>
-  </div>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Personnages dynamiques</div>
-  <h2>Ce qui change sans demander de nouveau portrait</h2>
-  <div class="two-col">
-    <div class="panel"><h3>Les joueurs rencontrés</h3><p>Le joueur peut croiser un autre aventurier réel. Le nom, la classe, le niveau, la guilde et le familier changent, mais l'illustration peut utiliser deux silhouettes d'aventuriers, un portrait générique et quelques équipements interchangeables.</p></div>
-    <div class="panel"><h3>Les marchands ambulants</h3><p>Plusieurs noms sont utilisés pour les marchands, mais ils partagent le même rôle : charrette, étal, caisses et objet présenté. Un homme et une femme de base suffisent pour les variantes de texte.</p></div>
-    <div class="panel"><h3>Les oracles nommés</h3><p>L'oracle astronome peut porter des noms différents. Garder le même observateur du ciel. L'oracle de l'autel doit rester une figure distincte, plus rituelle et plus immobile.</p></div>
-    <div class="panel"><h3>Les familiers</h3><p>Le jeu possède de nombreuses espèces. Les illustrations de menu peuvent utiliser quelques animaux représentatifs ; les autres espèces restent identifiables par leurs icônes et leurs petits portraits.</p></div>
-  </div>
-  <h3>Roster de la rencontre du staff</h3>
-  <p class="small">Aiko, Asemerald, BananePlantain, DeadAngelV6, Doctor, Draft, Eagle, GabrieLre, Greninja_san, Hitori, Ines, Izuku, KirIcare, Kyusaki, LePourfendeur, Max, Ntalcme, Nysvaa, Oscar, Pagotortoise, Pietagorh, QQtin, Ravenclaw, Royal, SuperBananeNinja, Thero1st, Voltou, aureochocob0n, nwcubeok, romain22222 et symsym sont des joueurs ou figures racontées par le jeu. Ils n'ont pas besoin d'un portrait chacun : utiliser la scène du barde/conteur et laisser le nom dans le texte.</p>
-  <h3>Ce qui peut rester une icône</h3>
-  <ul class="checklist">
-    <li>Les objets, matériaux, potions, badges et niveaux de rareté.</li>
-    <li>Les différentes espèces de familiers hors scènes importantes.</li>
-    <li>Les ligues, le score, l'expérience, l'argent et les gemmes.</li>
-    <li>Les états simples comme une notification ou un emplacement vide, lorsqu'un fond de catégorie existe déjà.</li>
-  </ul>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Réutilisation</div>
-  <h2>Les associations à préparer</h2>
-  <p class="section-intro">Pour que les mêmes dessins puissent servir dans plusieurs écrans, voici les associations les plus importantes à prévoir dès le départ.</p>
-  <table>
-    <thead><tr><th>Personnage ou élément</th><th>Décors à prévoir</th><th>Gestes ou accessoires</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Gruffo</strong></td><td>Plage, route marécageuse, hutte.</td><td>Présenter une fiole, travailler à l'alambic, tendre du thé, chasser le joueur de la tente.</td></tr>
-      <tr><td><strong>Talvar</strong></td><td>Montagne, forêt, clairière.</td><td>Observer un familier, gronder, s'émerveiller, ouvrir sa besace.</td></tr>
-      <tr><td><strong>Velanna</strong></td><td>Route, forêt, montagne.</td><td>Nettoyer sa dague, tenir le talisman, examiner un familier, donner un conseil.</td></tr>
-      <tr><td><strong>Sir Rowan</strong></td><td>Route, pierre, espace d'entraînement.</td><td>Montrer une manœuvre, dégainer, observer la posture du joueur.</td></tr>
-      <tr><td><strong>Sorcière</strong></td><td>Cabane, forêt, maison hantée, salle de justice.</td><td>Mélanger un chaudron, tenir une fiole, subir une explosion, être escortée par des gardes.</td></tr>
-      <tr><td><strong>Aldéric</strong></td><td>Route, marché, Route des Merveilles.</td><td>Ouvrir une caisse, montrer une antiquité, incliner son chapeau.</td></tr>
-      <tr><td><strong>Gaspard-Jo</strong></td><td>Route, village, auberge.</td><td>Servir une soupe, sortir un grimoire, cuisiner dans sa roulotte.</td></tr>
-      <tr><td><strong>Oracle</strong></td><td>Autel, route brumeuse, ciel étoilé.</td><td>Tracer une rune, observer le ciel, lever les mains, accueillir une offrande.</td></tr>
-      <tr><td><strong>Familiers</strong></td><td>Maison, route, forêt, île, refuge.</td><td>Renifler, manger, dormir, combattre, suivre le joueur, partir en expédition.</td></tr>
-      <tr><td><strong>Roi et princesse</strong></td><td>Cour, château, route royale, carrosse.</td><td>Défiler, saluer, observer depuis le carrosse, récompenser l'aventurier.</td></tr>
-    </tbody>
-  </table>
-  <div class="callout"><strong>La reconnaissance vient de trois choses :</strong> la silhouette, un accessoire constant et une manière de se tenir. Une nouvelle pose ne doit pas changer la personne.</div>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Règles de création</div>
-  <h2>Ce qu'il faut préserver dans chaque dessin</h2>
-  <div class="two-col">
-    <div class="panel">
-      <h3>À faire</h3>
-      <ul class="checklist">
-        <li>Rendre l'action compréhensible sans lire le texte.</li>
-        <li>Donner une silhouette forte aux personnages et monstres.</li>
-        <li>Utiliser les accessoires comme des signes narratifs.</li>
-        <li>Garder des espaces calmes pour la mise en page de l'application.</li>
-        <li>Prévoir des personnages isolables sur fond transparent quand ils doivent voyager d'une scène à l'autre.</li>
-        <li>Faire sentir la différence entre le continent, le château et les trois îles.</li>
-        <li>Garder les expressions assez lisibles pour un affichage mobile.</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h3>À éviter</h3>
-      <ul class="checklist">
-        <li>Un personnage générique de fantasy sans accessoire ni attitude.</li>
-        <li>Une scène tellement liée à une phrase qu'elle ne peut pas être réutilisée.</li>
-        <li>Des visages ou objets importants placés dans les zones de recadrage.</li>
-        <li>Des fonds uniformément sombres, même pour les événements dangereux.</li>
-        <li>Des textes, noms, chiffres ou signes graphiques qui seraient impossibles à traduire.</li>
-        <li>Un portrait différent pour chaque nom de joueur ou de marchand.</li>
-        <li>Une carte du continent redessinée alors que la carte actuelle existe déjà.</li>
-      </ul>
-    </div>
-  </div>
-  <h3>Éléments à fournir avec les dessins</h3>
-  <p>Pour les personnages, monstres et accessoires réutilisables, garder une version isolée en plus de la composition complète. Pour les décors, garder une version sans personnage. Pour les scènes, conserver une zone libre destinée au texte de l'application.</p>
-  <p>Les fichiers originaux en calques sont utiles pour ajuster un cadrage ou une pose plus tard, mais l'essentiel est que chaque dessin puisse être compris et réutilisé sans être modifié lourdement.</p>
-</section>
-
-<section class="page">
-  <div class="eyebrow">Checklist finale</div>
-  <h2>Le jeu est-il visuellement couvert ?</h2>
-  <p class="section-intro">Cette liste permet de vérifier que chaque famille d'écran possède un décor, un personnage, une créature ou une illustration d'état. Elle ne demande pas une scène différente pour chaque écran.</p>
-  <ul class="checklist">
-    <li>Les 19 monstres ont chacun une silhouette et une illustration propre.</li>
-    <li>Les 44 mini-événements ont chacun une situation visuelle identifiable.</li>
-    <li>Les grands événements du continent utilisent les 14 familles de décors décrites dans ce document.</li>
-    <li>Gruffo, Xetrix, Xirtex, Velanna, Talvar, Sir Rowan, Mylène, Théobald, Aldéric, Gaspard-Jo, Gorim, la sorcière, les deux oracles et Hilda sont reconnaissables.</li>
-    <li>Le roi, la princesse, la garde royale, le bailli, les bandits, les marins, les aubergistes, les marchands, les artisans et les soigneurs disposent de silhouettes réutilisables.</li>
-    <li>Les trois îles ont chacune une identité visuelle très différente.</li>
-    <li>Les écrans de ville et de maison ont une ambiance d'intérieur ou de quartier, même lorsqu'ils affichent surtout des informations.</li>
-    <li>Les écrans de profil montrent l'aventurier, son équipement, son familier ou ses récompenses.</li>
-    <li>Les écrans de guilde montrent un lieu partagé, des membres, des animaux ou des réserves.</li>
-    <li>Les écrans de combat montrent toujours une opposition, une arène ou un résultat visible.</li>
-    <li>Les écrans de chargement, d'erreur, d'absence de résultat, de victoire, de défaite et de mort ont une image de contexte réutilisable.</li>
-    <li>La carte du continent existante est réutilisée, sans nouvelle illustration de carte.</li>
-  </ul>
-  <div class="callout gold"><strong>Image directrice :</strong> le joueur doit toujours savoir où il est, qui il regarde et ce qui vient de se passer avant même de commencer à lire.</div>
-  <div class="footer-note">Document préparé pour la direction artistique de Crownicles. Les descriptions de personnages et de lieux sont tirées des textes du jeu, complétées par des recommandations visuelles lorsque le jeu ne fixe pas d'apparence précise.</div>
-</section>
+    <h2>Ce qui n'est plus demandé</h2>
+    <p>Les personnages, les monstres, les scènes d'événements, les écrans de menu et la carte. L'application s'en sort sans, avec ses icônes et ses textes. Si l'envie vient plus tard, on en reparlera décor par décor.</p>
+    <p class="note">Édition 3, 24 décembre 2026. Elle remplace les précédentes.</p>
+  </main>
 </body>
 </html>
