@@ -1,5 +1,14 @@
 [
 	{
+		"id": "2ae51071a21a20182f80ad47d9ac47ca7e566772",
+		"name": "Version 11",
+		"date": "2026-12-25T00:42:56+01:00",
+		"notes": [
+			"Une trouvaille rare a son air à la guitare : épique, légendaire ou mythique, pour un objet comme pour un familier.",
+			"Deux airs ne se superposent plus : celui qui a commencé va au bout."
+		]
+	},
+	{
 		"id": "9defd5cf85b96f45a8c0ae071c459a43e05c7608",
 		"name": "Version 10",
 		"date": "2026-12-25T00:34:10+01:00",

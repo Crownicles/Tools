@@ -22,7 +22,7 @@ h3{margin:0;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.02em
 .row p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .play{min-width:118px}
 .piece{display:flex;flex-direction:column}
-.piece.playing,.sound.on{outline:2px solid var(--ink);outline-offset:-1px}
+.piece.playing{outline:2px solid var(--ink);outline-offset:-1px}
 .track{display:flex;gap:3px;margin-top:auto;padding-top:16px}
 .track button{position:relative;flex:1 1 0;min-width:46px;min-height:50px;padding:4px;border:0;background:var(--wash);color:inherit;font-size:13.5px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
 .track button:first-child{border-radius:10px 0 0 10px}
@@ -38,11 +38,24 @@ h3{margin:0;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.02em
 .now{margin:8px 0 0;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
 
 .lead{margin:-8px 0 16px;color:var(--muted);font-size:14.5px}
-.group{margin:20px 0 10px;font-size:15px}
-.sounds{--column:200px}
-.sound{display:flex;flex-direction:column}
-.sound b{font-size:14.5px;font-weight:650}
-.sound small{margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.35}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tabs button{padding:7px 14px;border:1px solid var(--line);border-radius:var(--pill);background:var(--paper);color:var(--muted);font-size:14px;font-weight:600}
+.tabs button:hover{color:var(--ink)}
+.tabs [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.group{padding:6px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.group+.group{margin-top:14px}
+.group__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px 8px}
+.group__head h3{font-size:16px}
+.sound{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:8px 18px;border-top:1px solid var(--line)}
+.sound__play{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--wash);color:var(--ink)}
+.sound__play:hover,.sound.on .sound__play{background:var(--ink);color:var(--paper)}
+.sound__play svg{width:14px;height:14px;fill:currentColor}
+.sound b{font-size:15px;font-weight:650}
+.sound__use{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+.takes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.takes button{position:relative;min-width:34px;min-height:32px;padding:4px 10px;border:0;border-radius:var(--pill);background:var(--wash);color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden}
+.takes button:hover{background:var(--line);color:var(--ink)}
+.takes .on{background:var(--ink);color:var(--paper)}
 
 .changelog article+article{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .changelog ul{margin-top:10px;font-size:14.5px}
@@ -59,7 +72,8 @@ body:has(.player:not([hidden])) #history{margin-bottom:80px}
 /* Un téléphone a ses propres boutons de volume. */
 @media (max-width:600px){
 .player label{display:none}
-.sounds{--column:150px}
+.sound{grid-template-columns:36px minmax(0,1fr)}
+.takes{grid-column:2;justify-content:flex-start;margin-top:4px}
 }
 }
 </style>
@@ -86,7 +100,8 @@ body:has(.player:not([hidden])) #history{margin-bottom:80px}
 	<p class="lead">Chaque musique se joue d’abord en entier, puis ses passages reviennent dans un ordre tiré au hasard, comme dans le jeu. Clique sur un passage pour y aller directement.</p>
 	<div class="tool-grid" id="pieces" style="--column:380px"></div>
 	<h2 class="tool-title">Sons</h2>
-	<p class="lead" id="variants">La plupart existent en plusieurs variantes : clique encore pour en entendre une autre.</p>
+	<p class="lead">Lance une musique au-dessus pour entendre les sons par-dessus, comme dans le jeu.</p>
+	<div class="tabs" id="tabs" role="group" aria-label="Catégorie de sons"></div>
 	<div id="sounds"></div>
 </div>
 <section id="history" hidden>
@@ -121,10 +136,11 @@ const PIECES = {
 	fight_fast: ["Croisons le fer, version fanfare", "Combats, un essai abandonné"]
 };
 
-// Quand chaque son s'entend : les appels à Sounds.play, FightSounds.ts, StorySounds.ts et RoadSounds.ts de l'application.
+// Quand chaque son s'entend : les appels à Sounds.play, FightSounds.ts, StorySounds.ts, RoadSounds.ts et FoundSounds.ts de l'application.
+// Une famille tient sur une ligne : le même moment, et le son qui change selon le lieu ou la rareté.
 const SOUNDS = {
 	"Interface": {
-		tab: ["Onglet", "Changer d’onglet"],
+		tab: ["Onglet", "Changer d’onglet, suivre une ligne"],
 		press: ["Bouton", "Appuyer sur un bouton"],
 		notch: ["Cran", "Changer un réglage"],
 		unfold: ["Parchemin", "Une fiche s’ouvre"],
@@ -134,22 +150,20 @@ const SOUNDS = {
 	},
 	"Aventure": {
 		depart: ["Départ", "Commencer l’aventure"],
-		dash: ["Pas de course", "Avancer avec des jetons"],
-		dashEarth: ["Jeton, sur la terre", "Avancer sur les routes et dans les villages"],
-		dashStone: ["Jeton, sur la pierre", "Avancer en ville, en montagne, dans une grotte"],
-		dashGrass: ["Jeton, sur l’herbe", "Avancer en forêt, en plaine, au bord de l’eau"],
-		dashSand: ["Jeton, sur le sable", "Avancer sur une plage ou dans le désert"],
-		dashSnow: ["Jeton, sur la neige", "Avancer dans la toundra ou sur la glace"],
-		token: ["Jeton seul", "Avancer en bateau"],
+		dash: ["Jeton", "Avancer plus vite : les pas suivent le terrain", {
+			dash: "Course", dashEarth: "Terre", dashStone: "Pierre", dashGrass: "Herbe", dashSand: "Sable", dashSnow: "Neige", token: "Bateau"
+		}],
 		page: ["Page tournée", "Le journal raconte la suite"],
 		wound: ["Blessure", "Perdre de la vie"],
 		purse: ["Bourse", "Gagner de l’argent"],
 		counter: ["Comptoir", "Perdre ou dépenser de l’argent"],
-		unlocked: ["Coffre", "Trouver un objet"],
 		buckle: ["Boucle", "Changer d’équipement"],
 		flask: ["Fiole", "Boire une potion"]
 	},
 	"Grands moments": {
+		unlocked: ["Trouvaille", "Un objet ou un familier, selon sa rareté", {
+			unlocked: "Normale", foundEpic: "Épique", foundLegendary: "Légendaire", foundMythical: "Mythique"
+		}],
 		success: ["Réussite", "Une action réussie"],
 		seal: ["Sceau", "Une mission terminée"],
 		celebration: ["Célébration", "Un niveau gagné, une découverte"],
@@ -175,6 +189,7 @@ const SOUNDS = {
 		miss: ["Dans le vide", "Attaque esquivée ou ratée"]
 	}
 };
+const EVERY_GROUP = "Tous";
 
 // Avant takes.json, une version avait ces huit sons, un seul enregistrement par fichier.
 const VARIANTS_SINCE = new Date("2026-12-24T16:43:58Z");
@@ -206,7 +221,6 @@ let playing = null;
 let lastMusic = { url: null, buffer: null };
 const soundBuffers = new Map();
 const sounding = new Map();
-const lastTakes = new Map();
 
 /** À appeler pendant un clic : un navigateur ne laisse pas une page jouer toute seule. */
 async function audio() {
@@ -406,37 +420,48 @@ async function start(piece, block = 0) {
 	}
 }
 
-/** Comme dans l'application : rejoué avant sa fin, un son est coupé, et jamais deux fois de suite la même variante. */
-async function playSound(sound, label, button) {
-	const { folder, takes } = shown;
-	const request = {};
-	sounding.get(sound)?.source?.stop();
-	sounding.set(sound, request);
-	button.classList.add("on");
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+
+const takesOf = sound => shown.takes?.[sound] ?? [null];
+
+/**
+ * Joue une prise précise, et se termine avec elle. Rejoué avant sa fin, un son est coupé, comme dans l'application.
+ * Sans takes.json, le fichier entier est la seule prise.
+ */
+async function playTake({ sound, index, mark, row }) {
+	const { folder } = shown;
+	const request = { stop: () => undefined };
+	sounding.get(row)?.stop();
+	sounding.set(row, request);
+	const lit = [row, mark].filter(Boolean);
+	row.querySelectorAll(".on").forEach(other => other.classList.remove("on"));
+	lit.forEach(element => element.classList.add("on"));
 	say("");
-	const isLast = () => sounding.get(sound) === request;
+	const isLast = () => sounding.get(row) === request;
 	try {
 		await audio();
 		const buffer = await soundBuffer(`${folder}/${sound}.wav`);
 		if (!isLast()) {
 			return;
 		}
-		const variants = takes?.[sound] ?? [{ start: 0, end: buffer.duration }];
-		const others = variants.filter(({ start }) => variants.length === 1 || start !== lastTakes.get(sound));
-		const take = pick(others);
-		lastTakes.set(sound, take.start);
-		const source = request.source = context.createBufferSource();
+		const take = takesOf(sound)[index] ?? { start: 0, end: buffer.duration };
+		const source = context.createBufferSource();
+		request.stop = () => source.stop();
 		source.buffer = buffer;
 		source.connect(volume);
-		source.onended = () => isLast() && button.classList.remove("on");
-		source.start(0, take.start, lengthOf(take));
+		await new Promise(resolve => {
+			source.onended = resolve;
+			source.start(0, take.start, lengthOf(take));
+		});
 	}
 	catch (error) {
 		if (isLast()) {
-			button.classList.remove("on");
-			say(`Impossible de lire le son « ${label} » (${reason(error)}).`, "error");
+			say(`Impossible de lire ce son (${reason(error)}).`, "error");
 			status.scrollIntoView({ block: "center" });
 		}
+	}
+	if (isLast()) {
+		lit.forEach(element => element.classList.remove("on"));
 	}
 }
 
@@ -464,31 +489,97 @@ function drawPiece(piece) {
 	return card;
 }
 
+/** Une ligne : le bouton joue chaque version à son tour, les pastilles en choisissent une. */
+function drawSound([sound, [label, use, family]], names) {
+	const row = document.createElement("div");
+	row.className = "sound";
+	const versions = family
+		? Object.entries(family).filter(([name]) => names.includes(name)).map(([name, text]) => ({ sound: name, index: 0, text, title: `${label}, ${text.toLowerCase()}` }))
+		: takesOf(sound).map((_, index) => ({ sound, index, text: String(index + 1), title: `${label}, variante ${index + 1}` }));
+	const takes = document.createElement("div");
+	takes.className = "takes";
+	if (versions.length > 1) {
+		takes.append(...versions.map(version => {
+			// Une famille garde ses variantes : cliquer encore sur la même pastille passe à la suivante.
+			let turn = 0;
+			version.mark = button("", () => playTake({ ...version, row, index: family ? turn++ % takesOf(version.sound).length : version.index }));
+			version.mark.textContent = version.text;
+			version.mark.setAttribute("aria-label", `Écouter « ${version.title} »`);
+			return version.mark;
+		}));
+	}
+	let next = 0;
+	row.playNext = () => {
+		const version = versions[next++ % versions.length];
+		return playTake({ ...version, row });
+	};
+	const play = button("sound__play", row.playNext);
+	play.innerHTML = PLAY;
+	play.setAttribute("aria-label", `Écouter « ${label} »`);
+	const text = document.createElement("div");
+	text.innerHTML = `<b>${Tools.escape(label)}</b><span class="sound__use">${use}</span>`;
+	row.append(play, text, takes);
+	return row;
+}
+
+function present(names, [sound, [, , family]]) {
+	return Object.keys(family ?? { [sound]: "" }).some(name => names.includes(name));
+}
+
+/** Tous les sons d'un groupe à la suite ; un second clic arrête là. */
+async function playGroup(rows, control) {
+	const isRunning = control.dataset.run === "yes";
+	control.dataset.run = isRunning ? "" : "yes";
+	control.textContent = isRunning ? "Tout écouter" : "Arrêter";
+	if (isRunning) {
+		rows.forEach(row => sounding.get(row)?.stop());
+		return;
+	}
+	for (const row of rows) {
+		if (control.dataset.run !== "yes" || !row.isConnected) {
+			return;
+		}
+		await row.playNext();
+		await new Promise(resolve => setTimeout(resolve, 250));
+	}
+	control.dataset.run = "";
+	control.textContent = "Tout écouter";
+}
+
 function drawSounds() {
 	const names = shown.takes ? Object.keys(shown.takes) : FIRST_SOUNDS;
-	const known = Object.values(SOUNDS).flatMap(Object.keys);
+	const known = Object.values(SOUNDS).flatMap(sounds => Object.entries(sounds).flatMap(([sound, [, , family]]) => [sound, ...Object.keys(family ?? {})]));
 	const groups = [
 		...Object.entries(SOUNDS),
 		["Nouveaux sons", Object.fromEntries(names.filter(name => !known.includes(name)).map(name => [name, [name, "Pas encore décrit"]]))]
-	];
-	byId("variants").hidden = !shown.takes;
-	byId("sounds").replaceChildren(...groups.flatMap(([title, sounds]) => {
-		const present = Object.entries(sounds).filter(([sound]) => names.includes(sound));
-		if (present.length === 0) {
-			return [];
-		}
-		const heading = document.createElement("h3");
-		heading.className = "group";
-		heading.textContent = title;
-		const grid = document.createElement("div");
-		grid.className = "tool-grid sounds";
-		grid.append(...present.map(([sound, [label, use]]) => {
-			const element = button("tool-card sound", () => playSound(sound, label, element));
-			element.innerHTML = `<b>${Tools.escape(label)}</b><small>${use}</small>`;
-			return element;
-		}));
-		return [heading, grid];
+	].map(([title, sounds]) => [title, Object.entries(sounds).filter(entry => present(names, entry))]).filter(([, sounds]) => sounds.length > 0);
+	const cards = groups.map(([title, sounds]) => {
+		const card = document.createElement("section");
+		card.className = "group";
+		card.dataset.group = title;
+		const head = document.createElement("div");
+		head.className = "group__head";
+		head.innerHTML = `<h3>${title}</h3>`;
+		const rows = sounds.map(entry => drawSound(entry, names));
+		const all = button("tool-button tool-button--secondary tool-button--small", () => playGroup(rows, all));
+		all.textContent = "Tout écouter";
+		head.append(all);
+		card.append(head, ...rows);
+		return card;
+	});
+	byId("sounds").replaceChildren(...cards);
+	const filter = chosen => {
+		cards.forEach(card => {
+			card.hidden = chosen !== EVERY_GROUP && card.dataset.group !== chosen;
+		});
+		byId("tabs").querySelectorAll("button").forEach(tab => tab.setAttribute("aria-pressed", String(tab.textContent === chosen)));
+	};
+	byId("tabs").replaceChildren(...[EVERY_GROUP, ...groups.map(([title]) => title)].map(title => {
+		const tab = button("", () => filter(title));
+		tab.textContent = title;
+		return tab;
 	}));
+	filter(EVERY_GROUP);
 }
 
 /**
