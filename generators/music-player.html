@@ -18,14 +18,21 @@ p{color:var(--muted);margin:2px 0 0;font-size:14px}
 .intro{margin:0 0 8px;font-size:15px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px}
-.marks,.sounds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.sounds{margin-top:0}
+.sounds{display:flex;flex-wrap:wrap;gap:8px}
+.track{display:flex;gap:3px;margin-top:14px;border-radius:10px;overflow:hidden}
+.now{margin-top:8px}
 button{border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 button:disabled{opacity:.6;cursor:progress}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.marks button{min-width:44px;font-variant-numeric:tabular-nums}
+.track button{position:relative;flex-basis:0;min-width:48px;min-height:48px;padding:4px;border:0;border-radius:0;background:var(--wash);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
+.track button:hover{background:var(--line)}
+.track button:focus-visible{outline-offset:-2px}
+.track b,.track small{position:relative;display:block}
+.track small{color:var(--muted);font-size:12px}
+.track i{position:absolute;inset:0;background:var(--gold);opacity:.4;transform:scaleX(0);transform-origin:left}
+.track .on b{font-weight:800}
+.playing{border-color:var(--gold)}
 .play{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:116px;flex-shrink:0}
-.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 #status{color:var(--red);font-size:14px}
 #status:empty{display:none}
 </style>
@@ -33,7 +40,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <body>
 <main>
 <h1>Musiques et sons de Crownicles</h1>
-<p class="intro">Les musiques s'enchaînent comme dans l'application : les passages sont tirés au hasard, et chacun commence sous le dernier accord du précédent. Les numéros permettent d'aller directement à un passage.</p>
+<p class="intro">Une musique par type de lieu. Chacune est faite de 4 ou 5 passages qui s'enchaînent sans coupure : appuyez sur Écouter pour l'entendre en entier, ou sur un passage pour y aller directement. Une fois au bout, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
 <div id="status" role="alert"></div>
 <div id="pieces" style="display:grid;gap:12px"></div>
 <h3>Sons</h3>
@@ -98,10 +105,41 @@ function load(file) {
 const pick = choices => choices[Math.floor(Math.random() * choices.length)];
 const cardOf = piece => document.getElementById(piece);
 
-function show(piece, block) {
-	const button = cardOf(piece).querySelector(".play");
-	button.textContent = block === null ? "Écouter" : "Arrêter";
-	cardOf(piece).querySelectorAll("[data-block]").forEach((mark, index) => mark.classList.toggle("on", index === block));
+const lengthOf = ({ start, end }) => end - start;
+
+function clock(seconds) {
+	const whole = Math.round(seconds);
+	return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+function summary(piece) {
+	const total = blocks[piece].reduce((sum, block) => sum + lengthOf(block), 0);
+	return `1 musique de ${clock(total)}, en ${blocks[piece].length} passages`;
+}
+
+function show(piece, block, next) {
+	const card = cardOf(piece);
+	const isPlaying = block !== null;
+	card.classList.toggle("playing", isPlaying);
+	card.querySelector(".play").textContent = isPlaying ? "Arrêter" : "Écouter";
+	card.querySelector(".now").textContent = isPlaying
+		? `Passage ${block + 1} sur ${blocks[piece].length}, puis le ${next + 1}`
+		: summary(piece);
+	card.querySelectorAll("[data-block]").forEach((mark, index) => {
+		mark.classList.toggle("on", index === block);
+		mark.querySelector("i").style.transform = "";
+	});
+}
+
+// Remplit le passage en cours au rythme de la musique.
+function follow(session) {
+	if (playing !== session) {
+		return;
+	}
+	const { block, at } = session.current;
+	const progress = (context.currentTime - at) / lengthOf(blocks[session.piece][block]);
+	cardOf(session.piece).querySelector(`[data-block="${block}"] i`).style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
+	requestAnimationFrame(() => follow(session));
 }
 
 function stop() {
@@ -118,8 +156,13 @@ function stop() {
 	show(piece, null);
 }
 
-// Les passages sont tirés comme des cartes : tous sont entendus avant qu'un ne revienne, jamais deux fois de suite le même.
+// Le premier tour suit l'ordre des passages. Ensuite ils sont tirés comme des cartes, comme dans l'application :
+// tous sont entendus avant qu'un ne revienne, jamais deux fois de suite le même.
 function draw(session, last) {
+	if (session.isFirstRound && last + 1 < blocks[session.piece].length) {
+		return last + 1;
+	}
+	session.isFirstRound = false;
 	if (session.deck.length === 0) {
 		session.deck = blocks[session.piece].map((_, index) => index);
 	}
@@ -139,13 +182,17 @@ function turn(session, block, at) {
 		session.sources = session.sources.filter(other => other !== source);
 	};
 	const next = at + end - start;
+	const following = draw(session, block);
 	session.timers = [
-		setTimeout(() => show(session.piece, block), Math.max(at - context.currentTime, 0) * 1000),
-		setTimeout(() => turn(session, draw(session, block), Math.max(next, context.currentTime)), (next - context.currentTime - AHEAD) * 1000)
+		setTimeout(() => {
+			session.current = { block, at };
+			show(session.piece, block, following);
+		}, Math.max(at - context.currentTime, 0) * 1000),
+		setTimeout(() => turn(session, following, Math.max(next, context.currentTime)), (next - context.currentTime - AHEAD) * 1000)
 	];
 }
 
-async function start(piece, block) {
+async function start(piece, block = 0) {
 	stop();
 	const request = asked;
 	const button = cardOf(piece).querySelector(".play");
@@ -160,11 +207,10 @@ async function start(piece, block) {
 		}
 		const gain = context.createGain();
 		gain.connect(context.destination);
-		playing = { piece, buffer, gain, sources: [], timers: [], deck: [] };
-		const first = block ?? pick(blocks[piece].flatMap((candidate, index) => candidate.opening ? [index] : []));
-		playing.deck = blocks[piece].map((_, index) => index).filter(index => index !== first);
-		show(piece, first);
-		turn(playing, first, context.currentTime + 0.05);
+		const at = context.currentTime + 0.05;
+		playing = { piece, buffer, gain, sources: [], timers: [], deck: [], isFirstRound: true, current: { block, at } };
+		turn(playing, block, at);
+		follow(playing);
 	}
 	catch (error) {
 		show(piece, null);
@@ -202,14 +248,16 @@ function drawPiece([piece, name, place]) {
 	const card = document.createElement("section");
 	card.className = "card";
 	card.id = piece;
-	card.innerHTML = `<div class="row"><div><h2>${name}</h2><p>${place}</p></div></div><div class="marks"></div>`;
+	card.innerHTML = `<div class="row"><div><h2>${name}</h2><p>${place}</p></div></div><div class="track"></div><p class="now">${summary(piece)}</p>`;
 	const play = button("Écouter", "play", () => playing?.piece === piece ? stop() : start(piece));
 	card.querySelector(".row").append(play);
-	blocks[piece].forEach((_, index) => {
-		const mark = button(String(index + 1), "", () => start(piece, index));
+	blocks[piece].forEach((block, index) => {
+		const mark = button("", "", () => start(piece, index));
+		mark.innerHTML = `<i></i><b>${index + 1}</b><small>${clock(lengthOf(block))}</small>`;
+		mark.style.flexGrow = lengthOf(block);
 		mark.dataset.block = index;
-		mark.setAttribute("aria-label", `${name}, passage ${index + 1}`);
-		card.querySelector(".marks").append(mark);
+		mark.setAttribute("aria-label", `${name}, aller au passage ${index + 1}`);
+		card.querySelector(".track").append(mark);
 	});
 	document.getElementById("pieces").append(card);
 }
