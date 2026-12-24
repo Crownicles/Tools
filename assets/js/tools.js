@@ -48,6 +48,46 @@
 		apply(theme);
 	}
 
+	const ESCAPED = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+
+	/** Ce que les pages partagent en plus du style. */
+	window.Tools = {
+		/** Un texte venu d'un fichier ou d'un champ, prêt à entrer dans du HTML. */
+		escape: value => String(value ?? "").replace(/[&<>"']/g, character => ESCAPED[character]),
+
+		/** Écrit dans un .tool-message. kind : "info", "loading", "success" ou "error" ; sans texte, il se cache. */
+		message(element, text, kind = "info") {
+			element.className = `tool-message tool-message--${kind}`;
+			element.setAttribute("role", kind === "error" ? "alert" : "status");
+			element.textContent = text ?? "";
+			element.hidden = !text;
+		},
+
+		/** Copie un texte et le dit un instant sur le bouton. */
+		async copy(text, button) {
+			const label = button.dataset.label ??= button.textContent;
+			try {
+				await navigator.clipboard.writeText(text);
+				button.textContent = "Copié";
+			}
+			catch {
+				button.textContent = "Copie impossible";
+			}
+			setTimeout(() => {
+				button.textContent = label;
+			}, 1500);
+		},
+
+		/** Fait télécharger un texte ou un Blob. */
+		download(name, content, type = "application/json") {
+			const link = document.createElement("a");
+			link.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+			link.download = name;
+			link.click();
+			setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+		}
+	};
+
 	function drawBar() {
 		const bar = document.createElement("div");
 		bar.className = "tool-bar";
