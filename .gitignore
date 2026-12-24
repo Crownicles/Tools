@@ -11,3 +11,4 @@ scripts/class-pet-study/*.html
 
 # Fight help image dependencies
 scripts/fight-help-image/node_modules/
+.wrangler/

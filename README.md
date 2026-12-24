@@ -1,33 +1,33 @@
 # Outils
 Ce repo présente différents outils pour travailler sur Crownicles
 
-> 💡 **Accédez à la page d'accueil interactive (FR)** : [https://crownicles.github.io/Tools/](https://crownicles.github.io/Tools/)
+> 💡 **Accédez à la page d'accueil interactive (FR)** : [https://tools.crownicles.com/](https://tools.crownicles.com/)
 
 ## Documents
 
-- [Les décors à illustrer - édition 3 (HTML)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.html) - Les 18 décors qui couvrent tous les lieux du jeu, pour les illustrateurs
-- [Les décors à illustrer - édition 3 (PDF)](https://crownicles.github.io/Tools/documents/brief-illustrations-crownicles.pdf) - Version imprimable destinée au graphiste
+- [Les décors à illustrer - édition 3 (HTML)](https://tools.crownicles.com/documents/brief-illustrations-crownicles.html) - Les 18 décors qui couvrent tous les lieux du jeu, pour les illustrateurs
+- [Les décors à illustrer - édition 3 (PDF)](https://tools.crownicles.com/documents/brief-illustrations-crownicles.pdf) - Version imprimable destinée au graphiste
 
 ## Générateurs
 
-- [Missions](https://crownicles.github.io/Tools/generators/missions.html) - Permet de générer les JSONs pour les missions
-- [Monstres](https://crownicles.github.io/Tools/generators/monsters.html) - Permet de générer les JSONs pour les monstres
-- [Pet Food Simulator](https://crownicles.github.io/Tools/generators/pet-food-simulator.html) - Simulateur de courbe de probabilité de recherche de nourriture pour familiers
-- [Pet Expedition Simulator](https://crownicles.github.io/Tools/generators/expedition-simulator.html) - Simulateur d'expéditions pour familiers
-- [Biomes d'expédition](https://crownicles.github.io/Tools/generators/expedition-biome-visualizer/) - Couverture des biomes déclarés par lieu, vérification des loots et redirections forcées des événements depuis GitHub
-- [Events](https://crownicles.github.io/Tools/generators/events.html)  - Permet de générer les JSONs pour les évents
-- [Event Editor](https://crownicles.github.io/Tools/generators/event-editor.html) - Visualise et édite les big events (texte, choix, conséquences) depuis GitHub et exporte un fichier `.patch` appliquable sur la codebase
-- [Events Balance](https://crownicles.github.io/Tools/generators/events-balance.html) - Analyse d'équilibrage des big events : valeur du meilleur choix, détection des events trop rentables/punitifs et rentabilité des routes/localisations
-- [Explorateur des Slots de Cuisine](https://crownicles.github.io/Tools/generators/cooking-slot-explorer.html) - Rejoue l'algorithme de rotation du four : slots proposés par jour/position, couverture des recettes sur N jours, grades, XP et constantes d'équilibrage éditables à chaud
-- [Visualiseur des Gardes du roi](https://crownicles.github.io/Tools/generators/king-guard-visualizer.html) - Rejoue la génération des gardes du roi (adversaire de `/fight` faute de joueur) : niveau, classe, équipement, familier, stats finales, distributions par niveau et constantes éditables
-- [Items json to csv](https://crownicles.github.io/Tools/generators/itemCSVGenerator.html) - convertit les JSONs d'objets en CSV pour une utilisation dans Excel
-- [Explorateur d'Objets](https://crownicles.github.io/Tools/generators/item-explorer/) - Interface de comparaison d'objets avec filtrage, recherche et analyse statistique avancée.
-- [Ckwalidé](https://crownicles.github.io/Tools/generators/ckwalide.html) - Recherche rapide d'IDs pour les items, familiers et lieux de Crownicles
-- [Map Visualizer](https://crownicles.github.io/Tools/generators/map-visualizer/) - Visualise les mapLocations et mapLinks a partir de GitHub ou de fichiers locaux
- - [Crownicles Campaign Visualizer](https://crownicles.github.io/Tools/generators/campaign-visualizer.html) - Visualiseur et analyse de Core/resources/campaign.json (charge depuis GitHub ou fichier local; support des traductions FR)
-- [Classes](https://crownicles.github.io/Tools/generators/classBalancing.html) - Permet de visualiser des équilibrages de changement de stats de classes
-- [Tournament Results Explorer](https://crownicles.github.io/Tools/generators/tournament-results-explorer.html) - Outil d'analyse des résultats de tournois (CSV). Affiche winrates, matrices de matchups, top performers pour les familiers et les classes.
-- [Musiques et sons](https://crownicles.github.io/Tools/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l'application, et les sons de l'interface, chargés depuis GitHub
+- [Missions](https://tools.crownicles.com/generators/missions.html) - Permet de générer les JSONs pour les missions
+- [Monstres](https://tools.crownicles.com/generators/monsters.html) - Permet de générer les JSONs pour les monstres
+- [Pet Food Simulator](https://tools.crownicles.com/generators/pet-food-simulator.html) - Simulateur de courbe de probabilité de recherche de nourriture pour familiers
+- [Pet Expedition Simulator](https://tools.crownicles.com/generators/expedition-simulator.html) - Simulateur d'expéditions pour familiers
+- [Biomes d'expédition](https://tools.crownicles.com/generators/expedition-biome-visualizer/) - Couverture des biomes déclarés par lieu, vérification des loots et redirections forcées des événements depuis GitHub
+- [Events](https://tools.crownicles.com/generators/events.html)  - Permet de générer les JSONs pour les évents
+- [Event Editor](https://tools.crownicles.com/generators/event-editor.html) - Visualise et édite les big events (texte, choix, conséquences) depuis GitHub et exporte un fichier `.patch` appliquable sur la codebase
+- [Events Balance](https://tools.crownicles.com/generators/events-balance.html) - Analyse d'équilibrage des big events : valeur du meilleur choix, détection des events trop rentables/punitifs et rentabilité des routes/localisations
+- [Explorateur des Slots de Cuisine](https://tools.crownicles.com/generators/cooking-slot-explorer.html) - Rejoue l'algorithme de rotation du four : slots proposés par jour/position, couverture des recettes sur N jours, grades, XP et constantes d'équilibrage éditables à chaud
+- [Visualiseur des Gardes du roi](https://tools.crownicles.com/generators/king-guard-visualizer.html) - Rejoue la génération des gardes du roi (adversaire de `/fight` faute de joueur) : niveau, classe, équipement, familier, stats finales, distributions par niveau et constantes éditables
+- [Items json to csv](https://tools.crownicles.com/generators/itemCSVGenerator.html) - convertit les JSONs d'objets en CSV pour une utilisation dans Excel
+- [Explorateur d'Objets](https://tools.crownicles.com/generators/item-explorer/) - Interface de comparaison d'objets avec filtrage, recherche et analyse statistique avancée.
+- [Ckwalidé](https://tools.crownicles.com/generators/ckwalide.html) - Recherche rapide d'IDs pour les items, familiers et lieux de Crownicles
+- [Map Visualizer](https://tools.crownicles.com/generators/map-visualizer/) - Visualise les mapLocations et mapLinks a partir de GitHub ou de fichiers locaux
+ - [Crownicles Campaign Visualizer](https://tools.crownicles.com/generators/campaign-visualizer.html) - Visualiseur et analyse de Core/resources/campaign.json (charge depuis GitHub ou fichier local; support des traductions FR)
+- [Classes](https://tools.crownicles.com/generators/classBalancing.html) - Permet de visualiser des équilibrages de changement de stats de classes
+- [Tournament Results Explorer](https://tools.crownicles.com/generators/tournament-results-explorer.html) - Outil d'analyse des résultats de tournois (CSV). Affiche winrates, matrices de matchups, top performers pour les familiers et les classes.
+- [Musiques et sons](https://tools.crownicles.com/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l'application, et les sons de l'interface, chargés depuis GitHub
 
 ## Style commun
 
@@ -39,6 +39,10 @@ Les outils partagent le style de [crownicles.com](https://crownicles.com) et de 
 ```
 
 Elle écrit ensuite ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `--line`, `--red`, `--green` et `--gold`, sans jamais les fixer. Un dessin (canvas, graphe) se refait à l'événement `themechange`.
+
+## Adresse du site
+
+[tools.crownicles.com](https://tools.crownicles.com) est un relais Cloudflare (dossier `domain/`) qui lit les pages publiées par GitHub Pages : pousser sur `master` suffit pour les mettre à jour. Le relais lui-même ne se republie que s'il change, depuis `domain/`, avec `npx wrangler deploy`. Les anciens liens en `crownicles.github.io/Tools` marchent toujours.
 
 ## Autres liens
 

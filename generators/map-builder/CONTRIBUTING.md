@@ -2,7 +2,7 @@
 
 A vanilla-JS, no-build tool that lives at
 [`generators/map-builder/`](.). Hosted on GitHub Pages at
-<https://crownicles.github.io/Tools/generators/map-builder/>.
+<https://tools.crownicles.com/generators/map-builder/>.
 
 If you're a player wanting to use the tool, read [`guide.html`](guide.html)
 instead. This file is for contributors who want to fix bugs or add features.
