@@ -302,9 +302,9 @@ const toolsConfig = [
     {
         id: 'music-player',
         title: 'Musiques et sons',
-        description: 'Écoute les musiques de chaque lieu, enchaînées comme dans l\'application, et les sons de l\'interface, chargés depuis GitHub.',
+        description: 'Écoute les musiques de chaque lieu, enchaînées comme dans l\'application, et les sons de l\'interface, avec le changelog et les anciennes versions.',
         path: 'generators/music-player.html',
-        category: 'Visualisation',
+        category: 'Principal',
         tags: ['Musique', 'Sons', 'Application', 'Écoute'],
         icon: '🎵',
         status: 'active'
