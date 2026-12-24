@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crownicles — Explorateur des Slots de Cuisine</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+<link rel="stylesheet" href="../assets/css/tools.css?v=2">
+<script src="../assets/js/tools.js?v=2"></script>
 <style>
 :root{
-    --bg-primary:#f6f7fb; --bg-secondary:#fff; --bg-tertiary:#f1f5f9;
-    --text-primary:#1e293b; --text-secondary:#64748b; --text-muted:#94a3b8;
-    --accent:#e94560; --accent-2:#6366f1;
-    --border:#e2e8f0; --success:#22c55e; --warning:#f59e0b; --danger:#ef4444; --info:#3b82f6;
-    --potion:#7e22ce; --petfood:#be185d; --material:#047857;
-    --shadow:rgba(0,0,0,.08);
+    --bg-primary:var(--wash); --bg-secondary:var(--paper); --bg-tertiary:var(--wash);
+    --text-primary:var(--ink); --text-secondary:var(--muted); --text-muted:var(--muted);
+    --accent: var(--ink); --accent-2: color-mix(in srgb, var(--ink) 80%, var(--paper));
+    --border:var(--line); --success: var(--green); --warning: var(--gold); --danger: var(--red); --info:#3B82F6;
+    --potion:color-mix(in srgb, #7E22CE 60%, var(--ink)); --petfood:color-mix(in srgb, #BE185D 60%, var(--ink)); --material:color-mix(in srgb, #047857 60%, var(--ink));
+    --shadow: rgba(11, 11, 12, 0.06);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg-primary);color:var(--text-primary);padding:18px}
+body{font-family: var(--font);background: var(--wash);color:var(--text-primary);padding:18px}
 .container{max-width:1700px;margin:0 auto}
-.card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px var(--shadow)}
+.card{background:var(--bg-secondary);border:1px solid var(--border);border-radius: var(--radius);box-shadow:0 2px 10px var(--shadow)}
 header{text-align:center;padding:20px;margin-bottom:18px}
 header h1{color:var(--accent);font-size:2rem;margin-bottom:6px}
 header .subtitle{color:var(--text-secondary)}
@@ -29,20 +31,20 @@ header .subtitle{color:var(--text-secondary)}
 .fg label{color:var(--text-secondary);font-size:.8rem;font-weight:600}
 .fg input,.fg select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-tertiary);color:var(--text-primary);font-size:.92rem;min-width:150px}
 .fg input:focus,.fg select:focus{outline:none;border-color:var(--accent)}
-.btn{padding:11px 22px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.95rem;transition:.2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(99,102,241,.35)}
+.btn{padding:11px 22px;border:none;border-radius: var(--pill);cursor:pointer;font-weight:600;font-size:.95rem;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background: var(--ink);color: var(--paper)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow: var(--card-shadow)}
 .btn-ghost{background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border)}
-.btn-ghost:hover{background:#e6ebf2}
+.btn-ghost:hover{background:var(--wash)}
 .btn-sm{padding:6px 12px;font-size:.82rem}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+.spinner{width:17px;height:17px;border:2px solid var(--line);border-top-color:var(--line);border-radius:50%;animation:spin .8s linear infinite;display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{width:100%;text-align:center;padding:9px;border-radius:8px;font-size:.9rem;display:none}
-.status.error{background:rgba(239,68,68,.13);color:var(--danger);display:block}
-.status.success{background:rgba(34,197,94,.13);color:#15803d;display:block}
-.status.loading{background:rgba(59,130,246,.13);color:var(--info);display:block}
-.status.warn{background:rgba(245,158,11,.15);color:#b45309;display:block}
+.status.error{background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--danger);display:block}
+.status.success{background:color-mix(in srgb, var(--green) 13%, transparent);color:var(--green);display:block}
+.status.loading{background:color-mix(in srgb, #3B82F6 13%, transparent);color:var(--info);display:block}
+.status.warn{background:color-mix(in srgb, var(--gold) 15%, transparent);color:var(--gold);display:block}
 
 /* profile panel */
 .profile{padding:16px 18px;margin-bottom:18px}
@@ -57,8 +59,8 @@ header .subtitle{color:var(--text-secondary)}
 .check{display:flex;align-items:center;gap:8px;font-size:.88rem;padding-top:18px}
 .check input{width:auto}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.75rem;font-weight:700}
-.badge-grade{background:rgba(99,102,241,.14);color:#4338ca}
+.badge{display:inline-block;padding:3px 9px;border-radius: var(--radius);font-size:.75rem;font-weight:700}
+.badge-grade{background:color-mix(in srgb, #6366F1 14%, transparent);color:color-mix(in srgb, #4338CA 72%, var(--ink))}
 
 /* stats */
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
@@ -68,21 +70,21 @@ header .subtitle{color:var(--text-secondary)}
 
 /* tabs */
 .tabs{display:flex;gap:6px;padding:6px;margin-bottom:18px;flex-wrap:wrap}
-.tab-btn{flex:1;min-width:150px;padding:11px 14px;border:none;background:transparent;color:var(--text-secondary);border-radius:8px;cursor:pointer;font-weight:600;font-size:.92rem;transition:.2s}
+.tab-btn{flex:1;min-width:150px;padding:11px 14px;border:none;background:transparent;color:var(--text-secondary);border-radius: var(--pill);cursor:pointer;font-weight:600;font-size:.92rem;transition:.2s}
 .tab-btn:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-.tab-btn.active{background:var(--accent);color:#fff}
+.tab-btn.active{background:var(--accent);color: var(--paper)}
 .tab{display:none}
 .tab.active{display:block}
 
 .section{padding:16px 18px;margin-bottom:16px}
 .section h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .section .desc{color:var(--text-secondary);font-size:.86rem;margin-bottom:12px}
-.note{background:rgba(245,158,11,.1);border-left:3px solid var(--warning);padding:10px 12px;border-radius:6px;font-size:.84rem;color:#92400e;margin-bottom:12px}
-.note.info{background:rgba(59,130,246,.09);border-left-color:var(--info);color:#1e40af}
+.note{background:color-mix(in srgb, #F59E0B 10%, transparent);border-left:3px solid var(--warning);padding:10px 12px;border-radius:6px;font-size:.84rem;color:color-mix(in srgb, #92400E 72%, var(--ink));margin-bottom:12px}
+.note.info{background:color-mix(in srgb, #3B82F6 9%, transparent);border-left-color:var(--info);color:color-mix(in srgb, #1E40AF 72%, var(--ink))}
 
 /* slot cards */
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.slot{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-secondary)}
+.slot{border:1px solid var(--border);border-radius: var(--radius);overflow:hidden;background:var(--bg-secondary)}
 .slot-head{padding:10px 13px;background:var(--bg-tertiary);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .slot-head .t{font-weight:800}
 .slot-head .c{font-size:.76rem;color:var(--text-secondary)}
@@ -91,17 +93,17 @@ header .subtitle{color:var(--text-secondary)}
 .slot.locked{opacity:.45;filter:grayscale(.6)}
 .recipe-name{font-weight:700;font-size:1rem;margin-bottom:4px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{padding:2px 8px;border-radius:20px;font-size:.74rem;font-weight:700;background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border)}
-.chip.potion{background:rgba(126,34,206,.12);color:var(--potion);border-color:rgba(126,34,206,.25)}
-.chip.petFood{background:rgba(190,24,93,.12);color:var(--petfood);border-color:rgba(190,24,93,.25)}
-.chip.material{background:rgba(4,120,87,.12);color:var(--material);border-color:rgba(4,120,87,.25)}
-.chip.secret{background:rgba(245,158,11,.16);color:#b45309;border-color:rgba(245,158,11,.35)}
-.chip.guaranteed{background:rgba(34,197,94,.14);color:#15803d;border-color:rgba(34,197,94,.3)}
-.chip.danger{background:rgba(239,68,68,.13);color:var(--danger);border-color:rgba(239,68,68,.3)}
+.chip{padding:2px 8px;border-radius: var(--radius);font-size:.74rem;font-weight:700;background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border)}
+.chip.potion{background:color-mix(in srgb, #7E22CE 12%, transparent);color:var(--potion);border-color:color-mix(in srgb, #7E22CE 25%, transparent)}
+.chip.petFood{background:color-mix(in srgb, #BE185D 12%, transparent);color:var(--petfood);border-color:color-mix(in srgb, #BE185D 25%, transparent)}
+.chip.material{background:color-mix(in srgb, #047857 12%, transparent);color:var(--material);border-color:color-mix(in srgb, #047857 25%, transparent)}
+.chip.secret{background:color-mix(in srgb, #F59E0B 16%, transparent);color:color-mix(in srgb, #B45309 72%, var(--ink));border-color:color-mix(in srgb, #F59E0B 35%, transparent)}
+.chip.guaranteed{background:color-mix(in srgb, #22C55E 14%, transparent);color:color-mix(in srgb, #15803D 72%, var(--ink));border-color:color-mix(in srgb, #22C55E 30%, transparent)}
+.chip.danger{background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--danger);border-color:color-mix(in srgb, var(--red) 30%, transparent)}
 .cycle{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .cyc{padding:2px 7px;border-radius:6px;font-size:.72rem;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-muted)}
 .cyc.start{border-color:var(--accent-2);color:var(--accent-2);font-weight:700}
-.cyc.used{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#15803d;font-weight:700}
+.cyc.used{background:color-mix(in srgb, #22C55E 15%, transparent);border-color:color-mix(in srgb, #22C55E 40%, transparent);color:color-mix(in srgb, #15803D 72%, var(--ink));font-weight:700}
 .cyc.skipped{text-decoration:line-through;opacity:.55}
 .sub{font-size:.78rem;color:var(--text-muted);margin-top:8px}
 .ingr{font-size:.8rem;color:var(--text-secondary);margin-top:6px;line-height:1.6}
@@ -114,7 +116,7 @@ th.sortable{cursor:pointer;user-select:none}
 th.sortable:hover{color:var(--accent)}
 td{padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
 tbody tr:hover{background:var(--bg-tertiary)}
-tr.zero td{background:rgba(239,68,68,.06)}
+tr.zero td{background:color-mix(in srgb, #EF4444 6%, transparent)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
 
@@ -123,17 +125,17 @@ tr.zero td{background:rgba(239,68,68,.06)}
 .matrix table{font-size:.76rem}
 .matrix td{padding:4px 7px;border-right:1px solid var(--border)}
 .cell{display:block;padding:2px 5px;border-radius:5px;font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis}
-.cell.potion{background:rgba(126,34,206,.13);color:var(--potion)}
-.cell.petFood{background:rgba(190,24,93,.13);color:var(--petfood)}
-.cell.material{background:rgba(4,120,87,.13);color:var(--material)}
-.cell.none{background:rgba(148,163,184,.15);color:var(--text-muted);font-style:italic}
+.cell.potion{background:color-mix(in srgb, #7E22CE 13%, transparent);color:var(--potion)}
+.cell.petFood{background:color-mix(in srgb, #BE185D 13%, transparent);color:var(--petfood)}
+.cell.material{background:color-mix(in srgb, #047857 13%, transparent);color:var(--material)}
+.cell.none{background:color-mix(in srgb, var(--paper) 15%, transparent);color:var(--text-muted);font-style:italic}
 .cell .s{opacity:.75}
 
 /* bars */
 .bars{display:flex;flex-direction:column;gap:6px}
 .bar-row{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:.82rem}
 .bar-track{background:var(--bg-tertiary);border-radius:6px;height:16px;overflow:hidden}
-.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.bar-fill{height:100%;border-radius:6px;background: #6366F1}
 .bar-val{text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 
 /* heatmap */
@@ -144,7 +146,7 @@ tr.zero td{background:rgba(239,68,68,.06)}
 .const-box{display:flex;flex-direction:column;gap:6px}
 .const-box label{font-weight:700;font-size:.85rem}
 .const-box textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--bg-tertiary);min-height:150px;resize:vertical;line-height:1.45}
-.const-box textarea.invalid{border-color:var(--danger);background:rgba(239,68,68,.05)}
+.const-box textarea.invalid{border-color:var(--danger);background:color-mix(in srgb, var(--red) 6%, transparent)}
 .const-box .err{font-size:.76rem;color:var(--danger);min-height:14px}
 
 .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
@@ -247,9 +249,9 @@ tr.zero td{background:rgba(239,68,68,.06)}
                     <div class="pf"><label for="rotStart">Départ (offset)</label><input type="number" id="rotStart" min="0" value="0"></div>
                 </div>
                 <div class="legend">
-                    <div class="li"><span class="sw" style="background:rgba(126,34,206,.5)"></span>Potion</div>
-                    <div class="li"><span class="sw" style="background:rgba(190,24,93,.5)"></span>Nourriture</div>
-                    <div class="li"><span class="sw" style="background:rgba(4,120,87,.5)"></span>Matériau</div>
+                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #7E22CE 50%, transparent)"></span>Potion</div>
+                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #BE185D 50%, transparent)"></span>Nourriture</div>
+                    <div class="li"><span class="sw" style="background:color-mix(in srgb, #047857 50%, transparent)"></span>Matériau</div>
                     <div class="li">🔒 recette secrète · ⭐ garantie « niveau joueur »</div>
                 </div>
                 <div class="matrix" id="rotationMatrix"></div>
@@ -1447,7 +1449,7 @@ function renderGrades(profile, ctx) {
             const rate = Math.min(getFailureRate(g, lvl), 1);
             const noXp = lvl - g.maxRecipeLevelWithoutPenalty >= C.NO_XP_LEVEL_THRESHOLD;
             const alpha = Math.min(rate * 1.4, 0.85);
-            const bg = noXp ? "background:rgba(100,116,139,.28);color:#334155" : `background:rgba(239,68,68,${alpha.toFixed(3)});color:${rate > 0.45 ? "#fff" : "#7f1d1d"}`;
+            const bg = noXp ? "background:rgba(100,116,139,.28);color:var(--ink)" : `background:rgba(239,68,68,${alpha.toFixed(3)});color:var(--ink)`;
             row += `<td style="${bg}" title="${noXp ? "Aucune XP gagnée" : ""}">${(rate * 100).toFixed(1)}</td>`;
         }
         return row + "</tr>";

@@ -5,41 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crownicles Map Builder — Mode d'emploi</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="../../assets/css/tools.css?v=2">
+    <script src="../../assets/js/tools.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css?v=2" />
     <style>
       html, body.guide { height: auto !important; overflow: auto !important; }
-      body.guide { background: #0f172a; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; min-height: 100vh; }
+      body.guide { background: var(--wash); color: var(--ink); font-family: var(--font); margin: 0; min-height: calc(100vh - var(--bar)); }
       .guide-wrap { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; line-height: 1.55; }
       .guide-wrap h1 { font-size: 2rem; margin: 0 0 8px; }
-      .guide-wrap h2 { margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid #334155; color: #93c5fd; }
-      .guide-wrap h3 { margin-top: 24px; color: #fbbf24; }
-      .guide-wrap a { color: #60a5fa; }
+      .guide-wrap h2 { margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--ink); }
+      .guide-wrap h3 { margin-top: 24px; color: var(--ink); }
+      .guide-wrap a { color: var(--ink); }
       .guide-wrap code, .guide-wrap kbd {
-        background: #1e293b; color: #f1f5f9; padding: 1px 6px; border-radius: 4px;
+        background: var(--paper); color: var(--ink); padding: 1px 6px; border-radius: 4px;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em;
       }
-      .guide-wrap kbd { border: 1px solid #475569; box-shadow: 0 1px 0 #334155; }
+      .guide-wrap kbd { border: 1px solid var(--line); box-shadow: var(--card-shadow); }
       .guide-wrap pre {
-        background: #1e293b; padding: 12px 14px; border-radius: 6px;
-        overflow-x: auto; border-left: 3px solid #60a5fa;
+        background: var(--paper); padding: 12px 14px; border-radius: 6px;
+        overflow-x: auto; border-left: 3px solid #60A5FA;
       }
       .guide-wrap blockquote {
-        border-left: 3px solid #fbbf24; padding: 4px 14px; margin: 16px 0;
-        background: rgba(251, 191, 36, 0.08); color: #fde68a;
+        border-left: 3px solid #FBBF24; padding: 4px 14px; margin: 16px 0;
+        background: color-mix(in srgb, #FBBF24 8%, transparent); color: var(--ink);
       }
       .guide-wrap ol, .guide-wrap ul { padding-left: 24px; }
       .guide-wrap li { margin: 4px 0; }
       .guide-wrap .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
       .guide-wrap .topbar a.back {
-        background: #1e40af; color: white; padding: 8px 14px; border-radius: 6px;
+        background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 6px;
         text-decoration: none; font-weight: 600;
       }
-      .guide-wrap .topbar a.back:hover { background: #2563eb; }
-      .guide-wrap .toc { background: #1e293b; padding: 14px 20px; border-radius: 8px; }
+      .guide-wrap .topbar a.back:hover { background: var(--paper); }
+      .guide-wrap .toc { background: var(--paper); padding: 14px 20px; border-radius: 8px; }
       .guide-wrap .toc ul { padding-left: 18px; margin: 6px 0 0; }
       .guide-wrap table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-      .guide-wrap th, .guide-wrap td { border: 1px solid #334155; padding: 6px 10px; text-align: left; }
-      .guide-wrap th { background: #1e293b; }
+      .guide-wrap th, .guide-wrap td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+      .guide-wrap th { background: var(--paper); }
     </style>
   </head>
   <body class="guide">
@@ -245,8 +247,8 @@ gh auth token           # affiche le token actuel
         <li>Ferme la PR sur GitHub et supprime la branche <code>map-update-*</code>. Aucun side-effect sur les autres branches.</li>
       </ul>
 
-      <hr style="margin-top: 48px; border-color: #334155;" />
-      <p style="text-align: center; color: #64748b;">
+      <hr style="margin-top: 48px; border-color: var(--line);" />
+      <p style="text-align: center; color: var(--muted);">
         Source : <a href="https://github.com/Crownicles/Tools/tree/master/generators/map-builder" target="_blank">Crownicles/Tools/generators/map-builder</a>
       </p>
     </div>

@@ -366,7 +366,9 @@ function buildGraph(filter = {}) {
         label,
         title: JSON.stringify(titlePayload, null, 2),
         shape,
-        color
+        color,
+        // Under a dot, the name is written on the page itself: it follows its theme.
+        font: shape === "dot" ? { color: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() } : undefined
       });
     } catch (error) {
       console.warn(`Noeud ignore ${id}: ${error.message}`);

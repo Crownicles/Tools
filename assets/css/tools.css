@@ -1,0 +1,171 @@
+/*
+ * Le style commun des outils : les couleurs, la police et les formes du site officiel et de l'application.
+ * Les pages n'utilisent que ces couleurs ; celles des graphiques et des catégories restent chez elles.
+ */
+
+@font-face {
+	font-family: "Inter";
+	font-display: swap;
+	font-weight: 100 900;
+	src: url(https://crownicles.com/public/fonts/inter-latin-wght-normal.woff2) format("woff2");
+}
+
+:root {
+	--ink: #0B0B0C;
+	--muted: #6E6E73;
+	--paper: #FFFFFF;
+	--wash: #F4F4F5;
+	--line: #E6E6E8;
+	--red: #C2413C;
+	--green: #2F8049;
+	--gold: #9A6B14;
+	--brand: #B95E4B;
+	--font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--radius: 14px;
+	--pill: 999px;
+	--card-shadow: 0 4px 12px rgba(11, 11, 12, 0.06);
+	--bar: 56px;
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	--ink: #F2F2F3;
+	--muted: #A1A1A8;
+	--paper: #1C1C20;
+	--wash: #101012;
+	--line: #2E2E34;
+	--red: #E8716C;
+	--green: #5DBE7B;
+	--gold: #DDAE55;
+	--brand: #D98370;
+	--card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+	color-scheme: dark;
+}
+
+/* La barre est fixe : la page garde sa mise en page, elle commence seulement plus bas. */
+html {
+	padding-top: var(--bar) !important;
+	background: var(--wash);
+	scroll-padding-top: calc(var(--bar) + 12px);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+	font-family: var(--font);
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+	letter-spacing: -0.03em;
+}
+
+:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.tool-bar {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 900;
+	display: flex;
+	box-sizing: border-box;
+	align-items: center;
+	gap: 12px;
+	height: var(--bar);
+	margin: 0;
+	padding: 0 20px;
+	border-bottom: 1px solid var(--line);
+	background: var(--paper);
+	color: var(--ink);
+	font: 500 15px/1.2 var(--font);
+	text-align: left;
+}
+
+.tool-bar__home {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-right: auto;
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.tool-bar__home:hover .tool-bar__part {
+	color: var(--ink);
+	text-decoration: underline;
+}
+
+.tool-bar__home img {
+	display: block;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+}
+
+.tool-bar__part {
+	margin-left: -4px;
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.tool-bar__theme {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--pill);
+	background: transparent;
+	box-shadow: none;
+	color: var(--muted);
+	cursor: pointer;
+}
+
+.tool-bar__theme:hover {
+	background: var(--wash);
+	color: var(--ink);
+	transform: none;
+}
+
+.tool-bar__theme svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.tool-bar__sun,
+:root[data-theme="dark"] .tool-bar__moon {
+	display: none;
+}
+
+:root[data-theme="dark"] .tool-bar__sun {
+	display: block;
+}
+
+@media print {
+	html {
+		padding-top: 0 !important;
+	}
+
+	.tool-bar {
+		display: none;
+	}
+}

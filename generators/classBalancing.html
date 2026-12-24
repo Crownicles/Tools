@@ -4,20 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Class Editor</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: var(--font);
             margin: 20px;
-            background-color: #f5f5f5;
+            background-color: var(--wash);
         }
         
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            background-color: white;
+            background-color: var(--paper);
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: var(--card-shadow);
         }
         
         .header {
@@ -41,9 +43,9 @@
             align-items: center;
             gap: 10px;
             padding: 8px;
-            background-color: #e3f2fd;
+            background-color: var(--wash);
             border-radius: 4px;
-            border: 1px solid #90caf9;
+            border: 1px solid #90CAF9;
         }
         
         .level-section {
@@ -57,9 +59,9 @@
             align-items: center;
             gap: 15px;
             padding: 10px;
-            background-color: #f8f9fa;
+            background-color: var(--wash);
             border-radius: 4px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
         }
         
         .toggle-group {
@@ -88,9 +90,9 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: #ccc;
+            background-color: var(--line);
             transition: .4s;
-            border-radius: 24px;
+            border-radius: var(--radius);
         }
         
         .slider:before {
@@ -100,13 +102,13 @@
             width: 18px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
+            background-color: var(--paper);
             transition: .4s;
             border-radius: 50%;
         }
         
         input:checked + .slider {
-            background-color: #007bff;
+            background-color: var(--ink); color: var(--paper);
         }
         
         input:checked + .slider:before {
@@ -120,51 +122,51 @@
         
         input[type="file"] {
             padding: 8px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
             border-radius: 4px;
         }
         
         input[type="number"] {
             padding: 8px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
             border-radius: 4px;
             width: 80px;
         }
         
         button {
             padding: 10px 15px;
-            background-color: #007bff;
-            color: white;
+            background-color: var(--ink);
+            color: var(--paper);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--pill);
             cursor: pointer;
             font-size: 14px;
         }
         
         button:hover {
-            background-color: #0056b3;
+            background-color: var(--ink); color: var(--paper);
         }
         
         button:disabled {
-            background-color: #ccc;
+            background-color: var(--line);
             cursor: not-allowed;
         }
         
         .btn-base {
-            background-color: #28a745;
+            background-color: var(--green); color: var(--paper);
         }
         
         .btn-base:hover {
-            background-color: #218838;
+            background-color: var(--green); color: var(--paper);
         }
         
         .btn-compare {
-            background-color: #ffc107;
-            color: #212529;
+            background-color: var(--ink);
+            color: var(--paper);
         }
         
         .btn-compare:hover {
-            background-color: #e0a800;
+            background-color: var(--ink); color: var(--paper);
         }
         
         .table-container {
@@ -179,21 +181,21 @@
         }
         
         th, td {
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
             padding: 8px;
             text-align: center;
         }
         
         th {
-            background-color: #f8f9fa;
+            background-color: var(--wash);
             font-weight: bold;
             position: sticky;
             top: 0;
         }
         
         .tier-column-header {
-            background-color: #6c757d;
-            color: white;
+            background-color: var(--wash);
+            color: var(--muted);
             font-weight: bold;
             font-size: 12px;
         }
@@ -205,15 +207,15 @@
         }
         
         .raw-values {
-            background-color: #e8f4f8;
+            background-color: var(--wash);
         }
         
         .calculated-values {
-            background-color: #f0f8e8;
+            background-color: var(--wash);
         }
         
         .comparison-values {
-            background-color: #f8f9fa;
+            background-color: var(--wash);
             font-size: 12px;
             font-weight: bold;
         }
@@ -221,7 +223,7 @@
         input[type="number"].table-input {
             width: 60px;
             padding: 4px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
             border-radius: 2px;
             text-align: center;
         }
@@ -231,27 +233,27 @@
             padding: 4px;
             text-align: center;
             font-weight: bold;
-            color: #495057;
+            color: var(--ink);
             background-color: transparent;
             border: none;
         }
         
         .tier-header {
-            background-color: #343a40;
-            color: white;
+            background-color: var(--paper);
+            color: var(--ink);
             font-weight: bold;
         }
         
         .no-data {
             text-align: center;
-            color: #666;
+            color: var(--muted);
             font-style: italic;
             padding: 40px;
         }
         
         .stats-label {
             font-size: 12px;
-            color: #666;
+            color: var(--muted);
             font-style: italic;
         }
         
@@ -277,36 +279,36 @@
         }
         
         .status-success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background-color: var(--wash);
+            color: var(--green);
+            border: 1px solid color-mix(in srgb, var(--green) 60%, var(--line));
         }
         
         .status-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background-color: color-mix(in srgb, var(--red) 15%, var(--paper));
+            color: var(--red);
+            border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
         }
         
         .status-info {
-            background-color: #cce7ff;
-            color: #004085;
-            border: 1px solid #b3d7ff;
+            background-color: color-mix(in srgb, #2D84D2 15%, var(--paper));
+            color: var(--ink);
+            border: 1px solid color-mix(in srgb, #B3D7FF 60%, var(--line));
         }
         
         /* Comparison value styling */
         .diff-positive {
-            color: #28a745;
+            color: var(--green);
             font-weight: bold;
         }
         
         .diff-negative {
-            color: #dc3545;
+            color: var(--red);
             font-weight: bold;
         }
         
         .diff-neutral {
-            color: #6c757d;
+            color: var(--muted);
         }
         
         .comparison-cell {
@@ -390,7 +392,7 @@
         </div>
     </div>
 
-    <script src="../assets/js/github-branches.js"></script>
+    <script src="../assets/js/github-branches.js?v=2"></script>
     <script>
         // GitHub API configuration
         const GITHUB_API_BASE = 'https://api.github.com';

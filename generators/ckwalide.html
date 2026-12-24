@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ckwalidé - Recherche d'IDs Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         * {
             margin: 0;
@@ -13,24 +15,24 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #b95e4b 0%, #e67e22 100%);
-            min-height: 100vh;
+            font-family: var(--font);
+            background: var(--wash);
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: var(--paper);
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
             overflow: hidden;
         }
 
         .header {
-            background: linear-gradient(45deg, #b95e4b, #e67e22);
-            color: white;
+            background: var(--paper);
+            color: var(--ink);
             padding: 30px;
             text-align: center;
         }
@@ -38,7 +40,7 @@
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-shadow: none;
         }
 
         .header p {
@@ -48,8 +50,8 @@
 
         .controls {
             padding: 30px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
+            background: var(--wash);
+            border-bottom: 1px solid var(--line);
         }
 
         .control-row {
@@ -69,15 +71,15 @@
 
         label {
             font-weight: 600;
-            color: #495057;
+            color: var(--ink);
         }
 
         select,
         input,
         button {
             padding: 10px 15px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
+            border: 2px solid var(--line);
+            border-radius: var(--pill);
             font-size: 16px;
             transition: all 0.3s ease;
         }
@@ -85,13 +87,13 @@
         select:focus,
         input:focus {
             outline: none;
-            border-color: #b95e4b;
-            box-shadow: 0 0 0 3px rgba(185, 94, 75, 0.1);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         button {
-            background: linear-gradient(45deg, #b95e4b, #e67e22);
-            color: white;
+            background: var(--ink);
+            color: var(--paper);
             border: none;
             cursor: pointer;
             font-weight: 600;
@@ -101,11 +103,11 @@
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(185, 94, 75, 0.4);
+            box-shadow: var(--card-shadow);
         }
 
         button:disabled {
-            background: #6c757d;
+            background: var(--muted);
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
@@ -121,15 +123,15 @@
             max-width: 600px;
             padding: 15px 25px;
             font-size: 18px;
-            border: 3px solid #dee2e6;
+            border: 3px solid var(--line);
             border-radius: 50px;
             margin-bottom: 20px;
             transition: all 0.3s ease;
         }
 
         .search-box:focus {
-            border-color: #b95e4b;
-            box-shadow: 0 0 0 5px rgba(185, 94, 75, 0.1);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         .loading {
@@ -141,8 +143,8 @@
         .loader {
             width: 50px;
             height: 50px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #b95e4b;
+            border: 4px solid var(--line);
+            border-top: 4px solid var(--ink);
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin: 0 auto 20px;
@@ -163,16 +165,16 @@
             justify-content: center;
             gap: 30px;
             padding: 20px;
-            background: #e9ecef;
+            background: var(--wash);
             flex-wrap: wrap;
         }
 
         .stat-item {
             text-align: center;
             padding: 15px 20px;
-            background: white;
+            background: var(--paper);
             border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--card-shadow);
             cursor: pointer;
             transition: all 0.3s ease;
             border: 2px solid transparent;
@@ -180,22 +182,22 @@
 
         .stat-item:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(185, 94, 75, 0.3);
-            border-color: #b95e4b;
+            box-shadow: var(--card-shadow);
+            border-color: #B95E4B;
         }
 
         .stat-item.active {
-            border-color: #b95e4b;
-            background: linear-gradient(135deg, #b95e4b 0%, #e67e22 100%);
-            color: white;
+            border-color: var(--ink);
+            background: var(--ink);
+            color: var(--paper);
         }
 
         .stat-item.active .stat-number {
-            color: white;
+            color: var(--paper);
         }
 
         .stat-item.active .stat-label {
-            color: rgba(255, 255, 255, 0.9);
+            color: var(--paper);
         }
 
         .table-container {
@@ -206,15 +208,15 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
+            background: var(--paper);
             border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--card-shadow);
         }
 
         th {
-            background: linear-gradient(45deg, #b95e4b, #e67e22);
-            color: white;
+            background: var(--wash);
+            color: var(--muted);
             padding: 15px;
             text-align: left;
             font-weight: 600;
@@ -226,7 +228,7 @@
         }
 
         th:hover {
-            background: linear-gradient(45deg, #a54d3e, #d16d1a);
+            background: var(--wash);
         }
 
         th.sortable::after {
@@ -238,26 +240,26 @@
         th.sorted-asc::after {
             content: " ▲";
             font-size: 0.8em;
-            color: #fff;
+            color: var(--paper);
         }
 
         th.sorted-desc::after {
             content: " ▼";
             font-size: 0.8em;
-            color: #fff;
+            color: var(--paper);
         }
 
         td {
             padding: 12px 15px;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid var(--line);
         }
 
         tr:nth-child(even) {
-            background: #f8f9fa;
+            background: var(--wash);
         }
 
         tr:hover {
-            background: #e3f2fd;
+            background: var(--wash);
             transition: background 0.3s ease;
         }
 
@@ -269,7 +271,7 @@
         .type-item {
             display: inline-block;
             padding: 4px 8px;
-            border-radius: 15px;
+            border-radius: var(--radius);
             font-size: 0.85em;
             font-weight: 600;
             text-transform: uppercase;
@@ -277,64 +279,64 @@
         }
 
         .type-item {
-            background: #e9ecef;
-            color: #495057;
+            background: var(--wash);
+            color: var(--ink);
         }
 
         .type-weapons {
-            background: #ffebee;
-            color: #c62828;
+            background: var(--wash);
+            color: var(--red);
         }
 
         .type-armors {
-            background: #e8f5e8;
-            color: #2e7d32;
+            background: var(--wash);
+            color: var(--green);
         }
 
         .type-objects {
-            background: #fff3e0;
-            color: #ef6c00;
+            background: color-mix(in srgb, var(--gold) 15%, var(--paper));
+            color: color-mix(in srgb, #EF6C00 72%, var(--ink));
         }
 
         .type-potions {
-            background: #f3e5f5;
-            color: #7b1fa2;
+            background: var(--wash);
+            color: color-mix(in srgb, #7B1FA2 72%, var(--ink));
         }
 
         .type-pets {
-            background: #e1f5fe;
-            color: #0277bd;
+            background: var(--wash);
+            color: color-mix(in srgb, #0277BD 72%, var(--ink));
         }
 
         .type-places {
-            background: #fce4ec;
-            color: #ad1457;
+            background: var(--wash);
+            color: color-mix(in srgb, #AD1457 72%, var(--ink));
         }
 
         .type-mission {
-            background: #e8f5e9;
-            color: #388e3c;
+            background: var(--wash);
+            color: var(--green);
         }
 
         .type-material {
-            background: #efebe9;
-            color: #4e342e;
+            background: var(--wash);
+            color: color-mix(in srgb, #4E342E 72%, var(--ink));
         }
 
         .no-data {
             text-align: center;
             padding: 60px 20px;
-            color: #6c757d;
+            color: var(--muted);
             font-size: 1.2em;
         }
 
         .error {
-            background: #f8d7da;
-            color: #721c24;
+            background: color-mix(in srgb, var(--red) 15%, var(--paper));
+            color: var(--red);
             padding: 15px;
             border-radius: 8px;
             margin: 20px;
-            border: 1px solid #f5c6cb;
+            border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
         }
 
         .status-message {
@@ -345,20 +347,20 @@
         }
 
         .status-info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
+            background: color-mix(in srgb, #2DB8D2 15%, var(--paper));
+            color: color-mix(in srgb, #0C5460 72%, var(--ink));
+            border: 1px solid color-mix(in srgb, #BEE5EB 60%, var(--line));
         }
 
         .api-status {
             position: fixed;
-            top: 20px;
+            top: calc(var(--bar) + 20px);
             right: 20px;
-            background: rgba(255, 255, 255, 0.95);
+            background: color-mix(in srgb, var(--paper) 95%, transparent);
             border-radius: 8px;
             padding: 10px 15px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            border: 1px solid #dee2e6;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--line);
             font-size: 12px;
             z-index: 1000;
             display: none;
@@ -369,15 +371,15 @@
         }
 
         .api-status-good {
-            border-left: 4px solid #28a745;
+            border-left: 4px solid var(--green);
         }
 
         .api-status-warning {
-            border-left: 4px solid #ffc107;
+            border-left: 4px solid var(--gold);
         }
 
         .api-status-danger {
-            border-left: 4px solid #dc3545;
+            border-left: 4px solid var(--red);
         }
 
         .api-limit-text {
@@ -386,7 +388,7 @@
         }
 
         .api-reset-text {
-            color: #6c757d;
+            color: var(--muted);
             font-size: 11px;
         }
 
@@ -501,7 +503,7 @@
         </div>
     </div>
 
-    <script src="../assets/js/github-branches.js"></script>
+    <script src="../assets/js/github-branches.js?v=2"></script>
     <script>
         class CkwalideApp {
             constructor() {

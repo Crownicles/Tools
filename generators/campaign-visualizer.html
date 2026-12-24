@@ -4,20 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crownicles Campaign Visualizer</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         :root {
-            --bg-primary: #f8fafc;
-            --bg-secondary: #ffffff;
-            --bg-tertiary: #f1f5f9;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --accent-primary: #e94560;
-            --accent-secondary: #6366f1;
-            --border-color: #e2e8f0;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --info: #3b82f6;
-            --shadow: rgba(0, 0, 0, 0.08);
+            --bg-primary: var(--wash);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--wash);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --accent-primary: var(--ink);
+            --accent-secondary: color-mix(in srgb, var(--ink) 80%, var(--paper));
+            --border-color: var(--line);
+            --success: var(--green);
+            --warning: var(--gold);
+            --info: #3B82F6;
+            --shadow: rgba(11, 11, 12, 0.06);
         }
 
         .github-section {
@@ -29,7 +31,7 @@
             margin-bottom: 20px;
             padding: 25px;
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -63,10 +65,10 @@
 
         .github-load-btn {
             padding: 12px 30px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
+            background: var(--ink);
+            color: var(--paper);
             border: none;
-            border-radius: 8px;
+            border-radius: var(--pill);
             cursor: pointer;
             font-weight: 600;
             font-size: 1rem;
@@ -78,7 +80,7 @@
 
         .github-load-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+            box-shadow: var(--card-shadow);
         }
 
         .github-load-btn:disabled {
@@ -90,8 +92,8 @@
         .loading-spinner {
             width: 18px;
             height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: white;
+            border: 2px solid var(--line);
+            border-top-color: var(--line);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
             display: none;
@@ -111,19 +113,19 @@
         }
 
         .github-status.error {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
+            background: color-mix(in srgb, var(--red) 20%, transparent);
+            color: var(--red);
             display: block;
         }
 
         .github-status.success {
-            background: rgba(74, 222, 128, 0.2);
+            background: color-mix(in srgb, var(--green) 20%, transparent);
             color: var(--success);
             display: block;
         }
 
         .github-status.loading {
-            background: rgba(96, 165, 250, 0.2);
+            background: color-mix(in srgb, #60A5FA 20%, transparent);
             color: var(--info);
             display: block;
         }
@@ -135,17 +137,17 @@
         }
 
         /* Mission Categories Colors - Strong Contrast on White */
-        .category-expedition { --cat-color: #b45309; --cat-bg: rgba(180, 83, 9, 0.15); --cat-border: rgba(180, 83, 9, 0.35); }
-        .category-combat { --cat-color: #b91c1c; --cat-bg: rgba(185, 28, 28, 0.15); --cat-border: rgba(185, 28, 28, 0.35); }
-        .category-guild { --cat-color: #6d28d9; --cat-bg: rgba(109, 40, 217, 0.15); --cat-border: rgba(109, 40, 217, 0.35); }
-        .category-pet { --cat-color: #be185d; --cat-bg: rgba(190, 24, 93, 0.15); --cat-border: rgba(190, 24, 93, 0.35); }
-        .category-economy { --cat-color: #047857; --cat-bg: rgba(4, 120, 87, 0.15); --cat-border: rgba(4, 120, 87, 0.35); }
-        .category-progression { --cat-color: #1d4ed8; --cat-bg: rgba(29, 78, 216, 0.15); --cat-border: rgba(29, 78, 216, 0.35); }
-        .category-travel { --cat-color: #0e7490; --cat-bg: rgba(14, 116, 144, 0.15); --cat-border: rgba(14, 116, 144, 0.35); }
-        .category-potion { --cat-color: #7e22ce; --cat-bg: rgba(126, 34, 206, 0.15); --cat-border: rgba(126, 34, 206, 0.35); }
-        .category-npc { --cat-color: #c2410c; --cat-bg: rgba(194, 65, 12, 0.15); --cat-border: rgba(194, 65, 12, 0.35); }
-        .category-tokens { --cat-color: #a16207; --cat-bg: rgba(161, 98, 7, 0.15); --cat-border: rgba(161, 98, 7, 0.35); }
-        .category-other { --cat-color: #4b5563; --cat-bg: rgba(75, 85, 99, 0.12); --cat-border: rgba(75, 85, 99, 0.30); }
+        .category-expedition { --cat-color: color-mix(in srgb, #B45309 72%, var(--ink)); --cat-bg: color-mix(in srgb, #B45309 15%, transparent); --cat-border: color-mix(in srgb, #B45309 35%, transparent); }
+        .category-combat { --cat-color: var(--red); --cat-bg: color-mix(in srgb, #B91C1C 15%, transparent); --cat-border: color-mix(in srgb, #B91C1C 35%, transparent); }
+        .category-guild { --cat-color: color-mix(in srgb, #6D28D9 72%, var(--ink)); --cat-bg: color-mix(in srgb, #6D28D9 15%, transparent); --cat-border: color-mix(in srgb, #6D28D9 35%, transparent); }
+        .category-pet { --cat-color: color-mix(in srgb, #BE185D 72%, var(--ink)); --cat-bg: color-mix(in srgb, #BE185D 15%, transparent); --cat-border: color-mix(in srgb, #BE185D 35%, transparent); }
+        .category-economy { --cat-color: color-mix(in srgb, #047857 72%, var(--ink)); --cat-bg: color-mix(in srgb, #047857 15%, transparent); --cat-border: color-mix(in srgb, #047857 35%, transparent); }
+        .category-progression { --cat-color: color-mix(in srgb, #1D4ED8 72%, var(--ink)); --cat-bg: color-mix(in srgb, #1D4ED8 15%, transparent); --cat-border: color-mix(in srgb, #1D4ED8 35%, transparent); }
+        .category-travel { --cat-color: color-mix(in srgb, #0E7490 72%, var(--ink)); --cat-bg: color-mix(in srgb, #0E7490 15%, transparent); --cat-border: color-mix(in srgb, #0E7490 35%, transparent); }
+        .category-potion { --cat-color: color-mix(in srgb, #7E22CE 72%, var(--ink)); --cat-bg: color-mix(in srgb, #7E22CE 15%, transparent); --cat-border: color-mix(in srgb, #7E22CE 35%, transparent); }
+        .category-npc { --cat-color: var(--red); --cat-bg: color-mix(in srgb, #C2410C 15%, transparent); --cat-border: color-mix(in srgb, #C2410C 35%, transparent); }
+        .category-tokens { --cat-color: var(--gold); --cat-bg: color-mix(in srgb, #A16207 15%, transparent); --cat-border: color-mix(in srgb, #A16207 35%, transparent); }
+        .category-other { --cat-color: var(--muted); --cat-bg: color-mix(in srgb, var(--ink) 12%, transparent); --cat-border: var(--line); }
 
         .mission-card.categorized {
             border-left: 5px solid var(--cat-color);
@@ -162,11 +164,11 @@
             align-items: center;
             gap: 4px;
             padding: 4px 10px;
-            border-radius: 12px;
+            border-radius: var(--radius);
             font-size: 0.7rem;
             font-weight: 700;
             background: var(--cat-color);
-            color: white;
+            color: var(--paper);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -181,8 +183,8 @@
             border-radius: 6px;
             font-size: 0.75rem;
             font-weight: 700;
-            background: #1e293b;
-            color: white;
+            background: var(--ink);
+            color: var(--paper);
             font-family: 'Courier New', monospace;
         }
 
@@ -202,7 +204,7 @@
             margin-bottom: 20px;
             padding: 15px;
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
         }
@@ -212,7 +214,7 @@
             align-items: center;
             gap: 6px;
             padding: 6px 14px;
-            border-radius: 20px;
+            border-radius: var(--radius);
             font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -249,10 +251,10 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
@@ -266,7 +268,7 @@
             margin-bottom: 30px;
             padding: 20px;
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -290,7 +292,7 @@
             margin-bottom: 30px;
             padding: 30px;
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             border: 2px dashed var(--border-color);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -330,7 +332,7 @@
             display: inline-block;
             padding: 12px 25px;
             background: var(--accent-primary);
-            color: white;
+            color: var(--paper);
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -338,12 +340,12 @@
         }
 
         .file-label:hover {
-            background: #d13a52;
+            background: #D13A52;
             transform: translateY(-2px);
         }
 
         .file-label.loaded {
-            background: var(--success);
+            background: var(--success); color: var(--paper);
         }
 
         .stats-grid {
@@ -356,7 +358,7 @@
         .stat-card {
             background: var(--bg-secondary);
             padding: 20px;
-            border-radius: 12px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             text-align: center;
             box-shadow: 0 2px 8px var(--shadow);
@@ -381,7 +383,7 @@
             margin-bottom: 20px;
             padding: 20px;
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
         }
@@ -404,7 +406,7 @@
         .search-box input:focus {
             outline: none;
             border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         .view-toggle {
@@ -417,7 +419,7 @@
             border: 1px solid var(--border-color);
             background: var(--bg-secondary);
             color: var(--text-primary);
-            border-radius: 8px;
+            border-radius: var(--pill);
             cursor: pointer;
             transition: all 0.3s ease;
             font-weight: 500;
@@ -426,7 +428,7 @@
         .view-btn.active {
             background: var(--accent-primary);
             border-color: var(--accent-primary);
-            color: white;
+            color: var(--paper);
         }
 
         .view-btn:hover:not(.active) {
@@ -451,7 +453,7 @@
 
         .mission-card {
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             padding: 20px;
             border: 1px solid var(--border-color);
             transition: all 0.3s ease;
@@ -460,7 +462,7 @@
 
         .mission-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            box-shadow: var(--card-shadow);
             border-color: var(--accent-primary);
         }
 
@@ -489,13 +491,13 @@
             display: flex;
             align-items: center;
             gap: 5px;
-            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            background: #8B5CF6;
             padding: 5px 12px;
-            border-radius: 20px;
+            border-radius: var(--radius);
             font-weight: bold;
             font-size: 0.9rem;
             white-space: nowrap;
-            color: white;
+            color: var(--paper);
         }
 
         .mission-details {
@@ -529,7 +531,7 @@
         /* List View */
         .list-view {
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             overflow: hidden;
             border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
@@ -567,7 +569,7 @@
         /* Chart Section */
         .chart-section {
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             padding: 20px;
             margin-bottom: 30px;
             border: 1px solid var(--border-color);
@@ -665,14 +667,14 @@
             bottom: 100%;
             left: 50%;
             transform: translateX(-50%);
-            background: #1e293b;
-            color: #f8fafc;
+            background: var(--ink);
+            color: var(--paper);
             padding: 8px 12px;
             border-radius: 6px;
             font-size: 0.8rem;
             white-space: nowrap;
             z-index: 100;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: var(--card-shadow);
         }
     </style>
 </head>
@@ -1119,7 +1121,7 @@
 
                 <div class="category-legend">
                     <div class="legend-item ${!activeCategory ? 'active' : ''}" 
-                         style="background: rgba(255,255,255,0.1); color: var(--text-primary);"
+                         style="background: color-mix(in srgb, var(--paper) 10%, transparent); color: var(--text-primary);"
                          onclick="filterByCategory(null)">
                         <span>🔄 Toutes</span>
                         <span class="legend-count">(${missions.length})</span>
@@ -1256,7 +1258,7 @@
                 return `
                     <div class="list-row categorized category-${category.key}">
                         <div><span class="position-badge">#${mission.position}</span></div>
-                        <div><span style="color: ${category.color}">${category.icon}</span> ${mission.missionId}</div>
+                        <div><span style="color: color-mix(in srgb, ${category.color} 70%, var(--ink))">${category.icon}</span> ${mission.missionId}</div>
                         <div style="color: var(--text-secondary); font-style: italic;">${translation || '-'}</div>
                         <div>💎 ${mission.gems || 0}</div>
                         <div>⭐ ${mission.xp || 0}</div>

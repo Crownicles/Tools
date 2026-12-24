@@ -5,29 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crownicles — Visualiseur de Recettes de Cuisine</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         :root {
-            --bg-primary: #f8fafc;
-            --bg-secondary: #ffffff;
-            --bg-tertiary: #f1f5f9;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --accent-primary: #e94560;
-            --accent-secondary: #6366f1;
-            --border-color: #e2e8f0;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --info: #3b82f6;
-            --shadow: rgba(0, 0, 0, 0.08);
+            --bg-primary: var(--wash);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--wash);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --accent-primary: var(--ink);
+            --accent-secondary: color-mix(in srgb, var(--ink) 80%, var(--paper));
+            --border-color: var(--line);
+            --success: var(--green);
+            --warning: var(--gold);
+            --info: #3B82F6;
+            --shadow: rgba(11, 11, 12, 0.06);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
@@ -38,7 +40,7 @@
             margin-bottom: 24px;
             padding: 20px;
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -52,7 +54,7 @@
             justify-content: center; align-items: flex-end;
             margin-bottom: 24px; padding: 20px;
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -66,18 +68,18 @@
         .github-input-group input:focus { outline: none; border-color: var(--accent-primary); }
         .github-load-btn {
             padding: 12px 28px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white; border: none; border-radius: 8px;
+            background: var(--ink);
+            color: var(--paper); border: none; border-radius: var(--pill);
             cursor: pointer; font-weight: 600; font-size: 1rem;
             transition: all 0.3s ease;
             display: flex; align-items: center; gap: 8px;
         }
-        .github-load-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(99,102,241,0.4); }
+        .github-load-btn:hover { transform: translateY(-2px); box-shadow: var(--card-shadow); }
         .github-load-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         .loading-spinner {
             width: 18px; height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: white; border-radius: 50%;
+            border: 2px solid var(--line);
+            border-top-color: var(--line); border-radius: 50%;
             animation: spin 0.8s linear infinite; display: none;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -85,9 +87,9 @@
             width: 100%; text-align: center; padding: 10px;
             border-radius: 8px; font-size: 0.9rem; display: none;
         }
-        .github-status.error { background: rgba(239,68,68,0.15); color: #ef4444; display: block; }
-        .github-status.success { background: rgba(74,222,128,0.15); color: var(--success); display: block; }
-        .github-status.loading { background: rgba(96,165,250,0.15); color: var(--info); display: block; }
+        .github-status.error { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); display: block; }
+        .github-status.success { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--success); display: block; }
+        .github-status.loading { background: color-mix(in srgb, #60A5FA 15%, transparent); color: var(--info); display: block; }
 
         /* Stats bar */
         .stats-bar {
@@ -96,7 +98,7 @@
         }
         .stat-card {
             background: var(--bg-secondary); padding: 14px 22px;
-            border-radius: 12px; border: 1px solid var(--border-color);
+            border-radius: var(--radius); border: 1px solid var(--border-color);
             text-align: center; box-shadow: 0 2px 8px var(--shadow);
             min-width: 120px;
         }
@@ -107,18 +109,18 @@
         .tabs {
             display: flex; gap: 6px; margin-bottom: 24px;
             padding: 6px; background: var(--bg-secondary);
-            border-radius: 12px; border: 1px solid var(--border-color);
+            border-radius: var(--radius); border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
         }
         .tab-btn {
             flex: 1; padding: 12px 16px;
             border: none; background: transparent;
-            color: var(--text-secondary); border-radius: 8px;
+            color: var(--text-secondary); border-radius: var(--pill);
             cursor: pointer; font-weight: 600; font-size: 0.95rem;
             transition: all 0.2s ease;
         }
         .tab-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
-        .tab-btn.active { background: var(--accent-primary); color: white; }
+        .tab-btn.active { background: var(--accent-primary); color: var(--paper); }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -128,7 +130,7 @@
             display: flex; flex-wrap: wrap; gap: 8px;
             margin-bottom: 20px; padding: 14px;
             background: var(--bg-secondary);
-            border-radius: 12px; border: 1px solid var(--border-color);
+            border-radius: var(--radius); border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
         }
         .discovery-legend-title {
@@ -137,7 +139,7 @@
         }
         .legend-chip {
             display: inline-flex; align-items: center; gap: 5px;
-            padding: 6px 14px; border-radius: 20px;
+            padding: 6px 14px; border-radius: var(--radius);
             font-size: 0.85rem; cursor: pointer;
             transition: all 0.2s ease;
             border: 2px solid transparent;
@@ -145,19 +147,19 @@
             user-select: none;
         }
         .legend-chip:hover { transform: scale(1.05); }
-        .legend-chip.active { border-color: currentColor; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .legend-chip.active { border-color: currentColor; box-shadow: var(--card-shadow); }
         .legend-chip .chip-count { font-weight: 700; opacity: 0.8; }
 
         /* Output type badges */
         .output-type-badge {
             display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: 12px;
+            padding: 3px 10px; border-radius: var(--radius);
             font-size: 0.75rem; font-weight: 700;
             text-transform: uppercase; letter-spacing: 0.5px;
         }
-        .output-potion { background: rgba(126,34,206,0.15); color: #7e22ce; }
-        .output-petFood { background: rgba(190,24,93,0.15); color: #be185d; }
-        .output-material { background: rgba(4,120,87,0.15); color: #047857; }
+        .output-potion { background: color-mix(in srgb, #7E22CE 15%, transparent); color: color-mix(in srgb, #7E22CE 72%, var(--ink)); }
+        .output-petFood { background: color-mix(in srgb, #BE185D 15%, transparent); color: color-mix(in srgb, #BE185D 72%, var(--ink)); }
+        .output-material { background: color-mix(in srgb, #047857 15%, transparent); color: color-mix(in srgb, #047857 72%, var(--ink)); }
 
         /* Recipe cards grid */
         .recipes-grid {
@@ -167,18 +169,18 @@
         }
         .recipe-card {
             background: var(--bg-secondary);
-            border-radius: 12px; padding: 16px;
+            border-radius: var(--radius); padding: 16px;
             border: 1px solid var(--border-color);
             transition: all 0.3s ease;
             box-shadow: 0 2px 8px var(--shadow);
         }
         .recipe-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            box-shadow: var(--card-shadow);
         }
         .recipe-card.highlight {
             border-color: var(--accent-primary);
-            box-shadow: 0 0 0 2px rgba(233,69,96,0.2);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 14%, transparent);
         }
         .recipe-card .recipe-header {
             display: flex; justify-content: space-between; align-items: flex-start;
@@ -200,11 +202,11 @@
         }
         .ingredient-chip {
             display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: 16px;
+            padding: 3px 10px; border-radius: var(--radius);
             font-size: 0.8rem; font-weight: 500;
         }
-        .ingredient-plant { background: rgba(34,197,94,0.15); color: #15803d; }
-        .ingredient-material { background: rgba(59,130,246,0.15); color: #1d4ed8; }
+        .ingredient-plant { background: color-mix(in srgb, #22C55E 15%, transparent); color: color-mix(in srgb, #15803D 72%, var(--ink)); }
+        .ingredient-material { background: color-mix(in srgb, #3B82F6 15%, transparent); color: color-mix(in srgb, #1D4ED8 72%, var(--ink)); }
         .recipe-card .output-section {
             padding: 8px; background: var(--bg-tertiary);
             border-radius: 8px; font-size: 0.85rem;
@@ -212,7 +214,7 @@
         .recipe-card .output-section .output-label { font-weight: 600; margin-bottom: 4px; }
         .recipe-card .discovery-badge {
             display: inline-flex; align-items: center; gap: 4px;
-            padding: 4px 10px; border-radius: 12px;
+            padding: 4px 10px; border-radius: var(--radius);
             font-size: 0.78rem; font-weight: 600;
         }
 
@@ -222,7 +224,7 @@
         }
         .slot-panel {
             background: var(--bg-secondary);
-            border-radius: 12px; padding: 20px;
+            border-radius: var(--radius); padding: 20px;
             border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow);
         }
@@ -238,7 +240,7 @@
         }
         .type-chip {
             display: inline-flex; align-items: center; gap: 3px;
-            padding: 3px 10px; border-radius: 12px;
+            padding: 3px 10px; border-radius: var(--radius);
             font-size: 0.78rem; font-weight: 600;
             background: var(--bg-tertiary); color: var(--text-secondary);
         }
@@ -259,7 +261,7 @@
 
         /* Discovery source detail view */
         .discovery-detail {
-            background: var(--bg-secondary); border-radius: 12px;
+            background: var(--bg-secondary); border-radius: var(--radius);
             padding: 20px; border: 1px solid var(--border-color);
             box-shadow: 0 2px 8px var(--shadow); margin-bottom: 16px;
         }
@@ -280,7 +282,7 @@
         }
         .search-container input:focus {
             outline: none; border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         .no-data {
@@ -292,9 +294,9 @@
         .hidden { display: none !important; }
 
         /* Rarity colors */
-        .rarity-common { color: #6b7280; }
-        .rarity-uncommon { color: #2563eb; }
-        .rarity-rare { color: #9333ea; }
+        .rarity-common { color: var(--muted); }
+        .rarity-uncommon { color: color-mix(in srgb, #2563EB 72%, var(--ink)); }
+        .rarity-rare { color: color-mix(in srgb, #9333EA 72%, var(--ink)); }
 
         /* Level stars */
         .level-stars { letter-spacing: 1px; }
@@ -632,11 +634,11 @@
 
             document.getElementById('statsBar').innerHTML = `
                 <div class="stat-card"><div class="stat-value">${recipes.length}</div><div class="stat-label">Recettes totales</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:#7e22ce">🧪 ${potionCount}</div><div class="stat-label">Potions</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:#be185d">🍖 ${petFoodCount}</div><div class="stat-label">Nourritures</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:#047857">⚒️ ${materialCount}</div><div class="stat-label">Matériaux</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:#22c55e">📖 ${defaultCount}</div><div class="stat-label">Par défaut</div></div>
-                <div class="stat-card"><div class="stat-value" style="color:#f59e0b">🔒 ${secretCount}</div><div class="stat-label">À découvrir</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #7E22CE 72%, var(--ink))">🧪 ${potionCount}</div><div class="stat-label">Potions</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #BE185D 72%, var(--ink))">🍖 ${petFoodCount}</div><div class="stat-label">Nourritures</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #047857 72%, var(--ink))">⚒️ ${materialCount}</div><div class="stat-label">Matériaux</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--green)">📖 ${defaultCount}</div><div class="stat-label">Par défaut</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--gold)">🔒 ${secretCount}</div><div class="stat-label">À découvrir</div></div>
             `;
         }
 
@@ -863,7 +865,7 @@
 
             el.innerHTML = `
                 <div class="discovery-detail">
-                    <div class="detail-title" style="color:${info.color}">${info.emoji} ${info.label}</div>
+                    <div class="detail-title" style="color:color-mix(in srgb, ${info.color} 70%, var(--ink))">${info.emoji} ${info.label}</div>
                     <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.9rem">
                         <span>📋 ${filtered.length} recette${filtered.length > 1 ? 's' : ''}</span>
                         <span>📊 ${levelRange}</span>

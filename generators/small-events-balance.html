@@ -4,33 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Équilibrage des Mini-Événements - Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
-            --accent: #8b5cf6;
-            --accent-light: #a78bfa;
-            --accent-glow: rgba(139, 92, 246, 0.15);
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --info: #3b82f6;
-            --border: rgba(255, 255, 255, 0.06);
-            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --bg-primary: var(--wash);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--paper);
+            --accent: var(--ink);
+            --accent-light: var(--ink);
+            --accent-glow: var(--ink);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --text-muted: var(--muted);
+            --success: var(--green);
+            --warning: var(--gold);
+            --danger: var(--red);
+            --info: #3B82F6;
+            --border: var(--line);
+            --card-shadow: var(--card-shadow);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
@@ -40,8 +42,8 @@
             text-align: center;
             margin-bottom: 30px;
             padding: 30px 20px;
-            background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(139, 92, 246, 0.08) 100%);
-            border-radius: 16px;
+            background: var(--paper);
+            border-radius: var(--radius);
             border: 1px solid var(--border);
         }
 
@@ -79,13 +81,13 @@
             color: var(--text-primary);
             border: 1px solid var(--border);
             padding: 8px 16px;
-            border-radius: 8px;
+            border-radius: var(--pill);
             font-size: 0.9rem;
             cursor: pointer;
         }
 
         .btn {
-            background: var(--accent);
+            background: var(--accent); color: var(--paper);
             border: none;
             font-weight: 600;
             transition: opacity 0.2s;
@@ -119,7 +121,7 @@
         /* Cards */
         .card {
             background: var(--bg-secondary);
-            border-radius: 14px;
+            border-radius: var(--radius);
             padding: 24px;
             margin-bottom: 24px;
             box-shadow: var(--card-shadow);
@@ -199,7 +201,7 @@
             white-space: nowrap;
         }
 
-        th:hover { background: rgba(139, 92, 246, 0.15); }
+        th:hover { background: color-mix(in srgb, #8B5CF6 15%, transparent); }
         th.sorted-asc::after { content: ' ▲'; font-size: 0.7rem; }
         th.sorted-desc::after { content: ' ▼'; font-size: 0.7rem; }
 
@@ -209,7 +211,7 @@
             white-space: nowrap;
         }
 
-        tr:hover td { background: rgba(139, 92, 246, 0.05); }
+        tr:hover td { background: color-mix(in srgb, #8B5CF6 6%, transparent); }
 
         .rarity-bar {
             display: inline-block;
@@ -236,10 +238,10 @@
             margin: 1px 2px;
         }
 
-        .tag-reward { background: rgba(34, 197, 94, 0.15); color: var(--success); }
-        .tag-penalty { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-        .tag-neutral { background: rgba(59, 130, 246, 0.15); color: var(--info); }
-        .tag-interactive { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .tag-reward { background: color-mix(in srgb, #22C55E 15%, transparent); color: var(--success); }
+        .tag-penalty { background: color-mix(in srgb, #EF4444 15%, transparent); color: var(--danger); }
+        .tag-neutral { background: color-mix(in srgb, #3B82F6 15%, transparent); color: var(--info); }
+        .tag-interactive { background: color-mix(in srgb, var(--ink) 15%, transparent); color: var(--warning); }
 
         /* Properties detail panel */
         .detail-panel {
@@ -289,11 +291,11 @@
             border-radius: 8px;
             margin-bottom: 8px;
         }
-        .tier-5 { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
-        .tier-4 { background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
-        .tier-3 { background: rgba(59, 130, 246, 0.12); color: #93c5fd; }
-        .tier-2 { background: rgba(34, 197, 94, 0.12); color: #86efac; }
-        .tier-1 { background: rgba(139, 92, 246, 0.12); color: #c4b5fd; }
+        .tier-5 { background: color-mix(in srgb, #EF4444 12%, transparent); color: var(--ink); }
+        .tier-4 { background: color-mix(in srgb, #F59E0B 12%, transparent); color: color-mix(in srgb, #FCD34D 72%, var(--ink)); }
+        .tier-3 { background: color-mix(in srgb, #3B82F6 12%, transparent); color: var(--ink); }
+        .tier-2 { background: color-mix(in srgb, #22C55E 12%, transparent); color: color-mix(in srgb, #86EFAC 72%, var(--ink)); }
+        .tier-1 { background: color-mix(in srgb, #8B5CF6 12%, transparent); color: var(--ink); }
 
         /* Category filter pills */
         .filter-pills {
@@ -305,7 +307,7 @@
 
         .pill {
             padding: 5px 14px;
-            border-radius: 20px;
+            border-radius: var(--radius);
             font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
@@ -317,7 +319,7 @@
 
         .pill.active {
             background: var(--accent);
-            color: white;
+            color: var(--paper);
             border-color: var(--accent);
         }
 
@@ -365,7 +367,7 @@
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js"></script>
+<script src="../assets/js/github-branches.js?v=2"></script>
 <script>
 const OWNER = 'Crownicles';
 const REPO = 'Crownicles';
@@ -614,7 +616,7 @@ class SmallEventsBalanceApp {
         let html = `<span class="pill ${this.selectedCategory === 'all' ? 'active' : ''}" data-cat="all">Tous<span class="count">${this.events.length}</span></span>`;
         for (const [cat, count] of Object.entries(catCounts).sort((a, b) => b[1] - a[1])) {
             const isActive = this.selectedCategory === cat ? 'active' : '';
-            html += `<span class="pill ${isActive}" data-cat="${cat}" style="border-color: ${CATEGORY_COLORS[cat] || '#64748b'}">${CATEGORY_ICONS[cat] || ''} ${cat}<span class="count">${count}</span></span>`;
+            html += `<span class="pill ${isActive}" data-cat="${cat}" style="border-color: ${CATEGORY_COLORS[cat] || 'var(--line)'}">${CATEGORY_ICONS[cat] || ''} ${cat}<span class="count">${count}</span></span>`;
         }
         container.innerHTML = html;
         container.querySelectorAll('.pill').forEach(p => {
@@ -676,8 +678,8 @@ class SmallEventsBalanceApp {
                     title: { display: false }
                 },
                 scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { stepSize: 1, color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -710,7 +712,7 @@ class SmallEventsBalanceApp {
                 plugins: {
                     legend: {
                         position: 'right',
-                        labels: { color: '#94a3b8', padding: 12, font: { size: 11 } }
+                        labels: { color: '#85858C', padding: 12, font: { size: 11 } }
                     }
                 }
             }
@@ -751,8 +753,8 @@ class SmallEventsBalanceApp {
                     }
                 },
                 scales: {
-                    x: { beginAtZero: true, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }
+                    x: { beginAtZero: true, ticks: { color: '#85858C', callback: v => v + '%' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
                 }
             }
         });
@@ -793,7 +795,7 @@ class SmallEventsBalanceApp {
 
             return `<tr data-event="${e.name}" style="cursor: pointer;">
                 <td><strong>${e.name}</strong></td>
-                <td><span style="color: ${CATEGORY_COLORS[e.category]}">${CATEGORY_ICONS[e.category] || ''} ${e.category}</span></td>
+                <td><span style="color: color-mix(in srgb, ${CATEGORY_COLORS[e.category]} 60%, var(--ink))">${CATEGORY_ICONS[e.category] || ''} ${e.category}</span></td>
                 <td>${e.rarity || 0} <span class="rarity-bar" style="width: ${barWidth}px;"></span></td>
                 <td class="probability-cell">${e.probability.toFixed(2)}%</td>
                 <td class="${hasProps}">${e.properties ? '✦ Oui' : '—'}</td>

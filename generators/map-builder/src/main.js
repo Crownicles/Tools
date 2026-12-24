@@ -40,6 +40,7 @@ function boot() {
 	wireKeyboard();
 	wireBackgroundDrop();
 	window.addEventListener("resize", resizeCanvas);
+	window.addEventListener("themechange", resizeCanvas);
 	resizeCanvas();
 	setStatus("Prêt — clique sur « Charger » pour récupérer les données.");
 }

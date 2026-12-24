@@ -29,7 +29,7 @@ function renderStats() {
         <div class="stat-card"><div class="stat-value">${matCount}</div><div class="stat-label">Matériaux</div></div>
         <div class="stat-card"><div class="stat-value">${types.size}</div><div class="stat-label">Types</div></div>
         <div class="stat-card"><div class="stat-value">${recipeCount}</div><div class="stat-label">Recettes</div></div>
-        <div class="stat-card"><div class="stat-value" style="color:#047857">⚒️ ${craftRecipes}</div><div class="stat-label">Crafts matériaux</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:color-mix(in srgb, #047857 72%, var(--ink))">⚒️ ${craftRecipes}</div><div class="stat-label">Crafts matériaux</div></div>
         <div class="stat-card"><div class="stat-value" style="color:var(--info)">${usedInRecipeCount}</div><div class="stat-label">Utilisés en recette</div></div>
         <div class="stat-card"><div class="stat-value" style="color:var(--accent-secondary)">${usedInUpgradeCount}</div><div class="stat-label">Utilisés en upgrade</div></div>
         <div class="stat-card"><div class="stat-value" style="color:var(--accent-primary)">${unusedCount}</div><div class="stat-label">Sans utilisation</div></div>

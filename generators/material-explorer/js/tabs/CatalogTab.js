@@ -97,11 +97,11 @@ function buildMaterialCard(info) {
     }
 
     if (!usageHtml) {
-        usageHtml = `<p class="usage-empty" style="color:#ef4444;font-weight:600">⚠️ Aucune utilisation connue</p>`;
+        usageHtml = `<p class="usage-empty" style="color:var(--red);font-weight:600">⚠️ Aucune utilisation connue</p>`;
     }
 
     const unusedBorder = unused ? 'border-color: #ef4444; border-width: 2px;' : '';
-    const unusedBadge = unused ? '<span class="badge" style="background:#fef2f2;color:#ef4444;border:1px solid #fecaca">⚠️ Inutilisé</span>' : '';
+    const unusedBadge = unused ? '<span class="badge" style="background:var(--wash);color:var(--red);border:1px solid color-mix(in srgb, #FECACA 60%, var(--line))">⚠️ Inutilisé</span>' : '';
 
     return `
         <div class="material-card" style="${unusedBorder}">
@@ -115,7 +115,7 @@ function buildMaterialCard(info) {
             <div class="material-card-body">
                 <div class="material-badges">
                     <span class="badge ${info.rarityCss}">${info.rarityName}</span>
-                    <span class="badge" style="background:#e0e7ff;color:#4338ca">${info.typeLabel}</span>
+                    <span class="badge" style="background:var(--wash);color:color-mix(in srgb, #4338CA 72%, var(--ink))">${info.typeLabel}</span>
                     ${unusedBadge}
                 </div>
                 ${usageHtml}

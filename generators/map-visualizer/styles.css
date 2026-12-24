@@ -6,15 +6,15 @@ html,
 body {
   height: 100%;
   margin: 0;
-  font-family: Inter, Roboto, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  background: #f3f4f6;
-  color: #111827;
+  font-family: var(--font);
+  background: var(--wash);
+  color: var(--ink);
 }
 
 header {
   padding: 16px 24px;
-  background: #1f2937;
-  color: #fff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 header h1 {
@@ -30,14 +30,14 @@ header p {
 
 main {
   display: flex;
-  height: calc(100vh - 88px);
+  height: calc(calc(100vh - var(--bar)) - 88px);
 }
 
 #controls {
   width: 340px;
   padding: 16px;
-  background: #f9fafb;
-  border-right: 1px solid #e5e7eb;
+  background: var(--wash);
+  border-right: 1px solid var(--line);
   overflow-y: auto;
 }
 
@@ -50,14 +50,14 @@ main {
   font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #4b5563;
+  color: var(--muted);
 }
 
 label {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
-  color: #374151;
+  color: var(--ink);
 }
 
 select,
@@ -65,18 +65,18 @@ input[type="text"] {
   width: 100%;
   padding: 8px 10px;
   border-radius: 6px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line);
   margin-bottom: 12px;
   font-size: 0.95rem;
-  background: #fff;
+  background: var(--paper);
 }
 
 button {
   border: none;
-  border-radius: 6px;
+  border-radius: var(--pill);
   padding: 8px 12px;
-  background: #2563eb;
-  color: #fff;
+  background: var(--ink);
+  color: var(--paper);
   cursor: pointer;
   font-size: 0.95rem;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -84,11 +84,11 @@ button {
 
 button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: var(--card-shadow);
 }
 
 button:disabled {
-  background: #9ca3af;
+  background: var(--muted);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -110,8 +110,8 @@ button:disabled {
 }
 
 pre {
-  background: #111827;
-  color: #f8fafc;
+  background: var(--ink);
+  color: var(--paper);
   padding: 12px;
   border-radius: 8px;
   max-height: 200px;
@@ -125,36 +125,36 @@ input[type="file"] {
 }
 
 .status-message {
-  background: #dbeafe;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: var(--wash);
+  color: color-mix(in srgb, #1D4ED8 72%, var(--ink));
+  border: 1px solid color-mix(in srgb, #BFDBFE 60%, var(--line));
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 0.85rem;
 }
 
 .status-message.error {
-  background: #fee2e2;
-  border-color: #fecaca;
-  color: #b91c1c;
+  background: color-mix(in srgb, var(--red) 15%, var(--paper));
+  border-color: color-mix(in srgb, var(--red) 60%, var(--line));
+  color: var(--red);
 }
 
 .status-subtle {
   font-size: 0.85rem;
-  color: #4b5563;
+  color: var(--muted);
 }
 
 .hint {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--muted);
   margin: 8px 0 0;
 }
 
 .error-panel {
   padding: 20px;
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: color-mix(in srgb, var(--red) 15%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
+  color: var(--red);
   border-radius: 8px;
   margin: 16px;
 }
@@ -166,7 +166,7 @@ input[type="file"] {
   #controls {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--line);
   }
   #network {
     height: 60vh;

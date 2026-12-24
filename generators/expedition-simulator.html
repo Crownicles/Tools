@@ -4,18 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulateur d'Expéditions - Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         :root {
-            --bg-primary: #1a1a2e;
-            --bg-secondary: #16213e;
-            --bg-tertiary: #0f3460;
-            --accent: #e94560;
-            --text-primary: #ffffff;
-            --text-secondary: #a0a0a0;
-            --success: #4ade80;
-            --warning: #fbbf24;
-            --danger: #ef4444;
-            --info: #3b82f6;
+            --bg-primary: var(--paper);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--paper);
+            --accent: var(--ink);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --success: var(--green);
+            --warning: var(--gold);
+            --danger: var(--red);
+            --info: #3B82F6;
         }
 
         * {
@@ -25,10 +27,10 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
@@ -41,7 +43,7 @@
             text-align: center;
             margin-bottom: 30px;
             color: var(--accent);
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            text-shadow: none;
         }
 
         h2 {
@@ -53,10 +55,10 @@
 
         .card {
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--card-shadow);
         }
 
         .form-group {
@@ -100,10 +102,10 @@
 
         button {
             background: var(--accent);
-            color: white;
+            color: var(--paper);
             padding: 12px 30px;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--pill);
             font-size: 16px;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
@@ -114,7 +116,7 @@
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+            box-shadow: var(--card-shadow);
         }
 
         button:disabled {
@@ -143,7 +145,7 @@
         }
 
         tr:hover {
-            background: rgba(233, 69, 96, 0.1);
+            background: color-mix(in srgb, #E94560 10%, transparent);
         }
 
         .stat-value {
@@ -166,15 +168,15 @@
         .info-badge {
             display: inline-block;
             padding: 4px 10px;
-            border-radius: 20px;
+            border-radius: var(--radius);
             font-size: 12px;
             font-weight: 500;
         }
 
-        .badge-success { background: var(--success); color: #000; }
-        .badge-warning { background: var(--warning); color: #000; }
-        .badge-danger { background: var(--danger); color: #fff; }
-        .badge-info { background: var(--info); color: #fff; }
+        .badge-success { background: var(--success); color: var(--paper); }
+        .badge-warning { background: var(--warning); color: var(--paper); }
+        .badge-danger { background: var(--danger); color: var(--paper); }
+        .badge-info { background: var(--info); color: var(--ink); }
 
         .loading {
             text-align: center;
@@ -194,7 +196,7 @@
         }
 
         .error {
-            background: rgba(239, 68, 68, 0.2);
+            background: color-mix(in srgb, var(--red) 20%, transparent);
             border: 1px solid var(--danger);
             padding: 15px;
             border-radius: 8px;
@@ -210,7 +212,7 @@
             position: absolute;
             right: 0;
             top: -5px;
-            background: var(--accent);
+            background: var(--accent); color: var(--paper);
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
@@ -369,11 +371,11 @@
             left: 50%;
             transform: translateX(-50%) translateY(100px);
             background: var(--success);
-            color: #000;
+            color: var(--paper);
             padding: 15px 30px;
             border-radius: 10px;
             font-weight: 600;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--card-shadow);
             z-index: 9999;
             opacity: 0;
             transition: transform 0.3s ease, opacity 0.3s ease;
@@ -408,7 +410,7 @@
 
         .location-option.selected {
             border-color: var(--accent);
-            background: rgba(233, 69, 96, 0.2);
+            background: color-mix(in srgb, var(--ink) 20%, transparent);
         }
 
         .location-option .icon {

@@ -4,36 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Économie du Jeu - Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-primary: #0c1222;
-            --bg-secondary: #141e33;
-            --bg-tertiary: #1c2a47;
-            --accent: #f59e0b;
-            --accent-light: #fbbf24;
-            --accent-glow: rgba(245, 158, 11, 0.12);
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --info: #3b82f6;
-            --purple: #8b5cf6;
-            --pink: #ec4899;
-            --teal: #14b8a6;
-            --border: rgba(255, 255, 255, 0.06);
-            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --bg-primary: var(--wash);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--paper);
+            --accent: var(--ink);
+            --accent-light: var(--ink);
+            --accent-glow: var(--ink);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --text-muted: var(--muted);
+            --success: var(--green);
+            --warning: var(--gold);
+            --danger: var(--red);
+            --info: #3B82F6;
+            --purple: #8B5CF6;
+            --pink: color-mix(in srgb, #EC4899 72%, var(--ink));
+            --teal: #14B8A6;
+            --border: var(--line);
+            --card-shadow: var(--card-shadow);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
@@ -43,8 +45,8 @@
             text-align: center;
             margin-bottom: 30px;
             padding: 30px 20px;
-            background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(245, 158, 11, 0.07) 100%);
-            border-radius: 16px;
+            background: var(--paper);
+            border-radius: var(--radius);
             border: 1px solid var(--border);
         }
 
@@ -74,14 +76,14 @@
             color: var(--text-primary);
             border: 1px solid var(--border);
             padding: 8px 16px;
-            border-radius: 8px;
+            border-radius: var(--pill);
             font-size: 0.9rem;
             cursor: pointer;
         }
 
         .btn {
             background: var(--accent);
-            color: #000;
+            color: var(--paper);
             border: none;
             font-weight: 700;
             transition: opacity 0.2s;
@@ -107,7 +109,7 @@
             gap: 4px;
             margin-bottom: 24px;
             background: var(--bg-secondary);
-            border-radius: 12px;
+            border-radius: var(--radius);
             padding: 4px;
             border: 1px solid var(--border);
             flex-wrap: wrap;
@@ -126,7 +128,7 @@
         }
 
         .tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
-        .tab.active { background: var(--accent); color: #000; }
+        .tab.active { background: var(--accent); color: var(--paper); }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -134,7 +136,7 @@
         /* Cards */
         .card {
             background: var(--bg-secondary);
-            border-radius: 14px;
+            border-radius: var(--radius);
             padding: 24px;
             margin-bottom: 24px;
             box-shadow: var(--card-shadow);
@@ -182,15 +184,15 @@
         .stat-box .label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; }
 
         /* Rarity colors */
-        .rarity-0 { color: #9ca3af; }
-        .rarity-1 { color: #22c55e; }
-        .rarity-2 { color: #3b82f6; }
-        .rarity-3 { color: #a855f7; }
-        .rarity-4 { color: #f59e0b; }
-        .rarity-5 { color: #ef4444; }
-        .rarity-6 { color: #ec4899; }
-        .rarity-7 { color: #14b8a6; }
-        .rarity-8 { color: #f97316; }
+        .rarity-0 { color: var(--muted); }
+        .rarity-1 { color: var(--green); }
+        .rarity-2 { color: color-mix(in srgb, #3B82F6 72%, var(--ink)); }
+        .rarity-3 { color: color-mix(in srgb, #A855F7 72%, var(--ink)); }
+        .rarity-4 { color: var(--gold); }
+        .rarity-5 { color: var(--red); }
+        .rarity-6 { color: color-mix(in srgb, #EC4899 72%, var(--ink)); }
+        .rarity-7 { color: color-mix(in srgb, #14B8A6 72%, var(--ink)); }
+        .rarity-8 { color: color-mix(in srgb, #F97316 72%, var(--ink)); }
 
         /* Tables */
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -200,7 +202,7 @@
             position: sticky; top: 0; cursor: pointer; white-space: nowrap;
         }
         td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-        tr:hover td { background: rgba(245, 158, 11, 0.04); }
+        tr:hover td { background: color-mix(in srgb, #F59E0B 6%, transparent); }
 
         .table-scroll { max-height: 500px; overflow-y: auto; }
 
@@ -215,14 +217,14 @@
         }
 
         /* Nature colors */
-        .nature-health { color: #22c55e; }
-        .nature-speed { color: #3b82f6; }
-        .nature-attack { color: #ef4444; }
-        .nature-defense { color: #f59e0b; }
-        .nature-time { color: #a855f7; }
-        .nature-money { color: #fbbf24; }
-        .nature-energy { color: #14b8a6; }
-        .nature-none { color: #64748b; }
+        .nature-health { color: var(--green); }
+        .nature-speed { color: color-mix(in srgb, #3B82F6 72%, var(--ink)); }
+        .nature-attack { color: var(--red); }
+        .nature-defense { color: var(--gold); }
+        .nature-time { color: color-mix(in srgb, #A855F7 72%, var(--ink)); }
+        .nature-money { color: var(--gold); }
+        .nature-energy { color: color-mix(in srgb, #14B8A6 72%, var(--ink)); }
+        .nature-none { color: var(--muted); }
 
         canvas { width: 100% !important; }
 
@@ -325,7 +327,7 @@
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js"></script>
+<script src="../assets/js/github-branches.js?v=2"></script>
 <script>
 const OWNER = 'Crownicles';
 const REPO = 'Crownicles';
@@ -627,10 +629,10 @@ class GameEconomyDashboard {
             },
             options: {
                 responsive: true,
-                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                plugins: { legend: { labels: { color: '#85858C' } } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -641,7 +643,7 @@ class GameEconomyDashboard {
                 labels: NATURE_NAMES.map((n, i) => `${n} (${natureDist[i]})`),
                 datasets: [{ data: natureDist, backgroundColor: NATURE_COLORS.map(c => c + 'cc'), borderColor: NATURE_COLORS, borderWidth: 2 }]
             },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } } }
+            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
         });
 
         this.charts.potionNature = new Chart(document.getElementById('chart-potion-nature').getContext('2d'), {
@@ -650,7 +652,7 @@ class GameEconomyDashboard {
                 labels: NATURE_NAMES.map((n, i) => `${n} (${potNatureDist[i]})`),
                 datasets: [{ data: potNatureDist, backgroundColor: NATURE_COLORS.map(c => c + 'cc'), borderColor: NATURE_COLORS, borderWidth: 2 }]
             },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } } }
+            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
         });
 
         this.charts.powerCurve = new Chart(document.getElementById('chart-power-curve').getContext('2d'), {
@@ -667,10 +669,10 @@ class GameEconomyDashboard {
             options: {
                 responsive: true,
                 spanGaps: true,
-                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                plugins: { legend: { labels: { color: '#85858C' } } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'Stat moyenne', color: '#64748b' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: 'Stat moyenne', color: '#85858C' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -794,8 +796,8 @@ class GameEconomyDashboard {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }
+                    x: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
                 }
             }
         });
@@ -827,8 +829,8 @@ class GameEconomyDashboard {
                     }
                 },
                 scales: {
-                    x: { title: { display: true, text: 'XP moyen/variante', color: '#64748b' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    y: { title: { display: true, text: 'Gemmes moy./variante', color: '#64748b' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+                    x: { title: { display: true, text: 'XP moyen/variante', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    y: { title: { display: true, text: 'Gemmes moy./variante', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, beginAtZero: true }
                 }
             }
         });
@@ -943,11 +945,11 @@ class GameEconomyDashboard {
             options: {
                 responsive: true,
                 interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                plugins: { legend: { labels: { color: '#85858C' } } },
                 scales: {
-                    y: { type: 'linear', position: 'left', title: { display: true, text: 'Gemmes', color: '#8b5cf6' }, ticks: { color: '#8b5cf6' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { type: 'linear', position: 'left', title: { display: true, text: 'Gemmes', color: '#8b5cf6' }, ticks: { color: '#8b5cf6' }, grid: { color: 'rgba(128,128,136,0.2)' } },
                     y1: { type: 'linear', position: 'right', title: { display: true, text: 'XP / Argent', color: '#22c55e' }, ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
-                    x: { title: { display: true, text: 'N° Mission', color: '#64748b' }, ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    x: { title: { display: true, text: 'N° Mission', color: '#85858C' }, ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -969,8 +971,8 @@ class GameEconomyDashboard {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    x: { ticks: { color: '#94a3b8', maxTicksLimit: 30 }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    x: { ticks: { color: '#85858C', maxTicksLimit: 30 }, grid: { display: false } }
                 }
             }
         });
@@ -994,8 +996,8 @@ class GameEconomyDashboard {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }
+                    x: { beginAtZero: true, ticks: { color: '#85858C', stepSize: 1 }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    y: { ticks: { color: '#85858C', font: { size: 10 } }, grid: { display: false } }
                 }
             }
         });
@@ -1043,12 +1045,12 @@ class GameEconomyDashboard {
         // Build tier selector pills
         const tierPillsHtml = `
             <div class="filter-pills" style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <button class="tier-pill active" data-tier="all" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #000; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                <button class="tier-pill active" data-tier="all" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); font-weight: 600; cursor: pointer; transition: all 0.2s;">
                     Tous (${classes.length})
                 </button>
                 ${tiers.map(t => {
                     const count = classes.filter(c => (c.classGroup ?? 0) === t).length;
-                    return `<button class="tier-pill" data-tier="${t}" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #94a3b8; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                    return `<button class="tier-pill" data-tier="${t}" style="padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 500; cursor: pointer; transition: all 0.2s;">
                         ${TIER_NAMES[t] || 'Tier ' + t} (${count})
                     </button>`;
                 }).join('')}
@@ -1113,12 +1115,12 @@ class GameEconomyDashboard {
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    plugins: { legend: { labels: { color: '#85858C' } } },
                     scales: {
                         r: {
                             ticks: { display: false },
-                            grid: { color: 'rgba(255,255,255,0.08)' },
-                            pointLabels: { color: '#94a3b8', font: { size: 11 } },
+                            grid: { color: 'rgba(128,128,136,0.2)' },
+                            pointLabels: { color: '#85858C', font: { size: 11 } },
                             suggestedMin: 0,
                             suggestedMax: 100,
                         }
@@ -1141,10 +1143,10 @@ class GameEconomyDashboard {
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    plugins: { legend: { labels: { color: '#85858C' } } },
                     scales: {
-                        y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                        x: { ticks: { color: '#94a3b8', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
+                        y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                        x: { ticks: { color: '#85858C', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
                     }
                 }
             });
@@ -1162,10 +1164,10 @@ class GameEconomyDashboard {
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    plugins: { legend: { labels: { color: '#85858C' } } },
                     scales: {
-                        y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                        x: { ticks: { color: '#94a3b8', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
+                        y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                        x: { ticks: { color: '#85858C', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }
                     }
                 }
             });
@@ -1188,9 +1190,9 @@ class GameEconomyDashboard {
                                 <tr>
                                     <td>${c.id}</td>
                                     <td style="font-weight: 600;">${getClassName(c.id)}</td>
-                                    <td><span style="color: ${KIND_COLORS[c.classKind] || '#94a3b8'}">${KIND_LABELS[c.classKind] || c.classKind || '—'}</span></td>
+                                    <td><span style="color: color-mix(in srgb, ${KIND_COLORS[c.classKind] || 'var(--muted)'} 60%, var(--ink))">${KIND_LABELS[c.classKind] || c.classKind || '—'}</span></td>
                                     <td>${c.classGroup ?? '—'}</td>
-                                    ${statKeys.map((k, i) => `<td style="color: ${statColors[i]}">${c[k] ?? '—'}</td>`).join('')}
+                                    ${statKeys.map((k, i) => `<td style="color: color-mix(in srgb, ${statColors[i]} 60%, var(--ink))">${c[k] ?? '—'}</td>`).join('')}
                                     <td style="font-size: 0.75rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${(c.fightActionsIds || []).join(', ')}</td>
                                 </tr>
                             `).join('')}
@@ -1245,11 +1247,11 @@ class GameEconomyDashboard {
                         const barStart = (Math.max(0, min) / maxGlory * 100);
 
                         return `<div class="league-row">
-                            <div class="league-badge" style="background: ${l.color || '#64748b'}; color: #000;">${l.id}</div>
-                            <div class="league-name" style="color: ${l.color || '#94a3b8'}">${name}</div>
+                            <div class="league-badge" style="background: ${l.color || 'var(--ink)'}; color: var(--paper);">${l.id}</div>
+                            <div class="league-name" style="color: color-mix(in srgb, ${l.color || 'var(--muted)'} 50%, var(--ink))">${name}</div>
                             <div class="league-range">${min} — ${max} pts</div>
                             <div class="league-bar-bg">
-                                <div class="league-bar-fill" style="width: ${barWidth}%; background: ${l.color || '#64748b'};"></div>
+                                <div class="league-bar-fill" style="width: ${barWidth}%; background: ${l.color || 'var(--ink)'};"></div>
                             </div>
                         </div>`;
                     }).join('')}
@@ -1295,8 +1297,8 @@ class GameEconomyDashboard {
                     }
                 },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'Taille de la plage', color: '#64748b' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: 'Taille de la plage', color: '#85858C' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -1501,8 +1503,8 @@ class GameEconomyDashboard {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -1524,8 +1526,8 @@ class GameEconomyDashboard {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, suggestedMin: 0.9, suggestedMax: 1.1 },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, suggestedMin: 0.9, suggestedMax: 1.1 },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });
@@ -1541,7 +1543,7 @@ class GameEconomyDashboard {
                     borderWidth: 2,
                 }]
             },
-            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } } }
+            options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#85858C', font: { size: 11 } } } } }
         });
 
         this.charts.cityMealRatio = new Chart(document.getElementById('chart-city-meal-ratio').getContext('2d'), {
@@ -1567,10 +1569,10 @@ class GameEconomyDashboard {
             },
             options: {
                 responsive: true,
-                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                plugins: { legend: { labels: { color: '#85858C' } } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: "Pièces par point d'énergie", color: '#64748b' } },
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    y: { beginAtZero: true, ticks: { color: '#85858C' }, grid: { color: 'rgba(128,128,136,0.2)' }, title: { display: true, text: "Pièces par point d'énergie", color: '#85858C' } },
+                    x: { ticks: { color: '#85858C' }, grid: { display: false } }
                 }
             }
         });

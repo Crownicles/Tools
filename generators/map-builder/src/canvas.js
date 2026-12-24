@@ -67,7 +67,7 @@ export function render() {
 	const c = getCanvas();
 	const ctx = c.getContext("2d");
 	ctx.clearRect(0, 0, c.width, c.height);
-	ctx.fillStyle = "#111827";
+	ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
 	ctx.fillRect(0, 0, c.width, c.height);
 
 	if (!state.currentTab) {

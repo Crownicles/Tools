@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tournament Results Explorer - Analyse des combats DraftBot</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         * {
             margin: 0;
@@ -13,24 +15,24 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: var(--font);
+            background: var(--wash);
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: var(--paper);
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
             overflow: hidden;
         }
 
         .header {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
+            background: var(--paper);
+            color: var(--ink);
             padding: 30px;
             text-align: center;
         }
@@ -38,7 +40,7 @@
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-shadow: none;
         }
 
         .header p {
@@ -48,8 +50,8 @@
 
         .controls {
             padding: 30px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
+            background: var(--wash);
+            border-bottom: 1px solid var(--line);
         }
 
         .control-row {
@@ -69,15 +71,15 @@
 
         label {
             font-weight: 600;
-            color: #495057;
+            color: var(--ink);
         }
 
         select,
         input,
         button {
             padding: 10px 15px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
+            border: 2px solid var(--line);
+            border-radius: var(--pill);
             font-size: 16px;
             transition: all 0.3s ease;
         }
@@ -85,13 +87,13 @@
         select:focus,
         input:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         button {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
+            background: var(--ink);
+            color: var(--paper);
             border: none;
             cursor: pointer;
             font-weight: 600;
@@ -101,11 +103,11 @@
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: var(--card-shadow);
         }
 
         button:disabled {
-            background: #6c757d;
+            background: var(--muted);
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
@@ -118,17 +120,17 @@
 
         .file-input-label {
             padding: 10px 15px;
-            border: 2px solid #dee2e6;
+            border: 2px solid var(--line);
             border-radius: 8px;
-            background: white;
+            background: var(--paper);
             cursor: pointer;
             display: inline-block;
             transition: all 0.3s ease;
         }
 
         .file-input-label:hover {
-            border-color: #667eea;
-            background: #f8f9fa;
+            border-color: #667EEA;
+            background: var(--wash);
         }
 
         input[type="file"] {
@@ -137,8 +139,8 @@
 
         .tabs {
             display: flex;
-            background: #e9ecef;
-            border-bottom: 2px solid #dee2e6;
+            background: var(--wash);
+            border-bottom: 2px solid var(--line);
         }
 
         .tab {
@@ -152,13 +154,13 @@
         }
 
         .tab:hover {
-            background: #dee2e6;
+            background: var(--wash);
         }
 
         .tab.active {
-            background: white;
-            border-bottom-color: #667eea;
-            color: #667eea;
+            background: var(--paper);
+            border-bottom-color: var(--ink);
+            color: var(--ink);
         }
 
         .tab-content {
@@ -179,8 +181,8 @@
         .loader {
             width: 50px;
             height: 50px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+            border: 4px solid var(--line);
+            border-top: 4px solid var(--ink);
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin: 0 auto 20px;
@@ -204,11 +206,11 @@
         }
 
         .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: #667EEA;
+            color: var(--paper);
             padding: 20px;
             border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--card-shadow);
         }
 
         .stat-card h3 {
@@ -232,14 +234,14 @@
             width: 100%;
             padding: 15px 25px;
             font-size: 18px;
-            border: 3px solid #dee2e6;
+            border: 3px solid var(--line);
             border-radius: 50px;
             transition: all 0.3s ease;
         }
 
         .search-box:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.1);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 14%, transparent);
         }
 
         .table-container {
@@ -250,15 +252,15 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
+            background: var(--paper);
             border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--card-shadow);
         }
 
         th {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
+            background: var(--wash);
+            color: var(--muted);
             padding: 15px;
             text-align: left;
             font-weight: 600;
@@ -270,7 +272,7 @@
         }
 
         th:hover {
-            background: linear-gradient(45deg, #5568d3, #6a3f8f);
+            background: var(--wash);
         }
 
         th.sortable::after {
@@ -282,32 +284,32 @@
         th.sorted-asc::after {
             content: " ▲";
             font-size: 0.8em;
-            color: #fff;
+            color: var(--paper);
         }
 
         th.sorted-desc::after {
             content: " ▼";
             font-size: 0.8em;
-            color: #fff;
+            color: var(--paper);
         }
 
         td {
             padding: 12px 15px;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid var(--line);
         }
 
         tr:nth-child(even) {
-            background: #f8f9fa;
+            background: var(--wash);
         }
 
         tr:hover {
-            background: #e3f2fd;
+            background: var(--wash);
             transition: background 0.3s ease;
         }
 
         .winrate-bar {
             height: 20px;
-            background: #e9ecef;
+            background: var(--wash);
             border-radius: 10px;
             overflow: hidden;
             position: relative;
@@ -315,12 +317,12 @@
 
         .winrate-fill {
             height: 100%;
-            background: linear-gradient(90deg, #28a745, #20c997);
+            background: #28A745;
             transition: width 0.3s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: var(--paper);
             font-size: 0.8em;
             font-weight: bold;
         }
@@ -332,13 +334,13 @@
             transform: translate(-50%, -50%);
             font-weight: bold;
             font-size: 0.8em;
-            color: #495057;
+            color: var(--ink);
             z-index: 1;
         }
 
         .matchup-detail {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
+            background: var(--wash);
+            border-left: 4px solid #667EEA;
             padding: 10px;
             margin: 5px 0;
             border-radius: 5px;
@@ -346,7 +348,7 @@
         }
 
         .matchup-detail strong {
-            color: #667eea;
+            color: color-mix(in srgb, #667EEA 72%, var(--ink));
         }
 
         .matchup-matrix {
@@ -356,7 +358,7 @@
 
         .matchup-matrix h2 {
             margin-bottom: 20px;
-            color: #495057;
+            color: var(--ink);
         }
 
         .matchup-matrix table {
@@ -387,8 +389,8 @@
         }
 
         .matchup-matrix .class-name-cell {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
+            background: #667EEA;
+            color: var(--paper);
             font-weight: bold;
             min-width: 120px;
             text-align: left;
@@ -404,39 +406,39 @@
         }
 
         .matchup-diagonal {
-            background: #e9ecef;
-            color: #6c757d;
+            background: var(--wash);
+            color: var(--muted);
         }
 
         .winrate-excellent {
-            background: linear-gradient(135deg, #28a745, #20c997);
-            color: white;
+            background: #28A745;
+            color: var(--paper);
         }
 
         .winrate-good {
-            background: linear-gradient(135deg, #20c997, #17a2b8);
-            color: white;
+            background: var(--green);
+            color: var(--paper);
         }
 
         .winrate-neutral {
-            background: #ffc107;
-            color: #495057;
+            background: #FFC107;
+            color: var(--ink);
         }
 
         .winrate-bad {
-            background: linear-gradient(135deg, #fd7e14, #dc3545);
-            color: white;
+            background: var(--red);
+            color: var(--paper);
         }
 
         .winrate-terrible {
-            background: linear-gradient(135deg, #dc3545, #bd2130);
-            color: white;
+            background: #DC3545;
+            color: var(--paper);
         }
 
         .matchup-tooltip {
             position: absolute;
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
+            background: color-mix(in srgb, #0B0B0C 90%, transparent);
+            color: var(--paper);
             padding: 10px 15px;
             border-radius: 8px;
             font-size: 0.85em;
@@ -449,17 +451,17 @@
         .no-data {
             text-align: center;
             padding: 60px 20px;
-            color: #6c757d;
+            color: var(--muted);
             font-size: 1.2em;
         }
 
         .error {
-            background: #f8d7da;
-            color: #721c24;
+            background: color-mix(in srgb, var(--red) 15%, var(--paper));
+            color: var(--red);
             padding: 15px;
             border-radius: 8px;
             margin: 20px;
-            border: 1px solid #f5c6cb;
+            border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line));
         }
 
         .emoji {
@@ -581,7 +583,7 @@
             
             <div class="matchup-matrix" id="class-matchup-matrix" style="display: none;">
                 <h2>📊 Matrice des Matchups - Classes vs Classes</h2>
-                <p style="color: #6c757d; margin-bottom: 15px;">
+                <p style="color: var(--muted); margin-bottom: 15px;">
                     <strong>Comment lire :</strong> Chaque cellule montre le <strong>winrate de la classe de la LIGNE</strong> contre la classe de la COLONNE.<br>
                     Par exemple : Si vous regardez la ligne "Guerrier" et la colonne "Mage", le pourcentage indique combien de fois Guerrier bat Mage.<br>
                     ℹ️ Cliquez sur une cellule pour voir les détails complets.
@@ -1255,7 +1257,7 @@
                                 ${winrate.toFixed(0)}%
                             </td>`;
                         } else {
-                            html += '<td class="matchup-cell" style="background: #f8f9fa; color: #adb5bd;">N/A</td>';
+                            html += '<td class="matchup-cell" style="background: var(--wash); color: var(--muted);">N/A</td>';
                         }
                     });
                     

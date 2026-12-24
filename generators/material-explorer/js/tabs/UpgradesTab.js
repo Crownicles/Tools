@@ -79,7 +79,7 @@ function renderUpgradesTab() {
                     const rowStyle = unused ? 'background: #fef2f2 !important;' : '';
 
                     return `<tr style="${rowStyle}">
-                        <td>${mat.id} ${unused ? '<span title="Aucune utilisation" style="color:#ef4444">⚠️</span>' : ''}</td>
+                        <td>${mat.id} ${unused ? '<span title="Aucune utilisation" style="color:var(--red)">⚠️</span>' : ''}</td>
                         <td><strong>${mat.name}</strong></td>
                         <td><span class="badge ${MATERIAL_RARITY_CSS[mat.rarity]}">${MATERIAL_RARITY_NAMES[mat.rarity]}</span></td>
                         <td>${recipeCount > 0 ? `${recipeCount} recette(s)` : '<span style="color:var(--text-secondary)">—</span>'}</td>

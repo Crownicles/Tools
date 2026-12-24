@@ -4,7 +4,7 @@ tt {
 	margin: 0;
 	font-size: 85%;
 	white-space: break-spaces;
-	background-color: rgba(175, 184, 193, 0.2) !important;
+	background-color: color-mix(in srgb, var(--paper) 20%, transparent) !important;
 	border-radius: 6px;
 }
 

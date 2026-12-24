@@ -4,35 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Convertisseur JSON vers CSV</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <style>
         * {
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
+            font-family: var(--font);
         }
         body {
             max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
-            background-color: #f5f5f5;
+            background-color: var(--wash);
         }
         h1 {
             text-align: center;
-            color: #333;
+            color: var(--ink);
         }
         .container {
-            background-color: white;
+            background-color: var(--paper);
             border-radius: 8px;
             padding: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--card-shadow);
         }
         .file-input-container {
             margin: 20px 0;
             text-align: center;
         }
         .button {
-            background-color: #4CAF50;
+            background-color: var(--green);
             border: none;
-            color: white;
+            color: var(--paper);
             padding: 10px 20px;
             text-align: center;
             text-decoration: none;
@@ -40,14 +42,14 @@
             font-size: 16px;
             margin: 10px 2px;
             cursor: pointer;
-            border-radius: 4px;
+            border-radius: var(--pill);
             transition: background-color 0.3s;
         }
         .button:hover {
-            background-color: #45a049;
+            background-color: var(--green); color: var(--paper);
         }
         .button:disabled {
-            background-color: #cccccc;
+            background-color: var(--line);
             cursor: not-allowed;
         }
         table {
@@ -58,14 +60,14 @@
         th, td {
             padding: 8px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid var(--line);
             max-width: 200px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
         th {
-            background-color: #f2f2f2;
+            background-color: var(--wash);
             position: sticky;
             top: 0;
         }
@@ -74,7 +76,7 @@
             overflow-y: auto;
             overflow-x: auto;
             margin: 20px 0;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
             border-radius: 4px;
         }
         .status {
@@ -83,21 +85,21 @@
             border-radius: 4px;
         }
         .success {
-            background-color: #d4edda;
-            color: #155724;
+            background-color: var(--wash);
+            color: var(--green);
         }
         .error {
-            background-color: #f8d7da;
-            color: #721c24;
+            background-color: color-mix(in srgb, var(--red) 15%, var(--paper));
+            color: var(--red);
         }
         .info {
-            background-color: #d1ecf1;
-            color: #0c5460;
+            background-color: color-mix(in srgb, #2DB8D2 15%, var(--paper));
+            color: color-mix(in srgb, #0C5460 72%, var(--ink));
         }
         .no-data {
             text-align: center;
             padding: 20px;
-            color: #666;
+            color: var(--muted);
             font-style: italic;
         }
     </style>

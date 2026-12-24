@@ -4,26 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crownicles Events Balance</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg: #0f172a;
-            --bg-card: #1e293b;
-            --bg-soft: #273449;
-            --text: #e2e8f0;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --accent: #6366f1;
-            --accent2: #8b5cf6;
-            --good: #22c55e;
-            --warn: #f59e0b;
-            --danger: #ef4444;
-            --info: #3b82f6;
+            --bg: var(--wash);
+            --bg-card: var(--paper);
+            --bg-soft: var(--paper);
+            --text: var(--ink);
+            --text-muted: var(--muted);
+            --border: var(--line);
+            --accent: var(--ink);
+            --accent2: color-mix(in srgb, var(--ink) 80%, var(--paper));
+            --good: var(--green);
+            --warn: var(--gold);
+            --danger: var(--red);
+            --info: #3B82F6;
         }
         * { box-sizing: border-box; }
         body {
-            margin: 0; background: var(--bg); color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; background: var(--wash); color: var(--text);
+            font-family: var(--font);
             line-height: 1.5;
         }
         .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
@@ -33,7 +35,7 @@
 
         .card {
             background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 14px; padding: 18px; margin-bottom: 16px;
+            border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
         }
         .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
         .field { display: flex; flex-direction: column; gap: 4px; }
@@ -43,9 +45,9 @@
             background: var(--bg-soft); color: var(--text); font-size: .92rem; min-width: 150px;
         }
         button.btn {
-            padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
-            font-weight: 600; color: white; font-size: .95rem;
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            padding: 10px 20px; border: none; border-radius: var(--pill); cursor: pointer;
+            font-weight: 600; color: var(--paper); font-size: .95rem;
+            background: var(--ink);
             transition: transform .15s ease;
         }
         button.btn:hover:not(:disabled) { transform: translateY(-2px); }
@@ -63,7 +65,7 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+        .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
         .stat-box .value { font-size: 1.6rem; font-weight: 700; }
         .stat-box .label { font-size: .76rem; color: var(--text-muted); }
 
@@ -73,7 +75,7 @@
             background: var(--bg-card); border: 1px solid var(--border);
             color: var(--text-muted); font-weight: 600; font-size: .88rem;
         }
-        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .tab.active { background: var(--accent); color: var(--paper); border-color: var(--accent); }
 
         .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .chart-wide { grid-column: 1 / -1; }
@@ -88,12 +90,12 @@
         .num { text-align: right; font-variant-numeric: tabular-nums; }
 
         .flag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
-        .flag.ok { background: rgba(34,197,94,.18); color: var(--good); }
-        .flag.high { background: rgba(245,158,11,.2); color: var(--warn); }
-        .flag.vhigh { background: rgba(239,68,68,.2); color: var(--danger); }
-        .flag.low { background: rgba(59,130,246,.2); color: var(--info); }
-        .flag.vlow { background: rgba(139,92,246,.25); color: var(--accent2); }
-        .flag.special { background: rgba(148,163,184,.2); color: var(--text-muted); }
+        .flag.ok { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--good); }
+        .flag.high { background: color-mix(in srgb, #F59E0B 20%, transparent); color: var(--warn); }
+        .flag.vhigh { background: color-mix(in srgb, #EF4444 20%, transparent); color: var(--danger); }
+        .flag.low { background: color-mix(in srgb, #3B82F6 20%, transparent); color: var(--info); }
+        .flag.vlow { background: color-mix(in srgb, #8B5CF6 25%, transparent); color: var(--accent2); }
+        .flag.special { background: color-mix(in srgb, var(--ink) 20%, transparent); color: var(--text-muted); }
 
         .table-scroll { max-height: 620px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
@@ -150,7 +152,7 @@
     </div>
 </div>
 
-<script src="../assets/js/github-branches.js"></script>
+<script src="../assets/js/github-branches.js?v=2"></script>
 <script>
 const OWNER = "Crownicles";
 const REPO = "Crownicles";
@@ -816,8 +818,6 @@ class EventsBalanceApp {
             </div>`;
         Object.values(this.charts).forEach(c => c.destroy());
         this.charts = {};
-        Chart.defaults.color = "#94a3b8";
-        Chart.defaults.borderColor = "#334155";
 
         // Charts compare only normal random events (special nextEvent-only events would skew the scale).
         const normalEvents = this.events.filter(e => !e.isNextEventOnly);

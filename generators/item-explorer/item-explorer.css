@@ -1,21 +1,21 @@
 /* Item Explorer Styles */
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: var(--font);
     margin: 0;
     padding: 20px;
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--wash);
+    color: var(--ink);
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--bar));
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    background-color: white;
+    background-color: var(--paper);
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    box-shadow: var(--card-shadow);
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -23,7 +23,7 @@ body {
 }
 
 h1 {
-    color: #2c3e50;
+    color: var(--ink);
     text-align: center;
     margin-bottom: 30px;
 }
@@ -37,9 +37,9 @@ h1 {
     margin-bottom: 20px;
     align-items: center;
     padding: 15px;
-    background-color: #f8f9fa;
+    background-color: var(--wash);
     border-radius: 8px;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--line);
 }
 
 .control-group {
@@ -50,7 +50,7 @@ h1 {
 
 .control-group label {
     font-weight: 500;
-    color: #495057;
+    color: var(--ink);
     margin: 0;
     white-space: nowrap;
 }
@@ -89,25 +89,25 @@ h1 {
 /* Form elements */
 select, button, input {
     padding: 8px 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
     font-size: 14px;
 }
 
 button {
-    background-color: #3498db;
-    color: white;
+    background-color: var(--ink);
+    color: var(--paper);
     cursor: pointer;
     border: none;
     transition: background-color 0.3s;
 }
 
 button:hover {
-    background-color: #2980b9;
+    background-color: var(--ink); color: var(--paper);
 }
 
 button:disabled {
-    background-color: #95a5a6;
+    background-color: var(--muted);
     cursor: not-allowed;
 }
 
@@ -121,16 +121,16 @@ button:disabled {
 
 .type-btn {
     padding: 8px 16px;
-    background-color: #ecf0f1;
+    background-color: var(--wash);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--pill);
     cursor: pointer;
-    color: #333;
+    color: var(--ink);
 }
 
 .type-btn.active {
-    background-color: #3498db;
-    color: white;
+    background-color: var(--ink);
+    color: var(--paper);
 }
 
 /* Loading */
@@ -141,8 +141,8 @@ button:disabled {
 }
 
 .loader {
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #3498db;
+    border: 4px solid var(--line);
+    border-top: 4px solid var(--ink);
     border-radius: 50%;
     width: 30px;
     height: 30px;
@@ -157,7 +157,7 @@ button:disabled {
 
 .progress-bar {
     width: 100%;
-    background-color: #f3f3f3;
+    background-color: var(--wash);
     height: 20px;
     border-radius: 4px;
     margin-top: 10px;
@@ -165,7 +165,7 @@ button:disabled {
 
 .progress {
     height: 100%;
-    background-color: #3498db;
+    background-color: var(--ink);
     border-radius: 4px;
     width: 0%;
     transition: width 0.3s;
@@ -180,13 +180,13 @@ table {
 }
 
 th, td {
-    border: 1px solid #ddd;
+    border: 1px solid var(--line);
     padding: 10px;
     text-align: left;
 }
 
 th {
-    background-color: #f2f2f2;
+    background-color: var(--wash);
     position: sticky;
     top: 0;
     cursor: pointer;
@@ -195,7 +195,7 @@ th {
 }
 
 th.checkbox-header {
-    background-color: #f2f2f2;
+    background-color: var(--wash);
     position: sticky;
     top: 0;
     z-index: 11; /* Header de checkbox légèrement au-dessus */
@@ -204,7 +204,7 @@ th.checkbox-header {
 }
 
 th:hover {
-    background-color: #e0e0e0;
+    background-color: var(--wash);
 }
 
 th.sorted-asc::after {
@@ -218,32 +218,32 @@ th.sorted-desc::after {
 }
 
 tr:nth-child(even) {
-    background-color: #f9f9f9;
+    background-color: var(--wash);
 }
 
 tr:hover {
-    background-color: #f1f1f1;
+    background-color: var(--wash);
 }
 
 .table-container {
     flex-grow: 1;
     overflow-y: auto;
     margin-top: 20px;
-    max-height: calc(100vh - 350px);
+    max-height: calc(calc(100vh - var(--bar)) - 350px);
     min-height: 400px;
     position: relative; /* Important pour le contexte sticky */
 }
 
 /* Rarity colors */
-.rarity-0 { color: #777; }
-.rarity-1 { color: #222; }
-.rarity-2 { color: #2ecc71; }
-.rarity-3 { color: #3498db; }
-.rarity-4 { color: #9b59b6; }
-.rarity-5 { color: #e67e22; }
-.rarity-6 { color: #f1c40f; }
-.rarity-7 { color: #e74c3c; }
-.rarity-8 { color: #1abc9c; }
+.rarity-0 { color: var(--muted); }
+.rarity-1 { color: var(--ink); }
+.rarity-2 { color: var(--green); }
+.rarity-3 { color: color-mix(in srgb, #3498DB 72%, var(--ink)); }
+.rarity-4 { color: color-mix(in srgb, #9B59B6 72%, var(--ink)); }
+.rarity-5 { color: var(--gold); }
+.rarity-6 { color: var(--gold); }
+.rarity-7 { color: var(--red); }
+.rarity-8 { color: var(--green); }
 
 /* Stats */
 .stats-display {
@@ -254,9 +254,9 @@ tr:hover {
 }
 
 .stat-card {
-    background-color: #fff;
+    background-color: var(--paper);
     border-radius: 5px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: var(--card-shadow);
     padding: 15px;
     min-width: 200px;
     flex: 1;
@@ -264,18 +264,18 @@ tr:hover {
 
 .stat-card h3 {
     margin-top: 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--line);
     padding-bottom: 8px;
 }
 
 .api-status {
     margin-top: 10px;
     font-size: 12px;
-    color: #7f8c8d;
+    color: var(--muted);
 }
 
 .api-status.warning {
-    color: #e74c3c;
+    color: var(--gold);
 }
 
 /* Color coding */
@@ -296,22 +296,22 @@ tr:hover {
     user-select: none;
 }
 
-.stat-excellent { background-color: #d4edda !important; }
-.stat-good { background-color: #fff3cd !important; }
-.stat-poor { background-color: #f8d7da !important; }
+.stat-excellent { background-color: var(--wash) !important; }
+.stat-good { background-color: color-mix(in srgb, var(--green) 15%, var(--paper)) !important; }
+.stat-poor { background-color: color-mix(in srgb, var(--red) 15%, var(--paper)) !important; }
 
 .multi-usage {
     font-weight: bold;
-    color: #e67e22;
+    color: var(--gold);
 }
 
 .color-legend {
     display: none;
     margin-top: 10px;
     padding: 10px;
-    background-color: #f8f9fa;
+    background-color: var(--wash);
     border-radius: 5px;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--line);
     font-size: 12px;
 }
 
@@ -338,9 +338,9 @@ tr:hover {
 }
 
 .rarity-toggle-btn {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
     padding: 8px 12px;
     font-size: 14px;
     cursor: pointer;
@@ -349,12 +349,12 @@ tr:hover {
     justify-content: space-between;
     min-width: 150px;
     gap: 8px;
-    color: #333; /* Assure que le texte du bouton soit sombre */
+    color: var(--ink); /* Assure que le texte du bouton soit sombre */
 }
 
 .rarity-toggle-btn:hover {
-    background-color: #f8f9fa;
-    color: #333; /* Maintient la couleur sombre au survol */
+    background-color: var(--wash);
+    color: var(--ink); /* Maintient la couleur sombre au survol */
 }
 
 .rarity-toggle-btn .arrow {
@@ -370,10 +370,10 @@ tr:hover {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: white;
-    border: 1px solid #ddd;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
     border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: var(--card-shadow);
     max-height: 200px;
     overflow-y: auto;
     z-index: 1000;
@@ -391,12 +391,12 @@ tr:hover {
     cursor: pointer;
     gap: 8px;
     user-select: none;
-    color: #333 !important; /* Force la couleur sombre et surcharge les classes de rareté */
+    color: var(--ink) !important; /* Force la couleur sombre et surcharge les classes de rareté */
 }
 
 .rarity-option:hover {
-    background-color: #f8f9fa;
-    color: #333 !important; /* Force la couleur sombre au survol */
+    background-color: var(--wash);
+    color: var(--ink) !important; /* Force la couleur sombre au survol */
 }
 
 .rarity-option input[type="checkbox"] {
@@ -404,11 +404,11 @@ tr:hover {
 }
 
 .rarity-option span {
-    color: #333 !important; /* Force la couleur sombre pour les spans - surcharge les classes de rareté */
+    color: var(--ink) !important; /* Force la couleur sombre pour les spans - surcharge les classes de rareté */
 }
 
 #rarity-selection-text {
-    color: #333 !important; /* Force spécifiquement le texte de sélection à être sombre */
+    color: var(--ink) !important; /* Force spécifiquement le texte de sélection à être sombre */
 }
 
 /* Intelligent stat analysis feature */
@@ -418,9 +418,9 @@ tr:hover {
     gap: 15px;
     margin: 15px 0;
     padding: 10px;
-    background-color: #f8f9fa;
+    background-color: var(--wash);
     border-radius: 5px;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--line);
 }
 
 .analysis-toggle {
@@ -442,7 +442,7 @@ tr:hover {
 
 .analysis-info {
     font-size: 12px;
-    color: #6c757d;
+    color: var(--muted);
     font-style: italic;
 }
 
@@ -456,9 +456,9 @@ tr:hover {
 }
 
 .performance-score-s {
-    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-    color: #155724;
-    border: 2px solid #28a745;
+    background: color-mix(in srgb, var(--green) 15%, var(--paper));
+    color: color-mix(in srgb, #155724 72%, var(--ink));
+    border: 2px solid #28A745;
 }
 
 .performance-score-s::after {
@@ -470,27 +470,27 @@ tr:hover {
 }
 
 .performance-score-a {
-    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
-    color: #0c5460;
-    border: 2px solid #17a2b8;
+    background: color-mix(in srgb, #2DB8D2 15%, var(--paper));
+    color: var(--ink);
+    border: 2px solid var(--ink);
 }
 
 .performance-score-b {
-    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-    color: #856404;
-    border: 2px solid #ffc107;
+    background: color-mix(in srgb, var(--gold) 15%, var(--paper));
+    color: color-mix(in srgb, #856404 72%, var(--ink));
+    border: 2px solid #FFC107;
 }
 
 .performance-score-c {
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-    color: #721c24;
-    border: 2px solid #dc3545;
+    background: color-mix(in srgb, var(--red) 15%, var(--paper));
+    color: color-mix(in srgb, #721C24 72%, var(--ink));
+    border: 2px solid #DC3545;
 }
 
 .performance-score-d {
-    background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
-    color: #721c24;
-    border: 2px solid #dc3545;
+    background: color-mix(in srgb, var(--red) 15%, var(--paper));
+    color: color-mix(in srgb, #721C24 72%, var(--ink));
+    border: 2px solid #DC3545;
 }
 
 .performance-score-d::after {
@@ -506,9 +506,9 @@ tr:hover {
     display: none;
     margin-top: 10px;
     padding: 15px;
-    background-color: #f8f9fa;
+    background-color: var(--wash);
     border-radius: 5px;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--line);
     font-size: 12px;
 }
 
@@ -540,7 +540,7 @@ tr:hover {
     font-weight: bold;
     font-size: 11px;
     line-height: 20px;
-    color: white;
+    color: var(--paper);
 }
 
 /* Responsive design for analysis features */
@@ -564,24 +564,24 @@ tr:hover {
 }
 
 .editable-cell:hover {
-    background-color: #f8f9fa !important;
+    background-color: var(--wash) !important;
 }
 
 .editable-cell:focus {
-    background-color: white !important;
+    background-color: var(--paper) !important;
 }
 
 .editable-cell[contenteditable="true"] {
     padding: 8px;
     border: none;
-    background: white;
+    background: var(--paper);
     min-height: 20px;
 }
 
 /* Modified cells highlighting */
 .modified-cell {
-    border: 3px solid #ffc107 !important;
-    box-shadow: 0 0 5px rgba(255, 193, 7, 0.5) !important;
+    border: 3px solid #FFC107 !important;
+    box-shadow: var(--card-shadow);
     position: relative;
 }
 
@@ -592,7 +592,7 @@ tr:hover {
     right: -2px;
     font-size: 10px;
     pointer-events: none;
-    background: #ffc107;
+    background: #FFC107;
     border-radius: 50%;
     width: 16px;
     height: 16px;
@@ -618,7 +618,7 @@ tr:hover {
     cursor: pointer;
     user-select: none;
     font-weight: 500;
-    color: #e67e22;
+    color: var(--ink);
 }
 
 /* Add row button */
@@ -628,11 +628,11 @@ tr:hover {
 }
 
 .add-row-btn {
-    background-color: #28a745;
-    color: white;
+    background-color: var(--green);
+    color: var(--paper);
     border: none;
     padding: 10px 20px;
-    border-radius: 5px;
+    border-radius: var(--pill);
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
@@ -643,11 +643,11 @@ tr:hover {
 }
 
 .add-row-btn:hover {
-    background-color: #218838;
+    background-color: var(--green); color: var(--paper);
 }
 
 .add-row-btn:disabled {
-    background-color: #6c757d;
+    background-color: var(--muted);
     cursor: not-allowed;
 }
 
@@ -666,11 +666,11 @@ tr:hover {
 }
 
 .add-type-btn {
-    background-color: #007bff;
-    color: white;
+    background-color: var(--ink);
+    color: var(--paper);
     border: none;
     padding: 12px 20px;
-    border-radius: 5px;
+    border-radius: var(--pill);
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
@@ -682,13 +682,13 @@ tr:hover {
 }
 
 .add-type-btn:hover {
-    background-color: #0056b3;
+    background-color: var(--ink); color: var(--paper);
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+    box-shadow: var(--card-shadow);
 }
 
 .add-type-btn:disabled {
-    background-color: #6c757d;
+    background-color: var(--muted);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -704,13 +704,13 @@ tr:hover {
 
 /* Nature input styling */
 .nature-input {
-    background: linear-gradient(45deg, #e8f5e8, #ffffff);
+    background: var(--wash);
 }
 
 /* Non-editable cells styling */
 .non-editable {
-    background-color: #f8f9fa !important;
-    color: #6c757d;
+    background-color: var(--wash) !important;
+    color: var(--muted);
     cursor: default;
 }
 
@@ -720,10 +720,10 @@ tr:hover {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: white;
-    border: 1px solid #ddd;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
     border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: var(--card-shadow);
     max-height: 250px;
     overflow-y: auto;
     z-index: 2000;
@@ -742,8 +742,8 @@ tr:hover {
     cursor: pointer;
     gap: 8px;
     user-select: none;
-    color: #333;
-    border-bottom: 1px solid #f1f1f1;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
     transition: background-color 0.2s ease;
 }
 
@@ -752,31 +752,31 @@ tr:hover {
 }
 
 .dropdown-option:hover {
-    background-color: #f8f9fa;
+    background-color: var(--wash);
 }
 
 .dropdown-option.selected {
-    background-color: #e3f2fd;
-    color: #1976d2;
+    background-color: var(--wash);
+    color: var(--ink);
     font-weight: 500;
 }
 
 .dropdown-option.selected::before {
     content: "✓";
-    color: #1976d2;
+    color: var(--ink);
     font-weight: bold;
     margin-right: 5px;
 }
 
 /* Input styling pour les cellules éditables */
 .rarity-input {
-    background: linear-gradient(45deg, #fff3e0, #ffffff);
+    background: color-mix(in srgb, var(--gold) 15%, var(--paper));
 }
 
 .type-input {
-    background: linear-gradient(45deg, #e8f5e8, #ffffff);
+    background: var(--wash);
 }
 
 .numeric-input {
-    background: linear-gradient(45deg, #e3f2fd, #ffffff);
+    background: var(--wash);
 }

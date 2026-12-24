@@ -29,6 +29,17 @@ Ce repo présente différents outils pour travailler sur Crownicles
 - [Tournament Results Explorer](https://crownicles.github.io/Tools/generators/tournament-results-explorer.html) - Outil d'analyse des résultats de tournois (CSV). Affiche winrates, matrices de matchups, top performers pour les familiers et les classes.
 - [Musiques et sons](https://crownicles.github.io/Tools/generators/music-player.html) - Écoute les musiques de chaque lieu, enchaînées comme dans l'application, et les sons de l'interface, chargés depuis GitHub
 
+## Style commun
+
+Les outils partagent le style de [crownicles.com](https://crownicles.com) et de l'application, en clair et en sombre. Une nouvelle page n'a qu'à charger, dans son `<head>` et avant son propre style :
+
+```html
+<link rel="stylesheet" href="../assets/css/tools.css">
+<script src="../assets/js/tools.js"></script>
+```
+
+Elle écrit ensuite ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `--line`, `--red`, `--green` et `--gold`, sans jamais les fixer. Un dessin (canvas, graphe) se refait à l'événement `themechange`.
+
 ## Autres liens
 
 - [Crowdin](https://translate.crownicles.com) - Site pour les traductions du bot

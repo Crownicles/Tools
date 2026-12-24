@@ -3,6 +3,11 @@
     const DATA = datasetName === "proposition" ? window.LORE_PROPOSAL : window.LORE_DATA;
     const REPO = "https://github.com/Crownicles/Crownicles/blob";
 
+    // The graph is a drawing: it reads the colours of the page when it is made, and the page is loaded again when they change.
+    const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const THEME = { text: themeColor("--ink"), ground: themeColor("--wash") };
+    window.addEventListener("themechange", () => location.reload());
+
     const CATEGORIES = {
         royalty: { label: "Royauté / noblesse", color: "#f59e0b", shape: "star" },
         npc: { label: "PNJ", color: "#60a5fa", shape: "dot" },
@@ -73,7 +78,7 @@
         physics: true,
     };
 
-    const PLAYER_COLOR = "#f8fafc";
+    const PLAYER_COLOR = THEME.text;
     // Links to the player and to places are many and weak: they must not pull the layout together
     const isWeakRelation = (r) => r.type === "located" || r.from === "player" || r.to === "player";
     const playerDegree = degree.get("player") || 0;
@@ -92,10 +97,10 @@
             label: e.name,
             shape: isPlayer ? "star" : cat.shape,
             size: isPlayer ? 30 : 8 + Math.sqrt(deg) * 4,
-            color: { background: color, border: e.named === false && !isPlayer ? "#e5e7eb" : color, highlight: { background: "#fff", border: color }, hover: { background: color, border: "#fff" } },
+            color: { background: color, border: e.named === false && !isPlayer ? THEME.text : color, highlight: { background: THEME.text, border: color }, hover: { background: color, border: THEME.text } },
             borderWidth: e.named === false && !isPlayer ? 2 : 1,
             shapeProperties: e.named === false && !isPlayer ? { borderDashes: [3, 3] } : {},
-            font: { color: "#e5e7eb", size: isPlayer ? 30 : alwaysLabelled(e.id) ? 20 + Math.min(deg, 20) * 0.6 : 15, strokeWidth: 4, strokeColor: "#0f172a" },
+            font: { color: THEME.text, size: isPlayer ? 30 : alwaysLabelled(e.id) ? 20 + Math.min(deg, 20) * 0.6 : 15, strokeWidth: 4, strokeColor: THEME.ground },
             opacity: 1,
             title: `${e.name}${e.role ? " — " + e.role : ""}`,
         };
@@ -107,12 +112,12 @@
             from: r.from,
             to: r.to,
             arrows: ["family", "ally", "enemy", "rival", "love", "knows", "trades"].includes(r.type) ? "" : { to: { scaleFactor: 0.5 } },
-            color: { color: RELATIONS[r.type].color, opacity: weak ? 0.25 : 0.6, highlight: "#fff", hover: "#fff" },
+            color: { color: RELATIONS[r.type].color, opacity: weak ? 0.25 : 0.6, highlight: THEME.text, hover: THEME.text },
             dashes: r.type === "located",
             width: weak ? 0.6 : 1.4,
             length: weak ? 220 : undefined,
             title: `${entities.get(r.from).name} → ${entities.get(r.to).name} : ${r.label || RELATIONS[r.type].label}`,
-            font: { color: "#cbd5e1", size: 9, strokeWidth: 2, strokeColor: "#0f172a", align: "middle" },
+            font: { color: THEME.text, size: 9, strokeWidth: 2, strokeColor: THEME.ground, align: "middle" },
         };
     }
 
@@ -173,7 +178,7 @@
     // Labels keep a readable size on screen whatever the zoom level
     function nodeFont(e) {
         const screenSize = e.id === "player" ? 17 : alwaysLabelled(e.id) || (highlighted && highlighted.center === e.id) ? 13 : 11;
-        return { color: "#e5e7eb", size: Math.max(8, Math.min(60, screenSize / scale)), strokeWidth: 4, strokeColor: "#0f172a" };
+        return { color: THEME.text, size: Math.max(8, Math.min(60, screenSize / scale)), strokeWidth: 4, strokeColor: THEME.ground };
     }
 
     function applyHighlight() {
@@ -273,7 +278,7 @@
         const box = $("detailsContent");
         box.hidden = false;
         box.innerHTML = `
-            <h2 style="font-size:1.2rem;text-transform:none;color:#fff;letter-spacing:0">${esc(e.name)}</h2>
+            <h2 style="font-size:1.2rem;text-transform:none;color:var(--ink);letter-spacing:0">${esc(e.name)}</h2>
             <span class="badge" style="background:${cat.color}">${cat.label}</span>
             ${e.named === false ? "<span class=\"tag\">rôle non nommé</span>" : ""}
             ${e.stub ? "<span class=\"tag\">fiche incomplète</span>" : ""}
@@ -353,7 +358,7 @@
         out.width = canvas.width;
         out.height = canvas.height;
         const ctx = out.getContext("2d");
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = THEME.ground;
         ctx.fillRect(0, 0, out.width, out.height);
         ctx.drawImage(canvas, 0, 0);
         const a = document.createElement("a");

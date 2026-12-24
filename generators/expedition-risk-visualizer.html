@@ -4,26 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visualiseur de Risque d'Expédition - Crownicles</title>
+    <link rel="stylesheet" href="../assets/css/tools.css?v=2">
+    <script src="../assets/js/tools.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-primary: #1a1a2e;
-            --bg-secondary: #16213e;
-            --bg-tertiary: #0f3460;
-            --accent: #e94560;
-            --text-primary: #ffffff;
-            --text-secondary: #a0a0a0;
-            --success: #4ade80;
-            --warning: #fbbf24;
-            --danger: #ef4444;
-            --info: #3b82f6;
+            --bg-primary: var(--paper);
+            --bg-secondary: var(--paper);
+            --bg-tertiary: var(--paper);
+            --accent: var(--ink);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --success: var(--green);
+            --warning: var(--gold);
+            --danger: var(--red);
+            --info: #3B82F6;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            font-family: var(--font);
+            background: var(--wash);
             color: var(--text-primary);
-            min-height: 100vh;
+            min-height: calc(100vh - var(--bar));
             padding: 20px;
             margin: 0;
         }
@@ -50,11 +52,11 @@
 
         .card {
             background: var(--bg-secondary);
-            border-radius: 15px;
+            border-radius: var(--radius);
             padding: 25px;
             margin-bottom: 25px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--line);
         }
 
         .grid {
@@ -108,10 +110,10 @@
 
         .btn {
             background: var(--accent);
-            color: white;
+            color: var(--paper);
             border: none;
             padding: 10px 20px;
-            border-radius: 8px;
+            border-radius: var(--pill);
             cursor: pointer;
             font-weight: bold;
             transition: opacity 0.2s;
@@ -257,7 +259,7 @@
                             Moyenne Théorique: <span>${expected}%</span><br>
                             Loi: <span>100 * random^(1/${k})</span>
                         </div>
-                        <div style="margin-top: 10px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <div style="margin-top: 10px; padding-top: 5px; border-top: 1px solid var(--line);">
                             <strong>Distribution par tranches:</strong>
                             ${slicesHtml}
                         </div>
@@ -291,25 +293,25 @@
                             title: {
                                 display: true,
                                 text: 'Risque (%)',
-                                color: '#a0a0a0'
+                                color: '#85858C'
                             },
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#a0a0a0' }
+                            grid: { color: 'rgba(128,128,136,0.2)' },
+                            ticks: { color: '#85858C' }
                         },
                         y: {
                             title: {
                                 display: true,
                                 text: 'Probabilité (%)',
-                                color: '#a0a0a0'
+                                color: '#85858C'
                             },
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#a0a0a0' }
+                            grid: { color: 'rgba(128,128,136,0.2)' },
+                            ticks: { color: '#85858C' }
                         }
                     },
                     plugins: {
                         legend: {
                             position: 'top',
-                            labels: { color: '#ffffff' }
+                            labels: { color: '#85858C' }
                         },
                         tooltip: {
                             callbacks: {
