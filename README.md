@@ -42,7 +42,7 @@ Elle écrit ensuite ses couleurs avec `--ink`, `--muted`, `--paper`, `--wash`, `
 
 ## Adresse du site
 
-[tools.crownicles.com](https://tools.crownicles.com) est un relais Cloudflare (dossier `domain/`) qui lit les pages publiées par GitHub Pages : pousser sur `master` suffit pour les mettre à jour. Le relais lui-même ne se republie que s'il change, depuis `domain/`, avec `npx wrangler deploy`. Les anciens liens en `crownicles.github.io/Tools` marchent toujours.
+GitHub Pages publie la branche `master` sur [tools.crownicles.com](https://tools.crownicles.com) : l'adresse est dans le fichier `CNAME`, et la ligne DNS `tools` dans Cloudflare. Les anciens liens en `crownicles.github.io/Tools` y redirigent.
 
 ## Autres liens
 
