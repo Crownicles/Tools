@@ -790,4 +790,11 @@ pre {
 }
 
 #ghLoad { margin-top: 0; }
+
+@media (min-width: 1001px) {
+	.pair:not(.single) { padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius); }
+}
+@media (max-width: 1000px) {
+	.pair { background: none; }
+}
 }
