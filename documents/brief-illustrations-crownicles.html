@@ -18,7 +18,7 @@
     a { color: inherit; }
     p { margin: 0 0 8px; }
     .lead { max-width: 640px; color: var(--muted); font-size: 18px; line-height: 1.45; }
-    .note, .places, .second { color: var(--muted); }
+    .note, .places { color: var(--muted); }
     .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
     .figures div, .decor, .rules { border-radius: var(--radius); background: var(--paper); box-shadow: var(--card-shadow); }
     .figures div { padding: 16px 18px; }
@@ -27,7 +27,13 @@
     .rules li { margin: 5px 0; }
     .decors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
     .decor { padding: 16px 18px; break-inside: avoid; }
-    .second b { color: var(--ink); font-weight: 600; }
+    .scene { font-weight: 600; }
+    dl { margin: 0 0 10px; }
+    dt { margin-top: 7px; color: var(--brand); font-size: 12.5px; font-weight: 700; }
+    dd { margin: 0; }
+    .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .maps figure:first-child { grid-column: 1 / -1; }
+    .maps img { border-radius: 10px; }
     .places { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
     .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
     figure { margin: 0; }
@@ -53,10 +59,17 @@
       h3 span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .lead { font-size: 12pt; }
       .places { font-size: 8.4pt; }
+      dl { margin-bottom: 7px; }
+      dt { margin-top: 4px; font-size: 8.4pt; }
+      .maps { gap: 10px; }
+      .maps figure { break-inside: avoid; }
       .figures div, .decor, .rules, .crop { border: 1px solid var(--line); box-shadow: none; }
       .decor { padding: 11px 13px; }
       .decors, .figures { gap: 9px; }
-      .crop { break-before: page; margin-top: 0; }
+      .rules { break-inside: avoid; }
+      section { break-before: page; }
+      section h2 { margin-top: 0; }
+      .decor { font-size: 9.1pt; line-height: 1.36; }
       .figures { margin-top: 14px; }
       .figures div { padding: 9px 14px; }
       .figures b { font-size: 19pt; }
@@ -80,7 +93,7 @@
     </div>
 
     <h2>À quoi ça ressemblera</h2>
-    <p class="note">L'appli d'aujourd'hui, avec des dessins provisoires faits pour l'exemple. Ils montrent la place de l'image, pas le style attendu.</p>
+    <p class="note">L'appli d'aujourd'hui, avec des dessins provisoires faits pour l'exemple. Ils montrent la place de l'image, pas le style ni les détails attendus.</p>
     <div class="screens">
       <figure><img src="images/ecran-route.webp" width="620" height="1342" alt="L'écran « En voyage » de l'appli, avec un dessin en haut"><figcaption><b>En voyage</b>Décor 1, la route</figcaption></figure>
       <figure><img src="images/ecran-evenement.webp" width="620" height="1342" alt="L'écran « Un événement » de l'appli, avec un dessin en haut"><figcaption><b>Un événement</b>Décor 4, l'eau douce</figcaption></figure>
@@ -91,6 +104,7 @@
     <h2>Ce qu'il faut savoir</h2>
     <ul class="rules">
       <li><b>Un seul dessin par décor suffit.</b> Il sert à tous les lieux écrits en bas de sa fiche. Le deuxième est facultatif.</li>
+      <li><b>Chaque fiche se lit de haut en bas :</b> le dessin en gras, puis ce que le jeu raconte, les détails à montrer et ce qui contredirait l'histoire. Les détails sont des idées : deux ou trois par dessin suffisent.</li>
       <li><b>Des lieux, sans personnages.</b> Pas de héros, de monstre ni d'animal au premier plan : le texte du jeu raconte les rencontres.</li>
       <li><b>Le ton :</b> chaleureux sur le continent, dangereux sur les îles, sans tourner au lugubre. Le style de <a href="https://crownicles.com">crownicles.com</a> sert de repère.</li>
       <li><b>Le format :</b> paysage 3:2, au moins 2400 × 1600 pixels. L'essentiel reste au centre, car l'image sera parfois recadrée en bandeau ou en carré sur un téléphone.</li>
@@ -112,74 +126,146 @@
       </div>
     </div>
 
+    <h2>Un seul monde</h2>
+    <p class="note">Ces repères reviennent d'un dessin à l'autre. Ce sont eux qui donnent l'impression d'un même pays.</p>
+    <ul class="rules">
+      <li><b>Le Mont Célestrum se voit de partout.</b> Sur le continent, sa silhouette noire et pointue peut fermer l'horizon dès que le ciel est dégagé.</li>
+      <li><b>Le continent est habité et réparé.</b> Toits rouges, ponts de pierre, vieux murets. Une guerre ancienne a laissé des ruines, et l'on vit autour.</li>
+      <li><b>Les îles sont abandonnées.</b> Personne n'y vit plus. On n'y trouve que des ruines et un ponton où attend le bateau.</li>
+      <li><b>C'est toujours le même bateau.</b> Partout où il apparaît, il a sa voile rapiécée et sa coque réparée.</li>
+      <li><b>Une époque médiévale, avec un peu de magie.</b> Pas de machine, pas d'arme à feu. Le merveilleux reste discret : une lueur, un cristal, une brume.</li>
+    </ul>
+    <div class="maps">
+      <figure><img src="images/carte-continent.jpg" width="1800" height="1206" alt="Carte du jeu : Le continent"><figcaption><b>Le continent</b>Le Mont Célestrum au centre, le château au sud-ouest, le désert au sud.</figcaption></figure>
+      <figure><img src="images/carte-ile-volcanique.jpg" width="1000" height="702" alt="Carte du jeu : L'île volcanique"><figcaption><b>L'île volcanique</b>Décors 13 et 14</figcaption></figure>
+      <figure><img src="images/carte-ile-glacee.jpg" width="1000" height="759" alt="Carte du jeu : L'île glacée"><figcaption><b>L'île glacée</b>Décors 15 et 16</figcaption></figure>
+      <figure><img src="images/carte-ile-maritime.jpg" width="1000" height="759" alt="Carte du jeu : L'île maritime"><figcaption><b>L'île maritime</b>Décors 17 et 18</figcaption></figure>
+    </div>
+    <p class="note">Les cartes servent à se repérer. Si une carte et une fiche ne disent pas la même chose, on suit la fiche.</p>
+
     <section>
       <h2>Le continent</h2>
       <p class="note">Là où l'on passe presque tout son temps. À faire en premier.</p>
       <div class="decors">
         <article class="decor">
           <h3><span>1</span>La route</h3>
-          <p>Un chemin de terre qui file vers l'horizon, des talus, une borne, quelques arbres au loin.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un grand carrefour, avec des traces de charrettes.</p>
+          <p class="scene">Un chemin de terre file dans la campagne. Au loin, la silhouette noire du Mont Célestrum.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>On passe des heures à pied entre deux villes. Les routes ont vu passer des marchands et des armées, et une ancienne guerre en a ruiné une partie.</dd>
+            <dt>À montrer</dt><dd>Des ornières de charrettes, quelques vieux pavés qui percent sous la terre, un muret moussu à demi effondré.</dd>
+            <dt>À éviter</dt><dd>Une route neuve et bien pavée, ou une auberge au bord du chemin : le voyageur est loin de tout.</dd>
+            <dt>Deuxième dessin</dt><dd>Le Croisement des Destins, grand carrefour à l'ouest du mont, avec son poteau indicateur aux panneaux vides.</dd>
+          </dl>
           <p class="places">Voie champêtre, Grand Axe, Croisement des Destins, Grande Rue, Route des Merveilles, Chemin du Dédale, Route vers le château du Roi</p>
         </article>
         <article class="decor">
           <h3><span>2</span>La plaine</h3>
-          <p>Des champs ouverts, une clôture, des herbes hautes, une lumière généreuse.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> la même plaine au vent, vide et nordique.</p>
+          <p class="scene">Le Berceau : des champs ouverts, un pommier, une ferme au loin, la lisière d'une grande forêt.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Le Berceau est le pays des paysans, à l'ouest. On y partage des festins et on y chaparde des pommes. C'est le décor le plus doux du jeu.</dd>
+            <dt>À montrer</dt><dd>Une barrière de bois, des herbes hautes couchées par le vent, une route qui traverse les champs.</dd>
+            <dt>À éviter</dt><dd>Un village ou un château : il n'y a que des fermes isolées.</dd>
+            <dt>Deuxième dessin</dt><dd>L'Étendue, une plaine du nord, froide et vide, avec une seule petite maison de pierre.</dd>
+          </dl>
           <p class="places">L'Étendue, Le Berceau</p>
         </article>
         <article class="decor">
           <h3><span>3</span>La forêt</h3>
-          <p>De grands troncs, des racines, un sentier couvert de feuilles, une clairière éclairée.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un bois plus serré et inquiétant, avec un feu de camp abandonné.</p>
+          <p class="scene">Un sentier s'enfonce entre de très vieux arbres, vers une clairière éclairée.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>On raconte que beaucoup de voyageurs se sont perdus dans la Forêt du Vieillard. La Forêt Célestrum, elle, grimpe sur les pentes de la montagne.</dd>
+            <dt>À montrer</dt><dd>Des troncs énormes, des racines en travers du chemin, un arbre tombé, un sentier qu'on perd vite de vue.</dd>
+            <dt>À éviter</dt><dd>Une forêt morte ou noire de cendres : c'est celle de l'île volcanique (décor 13).</dd>
+            <dt>Deuxième dessin</dt><dd>Le Bois Hurlant, repaire de brigands, avec l'entrée d'une grotte dans une colline et un feu de camp abandonné.</dd>
+          </dl>
           <p class="places">Forêt Célestrum, Forêt Du Vieillard, Bois Hurlant</p>
         </article>
         <article class="decor">
           <h3><span>4</span>L'eau douce</h3>
-          <p>Une rive, un petit pont de bois, des roseaux et des rochers mouillés.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un marais brumeux, avec une passerelle abîmée.</p>
+          <p class="scene">La Rivière aux Crabes : une eau claire sur des galets, des saules et un vieux pont de pierre.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Elle nourrit les poissonniers de Claire de Ville. Le brouillard y monte souvent. Plus au sud, la Vacarme a un courant si fort qu'il a emporté des villageois.</dd>
+            <dt>À montrer</dt><dd>Le pont de pierre à arches, des roseaux, un peu de brume, deux ou trois petits crabes couleur de braise entre les galets.</dd>
+            <dt>À éviter</dt><dd>Un petit pont de bois tout neuf : ici, le pont est ancien et en pierre.</dd>
+            <dt>Deuxième dessin</dt><dd>La Route Marécageuse, où des planches posées sur la boue forment le seul passage sec, dans la brume.</dd>
+          </dl>
           <p class="places">Rivière aux Crabes, Rivière Vacarme, Lac Mirage, Chemin aux Loups, Route Marécageuse</p>
         </article>
         <article class="decor">
           <h3><span>5</span>La plage</h3>
-          <p>Du sable, des dunes, la mer calme, quelques objets rejetés par les vagues.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> la même plage au coucher du soleil.</p>
+          <p class="scene">Une grande plage de sable fin, des dunes, des palmiers et la mer calme.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>La Plage Sentinelle borde le port de Mergagnan. La Dune est née du vent chaud venu du désert. C'est aussi vers ces côtes que ramène le bateau des îles.</dd>
+            <dt>À montrer</dt><dd>Des rochers à fleur d'eau, un palmier penché par le vent, du bois flotté et une caisse échouée.</dd>
+            <dt>À éviter</dt><dd>Du sable noir ou des coquillages de toutes les couleurs : ce sont les plages des îles (décors 13 et 17).</dd>
+            <dt>Deuxième dessin</dt><dd>La Plage Sentinelle au coucher du soleil, avec un navire aux voiles noires et rapiécées amarré aux rochers.</dd>
+          </dl>
           <p class="places">Plage Sentinelle, La Dune</p>
         </article>
         <article class="decor">
           <h3><span>6</span>Le désert</h3>
-          <p>Une oasis entre les rochers : un peu d'eau, des palmiers, un ciel immense.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un campement la nuit, avec une tente et un feu.</p>
+          <p class="scene">Des dunes à perte de vue, d'où sortent les tombeaux à demi ensevelis des anciens rois.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>La Vallée porte le nom des rois qui y sont enterrés. Le vent recouvre et découvre leurs tombeaux, et l'on y cherche encore des trésors.</dd>
+            <dt>À montrer</dt><dd>Une tour ou une porte de pierre qui émerge du sable, des blocs écroulés, un vent chargé de poussière.</dd>
+            <dt>À éviter</dt><dd>Une oasis verte au premier plan : la Vallée est sèche, et la grande oasis est Village Coco (décor 8).</dd>
+            <dt>Deuxième dessin</dt><dd>Une petite oasis entre deux tombeaux, la nuit, avec une tente au bord de l'eau.</dd>
+          </dl>
           <p class="places">Vallée des Rois</p>
         </article>
         <article class="decor">
           <h3><span>7</span>La montagne</h3>
-          <p>Un sentier étroit, des falaises, du vent, une vue très dégagée.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> une vieille tour isolée sur un escarpement.</p>
+          <p class="scene">Le Mont Célestrum : un sentier étroit au bord du vide, des pics de roche noire, de la neige tout en haut.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>C'est la montagne que l'on voit de partout. Une seule personne en a atteint le sommet, et personne n'a trouvé le fond de ses grottes.</dd>
+            <dt>À montrer</dt><dd>Une roche sombre aux arêtes vives, l'entrée noire d'une grotte, des sapins en contrebas, un éboulis.</dd>
+            <dt>À éviter</dt><dd>Une montagne ronde et verte, ou un sommet facile à atteindre.</dd>
+            <dt>Deuxième dessin</dt><dd>La Route Grimpante, plus claire, qui monte en lacets vers Claire de Ville, avec une vieille tour de guet au mur effondré.</dd>
+          </dl>
           <p class="places">Mont Célestrum, Route Grimpante</p>
         </article>
         <article class="decor">
           <h3><span>8</span>Le village</h3>
-          <p>Des maisons basses, un puits, un étal simple, un chemin de terre.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> l'intérieur d'une auberge : comptoir, feu, tonneaux.</p>
+          <p class="scene">Boug-Coton : une petite place, des maisons basses aux toits rouges, un moulin et une auberge plus belle que tout le reste.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>C'est un village paisible, au pied du chemin du château. Son auberge de luxe attire les nobles, et on dit que le roi y a dormi.</dd>
+            <dt>À montrer</dt><dd>L'écart entre les maisons simples et l'auberge cossue, un mât avec une bannière sans blason, un vieux chêne.</dd>
+            <dt>À éviter</dt><dd>Un hameau pauvre ou une auberge miteuse.</dd>
+            <dt>Deuxième dessin</dt><dd>Village Coco, l'oasis des nobles : des bâtiments blancs aux dômes verts, des cocotiers, un puits, une lumière très chaude.</dd>
+          </dl>
           <p class="places">Boug-Coton, Village Coco</p>
         </article>
         <article class="decor">
           <h3><span>9</span>La ville</h3>
-          <p>Une rue pavée, des façades rapprochées, des étals et des enseignes sans texte.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un atelier de forgeron : enclume, brasier, outils.</p>
+          <p class="scene">Claire de Ville : une rue pavée et animée, des étals, de hauts toits rouges et une muraille derrière.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Cette ancienne ville pauvre est devenue la grande cité marchande du pays. Elle est réputée pour son calme et son ordre.</dd>
+            <dt>À montrer</dt><dd>Des façades serrées et bien tenues, des échoppes ouvertes, des enseignes à symboles (une enclume, un poisson), sans texte.</dd>
+            <dt>À éviter</dt><dd>Des ruelles sales ou menaçantes, ou une ville en ruines, sauf pour le deuxième dessin.</dd>
+            <dt>Deuxième dessin</dt><dd>Ville Forte, l'ancienne grande ville rasée par la guerre : une dizaine de maisons habitées au milieu de remparts écroulés.</dd>
+          </dl>
           <p class="places">Claire de Ville, Mergagnan, Ville Forte</p>
         </article>
         <article class="decor">
           <h3><span>10</span>Le château</h3>
-          <p>Des murailles claires, une porte monumentale, des bannières.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> la grande salle : trône, tapis, chandelles.</p>
+          <p class="scene">Une grande porte dans une muraille très épaisse, au bout d'une esplanade pavée, avec la montagne juste derrière.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Le vieux roi Aubéric cherche son successeur : sa Couronne ira au plus méritant. Tous les aventuriers rêvent de passer cette porte.</dd>
+            <dt>À montrer</dt><dd>De la pierre grise, des tours aux toits bleus, des bannières. Dans un coin de la muraille, une fissure rebouchée avec des pierres plus claires.</dd>
+            <dt>À éviter</dt><dd>Un château de conte de fées, blanc et doré : celui-ci est fait pour résister à un siège.</dd>
+            <dt>Deuxième dessin</dt><dd>La Salle de réception, immense, aux murs couverts de tableaux, avec un trône vide au fond.</dd>
+          </dl>
           <p class="places">Cour du Château, Portes du château, Salle de réception</p>
         </article>
         <article class="decor">
           <h3><span>11</span>La maison hantée</h3>
-          <p>Une demeure délabrée dans la brume, une seule fenêtre éclairée.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un couloir trop long, au plancher usé.</p>
+          <p class="scene">Une vieille demeure délabrée sort de la brume, au bout d'un sentier de terre humide.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Elle n'apparaît que pour Halloween. Personne ne sait d'où elle vient : la brume se lève d'un coup, et la maison est là.</dd>
+            <dt>À montrer</dt><dd>Une brume immobile qui efface tout autour, des vitres fissurées, une fenêtre éclairée où passe une ombre.</dd>
+            <dt>À éviter</dt><dd>Un paysage reconnaissable autour, du sang ou des tombes : on doit être perdu, pas horrifié.</dd>
+            <dt>Deuxième dessin</dt><dd>Le hall de la maison : un escalier, un plancher usé, une porte de cave entrouverte et un couloir trop long.</dd>
+          </dl>
           <p class="places">Maison hantée, Sentier brumeux</p>
         </article>
       </div>
@@ -191,44 +277,79 @@
       <div class="decors">
         <article class="decor">
           <h3><span>12</span>Le bateau</h3>
-          <p>Un vieux navire bien entretenu : cordages, caisses, pont humide, horizon ouvert.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> l'embarcadère, juste avant le départ.</p>
+          <p class="scene">Le pont d'un vieux bateau de bois, sur le chemin du retour. La voile abîmée n'est hissée qu'à moitié, et la côte approche.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>C'est le bateau du capitaine Morgat, qui fait traverser les aventuriers chaque semaine. Au retour, la voile lâche toujours quelque part, et le joueur peut aider à la réparer. À la traversée suivante, ça recommence.</dd>
+            <dt>À montrer</dt><dd>Une voile qui compte plus de pièces que de toile d'origine, avec une couture qui s'ouvre. Des planches de coque remplacées, des cordages, des tonneaux, et de quoi recoudre (toile, fil, aiguille) posé sur une caisse.</dd>
+            <dt>À éviter</dt><dd>Un navire neuf, une voile intacte, ou au contraire une épave : il est vieux, mais on s'en occupe.</dd>
+            <dt>Deuxième dessin</dt><dd>Le bateau amarré à un ponton de planches mouillées, passerelle baissée, voile à moitié roulée. L'île derrière reste une ombre dans la brume, car elle change chaque semaine.</dd>
+          </dl>
           <p class="places">Bateau pour quitter l'île</p>
         </article>
         <article class="decor">
           <h3><span>13</span>Île volcanique, en surface</h3>
-          <p>Un sol noir, des arbres brûlés, des cendres dans l'air, le volcan au fond.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un village en ruines sous la cendre.</p>
+          <p class="scene">Une forêt aux troncs noircis, sous une neige de cendres grises. Le volcan fume au fond.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Le Volcan Grondant est toujours actif, et ses cendres agrandissent l'île année après année. Plus personne n'y habite.</dd>
+            <dt>À montrer</dt><dd>Un sable noir, des cendres en suspension qui bouchent la vue, une lueur rouge au sommet.</dd>
+            <dt>À éviter</dt><dd>De la lave partout : en surface, c'est la cendre qui domine. La lave est pour le décor 14.</dd>
+            <dt>Deuxième dessin</dt><dd>Le Village en ruines, une vingtaine de petites maisons aux toits effondrés, à moitié recouvertes de cendres.</dd>
+          </dl>
           <p class="places">Plage noire, Forêt de la pénombre, Village en ruines, Chemin escarpé</p>
         </article>
         <article class="decor">
           <h3><span>14</span>Île volcanique, sous terre</h3>
-          <p>Des galeries, des étais de mine, des fissures rougies par la lave.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> le cœur du volcan, un lac de magma.</p>
+          <p class="scene">Une galerie de mine abandonnée, tenue par de vieux étais de bois, avec une lueur rouge tout au bout.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Cette mine est un labyrinthe qui passe sous la montagne et finit au cœur du volcan. Plus on descend, plus il fait chaud.</dd>
+            <dt>À montrer</dt><dd>Plusieurs galeries qui se croisent, de la brume au sol, de grandes toiles d'araignée. Clin d'œil possible : une vieille peau de banane, qui existe vraiment dans le jeu.</dd>
+            <dt>À éviter</dt><dd>Une mine en activité, avec des lampes allumées ou des outils neufs.</dd>
+            <dt>Deuxième dessin</dt><dd>Le cœur du volcan, d'où part le Canal Lavique, une rivière de lave qui coule sous l'île jusqu'à la mer.</dd>
+          </dl>
           <p class="places">Mine brumeuse, Volcan grondant</p>
         </article>
         <article class="decor">
           <h3><span>15</span>Île glacée, en surface</h3>
-          <p>De la neige, du vent, un pic au loin, une lumière blanche et bleue.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> deux portes de pierre gigantesques, prises dans la glace.</p>
+          <p class="scene">Une étendue de neige balayée par la tempête, des sapins, et un pic immense qui se devine au-dessus.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>La tempête ne s'arrête jamais. L'île garde les traces d'une civilisation disparue, dont plus personne ne sait lire l'écriture.</dd>
+            <dt>À montrer</dt><dd>De la neige soulevée par le vent, des sapins pliés, une vue qui se perd vite, une lumière blanche et bleue.</dd>
+            <dt>À éviter</dt><dd>Un paysage de carte postale, calme et ensoleillé, ou un village habité.</dd>
+            <dt>Deuxième dessin</dt><dd>Les Portes sacrées : des centaines de marches gelées, deux portes de pierre géantes et, de chaque côté, une statue tout aussi grande. Les signes gravés n'appartiennent à aucun alphabet connu.</dd>
+          </dl>
           <p class="places">Rivage gla-gla, Toundra, Portes sacrées, Pic enneigé, Village dévasté</p>
         </article>
         <article class="decor">
           <h3><span>16</span>Île glacée, sous terre</h3>
-          <p>Une caverne de cristaux qui se reflètent dans une eau sombre.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> un nid immense, avec un œuf nacré.</p>
+          <p class="scene">Une caverne très lumineuse : un seul rayon de soleil y rebondit de cristal en cristal, jusqu'à un lac sombre.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>Le lac devrait être gelé, et personne ne sait pourquoi il ne l'est pas. Plus loin se cache le nid de la Reine des glaces, une dragonne.</dd>
+            <dt>À montrer</dt><dd>De grands cristaux dans les parois, des stalactites tranchantes, une eau noire et lisse, sans glace dessus.</dd>
+            <dt>À éviter</dt><dd>Une grotte obscure ou un lac gelé.</dd>
+            <dt>Deuxième dessin</dt><dd>Le Nid glacé : un œuf géant aux reflets de nacre, qui luit doucement au pied d'un haut mur de glace. La dragonne n'est pas là.</dd>
+          </dl>
           <p class="places">Caverne de cristal, Lac souterrain, Nid glacé</p>
         </article>
         <article class="decor">
           <h3><span>17</span>Île maritime, en surface</h3>
-          <p>Un lagon turquoise, des coquillages, des récifs, une épave au loin.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> la crique la nuit, dans une brume verte.</p>
+          <p class="scene">Un lagon turquoise fermé par une barrière de corail, une plage blanche couverte de coquillages, des palmiers.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>L'île a l'air d'un paradis, et c'est un piège : les coquillages coupent comme des lames, et des courants emportent les nageurs.</dd>
+            <dt>À montrer</dt><dd>Des coquillages de toutes les couleurs, une eau transparente qui vire d'un coup au bleu très foncé. Au loin, une carcasse de navire.</dd>
+            <dt>À éviter</dt><dd>Une plage de vacances sans aucun danger, ou des constructions.</dd>
+            <dt>Deuxième dessin</dt><dd>La Crique du Revenant, la nuit : des récifs noirs, plusieurs navires éventrés et des feux follets bleus au-dessus des vagues.</dd>
+          </dl>
           <p class="places">Plage de coquillage, Creux du Lagon, Crique du Revenant</p>
         </article>
         <article class="decor">
           <h3><span>18</span>Île maritime, dans les profondeurs</h3>
-          <p>Une grotte à moitié noyée, des rayons de lumière dans une eau très profonde.</p>
-          <p class="second"><b>Pour un deuxième dessin :</b> l'abîme presque noir, avec une lueur tout en bas.</p>
+          <p class="scene">Une grotte de calcaire à marée basse. Des lueurs bleues sortent de la roche et se reflètent sur la voûte.</p>
+          <dl>
+            <dt>Dans le jeu</dt><dd>On n'y entre que quand la mer se retire. Les marées y résonnent comme un chant, et une bête dort au fond depuis l'aube des temps.</dd>
+            <dt>À montrer</dt><dd>Des parois ruisselantes, des algues et la marque de la marée sur la roche, un bassin turquoise, une voûte haute comme une cathédrale.</dd>
+            <dt>À éviter</dt><dd>Une grotte sèche, des torches ou une lumière chaude.</dd>
+            <dt>Deuxième dessin</dt><dd>Le bord du Gouffre : une eau noire comme de l'encre, un tronc couché en guise de pont, et des bulles qui remontent.</dd>
+          </dl>
           <p class="places">Caverne Maritime, Cave des murmures, Gouffre des Profondeurs, Ravin des Abysses</p>
         </article>
       </div>
@@ -236,7 +357,7 @@
 
     <h2>Ce qui n'est plus demandé</h2>
     <p>Les personnages, les monstres, les scènes d'événements, les écrans de menu et la carte. L'application s'en sort sans, avec ses icônes et ses textes. Si l'envie vient plus tard, on en reparlera décor par décor.</p>
-    <p class="note">Édition 3, 24 décembre 2026. Elle remplace les précédentes.</p>
+    <p class="note">Édition 4, 24 décembre 2026. Elle remplace les précédentes.</p>
   </main>
 </body>
 </html>
