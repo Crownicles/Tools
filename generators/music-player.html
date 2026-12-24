@@ -33,6 +33,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .track .on b{font-weight:800}
 .playing{border-color:var(--gold)}
 .play{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:116px;flex-shrink:0}
+#version{margin:0 0 8px}
+#version:empty{display:none}
+#version a{color:inherit}
 #status{color:var(--red);font-size:14px}
 #status:empty{display:none}
 </style>
@@ -41,15 +44,16 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <main>
 <h1>Musiques et sons de Crownicles</h1>
 <p class="intro">Une musique par type de lieu. Chacune est faite de 4 ou 5 passages qui s'enchaînent sans coupure : appuyez sur Écouter pour l'entendre en entier, ou sur un passage pour y aller directement. Une fois au bout, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
+<p id="version"></p>
 <div id="status" role="alert"></div>
 <div id="pieces" style="display:grid;gap:12px"></div>
 <h3>Sons</h3>
 <div class="card sounds" id="sounds"></div>
-<p id="source"></p>
 </main>
 <script>
 "use strict";
 const REPOSITORY = "https://raw.githubusercontent.com/Crownicles/Crownicles";
+const COMMITS = "https://api.github.com/repos/Crownicles/Crownicles/commits";
 
 // La première branche qui contient les musiques est utilisée ; ?branch=… en impose une.
 const BRANCHES = [new URLSearchParams(location.search).get("branch"), "develop", "feat/mobile-app-revival"].filter(Boolean);
@@ -262,14 +266,49 @@ function drawPiece([piece, name, place]) {
 	document.getElementById("pieces").append(card);
 }
 
+// La dernière modification des musiques ou des sons sur cette branche ; null si GitHub ne répond pas (60 demandes par heure).
+async function lastVersion(branch) {
+	try {
+		const answer = await fetch(`${COMMITS}?sha=${encodeURIComponent(branch)}&path=App/assets/audio&per_page=1`);
+		const [last] = answer.ok ? await answer.json() : [];
+		return last ? { id: last.sha, link: last.html_url, date: new Date(last.commit.committer.date) } : null;
+	}
+	catch {
+		return null;
+	}
+}
+
+function showVersion(branch, version) {
+	const line = document.getElementById("version");
+	if (!version) {
+		line.textContent = `Dernière version de la branche ${branch} (date indisponible pour le moment)`;
+		return;
+	}
+	const link = document.createElement("a");
+	link.href = version.link;
+	link.textContent = version.id.slice(0, 7);
+	const date = version.date.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+	line.append(`Version du ${date} (`, link, `), branche ${branch}`);
+}
+
+async function readBlocks(reference) {
+	const candidate = `${REPOSITORY}/${reference}/App/assets/audio`;
+	const answer = await fetch(`${candidate}/music/blocks.json`);
+	if (!answer.ok) {
+		return false;
+	}
+	folder = candidate;
+	blocks = await answer.json();
+	return true;
+}
+
+// Les fichiers sont lus dans la version affichée, pas dans la branche : on entend toujours ce qui est annoncé.
 async function findMusic() {
 	for (const branch of BRANCHES) {
-		const candidate = `${REPOSITORY}/${branch}/App/assets/audio`;
-		const answer = await fetch(`${candidate}/music/blocks.json`);
-		if (answer.ok) {
-			folder = candidate;
-			blocks = await answer.json();
-			document.getElementById("source").textContent = `Chargées depuis la branche ${branch} du dépôt Crownicles.`;
+		if (await readBlocks(branch)) {
+			const version = await lastVersion(branch);
+			const isPinned = version !== null && await readBlocks(version.id);
+			showVersion(branch, isPinned ? version : null);
 			return;
 		}
 	}
