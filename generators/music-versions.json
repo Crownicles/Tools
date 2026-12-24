@@ -1,0 +1,129 @@
+[
+	{
+		"id": "cf421107b99b5306b0af8003cba3a520bcc8de0b",
+		"name": "Version 7",
+		"date": "2026-12-24T16:21:25+01:00",
+		"notes": [
+			"La route du roi : les accords qui sortaient de la couleur du morceau sont partis, elle est plus reposante.",
+			"Combats : plus de blanc à la fin des passages, la musique enchaîne sans s'arrêter.",
+			"Les cimes : un cor seul, l'écho de la vallée et du vent, à la place des cuivres de palais.",
+			"L'île : quelque chose rôde maintenant dans le grave.",
+			"Au fil de l'eau : un passage sur la plage avec des vagues (4), un autre au bord d'un lac calme (5)."
+		]
+	},
+	{
+		"id": "094d9b752f7e5231268ae5c58afec6c8e606f737",
+		"name": "Version 6",
+		"date": "2026-12-24T16:01:59+01:00",
+		"notes": [
+			"Nouvelle musique épique pour les boss des îles : Le gardien.",
+			"Croisons le fer : des violons et des violoncelles, et un rythme plus vif.",
+			"Le trombone et le tuba jouent enfin juste.",
+			"Plus aucun claquement de mains.",
+			"La version fanfare du combat est retirée."
+		]
+	},
+	{
+		"id": "6d1039eeb8f348eb2f6c1dc2c2652ec13bb86d2c",
+		"name": "Version 5",
+		"date": "2026-12-24T00:19:24+01:00",
+		"notes": [
+			"Une version fanfare du combat, à l'essai."
+		]
+	},
+	{
+		"id": "e9884fef67aef6bb0ff265ac5597b018090d0e84",
+		"name": "Version 4",
+		"date": "2026-12-23T23:59:02+01:00",
+		"notes": [
+			"Trois nouvelles musiques : l'eau, les cimes et la salle du trône.",
+			"La plupart des morceaux sont recomposés, chacun avec sa mélodie.",
+			"Chaque musique est découpée en passages qui s'enchaînent dans un ordre différent."
+		]
+	},
+	{
+		"id": "46196bad94e92fdc86beccc1940c1b153fdd01af",
+		"name": "Version 3",
+		"date": "2026-12-23T23:11:20+01:00",
+		"notes": [
+			"Une musique par lieu : la ville, la forêt, l'île et les combats rejoignent la route."
+		],
+		"blocks": {
+			"road": [
+				{
+					"start": 0,
+					"end": 128.15,
+					"opening": true
+				}
+			],
+			"city": [
+				{
+					"start": 0,
+					"end": 57.73,
+					"opening": true
+				}
+			],
+			"forest": [
+				{
+					"start": 0,
+					"end": 69.69,
+					"opening": true
+				}
+			],
+			"island": [
+				{
+					"start": 0,
+					"end": 83.67,
+					"opening": true
+				}
+			],
+			"fight": [
+				{
+					"start": 0,
+					"end": 59.17,
+					"opening": true
+				}
+			]
+		}
+	},
+	{
+		"id": "c7a5410984f6c13a0c99c34af68f79dafdba5dba",
+		"name": "Version 2",
+		"date": "2026-12-23T23:00:34+01:00",
+		"notes": [
+			"De vrais instruments enregistrés : guitare, flûte, clarinette et contrebasse."
+		],
+		"files": {
+			"road": "music.m4a"
+		},
+		"blocks": {
+			"road": [
+				{
+					"start": 0,
+					"end": 133.18,
+					"opening": true
+				}
+			]
+		}
+	},
+	{
+		"id": "2094db71b7c402dbe08c68d7d4abe95e626002d7",
+		"name": "Version 1",
+		"date": "2026-12-23T22:41:35+01:00",
+		"notes": [
+			"Première musique, jouée par des instruments de synthèse, et les huit petits sons."
+		],
+		"files": {
+			"road": "music.m4a"
+		},
+		"blocks": {
+			"road": [
+				{
+					"start": 0,
+					"end": 105.98,
+					"opening": true
+				}
+			]
+		}
+	}
+]

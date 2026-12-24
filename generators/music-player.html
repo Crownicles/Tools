@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{--ink:#F2F2F3;--muted:#A1A1A8;--paper:#1C1C20;--wash:#101012;--line:#2E2E34;--gold:#DDAE55;--red:#E8716C}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:32px 20px 48px;display:grid;gap:12px}
+main{max-width:640px;margin:auto;padding:32px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 h1{font-size:26px;margin:0}
 h2{font-size:18px;margin:0}
 h3{font-size:18px;margin:20px 0 0}
@@ -33,9 +33,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .track .on b{font-weight:800}
 .playing{border-color:var(--gold)}
 .play{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:116px;flex-shrink:0}
-#version{margin:0 0 8px}
-#version:empty{display:none}
+#version{margin-bottom:8px}
+#version label{font-weight:600}
 #version a{color:inherit}
+select{font:inherit;font-size:14px;min-height:40px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--wash);color:inherit}
+select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+li{margin:3px 0}
+#changelog article+article{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 #status{color:var(--red);font-size:14px}
 #status:empty{display:none}
 </style>
@@ -43,20 +48,26 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <body>
 <main>
 <h1>Musiques et sons de Crownicles</h1>
-<p class="intro">Une musique par type de lieu. Chacune est faite de 4 ou 5 passages qui s'enchaînent sans coupure : appuyez sur Écouter pour l'entendre en entier, ou sur un passage pour y aller directement. Une fois au bout, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
-<p id="version"></p>
+<p class="intro">Une musique par type de lieu. Chacune est faite de plusieurs passages qui s'enchaînent sans coupure : appuyez sur Écouter pour l'entendre en entier, ou sur un passage pour y aller directement. Une fois au bout, elle continue dans un ordre tiré au hasard, comme dans le jeu.</p>
+<section class="card" id="version" hidden>
+<div class="row"><label for="choice">Version écoutée</label><select id="choice"></select></div>
+<ul id="notes"></ul>
+<p id="origin"></p>
+</section>
 <div id="status" role="alert"></div>
 <div id="pieces" style="display:grid;gap:12px"></div>
 <h3>Sons</h3>
 <div class="card sounds" id="sounds"></div>
+<h3>Toutes les nouveautés</h3>
+<div class="card" id="changelog"></div>
 </main>
 <script>
 "use strict";
 const REPOSITORY = "https://raw.githubusercontent.com/Crownicles/Crownicles";
 const COMMITS = "https://api.github.com/repos/Crownicles/Crownicles/commits";
 
-// La première branche qui contient les musiques est utilisée ; ?branch=… en impose une.
-const BRANCHES = [new URLSearchParams(location.search).get("branch"), "develop", "feat/mobile-app-revival"].filter(Boolean);
+// La branche où chercher une version plus récente que celles du changelog : la première qui contient des musiques.
+const BRANCHES = ["develop", "feat/mobile-app-revival"];
 const PIECES = [
 	["road", "La route du roi", "Chemins et plaines"],
 	["city", "Jour de marché", "Villes et villages"],
@@ -66,7 +77,8 @@ const PIECES = [
 	["castle", "La salle du trône", "Portes du château et salle de réception"],
 	["island", "L'île", "Les îles des boss"],
 	["fight", "Croisons le fer", "Duels, amicaux ou non"],
-	["boss", "Le gardien", "Combats contre les boss des îles"]
+	["boss", "Le gardien", "Combats contre les boss des îles"],
+	["fight_fast", "Croisons le fer, version fanfare", "Combats, un essai abandonné"]
 ];
 const SOUNDS = [
 	["tab", "Onglet"], ["press", "Bouton"], ["refusal", "Refus"], ["success", "Réussite"],
@@ -82,9 +94,11 @@ const status = document.getElementById("status");
 let context = null;
 let folder = null;
 let blocks = {};
+let files = {};
+let versions = [];
 let playing = null;
 let asked = 0;
-const buffers = new Map();
+let buffers = new Map();
 
 function audio() {
 	context ??= new AudioContext();
@@ -100,7 +114,8 @@ function load(file) {
 			}
 			return ctx.decodeAudioData(await answer.arrayBuffer());
 		});
-		loading.catch(() => buffers.delete(file));
+		const kept = buffers;
+		loading.catch(() => kept.delete(file));
 		buffers.set(file, loading);
 	}
 	return buffers.get(file);
@@ -117,8 +132,9 @@ function clock(seconds) {
 }
 
 function summary(piece) {
+	const count = blocks[piece].length;
 	const total = blocks[piece].reduce((sum, block) => sum + lengthOf(block), 0);
-	return `1 musique de ${clock(total)}, en ${blocks[piece].length} passages`;
+	return `1 musique de ${clock(total)}${count > 1 ? `, en ${count} passages` : ""}`;
 }
 
 function show(piece, block, next) {
@@ -126,7 +142,7 @@ function show(piece, block, next) {
 	const isPlaying = block !== null;
 	card.classList.toggle("playing", isPlaying);
 	card.querySelector(".play").textContent = isPlaying ? "Arrêter" : "Écouter";
-	card.querySelector(".now").textContent = isPlaying
+	card.querySelector(".now").textContent = isPlaying && blocks[piece].length > 1
 		? `Passage ${block + 1} sur ${blocks[piece].length}, puis le ${next + 1}`
 		: summary(piece);
 	card.querySelectorAll("[data-block]").forEach((mark, index) => {
@@ -163,6 +179,9 @@ function stop() {
 // Le premier tour suit l'ordre des passages. Ensuite ils sont tirés comme des cartes, comme dans l'application :
 // tous sont entendus avant qu'un ne revienne, jamais deux fois de suite le même.
 function draw(session, last) {
+	if (blocks[session.piece].length === 1) {
+		return last;
+	}
 	if (session.isFirstRound && last + 1 < blocks[session.piece].length) {
 		return last + 1;
 	}
@@ -204,7 +223,7 @@ async function start(piece, block = 0) {
 	button.textContent = "Chargement…";
 	status.textContent = "";
 	try {
-		const buffer = await load(`music/${piece}.m4a`);
+		const buffer = await load(files[piece] ?? `music/${piece}.m4a`);
 		if (request !== asked) {
 			show(piece, null);
 			return;
@@ -266,63 +285,106 @@ function drawPiece([piece, name, place]) {
 	document.getElementById("pieces").append(card);
 }
 
-// La dernière modification des musiques ou des sons sur cette branche ; null si GitHub ne répond pas (60 demandes par heure).
-async function lastVersion(branch) {
+// Une version poussée depuis la dernière mise à jour du changelog ; null s'il n'y en a pas, ou si GitHub ne répond pas (60 demandes par heure).
+async function undescribedVersion() {
 	try {
-		const answer = await fetch(`${COMMITS}?sha=${encodeURIComponent(branch)}&path=App/assets/audio&per_page=1`);
-		const [last] = answer.ok ? await answer.json() : [];
-		return last ? { id: last.sha, link: last.html_url, date: new Date(last.commit.committer.date) } : null;
-	}
-	catch {
-		return null;
-	}
-}
-
-function showVersion(branch, version) {
-	const line = document.getElementById("version");
-	if (!version) {
-		line.textContent = `Dernière version de la branche ${branch} (date indisponible pour le moment)`;
-		return;
-	}
-	const link = document.createElement("a");
-	link.href = version.link;
-	link.textContent = version.id.slice(0, 7);
-	const date = version.date.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
-	line.append(`Version du ${date} (`, link, `), branche ${branch}`);
-}
-
-async function readBlocks(reference) {
-	const candidate = `${REPOSITORY}/${reference}/App/assets/audio`;
-	const answer = await fetch(`${candidate}/music/blocks.json`);
-	if (!answer.ok) {
-		return false;
-	}
-	folder = candidate;
-	blocks = await answer.json();
-	return true;
-}
-
-// Les fichiers sont lus dans la version affichée, pas dans la branche : on entend toujours ce qui est annoncé.
-async function findMusic() {
-	for (const branch of BRANCHES) {
-		if (await readBlocks(branch)) {
-			const version = await lastVersion(branch);
-			const isPinned = version !== null && await readBlocks(version.id);
-			showVersion(branch, isPinned ? version : null);
-			return;
+		for (const branch of BRANCHES) {
+			const answer = await fetch(`${COMMITS}?sha=${encodeURIComponent(branch)}&path=App/assets/audio&per_page=1`);
+			const [last] = answer.ok ? await answer.json() : [];
+			if (last) {
+				return { id: last.sha, name: "Dernière version", date: last.commit.committer.date, notes: ["Changements pas encore décrits."] };
+			}
 		}
 	}
-	throw new Error("aucune branche ne contient les musiques");
+	catch {
+		// Sans réponse, la page montre les versions du changelog.
+	}
+	return null;
 }
 
-findMusic()
-	.then(() => {
+const dateOf = version => new Date(version.date).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+
+function fill(list, notes) {
+	list.replaceChildren(...notes.map(note => {
+		const item = document.createElement("li");
+		item.textContent = note;
+		return item;
+	}));
+}
+
+function showVersion(version) {
+	document.getElementById("version").hidden = false;
+	document.getElementById("choice").value = version.id;
+	fill(document.getElementById("notes"), version.notes);
+	const link = document.createElement("a");
+	link.href = `https://github.com/Crownicles/Crownicles/commit/${version.id}`;
+	link.textContent = version.id.slice(0, 7);
+	document.getElementById("origin").replaceChildren(version === versions[0] ? "C'est la dernière version (" : "C'est une ancienne version (", link, ").");
+}
+
+// Les fichiers sont lus dans la version choisie, pas dans une branche : on entend toujours ce qui est annoncé.
+async function choose(version) {
+	stop();
+	const request = asked;
+	status.textContent = "";
+	try {
+		const source = `${REPOSITORY}/${version.id}/App/assets/audio`;
+		const answer = version.blocks ? null : await fetch(`${source}/music/blocks.json`);
+		if (answer && !answer.ok) {
+			throw new Error(`erreur ${answer.status}`);
+		}
+		const found = version.blocks ?? await answer.json();
+		if (request !== asked) {
+			return;
+		}
+		folder = source;
+		files = version.files ?? {};
+		blocks = found;
+		buffers = new Map();
+		document.getElementById("pieces").replaceChildren();
 		PIECES.filter(([piece]) => blocks[piece]).forEach(drawPiece);
-		document.getElementById("sounds").append(...SOUNDS.map(([sound, label]) => button(label, "", () => playSound(sound))));
-	})
-	.catch(error => {
-		status.textContent = `Les musiques n'ont pas pu être chargées (${error.message}).`;
-	});
+		showVersion(version);
+	}
+	catch (error) {
+		status.textContent = `Cette version n'a pas pu être chargée (${error.message}).`;
+	}
+}
+
+function drawVersion(version) {
+	const option = document.createElement("option");
+	option.value = version.id;
+	option.textContent = `${version.name} · ${new Date(version.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
+	document.getElementById("choice").append(option);
+	const article = document.createElement("article");
+	article.innerHTML = `<div class="row"><div><h2>${version.name}</h2><p>${dateOf(version)}</p></div></div><ul></ul>`;
+	fill(article.querySelector("ul"), version.notes);
+	const listen = button("Écouter", "", () => choose(version).then(() => document.getElementById("version").scrollIntoView({ block: "start" })));
+	listen.setAttribute("aria-label", `Écouter la ${version.name}`);
+	article.querySelector(".row").append(listen);
+	document.getElementById("changelog").append(article);
+}
+
+async function openPage() {
+	const [answer, last] = await Promise.all([fetch("music-versions.json"), undescribedVersion()]);
+	if (!answer.ok) {
+		throw new Error(`erreur ${answer.status}`);
+	}
+	versions = await answer.json();
+	if (last && !versions.some(version => version.id === last.id)) {
+		versions.unshift(last);
+	}
+	versions.forEach(drawVersion);
+	document.getElementById("choice").addEventListener("change", event => choose(versions.find(version => version.id === event.target.value)));
+	document.getElementById("sounds").append(...SOUNDS.map(([sound, label]) => button(label, "", () => playSound(sound))));
+
+	// ?version=094d9b7 ouvre directement une version.
+	const wanted = new URLSearchParams(location.search).get("version");
+	await choose((wanted && versions.find(version => version.id.startsWith(wanted))) || versions[0]);
+}
+
+openPage().catch(error => {
+	status.textContent = `Les musiques n'ont pas pu être chargées (${error.message}).`;
+});
 </script>
 </body>
 </html>
