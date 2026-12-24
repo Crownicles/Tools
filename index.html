@@ -2,155 +2,97 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Outils Crownicles</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Les outils de Crownicles</title>
+    <meta name="description" content="Simulateurs, explorateurs, équilibrage et musiques : les outils de l'équipe et des joueurs de Crownicles.">
+    <meta name="theme-color" content="#F4F4F5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+    <script>
+        (function () {
+            var stored = null;
+            try { stored = localStorage.getItem("theme"); } catch (error) {}
+            var dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+        })();
+    </script>
+    <link rel="icon" type="image/png" sizes="48x48" href="https://crownicles.com/public/ressources/app/icon-48.png">
+    <link rel="preload" href="https://crownicles.com/public/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/home.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
 </head>
 <body>
-
-    <header class="hero">
-        <div class="hero-content">
-            <div class="logo-area">
-                <div class="logo-icon">👑</div>
-            </div>
-            <h1>Outils Crownicles</h1>
-            <p class="subtitle">Collection d'utilitaires, générateurs et outils d'analyse pour l'univers de Crownicles.</p>
-            
-            <div class="search-container">
-                <input type="text" id="search-input" placeholder="Rechercher outils, tags ou descriptions...">
-            </div>
-
-            <nav class="section-nav" aria-label="Navigation de la page">
-                <a href="#documents">Documents</a>
-                <a href="#tools">Outils</a>
-            </nav>
+    <header class="site-header">
+        <div class="wrap site-header__inner">
+            <a class="brand" href="./">
+                <img src="https://crownicles.com/public/ressources/app/icon-96.webp" alt="" width="32" height="32">
+                Crownicles <span class="brand__part">Outils</span>
+            </a>
+            <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Changer de thème">
+                <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+                <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </button>
+            <a class="btn btn--small" href="https://crownicles.com">Le jeu</a>
         </div>
     </header>
 
-    <main class="container">
-        <section class="site-section documents-section" id="documents" aria-labelledby="documents-title">
-            <div class="section-heading">
-                <div>
-                    <h2 class="section-title" id="documents-title">Documents</h2>
-                    <p class="section-description">Briefs et documents de référence pour travailler sur Crownicles.</p>
-                </div>
-            </div>
+    <main>
+        <div class="banner" aria-hidden="true">
+            <img class="banner__wordmark" src="https://crownicles.com/public/ressources/banner-min.webp" alt="" width="1200" height="152">
+            <svg class="banner__wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path opacity="0.45" d="M0 58 C 360 18, 760 104, 1440 46 V 120 H 0 Z"/>
+                <path d="M0 74 C 420 116, 980 28, 1440 70 V 120 H 0 Z"/>
+            </svg>
+        </div>
 
-            <article class="document-card">
-                <div class="document-icon" aria-hidden="true">🎨</div>
-                <div class="document-content">
-                    <span class="document-kicker">Brief artistique · édition 2</span>
-                    <h3>Illustrations de Crownicles</h3>
-                    <p>Guide visuel enrichi des personnages, monstres, lieux, événements et écrans de l'application.</p>
-                    <div class="document-links">
-                        <a class="document-link document-link-primary" href="documents/brief-illustrations-crownicles.html">Lire en HTML <span aria-hidden="true">→</span></a>
-                        <a class="document-link" href="documents/brief-illustrations-crownicles.pdf" download>Télécharger le PDF <span aria-hidden="true">↓</span></a>
+        <div class="wrap">
+            <section class="intro">
+                <h1 class="title">Les outils du royaume.</h1>
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                    <input type="search" id="search" placeholder="Chercher un outil : carte, familiers, objets…" aria-label="Chercher un outil" autocomplete="off">
+                </label>
+                <nav class="chips" id="chips" aria-label="Catégories"></nav>
+            </section>
+
+            <section class="featured" id="featured" aria-label="À la une">
+                <a class="music-banner" href="generators/music-player.html">
+                    <img class="music-banner__art" src="https://crownicles.com/public/ressources/art/herald.webp" alt="" width="305" height="520">
+                    <span class="music-banner__text">
+                        <strong>Les musiques du jeu</strong>
+                        <span>Une musique par lieu, le changelog et toutes les anciennes versions.</span>
+                    </span>
+                    <span class="btn btn--light">Écouter →</span>
+                </a>
+                <article class="document">
+                    <span class="card__icon" aria-hidden="true">🎨</span>
+                    <div class="document__text">
+                        <h2>Illustrations de Crownicles</h2>
+                        <p>Le brief artistique : personnages, monstres, lieux, événements et écrans de l'application.</p>
                     </div>
-                </div>
-            </article>
-        </section>
+                    <div class="document__links">
+                        <a class="btn btn--small" href="documents/brief-illustrations-crownicles.html">Lire</a>
+                        <a class="btn btn--small btn--secondary" href="documents/brief-illustrations-crownicles.pdf" download>PDF</a>
+                    </div>
+                </article>
+            </section>
 
-        <section class="site-section tools-section" id="tools" aria-labelledby="tools-title">
-            <div class="section-heading">
-                <div>
-                    <h2 class="section-title" id="tools-title">Outils</h2>
-                    <p class="section-description">Générateurs, simulateurs et outils d'analyse pour l'univers de Crownicles.</p>
-                </div>
-            </div>
-            <div id="tools-container">
-                <!-- Tools will be injected here by JavaScript -->
-            </div>
-        </section>
+            <div id="tools"></div>
+            <p class="empty" id="empty" role="status" hidden></p>
+        </div>
     </main>
 
+    <footer class="site-footer">
+        <div class="wrap">
+            <nav class="footer-links" aria-label="Liens">
+                <a href="https://crownicles.com">Site officiel</a>
+                <a href="https://guide.crownicles.com">Guide</a>
+                <a href="https://history.crownicles.com">Historique des versions</a>
+                <a href="https://github.com/Crownicles/Tools">Code de ces outils</a>
+            </nav>
+            <p>Crownicles · Illustration macrovector (Freepik)</p>
+        </div>
+    </footer>
+
     <script src="assets/js/tools-config.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const container = document.getElementById('tools-container');
-            const searchInput = document.getElementById('search-input');
-
-            // Category Order
-            const categoryOrder = ['Principal', 'Simulation', 'Développement', 'Générateurs', 'Visualisation'];
-
-            function renderTools(filterText = '') {
-                container.innerHTML = '';
-                const lowerFilter = filterText.toLowerCase();
-
-                // Filter tools
-                const filteredTools = toolsConfig.filter(tool => {
-                    const searchStr = `${tool.title} ${tool.description} ${tool.tags.join(' ')}`.toLowerCase();
-                    return searchStr.includes(lowerFilter);
-                });
-
-                if (filteredTools.length === 0) {
-                    container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding: 40px;">Aucun outil correspondant à votre recherche.</div>';
-                    return;
-                }
-
-                // Group by category
-                const grouped = filteredTools.reduce((acc, tool) => {
-                    if (!acc[tool.category]) acc[tool.category] = [];
-                    acc[tool.category].push(tool);
-                    return acc;
-                }, {});
-
-                // Render categories in order
-                const categoriesToRender = categoryOrder.filter(c => grouped[c]).concat(
-                    Object.keys(grouped).filter(c => !categoryOrder.includes(c))
-                );
-
-                categoriesToRender.forEach(category => {
-                    const tools = grouped[category];
-                    if (!tools || tools.length === 0) return;
-
-                    const section = document.createElement('section');
-                    section.className = 'category-section';
-
-                    const title = document.createElement('h2');
-                    title.className = 'category-title';
-                    title.textContent = category;
-                    section.appendChild(title);
-
-                    const grid = document.createElement('div');
-                    grid.className = 'tools-grid';
-
-                    tools.forEach(tool => {
-                        const card = document.createElement('a');
-                        card.href = tool.path;
-                        card.className = 'tool-card';
-                        
-                        const statusClass = `status-${tool.status}`;
-                        const statusLabel = tool.status === 'active' ? 'Actif' : 
-                                          tool.status === 'legacy' ? 'Ancien' : 'Obsolète';
-
-                        card.innerHTML = `
-                            <div class="tool-header">
-                                <div class="tool-icon">${tool.icon}</div>
-                                <span class="tool-status ${statusClass}">${statusLabel}</span>
-                            </div>
-                            <div class="tool-title">${tool.title}</div>
-                            <div class="tool-description">${tool.description}</div>
-                            <div class="tool-tags">
-                                ${tool.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
-                            </div>
-                        `;
-                        grid.appendChild(card);
-                    });
-
-                    section.appendChild(grid);
-                    container.appendChild(section);
-                });
-            }
-
-            // Initial Render
-            renderTools();
-
-            // Search Listener
-            searchInput.addEventListener('input', (e) => {
-                renderTools(e.target.value);
-            });
-        });
-    </script>
+    <script src="assets/js/home.js"></script>
 </body>
 </html>
