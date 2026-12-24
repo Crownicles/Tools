@@ -1,5 +1,15 @@
 [
 	{
+		"id": "9defd5cf85b96f45a8c0ae071c459a43e05c7608",
+		"name": "Version 10",
+		"date": "2026-12-25T00:34:10+01:00",
+		"notes": [
+			"Les grands moments ont leur mini musique à la guitare : célébration, victoire et défaite.",
+			"Mission terminée, objet trouvé et petite réussite : de courtes phrases à la guitare.",
+			"Dans l'application, la musique s'efface presque entièrement sous les grandes phrases."
+		]
+	},
+	{
 		"id": "fd9fdeacebaa1cf35f744cae114d6d1f2e255363",
 		"name": "Version 9",
 		"date": "2026-12-24T23:51:46+01:00",
