@@ -136,7 +136,7 @@ const PIECES = {
 	fight_fast: ["Croisons le fer, version fanfare", "Combats, un essai abandonné"]
 };
 
-// Quand chaque son s'entend : les appels à Sounds.play, FightSounds.ts, StorySounds.ts, RoadSounds.ts et FoundSounds.ts de l'application.
+// Quand chaque son s'entend : les appels à Sounds.play, FightSounds.ts, StorySounds.ts, RoadSounds.ts, FoundSounds.ts et PetSounds.ts de l'application.
 // Une famille tient sur une ligne : le même moment, et le son qui change selon le lieu ou la rareté.
 const SOUNDS = {
 	"Interface": {
@@ -168,10 +168,21 @@ const SOUNDS = {
 		seal: ["Sceau", "Une mission terminée"],
 		celebration: ["Célébration", "Un niveau gagné, une découverte"],
 		victory: ["Victoire", "Combat gagné"],
-		defeat: ["Défaite", "Combat perdu, ou mort"]
+		defeat: ["Défaite", "Combat perdu, ou mort"],
+		draw: ["Match nul", "Combat sans vainqueur"]
+	},
+	"Familier": {
+		caressNuzzle: ["Se frotte", "Caresser un rongeur, un cheval, un cerf : un cran plus haut à chaque fois"],
+		caressPurr: ["Ronronne", "Caresser un félin"],
+		caressWag: ["Remue", "Caresser un chien, un renard, un poisson"],
+		caressStretch: ["S’étire", "Caresser un oiseau, un serpent"],
+		caressMelt: ["Fond", "Caresser une tortue, un panda, un phoque"],
+		caressLean: ["S’appuie", "Caresser un ours, un éléphant, un crabe"],
+		caressSulk: ["Boude", "Une caresse de trop"]
 	},
 	"Combat": {
 		rally: ["Tambours", "Début du combat, cri, charge"],
+		pick: ["Choix", "Choisir son attaque"],
 		blade: ["Lame", "Coup d’épée"],
 		flurry: ["Rafale", "Coups rapides, griffes"],
 		blow: ["Coup", "Attaque lourde"],
